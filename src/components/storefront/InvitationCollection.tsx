@@ -1,4 +1,5 @@
 "use client";
+import { KineticText } from "./KineticText";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
@@ -24,6 +25,25 @@ export function InvitationCollection({
     hoverTimer.current = null;
   }
   useEffect(() => cancelHover, []);
+  function rememberSelection() {
+    const id = entries[active]?.id;
+    if (id) history.replaceState({ ...history.state, yugmaCollection: id }, "");
+  }
+  useEffect(() => {
+    const navigation = performance.getEntriesByType?.("navigation")[0] as
+      PerformanceNavigationTiming | undefined;
+    const el = rail.current;
+    if (navigation?.type !== "back_forward" || !el) return;
+    const index = entries.findIndex(
+      (entry) => entry.id === history.state?.yugmaCollection,
+    );
+    const target = el.children[index] as HTMLElement | undefined;
+    if (target)
+      el.scrollTo({
+        left: target.offsetLeft - (el.children[0] as HTMLElement).offsetLeft,
+        behavior: "instant",
+      });
+  }, [entries]);
   const multi = entries.length > 1;
   function go(index: number) {
     cancelHover();
@@ -60,11 +80,11 @@ export function InvitationCollection({
       aria-labelledby="collection-heading"
       tabIndex={-1}
     >
-      <div className="collection-light" aria-hidden="true" />
-      <div className="collection-flowers" aria-hidden="true" />
       <div className="collection-intro" data-reveal>
         <p className="eyebrow">The collection</p>
-        <h2 id="collection-heading">Find the one that feels like you.</h2>
+        <h2 id="collection-heading">
+          <KineticText text="Find the one that feels like you." />
+        </h2>
       </div>
       {entries.length > 0 ? (
         <div className="collection-display" data-reveal>
@@ -162,12 +182,16 @@ export function InvitationCollection({
                       if (active !== i) {
                         e.preventDefault();
                         go(i);
-                      }
+                      } else rememberSelection();
                     }}
-                    aria-label={"Explore " + entry.name}
+                    aria-label={"View " + entry.name + " artwork and details"}
                   >
                     <Image
                       {...entry.preview}
+                      style={{
+                        viewTransitionName:
+                          active === i ? "invitation-" + entry.id : "none",
+                      }}
                       alt={entry.preview.alt}
                       sizes="(max-width: 680px) 59vw, 23vw"
                       unoptimized
@@ -198,11 +222,18 @@ export function InvitationCollection({
           <div className="collection-caption">
             <div aria-live="polite" aria-atomic="true">
               <em>{entries[active]?.name}</em>
-              <span>
-                {entries[active]?.detail
-                  ? "Signature invitation"
-                  : "Review concept"}
-              </span>
+              {entries[active]?.detail ? (
+                <a
+                  className="collection-discovery"
+                  onClick={rememberSelection}
+                  href={entries[active].detail}
+                >
+                  Explore {entries[active].name}{" "}
+                  <span aria-hidden="true">↗</span>
+                </a>
+              ) : (
+                <span>Review concept</span>
+              )}
             </div>
             {multi && (
               <div className="collection-controls">

@@ -1,43 +1,22 @@
 import { BrandLogo } from "@/components/brand/BrandLogo";
-import { reviewArtBase } from "@/lib/home-hero-assets";
-export function HomepageHeroSequence({
-  photographic,
-}: {
-  photographic: boolean;
-}) {
+import { KineticText } from "./KineticText";
+export function HomepageHeroSequence() {
   return (
     <section
       className="home-hero"
       id="home"
-      data-hero-art={photographic ? "photo" : "brand"}
       aria-labelledby="hero-heading"
       tabIndex={-1}
     >
-      {photographic && (
-        <picture className="home-hero-art">
-          <source
-            media="(min-aspect-ratio: 1/1)"
-            srcSet={reviewArtBase + "/hero-wide.webp"}
-            width={1672}
-            height={941}
-          />
-          <img
-            src={reviewArtBase + "/hero-portrait.webp"}
-            alt=""
-            width={941}
-            height={1672}
-            loading="eager"
-            fetchPriority="high"
-          />
-        </picture>
-      )}
       <BrandLogo decorative tone="sand" className="home-hero-wordmark" />
       <div className="home-hero-copy">
         <h1 id="hero-heading">
           Cinematic digital
           <br /> wedding invitations
         </h1>
-        <p>An invitation worth experiencing.</p>
+        <p>
+          <KineticText text="An invitation worth experiencing." />
+        </p>
         <div className="home-actions">
           <a className="home-button ivory" href="#templates">
             Explore Invitations <span aria-hidden="true">⟶</span>

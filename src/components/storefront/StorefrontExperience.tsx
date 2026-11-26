@@ -27,40 +27,33 @@ export function StorefrontExperience({
     const hero = page.querySelector<HTMLElement>(".home-hero");
     const purpose = page.querySelector<HTMLElement>(".home-purpose");
     const collection = page.querySelector<HTMLElement>(".home-collection");
-    const track = page.querySelector<HTMLElement>(".signature-track");
-    const group = track?.firstElementChild as HTMLElement | null;
+    const scene = page.querySelector<HTMLElement>(".chapter-sequence");
+    if (!scene || !hero || !purpose || !collection) return;
     let frame = 0,
-      heroHeight = 1,
-      period = 0,
-      purposeTop = 0,
-      collectionTop = 0;
+      first = 0,
+      second = 0,
+      third = 0;
     function measure() {
-      heroHeight = hero?.offsetHeight || 1;
-      purposeTop = purpose?.offsetTop || 0;
-      collectionTop = collection?.offsetTop || 0;
-      period = group?.offsetWidth || 0;
+      if (!scene || !hero || !purpose || !collection) return;
+      first = scene.getBoundingClientRect().top + scrollY;
+      second = first + purpose.offsetTop;
+      third = first + collection.offsetTop;
       schedule();
+    }
+    function fraction(y: number, start: number, end: number) {
+      const t = Math.max(
+        0,
+        Math.min(1, ((y - start) / Math.max(1, end - start) - 0.2) / 0.62),
+      );
+      return t * t * (3 - 2 * t);
     }
     function paint() {
       frame = 0;
-      const y = window.scrollY;
-      const range = innerWidth <= 680 ? 20 : 48;
-      const delta = (top: number) =>
-        reduced.matches ? 0 : Math.max(-1, Math.min(1, (y - top) / heroHeight));
-      hero?.style.setProperty("--drift", delta(0) * range + "px");
-      purpose?.style.setProperty(
-        "--drift",
-        delta(purposeTop) * range * 0.5 + "px",
-      );
-      collection?.style.setProperty(
-        "--drift",
-        delta(collectionTop) * range + "px",
-      );
-      if (track)
-        track.style.transform =
-          "translateX(" +
-          (period && !reduced.matches ? -((y * 0.72) % period) : 0) +
-          "px)";
+      if (!scene) return;
+      const y = scrollY;
+      scene.toggleAttribute("data-motion", !reduced.matches);
+      scene.style.setProperty("--a", String(fraction(y, first, second)));
+      scene.style.setProperty("--b", String(fraction(y, second, third)));
     }
     function schedule() {
       if (!frame) frame = requestAnimationFrame(paint);
@@ -68,27 +61,28 @@ export function StorefrontExperience({
     function dismiss() {
       page?.removeAttribute("data-arrival");
     }
+    let gardenVisible = false;
+    function ambient() {
+      scene?.toggleAttribute(
+        "data-ambient",
+        gardenVisible && !document.hidden && !reduced.matches,
+      );
+    }
     const observer =
-      typeof IntersectionObserver !== "undefined"
-        ? new IntersectionObserver(
-            (entries) => {
-              for (const entry of entries)
-                if (entry.isIntersecting) {
-                  entry.target.classList.add("in-view");
-                  observer?.unobserve(entry.target);
-                }
-            },
-            { threshold: 0.14 },
-          )
-        : null;
-    page
-      .querySelectorAll("[data-reveal]")
-      .forEach((node) => observer?.observe(node));
+      typeof IntersectionObserver === "undefined"
+        ? null
+        : new IntersectionObserver(([entry]) => {
+            gardenVisible = entry.isIntersecting;
+            ambient();
+          });
+    if (collection) observer?.observe(collection);
+    document.addEventListener("visibilitychange", ambient);
+    reduced.addEventListener("change", ambient);
     const sizes =
       typeof ResizeObserver !== "undefined"
         ? new ResizeObserver(measure)
         : null;
-    for (const el of [page, hero, purpose, collection, group])
+    for (const el of [page, hero, purpose, collection])
       if (el) sizes?.observe(el);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", measure);
@@ -99,6 +93,8 @@ export function StorefrontExperience({
     return () => {
       cancelAnimationFrame(frame);
       sizes?.disconnect();
+      reduced.removeEventListener("change", ambient);
+      document.removeEventListener("visibilitychange", ambient);
       observer?.disconnect();
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", measure);
@@ -139,24 +135,6 @@ export function StorefrontExperience({
         Skip to content
       </a>
       {children}
-    </div>
-  );
-}
-
-export function SignatureMarquee() {
-  return (
-    <div className="signature">
-      <div className="signature-ribbon" aria-hidden="true">
-        <div className="signature-track">
-          {Array.from({ length: 10 }, (_, index) => (
-            <div className="signature-pair" key={index}>
-              <BrandLogo decorative className="ribbon-word" />
-              <BrandLogo decorative variant="emblem" className="ribbon-mark" />
-            </div>
-          ))}
-        </div>
-      </div>
-      <p>Two lives. One journey.</p>
     </div>
   );
 }

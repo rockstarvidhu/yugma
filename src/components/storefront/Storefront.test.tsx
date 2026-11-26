@@ -56,17 +56,23 @@ describe("Reference-led storefront", () => {
   });
   it("repeats the supplied forest wordmark and standalone mark only as decoration", () => {
     const { container } = render(<Storefront />);
-    const band = container.querySelector(".signature-ribbon")!;
-    expect(band).toHaveAttribute("aria-hidden", "true");
-    for (const pair of band.querySelectorAll(".signature-pair")) {
-      expect(
-        Array.from(pair.querySelectorAll("img"), (img) =>
-          img.getAttribute("src"),
-        ),
-      ).toEqual([
-        "/brand/yugma-wordmark-forest.svg",
-        "/brand/yugma-brandmark-forest.svg",
-      ]);
+    const bands = container.querySelectorAll(".signature-ribbon");
+    expect(bands).toHaveLength(2);
+    for (const band of bands) {
+      const tone = band.classList.contains("ribbon-forest")
+        ? "ivory"
+        : "forest";
+      expect(band).toHaveAttribute("aria-hidden", "true");
+      for (const pair of band.querySelectorAll(".signature-pair")) {
+        expect(
+          Array.from(pair.querySelectorAll("img"), (img) =>
+            img.getAttribute("src"),
+          ),
+        ).toEqual([
+          `/brand/yugma-wordmark-${tone}.svg`,
+          `/brand/yugma-brandmark-${tone}.svg`,
+        ]);
+      }
     }
     expect(screen.getByText("Two lives. One journey.")).toBeVisible();
   });
@@ -145,8 +151,9 @@ describe("Reference-led storefront", () => {
       "href",
       "/studio",
     );
-    expect(
-      screen.getByRole("link", { name: "team@example.test" }),
-    ).toHaveAttribute("href", "mailto:team@example.test");
+    expect(screen.getByRole("link", { name: "Contact us" })).toHaveAttribute(
+      "href",
+      "mailto:team@example.test",
+    );
   });
 });

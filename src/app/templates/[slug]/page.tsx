@@ -1,3 +1,5 @@
+import { ProductTransition } from "@/components/storefront/ProductTransition";
+import { KineticText } from "@/components/storefront/KineticText";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -38,9 +40,12 @@ export default async function TemplatePage({
       : {};
   return (
     <div className="home-editorial product-page">
+      <ProductTransition />
       <header>
         <BrandLogo href="/" label="YUGMA home" className="product-brand" />
-        <Link href="/#templates">Back to collection</Link>
+        {/* A document navigation lets the browser carry the cover back into the collection. */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a href="/#templates">Back to collection</a>
       </header>
       <main>
         <section
@@ -51,6 +56,7 @@ export default async function TemplatePage({
           <div className="product-art">
             <Image
               className="product-cover"
+              style={{ viewTransitionName: "invitation-" + item.templateId }}
               {...item.preview}
               alt={item.preview.alt}
               sizes="(max-width:680px) 58vw, 24vw"
@@ -60,8 +66,12 @@ export default async function TemplatePage({
           </div>
           <div className="product-main" data-reveal>
             <p className="eyebrow">Signature invitation</p>
-            <h1 id={"heading-" + item.templateId}>{item.name}</h1>
-            <p>{item.description}</p>
+            <h1 id={"heading-" + item.templateId}>
+              <KineticText text={item.name} />
+            </h1>
+            <p>
+              <KineticText text={item.description} delay={160} />
+            </p>
             <span className="editorial-rule" />
             {photographic &&
             studioAvailable &&
