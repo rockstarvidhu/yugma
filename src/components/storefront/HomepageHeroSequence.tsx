@@ -2,10 +2,8 @@ import { BrandLogo } from "@/components/brand/BrandLogo";
 import { reviewArtBase } from "@/lib/home-hero-assets";
 export function HomepageHeroSequence({
   photographic,
-  demoUrl,
 }: {
   photographic: boolean;
-  demoUrl?: string;
 }) {
   return (
     <section
@@ -44,11 +42,6 @@ export function HomepageHeroSequence({
           <a className="home-button ivory" href="#templates">
             Explore Invitations <span aria-hidden="true">⟶</span>
           </a>
-          {demoUrl && (
-            <a className="home-button outline" href={demoUrl}>
-              <span aria-hidden="true">▷</span> View Demo
-            </a>
-          )}
         </div>
       </div>
       <a

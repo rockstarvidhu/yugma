@@ -9,6 +9,10 @@ import { canCreatePrivateDraft } from "@/lib/auth/service";
 import { readTestPrices } from "@/lib/checkout/catalogue";
 import { getRazorpayTestConfig } from "@/lib/checkout/gateway";
 
+vi.mock("@/lib/auth/client", () => ({ getSupabaseConfig: vi.fn(() => null) }));
+vi.mock("@/lib/auth/server", () => ({
+  getStudioUser: vi.fn(async () => null),
+}));
 vi.mock("@/lib/checkout/catalogue", () => ({
   readTestPrices: vi.fn(async () => ({})),
 }));
@@ -46,11 +50,11 @@ describe("YUGMA brand foundations", () => {
     const header = screen.getByRole("banner");
     const mark = within(header).getByRole("link", { name: "YUGMA home" });
     expect(
-      mark.querySelector('img[src="/brand/yugma-wordmark-sand.svg"]'),
+      mark.querySelector('img[src="/brand/yugma-brandmark-ivory.svg"]'),
     ).toBeInTheDocument();
     expect(
       document.querySelector(
-        '.home-hero img[src="/brand/yugma-wordmark-sand.svg"]',
+        '.home-hero img[src="/brand/yugma-wordmark-ivory.svg"]',
       ),
     ).toBeInTheDocument();
     expect(
@@ -70,7 +74,7 @@ describe("YUGMA brand foundations", () => {
     );
     expect(screen.getByRole("img")).toHaveAttribute(
       "src",
-      "/brand/yugma-emblem-sand.svg",
+      "/brand/yugma-brandmark-ivory.svg",
     );
   });
   it("keeps the homepage price-free with Studio and Razorpay Test Mode configured", async () => {
@@ -85,8 +89,8 @@ describe("YUGMA brand foundations", () => {
       name: "Main navigation",
     });
     expect(
-      within(navigation).getByRole("link", { name: "Studio" }),
-    ).toHaveAttribute("href", "/studio");
+      within(navigation).getByRole("link", { name: "Sign in" }),
+    ).toHaveAttribute("href", "/sign-in");
     expect(
       screen.queryByText(/₹|one-time in Test Mode/i),
     ).not.toBeInTheDocument();
@@ -111,10 +115,9 @@ describe("YUGMA brand foundations", () => {
       "href",
       "/demo/afterglow",
     );
-    expect(screen.getByRole("link", { name: "Personalize" })).toHaveAttribute(
-      "href",
-      "/demo/afterglow?personalize=1#preview-editor",
-    );
+    expect(
+      screen.getByRole("link", { name: "Edit Invitation" }),
+    ).toHaveAttribute("href", "/demo/afterglow?personalize=1#preview-editor");
     expect(catalogueMetadata.alternates?.canonical).toBe("/templates");
   });
   it("excludes decorative logos from the accessible image list", () => {
@@ -147,7 +150,7 @@ describe("YUGMA brand foundations", () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("img", { name: "YUGMA stacked lockup" }),
+      screen.getByRole("img", { name: "YUGMA ivory horizontal lockup" }),
     ).toBeInTheDocument();
   });
 });

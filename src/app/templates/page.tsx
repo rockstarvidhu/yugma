@@ -84,7 +84,11 @@ export default async function TemplatesPage() {
                   <article className="catalogue-card">
                     <div className="catalogue-details">
                       <p className="catalogue-status">Demo available</p>
-                      <h2>{template.name}</h2>
+                      <h2>
+                        <Link href={"/templates/" + template.templateId}>
+                          {template.name}
+                        </Link>
+                      </h2>
                       <p className="catalogue-palette">
                         {template.paletteLabel}
                       </p>
@@ -113,7 +117,7 @@ export default async function TemplatesPage() {
                           href={template.personalizeUrl}
                           className="catalogue-secondary"
                         >
-                          Personalize
+                          Edit Invitation
                         </Link>
                         <Link
                           href={template.heirloomSampleUrl}

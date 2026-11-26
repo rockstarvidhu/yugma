@@ -2,6 +2,16 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 
+// Run while parsing the initial HTML, before the hero can paint. Without JS the overlay is absent.
+const arrivalScript = `try {
+  if (!sessionStorage.getItem("yugma-arrival") && !location.hash && !scrollY &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      performance.getEntriesByType("navigation")[0]?.type !== "back_forward") {
+    document.currentScript.parentElement.dataset.arrival = "play";
+  }
+  sessionStorage.setItem("yugma-arrival", "seen");
+} catch {}`;
+
 export function StorefrontExperience({
   children,
   review,
@@ -10,32 +20,56 @@ export function StorefrontExperience({
   review: boolean;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  const arrival = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const page = root.current,
-      intro = arrival.current;
-    if (!page || !intro || !window.matchMedia) return;
+    const page = root.current;
+    if (!page || !window.matchMedia) return;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    const hero = page.querySelector<HTMLElement>(".home-hero");
+    const purpose = page.querySelector<HTMLElement>(".home-purpose");
+    const collection = page.querySelector<HTMLElement>(".home-collection");
+    const track = page.querySelector<HTMLElement>(".signature-track");
+    const group = track?.firstElementChild as HTMLElement | null;
+    let frame = 0,
+      heroHeight = 1,
+      period = 0,
+      purposeTop = 0,
+      collectionTop = 0;
+    function measure() {
+      heroHeight = hero?.offsetHeight || 1;
+      purposeTop = purpose?.offsetTop || 0;
+      collectionTop = collection?.offsetTop || 0;
+      period = group?.offsetWidth || 0;
+      schedule();
+    }
+    function paint() {
+      frame = 0;
+      const y = window.scrollY;
+      const range = innerWidth <= 680 ? 20 : 48;
+      const delta = (top: number) =>
+        reduced.matches ? 0 : Math.max(-1, Math.min(1, (y - top) / heroHeight));
+      hero?.style.setProperty("--drift", delta(0) * range + "px");
+      purpose?.style.setProperty(
+        "--drift",
+        delta(purposeTop) * range * 0.5 + "px",
+      );
+      collection?.style.setProperty(
+        "--drift",
+        delta(collectionTop) * range + "px",
+      );
+      if (track)
+        track.style.transform =
+          "translateX(" +
+          (period && !reduced.matches ? -((y * 0.72) % period) : 0) +
+          "px)";
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(paint);
+    }
     function dismiss() {
-      if (intro) intro.hidden = true;
+      page?.removeAttribute("data-arrival");
     }
-    try {
-      const first = !sessionStorage.getItem("yugma-arrival");
-      sessionStorage.setItem("yugma-arrival", "seen");
-      if (first && !reduced.matches && !location.hash && window.scrollY < 2) {
-        intro.hidden = false;
-        timer = setTimeout(dismiss, 1220);
-      }
-    } catch {
-      /* With storage disabled, proceed directly to the invitation collection. */
-    }
-    window.addEventListener("pointerdown", dismiss, { once: true });
-    window.addEventListener("keydown", dismiss, { once: true });
-    window.addEventListener("scroll", dismiss, { once: true, passive: true });
-    reduced.addEventListener("change", dismiss);
     const observer =
-      typeof IntersectionObserver === "function"
+      typeof IntersectionObserver !== "undefined"
         ? new IntersectionObserver(
             (entries) => {
               for (const entry of entries)
@@ -44,32 +78,50 @@ export function StorefrontExperience({
                   observer?.unobserve(entry.target);
                 }
             },
-            { threshold: 0.12 },
+            { threshold: 0.14 },
           )
         : null;
     page
       .querySelectorAll("[data-reveal]")
       .forEach((node) => observer?.observe(node));
+    const sizes =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(measure)
+        : null;
+    for (const el of [page, hero, purpose, collection, group])
+      if (el) sizes?.observe(el);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", measure);
+    for (const type of ["pointerdown", "keydown", "scroll", "pagehide"])
+      window.addEventListener(type, dismiss, { once: true, passive: true });
+    reduced.addEventListener("change", schedule);
+    measure();
     return () => {
-      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      sizes?.disconnect();
       observer?.disconnect();
-      window.removeEventListener("pointerdown", dismiss);
-      window.removeEventListener("keydown", dismiss);
-      window.removeEventListener("scroll", dismiss);
-      reduced.removeEventListener("change", dismiss);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", measure);
+      for (const type of ["pointerdown", "keydown", "scroll", "pagehide"])
+        window.removeEventListener(type, dismiss);
+      reduced.removeEventListener("change", schedule);
     };
   }, []);
   return (
     <div
       ref={root}
+      suppressHydrationWarning
       className="yugma-brand home-editorial"
       data-art={review ? "review" : "brand"}
     >
+      <script dangerouslySetInnerHTML={{ __html: arrivalScript }} />
       <div
         className="home-arrival forest-arrival"
-        ref={arrival}
         aria-hidden="true"
-        hidden
+        onAnimationEnd={(e) => {
+          if (e.target === e.currentTarget)
+            root.current?.removeAttribute("data-arrival");
+        }}
       >
         <div>
           <BrandLogo
@@ -90,49 +142,21 @@ export function StorefrontExperience({
     </div>
   );
 }
+
 export function SignatureMarquee() {
-  const track = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = track.current;
-    if (!el || !window.matchMedia) return;
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0;
-    function paint() {
-      frame = 0;
-      if (!el) return;
-      const width = el.firstElementChild?.getBoundingClientRect().width ?? 0;
-      const offset =
-        reduced.matches || !width ? 0 : (window.scrollY * 0.76) % width;
-      el.style.transform = "translate3d(" + -offset + "px,0,0)";
-    }
-    function update() {
-      if (!frame) frame = requestAnimationFrame(paint);
-    }
-    const observer =
-      typeof ResizeObserver === "function" ? new ResizeObserver(update) : null;
-    observer?.observe(el);
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    reduced.addEventListener("change", update);
-    document.fonts?.addEventListener("loadingdone", update);
-    paint();
-    return () => {
-      cancelAnimationFrame(frame);
-      observer?.disconnect();
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-      reduced.removeEventListener("change", update);
-      document.fonts?.removeEventListener("loadingdone", update);
-    };
-  }, []);
   return (
     <div className="signature">
-      <p className="sr-only">two lives... one journey...</p>
-      <div className="signature-track" ref={track} aria-hidden="true">
-        {Array.from({ length: 8 }, (_, i) => (
-          <span key={i}>two lives... one journey...</span>
-        ))}
+      <div className="signature-ribbon" aria-hidden="true">
+        <div className="signature-track">
+          {Array.from({ length: 10 }, (_, index) => (
+            <div className="signature-pair" key={index}>
+              <BrandLogo decorative className="ribbon-word" />
+              <BrandLogo decorative variant="emblem" className="ribbon-mark" />
+            </div>
+          ))}
+        </div>
       </div>
+      <p>Two lives. One journey.</p>
     </div>
   );
 }

@@ -1,8 +1,7 @@
-import { readTestPrices } from "@/lib/checkout/catalogue";
-import { storefrontPhotoReviewEnabled } from "@/lib/home-hero-assets";
 import type { Metadata } from "next";
 import { Storefront } from "@/components/storefront/Storefront";
-import { canCreatePrivateDraft } from "@/lib/auth/service";
+import { getSupabaseConfig } from "@/lib/auth/client";
+import { getStudioUser } from "@/lib/auth/server";
 
 export const dynamic = "force-dynamic";
 
@@ -30,15 +29,11 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const studioAvailable = canCreatePrivateDraft();
-  const reviewPrices = storefrontPhotoReviewEnabled()
-    ? await readTestPrices().catch(() => ({}))
-    : {};
+  const signedIn = Boolean(getSupabaseConfig() && (await getStudioUser()));
   return (
     <Storefront
-      reviewPrices={reviewPrices}
+      signedIn={signedIn}
       supportEmail={process.env.STOREFRONT_SUPPORT_EMAIL}
-      studioAvailable={studioAvailable}
     />
   );
 }

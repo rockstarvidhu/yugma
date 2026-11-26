@@ -1,0 +1,147 @@
+import { notFound } from "next/navigation";
+import Image from "next/image";
+import Link from "next/link";
+import { BrandLogo } from "@/components/brand/BrandLogo";
+import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
+import { readTestPrices } from "@/lib/checkout/catalogue";
+import { canCreatePrivateDraft } from "@/lib/auth/service";
+import { storefrontPhotoReviewEnabled } from "@/lib/home-hero-assets";
+import "@/components/storefront/storefront.css";
+
+async function listing(params: PageProps<"/templates/[slug]">["params"]) {
+  const { slug } = await params;
+  const item = getStorefrontCatalogue().find(
+    (item) => item.templateId === slug,
+  );
+  if (!item) notFound();
+  return item;
+}
+export async function generateMetadata({
+  params,
+}: PageProps<"/templates/[slug]">) {
+  const item = await listing(params);
+  return {
+    title: item.name,
+    description: item.description,
+    alternates: { canonical: "/templates/" + item.templateId },
+  };
+}
+export default async function TemplatePage({
+  params,
+}: PageProps<"/templates/[slug]">) {
+  const item = await listing(params);
+  const photographic = storefrontPhotoReviewEnabled();
+  const studioAvailable = canCreatePrivateDraft();
+  const reviewPrices: Record<string, number> =
+    photographic && studioAvailable
+      ? await readTestPrices().catch(() => ({}))
+      : {};
+  return (
+    <div className="home-editorial product-page">
+      <header>
+        <BrandLogo href="/" label="YUGMA home" className="product-brand" />
+        <Link href="/#templates">Back to collection</Link>
+      </header>
+      <main>
+        <section
+          className="home-product"
+          id={"design-" + item.templateId}
+          aria-labelledby={"heading-" + item.templateId}
+        >
+          <div className="product-art">
+            <Image
+              className="product-cover"
+              {...item.preview}
+              alt={item.preview.alt}
+              sizes="(max-width:680px) 58vw, 24vw"
+              loading="eager"
+              unoptimized
+            />
+          </div>
+          <div className="product-main" data-reveal>
+            <p className="eyebrow">Signature invitation</p>
+            <h1 id={"heading-" + item.templateId}>{item.name}</h1>
+            <p>{item.description}</p>
+            <span className="editorial-rule" />
+            {photographic &&
+            studioAvailable &&
+            Number.isSafeInteger(reviewPrices[item.templateId]) ? (
+              <>
+                <p className="product-availability">
+                  {new Intl.NumberFormat("en-IN", {
+                    style: "currency",
+                    currency: item.price.currency,
+                    maximumFractionDigits: 2,
+                    minimumFractionDigits: 0,
+                  }).format(reviewPrices[item.templateId] / 100)}
+                </p>
+                <small>One-time test payment. No money is charged.</small>
+              </>
+            ) : (
+              <>
+                <p className="product-availability">Demo available</p>
+                <small>Public purchases haven’t opened yet.</small>
+              </>
+            )}
+          </div>
+          <ul className="product-features">
+            {item.features.map(([name, text], i) => (
+              <li key={name}>
+                <svg
+                  width="23"
+                  height="23"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.15"
+                  aria-hidden="true"
+                >
+                  {i === 0 ? (
+                    <>
+                      <rect x="2.5" y="4" width="19" height="15" rx="1" />
+                      <path d="m3 17 6-6 4 3 3-3 5 5" />
+                      <circle cx="16" cy="8.5" r="1.3" />
+                    </>
+                  ) : i === 1 ? (
+                    <>
+                      <rect x="3" y="5" width="18" height="16" rx="1.5" />
+                      <path d="M7 2v6m10-6v6M3 10h18m-14 4h3m3 0h3" />
+                    </>
+                  ) : (
+                    <>
+                      <path d="M19.5 10c0 5-7.5 12-7.5 12S4.5 15 4.5 10a7.5 7.5 0 0 1 15 0Z" />
+                      <circle cx="12" cy="10" r="2.6" />
+                    </>
+                  )}
+                </svg>
+                <div>
+                  <strong>{name}</strong>
+                  <p>{text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="home-actions product-actions">
+            <a className="home-button forest" href={item.demoUrl}>
+              View Demo
+            </a>
+            <a
+              className="home-button outline"
+              href={
+                studioAvailable
+                  ? "/create/" + item.templateId
+                  : item.personalizeUrl
+              }
+            >
+              Edit Invitation
+            </a>
+          </div>
+        </section>
+      </main>
+      <footer>
+        <Link href="/#contact">Invitation help</Link>
+        <Link href="/checkout/information">Payment information</Link>
+      </footer>
+    </div>
+  );
+}

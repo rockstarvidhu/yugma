@@ -51,8 +51,8 @@ export default function BrandPreview() {
             eyebrow="01 / Identity"
             title="The signature & the symbol."
           />
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
-            {(["forest", "sand", "white"] as const).map((tone) => (
+          <div className="mt-10 grid gap-4 md:grid-cols-2">
+            {(["forest", "sand"] as const).map((tone) => (
               <figure
                 key={tone}
                 className={`flex min-h-80 flex-col items-center justify-between gap-10 border border-border p-8 ${tone === "forest" ? "bg-sand text-forest" : "bg-forest text-sand"}`}
@@ -70,20 +70,20 @@ export default function BrandPreview() {
             ))}
           </div>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
-            {(["horizontal", "stacked"] as const).map((variant) => (
+            {(["forest", "ivory"] as const).map((tone) => (
               <figure
-                key={variant}
-                className="flex flex-col items-center justify-center gap-6 border border-border p-8"
+                key={tone}
+                className={`flex flex-col items-center justify-center gap-6 border border-border p-8 ${tone === "ivory" ? "bg-forest text-sand" : "bg-sand text-forest"}`}
               >
                 <Image
-                  src={`/brand/yugma-lockup-${variant}-forest.svg`}
-                  alt={`YUGMA ${variant} lockup`}
-                  width={variant === "horizontal" ? 1400 : 1100}
-                  height={variant === "horizontal" ? 350 : 650}
+                  src={`/brand/yugma-lockup-horizontal-${tone}.svg`}
+                  alt={`YUGMA ${tone} horizontal lockup`}
+                  width={1400}
+                  height={350}
                   className="h-48 w-full object-contain"
                 />
                 <figcaption className="text-xs uppercase tracking-widest">
-                  {variant} lockup
+                  {tone} horizontal lockup
                 </figcaption>
               </figure>
             ))}

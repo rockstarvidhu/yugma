@@ -13,7 +13,7 @@ const base = process.env.PREVIEW_URL || "http://127.0.0.1:3174";
 const output = resolve(
   process.env.STOREFRONT_EVIDENCE_DIR ||
     "artifacts/storefront-editorial/private",
-  fallback ? "fallback" : engine,
+  fallback ? "fallback" : process.argv.includes("--motion") ? "motion" : engine,
 );
 await mkdir(output, { recursive: true });
 const browser = await engines[engine].launch(
@@ -38,11 +38,11 @@ const scroll = async (page, y) => {
 };
 async function travel(page, target) {
   await page.evaluate(
-    (target) =>
+    ({ target, speed }) =>
       new Promise((done) => {
         const start = scrollY,
           distance = target - start,
-          time = Math.max(160, Math.abs(distance) / 0.65);
+          time = Math.max(160, Math.abs(distance) / speed);
         const at = performance.now();
         function tick(now) {
           const part = Math.min(1, (now - at) / time);
@@ -52,7 +52,7 @@ async function travel(page, target) {
         }
         requestAnimationFrame(tick);
       }),
-    target,
+    { target, speed: process.argv.includes("--motion") ? 0.3 : 0.65 },
   );
 }
 async function select(page, index) {
@@ -135,7 +135,7 @@ async function check(width, height) {
       200,
     );
     if (capture) {
-      await page.locator(".home-arrival:not([hidden])").waitFor();
+      await page.locator('[data-arrival="play"] .home-arrival').waitFor();
       await page.waitForTimeout(220);
       await snap("01-arrival");
     }
@@ -177,12 +177,7 @@ async function check(width, height) {
         ),
       );
     }
-    const sections = [
-      "#statement",
-      "#templates",
-      "#design-afterglow",
-      ".signature",
-    ];
+    const sections = ["#statement", "#templates", ".signature"];
     for (const [i, selector] of sections.entries()) {
       const section = page.locator(selector);
       const y = await section.evaluate((node) =>
@@ -194,12 +189,22 @@ async function check(width, height) {
       if (capture) await travel(page, y);
       else await scroll(page, y);
       await page.waitForTimeout(capture ? 620 : 80);
-      await snap(["03-purpose", "04-collection", "05-detail", "footer"][i]);
+      await snap(["03-purpose", "04-collection", "footer"][i]);
       if (i === 1 && !fallback) {
         const rail = page.locator(".collection-rail"),
           next = page.getByRole("button", { name: "Next invitation" }),
           prev = page.getByRole("button", { name: "Previous invitation" });
         assert(await prev.isDisabled());
+        if (width === 1440 && engine === "chromium") {
+          await page.locator(".collection-slide").nth(1).hover();
+          await select(page, 1);
+          await page.waitForTimeout(800);
+          await select(page, 1);
+          await page.mouse.move(0, 0);
+          await rail.focus();
+          await rail.press("Home");
+          await select(page, 0);
+        }
         await next.click();
         await select(page, 1);
         await rail.focus();
@@ -249,20 +254,16 @@ async function check(width, height) {
       );
     }
     await probe.goto(base);
-    await probe.waitForFunction(
-      () => document.querySelector(".signature-track")?.style.transform !== "",
+    await probe.waitForFunction(() =>
+      Boolean(document.querySelector(".signature-track")?.style.transform),
     );
     assert(await probe.locator(".home-arrival").isHidden());
     if (width < 500) {
-      await probe.locator(".home-menu summary").click();
-      const menu = probe.getByRole("navigation", { name: "Mobile navigation" });
-      await menu.getByRole("link", { name: "Templates" }).focus();
-      await probe.keyboard.press("Escape");
-      assert(
-        await probe
-          .locator("summary")
-          .evaluate((el) => el === document.activeElement),
-      );
+      const nav = probe.getByRole("navigation", { name: "Main navigation" });
+      const sign = nav.getByRole("link", { name: "Sign in" });
+      await nav.getByRole("link", { name: "Templates" }).focus();
+      await probe.keyboard.press(engine === "webkit" ? "Alt+Tab" : "Tab");
+      assert(await sign.evaluate((el) => el === document.activeElement));
     }
     await probe.emulateMedia({ reducedMotion: "reduce" });
     await probe.evaluate(() => sessionStorage.clear());
@@ -299,6 +300,11 @@ async function check(width, height) {
       bad,
     });
     console.log("Passed", engine, width, height);
+    if (video) {
+      const extra = probe.video();
+      await probe.close();
+      await extra?.delete();
+    }
   } finally {
     await context.close();
   }
@@ -308,9 +314,14 @@ async function checkPublicRoutes() {
     [390, 844],
     [1440, 900],
   ]) {
+    const record = engine === "chromium" && !fallback;
     const ctx = await browser.newContext({
       viewport: { width, height },
       reducedMotion: "reduce",
+      hasTouch: width === 390,
+      recordVideo: record
+        ? { dir: output, size: { width, height } }
+        : undefined,
     });
     const page = await ctx.newPage();
     try {
@@ -322,8 +333,22 @@ async function checkPublicRoutes() {
           ) < 4,
       );
       const product = page.getByRole("link", { name: "Explore Afterglow" });
-      await product.click();
-      await page.getByRole("link", { name: /View Live Demo/ }).click();
+      if (width === 390) await product.tap();
+      else await product.click();
+      await page.waitForURL(base + "/templates/afterglow");
+      await page.locator(".product-cover").evaluate((img) => img.decode());
+      if (!fallback)
+        await page.screenshot({ path: join(output, width + "-05-detail.png") });
+      assert(
+        await page.getByRole("link", { name: "Edit Invitation" }).isVisible(),
+      );
+      const edit = page.getByRole("link", { name: "Edit Invitation" });
+      await edit.click();
+      await page.getByLabel("Partner 1 name").waitFor();
+      if (record) await page.waitForTimeout(900);
+      await page.goBack();
+      await page.waitForURL(base + "/templates/afterglow");
+      await page.getByRole("link", { name: "View Demo" }).click();
       await page.getByRole("heading", { name: "Tara & Neel" }).waitFor();
       await page
         .locator(".heirloom-cover__image")
@@ -352,7 +377,12 @@ async function checkPublicRoutes() {
         .click();
       await page.waitForURL(base + "/#templates");
     } finally {
+      const video = page.video();
       await ctx.close();
+      if (video) {
+        await video.saveAs(join(output, width + "-product-demo-edit.webm"));
+        await video.delete();
+      }
     }
   }
   const noJS = await browser.newContext({ javaScriptEnabled: false });
@@ -367,7 +397,7 @@ async function checkPublicRoutes() {
     );
     assert(
       await page
-        .getByRole("link", { name: "View Demo", exact: true })
+        .getByRole("link", { name: "Explore Afterglow", exact: true })
         .isVisible(),
     );
   } finally {
@@ -399,25 +429,27 @@ async function checkPublicRoutes() {
 }
 try {
   if (!process.argv.includes("--routes-only"))
-    for (const [w, h] of fallback
+    for (const [w, h] of process.argv.includes("--motion")
       ? [[1440, 900]]
-      : engine === "webkit"
-        ? [
-            [390, 844],
-            [1440, 900],
-          ]
-        : [
-            [1440, 900],
-            [390, 844],
-            [320, 568],
-            [430, 932],
-            [768, 1024],
-            [1024, 768],
-            [1920, 1080],
-          ]) {
+      : fallback
+        ? [[1440, 900]]
+        : engine === "webkit"
+          ? [
+              [390, 844],
+              [1440, 900],
+            ]
+          : [
+              [1440, 900],
+              [390, 844],
+              [320, 568],
+              [430, 932],
+              [768, 1024],
+              [1024, 768],
+              [1920, 1080],
+            ]) {
       await check(w, h);
     }
-  await checkPublicRoutes();
+  if (!process.argv.includes("--motion")) await checkPublicRoutes();
   await writeFile(
     join(
       output,

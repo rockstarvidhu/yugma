@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export type CollectionEntry = {
   id: string;
@@ -15,8 +15,18 @@ export function InvitationCollection({
 }) {
   const rail = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pointer = useRef({ x: -1, y: -1 });
+  const drag = useRef<{ x: number; left: number } | null>(null);
+  const dragged = useRef(false);
+  function cancelHover() {
+    if (hoverTimer.current !== null) clearTimeout(hoverTimer.current);
+    hoverTimer.current = null;
+  }
+  useEffect(() => cancelHover, []);
   const multi = entries.length > 1;
   function go(index: number) {
+    cancelHover();
     const el = rail.current;
     if (!el) return;
     const target = el.children[index] as HTMLElement | undefined;
@@ -54,12 +64,10 @@ export function InvitationCollection({
       <div className="collection-flowers" aria-hidden="true" />
       <div className="collection-intro" data-reveal>
         <p className="eyebrow">The collection</p>
-        <h2 id="collection-heading">
-          Signature invitations for your celebration.
-        </h2>
+        <h2 id="collection-heading">Find the one that feels like you.</h2>
       </div>
       {entries.length > 0 ? (
-        <div className="collection-display">
+        <div className="collection-display" data-reveal>
           <div
             className="collection-rail"
             ref={rail}
@@ -68,6 +76,41 @@ export function InvitationCollection({
             aria-roledescription={multi ? "carousel" : undefined}
             tabIndex={multi ? 0 : undefined}
             onScroll={sync}
+            onPointerDown={(e) => {
+              cancelHover();
+              dragged.current = false;
+              if (e.pointerType === "mouse" && e.button === 0)
+                drag.current = {
+                  x: e.clientX,
+                  left: e.currentTarget.scrollLeft,
+                };
+            }}
+            onDragStart={(e) => e.preventDefault()}
+            onPointerMove={(e) => {
+              if (!drag.current || e.buttons !== 1) return;
+              if (Math.abs(e.clientX - drag.current.x) < 7 && !dragged.current)
+                return;
+              dragged.current = true;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              e.currentTarget.dataset.dragging = "true";
+              e.currentTarget.scrollLeft =
+                drag.current.left + drag.current.x - e.clientX;
+            }}
+            onPointerUp={(e) => {
+              drag.current = null;
+              delete e.currentTarget.dataset.dragging;
+            }}
+            onPointerCancel={(e) => {
+              drag.current = null;
+              delete e.currentTarget.dataset.dragging;
+            }}
+            onClickCapture={(e) => {
+              if (dragged.current) {
+                e.preventDefault();
+                e.stopPropagation();
+                dragged.current = false;
+              }
+            }}
             onKeyDown={(e) => {
               if (!multi) return;
               const targets: Record<string, number> = {
@@ -87,6 +130,24 @@ export function InvitationCollection({
                 key={entry.id}
                 className="collection-slide"
                 data-selected={active === i}
+                onPointerMove={(e) => {
+                  if (
+                    e.buttons ||
+                    e.pointerType !== "mouse" ||
+                    active === i ||
+                    !matchMedia("(hover:hover) and (pointer:fine)").matches
+                  )
+                    return;
+                  if (
+                    pointer.current.x === e.clientX &&
+                    pointer.current.y === e.clientY
+                  )
+                    return;
+                  pointer.current = { x: e.clientX, y: e.clientY };
+                  if (hoverTimer.current === null)
+                    hoverTimer.current = setTimeout(() => go(i), 250);
+                }}
+                onPointerLeave={cancelHover}
                 role="group"
                 aria-label={
                   entry.name + ", " + (i + 1) + " of " + entries.length
@@ -95,7 +156,14 @@ export function InvitationCollection({
                 {entry.detail ? (
                   <a
                     className="collection-art"
+                    id={"design-" + entry.id}
                     href={entry.detail}
+                    onClick={(e) => {
+                      if (active !== i) {
+                        e.preventDefault();
+                        go(i);
+                      }
+                    }}
                     aria-label={"Explore " + entry.name}
                   >
                     <Image
@@ -106,7 +174,12 @@ export function InvitationCollection({
                     />
                   </a>
                 ) : (
-                  <div className={"collection-art concept concept-" + entry.id}>
+                  <button
+                    type="button"
+                    aria-label={"Select " + entry.name + ", coming soon"}
+                    className={"collection-art concept concept-" + entry.id}
+                    onClick={() => go(i)}
+                  >
                     <Image
                       {...entry.preview}
                       alt=""
@@ -117,7 +190,7 @@ export function InvitationCollection({
                       <em>{entry.name}</em>
                       <small>Coming soon</small>
                     </div>
-                  </div>
+                  </button>
                 )}
               </div>
             ))}

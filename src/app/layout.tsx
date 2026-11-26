@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   description: "Thoughtfully crafted digital invitations.",
   icons: {
     icon: [
-      { url: "/brand/favicon.svg", type: "image/svg+xml" },
+      { url: "/brand/yugma-brandmark-forest.svg", type: "image/svg+xml" },
       { url: "/brand/favicon.ico", sizes: "any" },
     ],
     apple: [{ url: "/brand/apple-touch-icon.png", sizes: "180x180" }],

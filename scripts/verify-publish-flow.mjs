@@ -672,6 +672,33 @@ try {
     await delay(200);
   }
   browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+  if (process.env.YUGMA_STOREFRONT_PHOTO_PREVIEW === "1") {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      recordVideo: { dir: evidence, size: { width: 390, height: 844 } },
+    });
+    const authPage = await context.newPage();
+    try {
+      await authPage.goto(base + "/sign-in?next=%2Fcreate%2Fafterglow");
+      await role(authPage, "heading", "Sign in to YUGMA").waitFor();
+      await authPage.waitForTimeout(900);
+      await role(authPage, "link", "Create an account").click();
+      await role(authPage, "heading", "Create your YUGMA account").waitFor();
+      assert.equal(
+        await authPage.locator('input[name="next"]').inputValue(),
+        "/create/afterglow",
+      );
+      await authPage.waitForTimeout(950);
+      await role(authPage, "link", "Already have an account? Sign in").click();
+      await role(authPage, "heading", "Sign in to YUGMA").waitFor();
+      await authPage.waitForTimeout(650);
+    } finally {
+      const video = authPage.video();
+      await context.close();
+      await video.saveAs(resolve(evidence, "authentication.webm"));
+      await video.delete();
+    }
+  }
   const desktop = await browser.newContext({
     viewport: { width: 1440, height: 900 },
     reducedMotion: "reduce",
@@ -697,7 +724,7 @@ try {
     await db.query(
       "update public.templates set price_in_paise=91700 where registry_key='afterglow'",
     );
-    await page.goto(base);
+    await page.goto(base + "/templates/afterglow");
     await page.getByText("₹917", { exact: true }).waitFor();
     await db.query(
       "update public.templates set price_in_paise=89900 where registry_key='afterglow'",
@@ -748,7 +775,10 @@ try {
   await role(page, "button", "Save draft").click();
   await role(page, "link", "Continue to checkout").waitFor();
   await page.reload();
-  await page.getByAltText("A wedding invitation cover").waitFor();
+  await page
+    .getByRole("complementary", { name: "Live cover preview" })
+    .getByAltText("A wedding invitation cover")
+    .waitFor();
   await role(page, "button", "Preview invitation").click();
   await page.getByRole("complementary", { name: "Demo preview" }).waitFor();
   await role(page, "button", "Back to editor").click();
