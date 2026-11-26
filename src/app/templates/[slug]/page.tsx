@@ -150,7 +150,9 @@ export default async function TemplatePage({
       </main>
       <footer>
         <Link href="/#contact">Invitation help</Link>
-        <Link href="/checkout/information">Payment information</Link>
+        {process.env.CHECKOUT_STAGING_POLICIES === "true" && (
+          <Link href="/checkout/information">Payment information</Link>
+        )}
       </footer>
     </div>
   );

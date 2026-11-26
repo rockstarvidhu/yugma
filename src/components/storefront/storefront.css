@@ -1142,14 +1142,14 @@
       transform: translate(2%, 1%);
     }
   }
-  .kinetic[data-revealed] .ink-word {
+  .kinetic[data-revealed="true"] .ink-word {
     animation: ink-reveal 0.58s ease-out both;
     animation-delay: var(--word-delay);
   }
   [data-arrival="play"] .home-hero .ink-word {
     animation-delay: calc(1.36s + var(--word-delay));
   }
-  .home-purpose:has(.kinetic[data-revealed]) .purpose-description {
+  .home-purpose:has(.kinetic[data-revealed="true"]) .purpose-description {
     animation: ink-reveal 0.65s 0.5s ease-out both;
   }
 }
@@ -1340,5 +1340,21 @@
 @media (prefers-reduced-motion: reduce), (scripting: none) {
   .ribbon-control {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kinetic[data-revealed="pending"] .ink-word,
+  .home-purpose:has(.kinetic[data-revealed="pending"]) .purpose-description {
+    opacity: 0;
+  }
+  .chapter-sequence[data-motion] .home-hero-copy:not(:focus-within),
+  .chapter-sequence[data-motion] .home-hero-cue:not(:focus-visible) {
+    opacity: clamp(0, calc(1 - 1.7 * var(--a)), 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signature-track {
+    transform: none !important;
   }
 }

@@ -9,7 +9,7 @@ const engines = await import(
 );
 const engine = process.argv.includes("--webkit") ? "webkit" : "chromium";
 const fallback = process.argv.includes("--fallback");
-const base = process.env.PREVIEW_URL || "http://127.0.0.1:3174";
+const base = process.env.PREVIEW_URL || "http://127.0.0.1:3204";
 const output = resolve(
   process.env.STOREFRONT_EVIDENCE_DIR ||
     "artifacts/storefront-editorial/private",
@@ -124,7 +124,7 @@ async function check(width, height) {
       }).observe({ type: "layout-shift", buffered: true });
   });
   const snap = async (name) => {
-    if (capture)
+    if (!fallback)
       await page.screenshot({
         path: join(output, width + "-" + name + ".png"),
       });
@@ -177,7 +177,14 @@ async function check(width, height) {
         ),
       );
     }
-    const sections = ["#statement", "#templates", ".signature"];
+    const sections = [
+      "#statement",
+      "#templates",
+      ".signature",
+      "#how-it-works",
+      "#contact",
+      ".brand-closing",
+    ];
     for (const [i, selector] of sections.entries()) {
       const section = page.locator(selector);
       const y = await section.evaluate((node) =>
@@ -188,8 +195,17 @@ async function check(width, height) {
       );
       if (capture) await travel(page, y);
       else await scroll(page, y);
-      await page.waitForTimeout(capture ? 620 : 80);
-      await snap(["03-purpose", "04-collection", "footer"][i]);
+      await page.waitForTimeout(i < 2 ? 1500 : capture ? 850 : 100);
+      await snap(
+        [
+          "03-purpose",
+          "04-collection",
+          "05-ribbons",
+          "06-how-it-works",
+          "07-explore-help",
+          "08-closing",
+        ][i],
+      );
       if (i === 1 && !fallback) {
         const rail = page.locator(".collection-rail"),
           next = page.getByRole("button", { name: "Next invitation" }),
@@ -223,22 +239,27 @@ async function check(width, height) {
         }
       }
     }
-    const bottom = await page.evaluate(() => scrollY);
-    const transform = () =>
+    const band = page.locator(".signature");
+    await band.scrollIntoViewIfNeeded();
+    const x = () =>
       page
         .locator(".signature-track")
-        .evaluate((el) => getComputedStyle(el).transform);
-    const end = await transform();
-    await scroll(page, bottom - 70);
-    const reverse = await transform();
-    assert.notEqual(end, reverse);
-    await page.waitForTimeout(150);
-    assert.equal(await transform(), reverse);
-    await scroll(page, bottom);
-    assert.equal(await transform(), end);
+        .evaluateAll((tracks) =>
+          tracks.map((el) => new DOMMatrix(getComputedStyle(el).transform).m41),
+        );
+    const start = await x();
+    await page.waitForTimeout(130);
+    const moving = await x();
+    assert.notDeepEqual(start, moving);
+    await page.getByRole("button", { name: "Pause ribbons" }).click();
+    await nextFrame(page);
+    const held = await x();
+    await page.waitForTimeout(200);
+    assert.deepEqual(await x(), held);
+    await page.getByRole("button", { name: "Play ribbons" }).click();
     if (capture) {
       await travel(page, 0);
-      await page.waitForTimeout(420);
+      await page.waitForTimeout(500);
     }
     const video = page.video();
     if (video) {
@@ -275,6 +296,7 @@ async function check(width, height) {
     assert.equal(
       await probe
         .locator(".signature-track")
+        .first()
         .evaluate((el) => getComputedStyle(el).transform),
       "none",
     );
@@ -317,7 +339,6 @@ async function checkPublicRoutes() {
     const record = engine === "chromium" && !fallback;
     const ctx = await browser.newContext({
       viewport: { width, height },
-      reducedMotion: "reduce",
       hasTouch: width === 390,
       recordVideo: record
         ? { dir: output, size: { width, height } }
@@ -336,6 +357,20 @@ async function checkPublicRoutes() {
       if (width === 390) await product.tap();
       else await product.click();
       await page.waitForURL(base + "/templates/afterglow");
+      await page.waitForTimeout(700);
+      await page.goBack();
+      await page.waitForURL(base + "/#templates");
+      await select(page, 0);
+      assert(
+        Math.abs(
+          await page
+            .locator("#templates")
+            .evaluate((el) => el.getBoundingClientRect().top),
+        ) < 5,
+      );
+      await page.locator("#design-afterglow").click();
+      await page.waitForURL(base + "/templates/afterglow");
+      await page.waitForTimeout(700);
       await page.locator(".product-cover").evaluate((img) => img.decode());
       if (!fallback)
         await page.screenshot({ path: join(output, width + "-05-detail.png") });
@@ -442,6 +477,8 @@ try {
               [1440, 900],
               [390, 844],
               [320, 568],
+              [375, 812],
+              [1366, 768],
               [430, 932],
               [768, 1024],
               [1024, 768],

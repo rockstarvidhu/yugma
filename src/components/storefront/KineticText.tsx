@@ -20,21 +20,30 @@ export function KineticText({
       matchMedia("(prefers-reduced-motion:reduce)").matches
     )
       return;
+    el.dataset.revealed = "pending";
     const chapter =
       el.closest(".home-hero,.home-purpose,.home-collection") || el;
     const observer = new IntersectionObserver(
       (entries) => {
         if (
-          entries.some((e) => e.isIntersecting && e.intersectionRatio >= 0.48)
+          entries.some(
+            (e) =>
+              e.isIntersecting &&
+              e.intersectionRect.height >=
+                0.48 * Math.min(e.boundingClientRect.height, innerHeight),
+          )
         ) {
           el.dataset.revealed = "true";
           observer.disconnect();
         }
       },
-      { threshold: [0.48] },
+      { threshold: Array.from({ length: 51 }, (_, i) => i / 50) },
     );
     observer.observe(chapter);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      delete el.dataset.revealed;
+    };
   }, []);
   return (
     <span className="kinetic" ref={ref}>

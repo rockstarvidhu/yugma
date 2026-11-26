@@ -187,9 +187,11 @@ export function Storefront({
             ) : (
               <p>For guest questions, contact your wedding hosts.</p>
             )}
-            <Link href="/checkout/information">
-              Payment &amp; refund information
-            </Link>
+            {process.env.CHECKOUT_STAGING_POLICIES === "true" && (
+              <Link href="/checkout/information">
+                Payment &amp; refund information
+              </Link>
+            )}
           </div>
         </div>
         <div className="brand-closing">
