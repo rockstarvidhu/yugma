@@ -1,5 +1,5 @@
 {
-  "origin": "http://127.0.0.1:57021",
+  "origin": "http://127.0.0.1:59965",
   "matrix": [
     {
       "width": 320,
@@ -61,25 +61,25 @@
       "route": "/",
       "title": "YUGMA — Digital wedding invitations",
       "description": "Digital wedding invitations for the story only you can tell.",
-      "canonical": "http://127.0.0.1:57021/",
+      "canonical": "http://127.0.0.1:59965/",
       "robots": "noindex, nofollow",
-      "image": "http://127.0.0.1:57021/brand/yugma-og-brand.png"
+      "image": "http://127.0.0.1:59965/brand/yugma-og-brand.png"
     },
     {
       "route": "/templates",
       "title": "Wedding invitation templates | YUGMA",
       "description": "Explore YUGMA’s digital wedding invitations. View a sample and preview it with your own details.",
-      "canonical": "http://127.0.0.1:57021/templates",
+      "canonical": "http://127.0.0.1:59965/templates",
       "robots": "noindex, nofollow",
-      "image": "http://127.0.0.1:57021/brand/yugma-og-brand.png"
+      "image": "http://127.0.0.1:59965/brand/yugma-og-brand.png"
     },
     {
       "route": "/templates/afterglow",
       "title": "Afterglow | YUGMA",
       "description": "A photographic cover and warm ivory pages for your story, ceremonies and wedding details.",
-      "canonical": "http://127.0.0.1:57021/templates/afterglow",
+      "canonical": "http://127.0.0.1:59965/templates/afterglow",
       "robots": "noindex, nofollow",
-      "image": "http://127.0.0.1:57021/images/storefront/afterglow-editorial-portrait.webp"
+      "image": "http://127.0.0.1:59965/images/storefront/afterglow-editorial-portrait.webp"
     }
   ],
   "robots": "User-Agent: *\nDisallow: /\n\n",

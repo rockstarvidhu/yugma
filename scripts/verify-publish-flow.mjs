@@ -661,6 +661,7 @@ try {
         RAZORPAY_KEY_SECRET: checkoutSecret,
         RAZORPAY_TEST_LOCAL_ENDPOINT: dataOrigin,
         RAZORPAY_WEBHOOK_SECRET: webhookSecret,
+        CHECKOUT_STAGING_POLICIES: "true",
         STAGING_INVITATION_PUBLISHING: "true",
         SITE_URL: base,
       },

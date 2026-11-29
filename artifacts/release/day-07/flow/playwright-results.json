@@ -1,12 +1,13 @@
 {
   "environment": "Loopback production build, PostgreSQL via PGlite, fixture Supabase Auth and R2, signed webhook and authoritative provider HTTP fixtures",
   "routes": {
-    "editor": "/studio/3785d9a8-f28c-4647-928f-51c1df1163e5",
-    "checkout": "/checkout/3785d9a8-f28c-4647-928f-51c1df1163e5",
-    "review": "/publish/3785d9a8-f28c-4647-928f-51c1df1163e5",
+    "editor": "/studio/d1a730c7-3a5d-4300-a4bc-c071ebc9218b",
+    "checkout": "/checkout/d1a730c7-3a5d-4300-a4bc-c071ebc9218b",
+    "review": "/publish/d1a730c7-3a5d-4300-a4bc-c071ebc9218b",
     "public": "/i/tara-neel-day-06"
   },
   "checks": [
+    "The catalogue and product detail displayed the active one-time Test Mode price from PostgreSQL.",
     "The sample led to account registration, a new draft, saved ceremony details and a verified cover upload.",
     "Unpaid, signed-out and cross-account publish requests were rejected. Unpublished page and cover returned 404.",
     "A server-priced order, invalid callback, authorization-only denial, delayed capture, owner return without sessionStorage, retryable outage and concurrent webhook replays passed.",
