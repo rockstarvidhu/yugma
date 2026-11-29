@@ -54,7 +54,9 @@ export default async function TemplatePage({
 }: PageProps<"/templates/[slug]">) {
   const item = await listing(params);
   const studioAvailable = canCreatePrivateDraft();
-  const reviewPrices: Record<string, number> = await readTestPrices().catch(() => ({}));
+  const reviewPrices: Record<string, number> = await readTestPrices().catch(
+    () => ({}),
+  );
   return (
     <div className="home-editorial product-page">
       <ProductTransition />

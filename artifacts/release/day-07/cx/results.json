@@ -1,0 +1,105 @@
+{
+  "origin": "http://127.0.0.1:57021",
+  "matrix": [
+    {
+      "width": 320,
+      "height": 568,
+      "overflowPx": {
+        "home": 0,
+        "catalogue": 0,
+        "product": 0
+      }
+    },
+    {
+      "width": 375,
+      "height": 667,
+      "overflowPx": {
+        "home": 0,
+        "catalogue": 0,
+        "product": 0
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflowPx": {
+        "home": 0,
+        "catalogue": 0,
+        "product": 0
+      }
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "overflowPx": {
+        "home": 0,
+        "catalogue": 0,
+        "product": 0
+      }
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "overflowPx": {
+        "home": 0,
+        "catalogue": 0,
+        "product": 0
+      }
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "overflowPx": {
+        "home": 0,
+        "catalogue": 0,
+        "product": 0
+      }
+    }
+  ],
+  "metadata": [
+    {
+      "route": "/",
+      "title": "YUGMA — Digital wedding invitations",
+      "description": "Digital wedding invitations for the story only you can tell.",
+      "canonical": "http://127.0.0.1:57021/",
+      "robots": "noindex, nofollow",
+      "image": "http://127.0.0.1:57021/brand/yugma-og-brand.png"
+    },
+    {
+      "route": "/templates",
+      "title": "Wedding invitation templates | YUGMA",
+      "description": "Explore YUGMA’s digital wedding invitations. View a sample and preview it with your own details.",
+      "canonical": "http://127.0.0.1:57021/templates",
+      "robots": "noindex, nofollow",
+      "image": "http://127.0.0.1:57021/brand/yugma-og-brand.png"
+    },
+    {
+      "route": "/templates/afterglow",
+      "title": "Afterglow | YUGMA",
+      "description": "A photographic cover and warm ivory pages for your story, ceremonies and wedding details.",
+      "canonical": "http://127.0.0.1:57021/templates/afterglow",
+      "robots": "noindex, nofollow",
+      "image": "http://127.0.0.1:57021/images/storefront/afterglow-editorial-portrait.webp"
+    }
+  ],
+  "robots": "User-Agent: *\nDisallow: /\n\n",
+  "policyRoutes": [
+    "/support",
+    "/policies/privacy",
+    "/policies/terms",
+    "/policies/delivery-refunds"
+  ],
+  "hero": {
+    "path": "/images/storefront/v3/hero-portrait.webp",
+    "width": 941,
+    "bytes": 304836
+  },
+  "checks": [
+    "keyboard focus",
+    "touch swipe and keyboard carousel",
+    "reduced motion",
+    "throttled mobile",
+    "Test Mode policy links",
+    "web liveness"
+  ]
+}

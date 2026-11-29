@@ -1,0 +1,17 @@
+{
+  "environment": "psql (PostgreSQL) 16.16",
+  "migrationCount": 10,
+  "sqlSuitesPassed": [
+    "auth_drafts",
+    "private_draft_media",
+    "test_invitation_publication",
+    "verified_test_fulfilment",
+    "test_publication_entitlement",
+    "test_payment_attempts"
+  ],
+  "schemaBytes": 67426,
+  "archiveBytes": 79515,
+  "restoreFingerprintMatches": true,
+  "restoredDraftRls": "passed",
+  "fixtureDumpAndRestoreSeconds": 1.54
+}

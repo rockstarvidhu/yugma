@@ -7,7 +7,8 @@ export async function readTestPrices() {
     process.env.CHECKOUT_STAGING_POLICIES !== "true" ||
     !canCreatePrivateDraft() ||
     !getRazorpayTestConfig()
-  ) return {};
+  )
+    return {};
   const client = await getServerAuth();
   if (!client) return {};
   const { data } = await client

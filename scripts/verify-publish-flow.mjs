@@ -749,7 +749,9 @@ try {
   await db.query(
     "update public.templates set price_in_paise=89900 where registry_key='afterglow'",
   );
-  pass("The catalogue and product detail displayed the active one-time Test Mode price from PostgreSQL.");
+  pass(
+    "The catalogue and product detail displayed the active one-time Test Mode price from PostgreSQL.",
+  );
   await page.goto(base + "/demo/afterglow");
   await page.getByRole("complementary", { name: "Demo preview" }).waitFor();
   await shot(page, "01-sample");
