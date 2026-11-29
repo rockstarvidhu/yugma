@@ -9,7 +9,8 @@
   font-family: var(--font-playfair), Georgia, serif;
 }
 .ready-page[data-art="review"] {
-  background: #152417 url("/dev/home-hero/loading-wide.webp") center/cover;
+  background: #152417 url("/images/storefront/v3/loading-wide.webp")
+    center/cover;
 }
 .ready-content {
   width: min(100%, 33rem);
@@ -95,7 +96,7 @@
 }
 @media (max-width: 680px) {
   .ready-page[data-art="review"] {
-    background-image: url("/dev/home-hero/loading-portrait.webp");
+    background-image: url("/images/storefront/v3/loading-portrait.webp");
   }
 }
 @media (prefers-reduced-motion: no-preference) {

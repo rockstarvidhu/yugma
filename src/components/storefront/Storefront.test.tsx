@@ -76,25 +76,27 @@ describe("Reference-led storefront", () => {
     }
     expect(screen.getByText("Two lives. One journey.")).toBeVisible();
   });
-  it("keeps candidate art and teasers out of the default catalogue", () => {
+  it("keeps campaign art and concept cards out of the branded fallback", () => {
     const { container } = render(<Storefront photographic={false} />);
-    expect(container.querySelector('[src^="/dev/home-hero"]')).toBeNull();
+    expect(
+      container.querySelector('[src^="/images/storefront/v3"]'),
+    ).toBeNull();
     expect(screen.queryByText("Heritage")).toBeNull();
     expect(
       screen.queryByRole("button", { name: "Next invitation" }),
     ).toBeNull();
     expect(screen.queryByRole("link", { name: /github/i })).toBeNull();
   });
-  it("gates portrait and landscape sources together with non-purchasable review concepts", () => {
-    const { container } = render(<Storefront photographic />);
+  it("renders the public desktop and mobile art with non-purchasable concepts", () => {
+    const { container } = render(<Storefront />);
     const art = container.querySelector(".home-hero-art")!;
     expect(art.querySelector("source")).toHaveAttribute(
       "srcset",
-      "/dev/home-hero/hero-wide.webp",
+      "/images/storefront/v3/hero-wide.webp",
     );
     expect(art.querySelector("img")).toHaveAttribute(
       "src",
-      "/dev/home-hero/hero-portrait.webp",
+      "/images/storefront/v3/hero-portrait.webp",
     );
     expect(art.querySelector("img")).toHaveAttribute("fetchpriority", "high");
     expect(

@@ -3,8 +3,8 @@ import Link from "next/link";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
 import {
-  reviewArtBase,
-  storefrontPhotoReviewEnabled,
+  storefrontArtBase,
+  storefrontPhotographyEnabled,
 } from "@/lib/home-hero-assets";
 import { HomepageHeroSequence } from "./HomepageHeroSequence";
 import { CrossingRibbons } from "./CrossingRibbons";
@@ -21,14 +21,14 @@ const concepts = ["Heritage", "Serenity"].map((name) => ({
   id: name.toLowerCase(),
   name,
   preview: {
-    src: reviewArtBase + "/" + name.toLowerCase() + "-art.svg",
+    src: storefrontArtBase + "/" + name.toLowerCase() + "-art.svg",
     alt: "",
     width: 360,
     height: 510,
   },
 }));
 export function Storefront({
-  photographic = storefrontPhotoReviewEnabled(),
+  photographic = storefrontPhotographyEnabled(),
   signedIn = false,
   supportEmail,
 }: {
@@ -61,12 +61,12 @@ export function Storefront({
               <picture className="home-hero-art">
                 <source
                   media="(min-aspect-ratio: 1/1)"
-                  srcSet={reviewArtBase + "/hero-wide.webp"}
+                  srcSet={storefrontArtBase + "/hero-wide.webp"}
                   width={1672}
                   height={941}
                 />
                 <img
-                  src={reviewArtBase + "/hero-portrait.webp"}
+                  src={storefrontArtBase + "/hero-portrait.webp"}
                   alt=""
                   width={941}
                   height={1672}
@@ -85,11 +85,11 @@ export function Storefront({
               <picture className="purpose-art">
                 <source
                   media="(max-width: 680px)"
-                  srcSet={reviewArtBase + "/arch-portrait.webp"}
+                  srcSet={storefrontArtBase + "/arch-portrait.webp"}
                 />
                 <img
                   alt=""
-                  src={reviewArtBase + "/story-right.webp"}
+                  src={storefrontArtBase + "/story-right.webp"}
                   width={1448}
                   height={1086}
                   loading="lazy"
