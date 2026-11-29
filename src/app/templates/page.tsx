@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Container } from "@/components/ui/Container";
+import { PolicyLinks } from "@/components/storefront/PolicyLinks";
 import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
 import { storefrontRoutes } from "@/lib/storefront-routes";
 import "./catalogue.css";
@@ -141,6 +142,11 @@ export default async function TemplatesPage() {
           )}
         </Container>
       </main>
+      <footer>
+        <Container className="pb-12">
+          <PolicyLinks />
+        </Container>
+      </footer>
     </div>
   );
 }

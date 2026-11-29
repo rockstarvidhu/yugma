@@ -12,6 +12,7 @@ const evidence = resolve(
   project,
   process.env.PUBLISH_EVIDENCE_DIR ?? "artifacts/day-06",
 );
+const recordWalkthrough = process.argv.includes("--walkthrough");
 const moduleUrl = (path, entry) => pathToFileURL(resolve(path, entry)).href;
 const { chromium } = await import(
   process.env.PLAYWRIGHT_MODULE
@@ -41,6 +42,8 @@ let failProviderReads = false;
 let base;
 let app;
 let browser;
+let walkthroughPage;
+let walkthroughVideo;
 
 const rpc = {
   create_private_draft: ["p_owner_id", "p_registry_key", "p_data"],
@@ -508,10 +511,11 @@ async function verifyAttemptIsolation(page, guest, source, body) {
     } else {
       await hold();
       if (sequence === "owner-reconciliation") {
-        const status = await page.request.get(
-          base + "/api/checkout/" + invitation,
+        const status = await page.evaluate(
+          async (url) => (await fetch(url)).json(),
+          "/api/checkout/" + invitation,
         );
-        assert.deepEqual(await status.json(), { state: "verified" });
+        assert.deepEqual(status, { state: "verified" });
       } else await capture();
       await callback();
     }
@@ -559,7 +563,9 @@ async function shot(page, name) {
     path: resolve(evidence, name + ".png"),
     animations: "disabled",
   });
-  if (original) {
+  if (page === walkthroughPage) {
+    await delay(16000);
+  } else if (original) {
     const alternate =
       original.width === 390
         ? { width: 1440, height: 900 }
@@ -703,6 +709,12 @@ try {
     viewport: { width: 1440, height: 900 },
     reducedMotion: "reduce",
     permissions: ["clipboard-read", "clipboard-write"],
+    ...(recordWalkthrough && {
+      recordVideo: {
+        dir: resolve(evidence, "recordings"),
+        size: { width: 1280, height: 800 },
+      },
+    }),
   });
   await desktop.route("https://checkout.razorpay.com/v1/checkout.js", (route) =>
     route.fulfill({
@@ -715,24 +727,29 @@ try {
     }`,
     }),
   );
-  const page = await desktop.newPage();
+  let page = await desktop.newPage();
+  if (recordWalkthrough) {
+    walkthroughPage = page;
+    walkthroughVideo = page.video();
+    await page.goto(base + "/templates");
+    await shot(page, "00-catalogue");
+  }
   page.setDefaultTimeout(15000);
   page.on("pageerror", (error) =>
     console.error("Browser error", error.message),
   );
-  if (process.env.YUGMA_STOREFRONT_PHOTO_PREVIEW === "1") {
-    await db.query(
-      "update public.templates set price_in_paise=91700 where registry_key='afterglow'",
-    );
-    await page.goto(base + "/templates/afterglow");
-    await page.getByText("₹917", { exact: true }).waitFor();
-    await db.query(
-      "update public.templates set price_in_paise=89900 where registry_key='afterglow'",
-    );
-    pass(
-      "The gated product detail read the current active test price from PostgreSQL.",
-    );
-  }
+  await db.query(
+    "update public.templates set price_in_paise=91700 where registry_key='afterglow'",
+  );
+  await page.goto(base + "/templates");
+  await page.getByText("₹917 one-time", { exact: true }).waitFor();
+  await page.goto(base + "/templates/afterglow");
+  await page.getByText("₹917", { exact: true }).waitFor();
+  await page.getByText("One-time test payment. No money is charged.").waitFor();
+  await db.query(
+    "update public.templates set price_in_paise=89900 where registry_key='afterglow'",
+  );
+  pass("The catalogue and product detail displayed the active one-time Test Mode price from PostgreSQL.");
   await page.goto(base + "/demo/afterglow");
   await page.getByRole("complementary", { name: "Demo preview" }).waitFor();
   await shot(page, "01-sample");
@@ -828,7 +845,13 @@ try {
   assert.equal((await post(strangerPage, endpoint, body)).status, 404);
   const photoId = (await row()).data.coverImage.src.split("/").at(-1);
   const privatePhoto = base + "/api/drafts/" + id + "/media/" + photoId;
-  assert.equal((await stranger.request.get(privatePhoto)).status(), 404);
+  assert.equal(
+    await strangerPage.evaluate(
+      async (url) => (await fetch(url)).status,
+      privatePhoto,
+    ),
+    404,
+  );
   assert.equal((await fetch(privatePhoto)).status, 401);
   assert.equal((await fetch(base + "/api/drafts/" + id)).status, 401);
   await stranger.close();
@@ -1043,11 +1066,34 @@ try {
     await publicPage.locator('link[rel="canonical"]').getAttribute("href"),
     guestUrl,
   );
+  const shareImage = await publicPage
+    .locator('meta[property="og:image"]')
+    .getAttribute("content");
+  assert.ok(shareImage?.startsWith(base + "/brand/"));
+  assert.match(
+    (await guest.request.get(shareImage)).headers()["content-type"],
+    /^image\//,
+  );
   assert.equal(
     (await guest.request.get(guestUrl + "/cover")).headers()["content-type"],
     "image/webp",
   );
   await shot(publicPage, "08-incognito-public");
+  if (recordWalkthrough) {
+    const ownerCookies = await desktop.cookies();
+    await desktop.clearCookies();
+    await page.goto(guestUrl);
+    await role(page, "heading", "Tara & Neel").waitFor();
+    await shot(page, "09-walkthrough-guest");
+    await page.close();
+    await walkthroughVideo.saveAs(
+      resolve(evidence, "customer-walkthrough.webm"),
+    );
+    await walkthroughVideo.delete();
+    await desktop.addCookies(ownerCookies);
+    page = await desktop.newPage();
+    page.setDefaultTimeout(15000);
+  }
   pass(
     "Mobile copy and Web Share received the correct URL. A fresh anonymous context rendered the cover, metadata and invitation without a watermark.",
   );
@@ -1127,7 +1173,13 @@ try {
   await privateCover.waitFor();
   const privatePhotoUrl = new URL(await privateCover.getAttribute("src"), base)
     .href;
-  assert.equal((await desktop.request.get(privatePhotoUrl)).status(), 200);
+  assert.equal(
+    await page.evaluate(
+      async (url) => (await fetch(url)).status,
+      privatePhotoUrl,
+    ),
+    200,
+  );
   assert.equal((await guest.request.get(privatePhotoUrl)).status(), 401);
   providerPayments.set(payment.id, {
     ...payment,

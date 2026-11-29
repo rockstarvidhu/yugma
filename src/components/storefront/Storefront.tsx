@@ -15,6 +15,7 @@ import {
   type CollectionEntry,
 } from "./InvitationCollection";
 import { StorefrontHeader } from "./StorefrontHeader";
+import { PolicyLinks } from "./PolicyLinks";
 import "./storefront.css";
 
 const concepts = ["Heritage", "Serenity"].map((name) => ({
@@ -192,6 +193,7 @@ export function Storefront({
                 Payment &amp; refund information
               </Link>
             )}
+            <PolicyLinks />
           </div>
         </div>
         <div className="brand-closing">

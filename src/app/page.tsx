@@ -8,10 +8,12 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: { absolute: "YUGMA — Digital wedding invitations" },
   description: "Digital wedding invitations for the story only you can tell.",
+  alternates: { canonical: "/" },
   openGraph: {
     title: "YUGMA",
     description: "Digital wedding invitations for the story only you can tell.",
     type: "website",
+    url: "/",
     images: [
       {
         url: "/brand/yugma-og-brand.png",
