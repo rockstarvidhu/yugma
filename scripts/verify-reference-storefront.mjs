@@ -111,7 +111,7 @@ async function check(width, height) {
   page.on("response", (res) => {
     if (res.url().startsWith(base)) {
       if (res.status() >= 400) bad.push([res.status(), res.url()]);
-      if (res.url().includes("/dev/home-hero/"))
+      if (res.url().includes("/images/storefront/v3/"))
         assets.add(new URL(res.url()).pathname);
     }
   });
@@ -166,9 +166,11 @@ async function check(width, height) {
       assert.equal(await page.getByText("Heritage").count(), 0);
       assert.equal(
         (
-          await context.request.get(base + "/dev/home-hero/hero-wide.webp")
+          await context.request.get(
+            base + "/images/storefront/v3/hero-wide.webp",
+          )
         ).status(),
-        404,
+        200,
       );
     } else {
       assert(
@@ -441,7 +443,7 @@ async function checkPublicRoutes() {
   if (!fallback) {
     const broken = await browser.newPage();
     try {
-      await broken.route("**/dev/home-hero/hero-*.webp", (route) =>
+      await broken.route("**/images/storefront/v3/hero-*.webp", (route) =>
         route.abort(),
       );
       await broken.goto(base);

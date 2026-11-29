@@ -4,16 +4,15 @@
 
 Open [the local visual-review build](http://127.0.0.1:3204/). Scroll from the hero to Our Purpose, stop while the words appear, then continue to the collection. Open Explore Afterglow and use the browser Back button. Below the collection, pause on the crossing ribbons, scroll in either direction and try the pause control.
 
-To reproduce from this worktree with the supplied Batch 04 artwork:
+The approved Batch 04 images are tracked in `public/images/storefront/v3/`. A clean checkout serves the photographic storefront by default.
 
 ```sh
 npm ci
-node scripts/prepare-storefront-art.mjs "$HOME/Downloads/YUGMA_Batch_04"
 npm run build
-YUGMA_STOREFRONT_PHOTO_PREVIEW=1 npm run start -- --hostname 127.0.0.1 --port 3204
+npm run start -- --hostname 127.0.0.1 --port 3204
 ```
 
-The photo flag is for local visual review. The public configuration has a separate fallback. The recoverable V2 baseline is `90e39c3992cba258137d01d4762e876ff29a6c7a`. The branch includes main at `5f4c88720404d5789a4d575956ae2637001c81a4`.
+Leave `YUGMA_STOREFRONT_PHOTO_PREVIEW` unset for a public deployment. For local verification, set it to `0` to inspect the branded fallback or `1` to enable the existing Test Mode review features. The recoverable V2 baseline is `90e39c3992cba258137d01d4762e876ff29a6c7a`.
 
 ## Visual and interaction review
 
@@ -39,4 +38,4 @@ The primary changes are in the storefront scene and carousel components, Kinetic
 
 During a 4.2-second automated mobile chapter scroll, Chrome recorded a 33.4 ms p95 frame interval, three layouts costing 0.41 ms in total and 149 style recalculations costing 143 ms. On a separate 27-second mobile ribbon sample the p95 interval was 16.8 ms across 1,625 callbacks. Each track wrapped three times. Measured ribbon speeds were about 36 px/s at rest, 111 and 138 px/s during downward and upward movement, 36 px/s after settling and zero when paused. Results are specific to this machine and these interactions.
 
-Final artwork and mark approval, hero photography rights and quality, commercial pricing and policies, public support contact, and hosted-service verification remain launch gates. Device testing should include a slower phone, expanding browser chrome and assistive technology.
+Commercial pricing and policies, public support contact, and hosted-service verification remain launch gates. Device testing should include a slower phone, expanding browser chrome and assistive technology.
