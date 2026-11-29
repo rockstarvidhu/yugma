@@ -21,10 +21,10 @@ export function BrandLogo({
   const dimensions =
     variant === "wordmark"
       ? { width: 1832, height: 436 }
-      : { width: 763, height: 969 };
+      : { width: 743, height: 949 };
   const logo = (
     <Image
-      src={`/brand/yugma-${variant}-${tone}.svg`}
+      src={`/brand/yugma-${variant === "emblem" ? "brandmark" : "wordmark"}-${tone === "forest" ? "forest" : "ivory"}.svg`}
       alt={accessibility.decorative ? "" : (accessibility.label ?? "YUGMA")}
       {...dimensions}
       priority={priority}

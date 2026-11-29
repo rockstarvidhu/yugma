@@ -25,9 +25,14 @@ export default async function SignInPage({
   if (configured && (await getStudioUser())) redirect(returnTo);
 
   return (
-    <main className="yugma-brand min-h-screen py-12">
+    <main className="yugma-brand min-h-screen bg-[#f5eada] text-forest py-12">
       <Container className="grid max-w-lg gap-6">
-        <BrandLogo href="/" label="YUGMA home" className="w-32" />
+        <BrandLogo
+          href="/"
+          label="YUGMA home"
+          variant="emblem"
+          className="w-12"
+        />
         <h1 className="font-editorial text-4xl">
           {creating ? "Create your YUGMA account" : "Sign in to YUGMA"}
         </h1>

@@ -1,166 +1,208 @@
+import { ProductTransition } from "./ProductTransition";
+import Link from "next/link";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
-import { storefrontRoutes } from "@/lib/storefront-routes";
-import { storefrontPhotoReviewEnabled } from "@/lib/home-hero-assets";
+import {
+  reviewArtBase,
+  storefrontPhotoReviewEnabled,
+} from "@/lib/home-hero-assets";
 import { HomepageHeroSequence } from "./HomepageHeroSequence";
+import { CrossingRibbons } from "./CrossingRibbons";
+import { KineticText } from "./KineticText";
 import { StorefrontExperience } from "./StorefrontExperience";
+import {
+  InvitationCollection,
+  type CollectionEntry,
+} from "./InvitationCollection";
+import { StorefrontHeader } from "./StorefrontHeader";
 import "./storefront.css";
 
-const steps = [
-  {
-    title: "Choose an invitation",
-    text: "Open Afterglow to explore the cover, ceremony schedule and venue details as a guest would.",
+const concepts = ["Heritage", "Serenity"].map((name) => ({
+  id: name.toLowerCase(),
+  name,
+  preview: {
+    src: reviewArtBase + "/" + name.toLowerCase() + "-art.svg",
+    alt: "",
+    width: 360,
+    height: 510,
   },
-  {
-    title: "Make it yours",
-    text: "Try your names, dates and venues in the browser. Your demo edits stay on that page.",
-  },
-  {
-    title: "Preview your invitation",
-    text: "Review the watermarked invitation with your details. Open Private Studio separately to save a draft when it’s available.",
-  },
-] as const;
-
+}));
 export function Storefront({
   photographic = storefrontPhotoReviewEnabled(),
-  fontClass = "",
-  studioAvailable = false,
+  signedIn = false,
+  supportEmail,
 }: {
   photographic?: boolean;
-  fontClass?: string;
-  studioAvailable?: boolean;
+  signedIn?: boolean;
+  supportEmail?: string;
 } = {}) {
-  const afterglow = getStorefrontCatalogue().find(
-    ({ templateId }) => templateId === "afterglow",
-  );
-
+  const designs = getStorefrontCatalogue();
+  const entries: CollectionEntry[] = designs.map((item) => ({
+    id: item.templateId,
+    name: item.name,
+    preview: item.preview,
+    detail: "/templates/" + item.templateId,
+  }));
+  if (photographic && entries.length)
+    entries.push(
+      ...concepts.filter(
+        (concept) => !entries.some((entry) => entry.id === concept.id),
+      ),
+    );
   return (
-    <StorefrontExperience
-      fontClass={fontClass}
-      studioAvailable={studioAvailable}
-    >
+    <StorefrontExperience review={photographic}>
+      <ProductTransition />
+      <StorefrontHeader signedIn={signedIn} />
       <main>
-        <HomepageHeroSequence
-          photographic={photographic}
-          demoUrl={afterglow?.demoUrl}
-        />
-        <section
-          className="home-statement"
-          id="statement"
-          aria-labelledby="statement-heading"
-          tabIndex={-1}
-        >
-          <div className="home-statement-stage home-shell">
-            <h2 id="statement-heading" aria-label="More than where and when.">
-              <span aria-hidden="true" className="home-word-group">
-                <span data-home-word>More</span>{" "}
-                <span data-home-word>than</span>
-              </span>{" "}
-              <span aria-hidden="true" className="home-word-group">
-                <span data-home-word>where</span>{" "}
-                <span data-home-word>and</span>{" "}
-                <span data-home-word>when.</span>
-              </span>
-            </h2>
-          </div>
-        </section>
-        <section
-          className="home-collection"
-          id="templates"
-          aria-labelledby="collection-heading"
-          tabIndex={-1}
-        >
-          {afterglow ? (
-            <div className="home-shell home-feature">
-              <div className="home-feature-copy">
-                <p className="home-kicker">The YUGMA Collection</p>
-                <h2 id="collection-heading">{afterglow.name}</h2>
-                <p>{afterglow.description}</p>
-                <div className="home-actions">
-                  <a
-                    className="home-button home-button-forest"
-                    href={afterglow.demoUrl}
-                  >
-                    View Live Demo <span aria-hidden="true">↗</span>
-                  </a>
-                  <a
-                    className="home-button home-button-outline"
-                    href={afterglow.personalizeUrl}
-                  >
-                    Personalize
-                  </a>
-                </div>
-              </div>
-              <picture className="home-feature-art">
+        <div className="chapter-sequence">
+          <div className="scene-landscape scene-hands" aria-hidden="true">
+            {" "}
+            {photographic && (
+              <picture className="home-hero-art">
                 <source
-                  media="(min-width: 820px)"
-                  srcSet="/images/storefront/afterglow-editorial-wide.webp"
-                  width={768}
-                  height={768}
+                  media="(min-aspect-ratio: 1/1)"
+                  srcSet={reviewArtBase + "/hero-wide.webp"}
+                  width={1672}
+                  height={941}
                 />
-                {/* The responsive stills are captures from the real watermarked Afterglow renderer. */}
                 <img
-                  src="/images/storefront/afterglow-editorial-portrait.webp"
-                  width={430}
-                  height={615}
-                  alt="Afterglow’s sample cover for Tara and Neel, with the YUGMA Demo watermark."
-                  loading="lazy"
-                  decoding="async"
+                  src={reviewArtBase + "/hero-portrait.webp"}
+                  alt=""
+                  width={941}
+                  height={1672}
+                  loading="eager"
+                  fetchPriority="high"
                 />
               </picture>
-            </div>
-          ) : (
-            <div className="home-shell">
-              <h2 id="collection-heading">The YUGMA Collection</h2>
-              <p>Invitation demos will be available soon.</p>
-            </div>
-          )}
-        </section>
-        <section
-          className="home-how"
-          id="how-it-works"
-          aria-labelledby="how-heading"
-          tabIndex={-1}
-        >
-          <div className="home-shell">
-            <h2 id="how-heading">How it works</h2>
-            <ol role="list">
-              {steps.map((step, i) => (
-                <li key={step.title}>
-                  <span className="home-step-number" aria-hidden="true">
-                    0{i + 1}
-                  </span>
-                  <h3>{step.title}</h3>
-                  <p>{step.text}</p>
-                </li>
-              ))}
-            </ol>
+            )}
           </div>
-        </section>
-        <section className="home-final" aria-labelledby="closing-heading">
-          <BrandLogo
-            decorative
-            tone="white"
-            variant="emblem"
-            className="home-closing-emblem"
-          />
-          <h2 id="closing-heading">Give your story a beginning.</h2>
-          <a
-            className="home-button home-button-light"
-            href={storefrontRoutes.catalogue}
+          <div
+            className="scene-landscape scene-architecture"
+            aria-hidden="true"
           >
-            Explore Invitations <span aria-hidden="true">↗</span>
-          </a>
+            {" "}
+            {photographic && (
+              <picture className="purpose-art">
+                <source
+                  media="(max-width: 680px)"
+                  srcSet={reviewArtBase + "/arch-portrait.webp"}
+                />
+                <img
+                  alt=""
+                  src={reviewArtBase + "/story-right.webp"}
+                  width={1448}
+                  height={1086}
+                  loading="lazy"
+                />
+              </picture>
+            )}
+          </div>
+          <div className="scene-landscape scene-garden" aria-hidden="true">
+            <div className="collection-light" />
+            <div className="collection-flowers" />
+          </div>
+          <HomepageHeroSequence />
+          <section
+            className="home-purpose"
+            id="statement"
+            aria-labelledby="purpose-heading"
+            tabIndex={-1}
+          >
+            <div data-reveal>
+              <p className="eyebrow">Our purpose</p>
+              <h2 id="purpose-heading">
+                <KineticText
+                  text="Wedding invitations that feel personal, cinematic and yours."
+                  emphasis={["personal,", "yours."]}
+                />
+              </h2>
+              <span className="editorial-rule" />
+              <p className="purpose-description">
+                Thoughtfully designed digital invitations for modern
+                celebrations, rooted in timeless emotion.
+              </p>
+            </div>
+          </section>
+          <InvitationCollection entries={entries} />
+        </div>
+        <CrossingRibbons />
+        <section
+          className="journey-guide"
+          id="how-it-works"
+          aria-labelledby="guide-title"
+        >
+          <p className="eyebrow">How it works</p>
+          <h2 id="guide-title">
+            <KineticText text="From your story to their screens." />
+          </h2>
+          <ol>
+            {[
+              [
+                "Find your invitation.",
+                "Choose a design that feels like the two of you.",
+              ],
+              [
+                "Make it yours.",
+                "Add your names, photographs and the details of your celebration.",
+              ],
+              [
+                "Share your moment.",
+                "Publish your invitation after purchase and share it with the people you love.",
+              ],
+            ].map(([title, copy], index) => (
+              <li key={title}>
+                <span aria-hidden="true">0{index + 1}</span>
+                <h3>{title}</h3>
+                <p>{copy}</p>
+              </li>
+            ))}
+          </ol>
+          <small>
+            Public purchases haven’t opened yet. You can explore the demo today.
+          </small>
         </section>
       </main>
-      <footer className="home-footer" id="contact" tabIndex={-1}>
-        <div className="home-shell home-footer-row">
-          <p>© YUGMA</p>
-          <nav aria-label="Footer navigation">
-            <a href={storefrontRoutes.catalogue}>Invitation catalogue</a>
-            <a href={storefrontRoutes.howItWorks}>How it works</a>
-            <a href={storefrontRoutes.publicSupport}>Contact YUGMA on GitHub</a>
+      <footer className="home-footer" id="contact">
+        <div className="footer-information">
+          <nav aria-labelledby="explore-title">
+            <h2 id="explore-title">Explore</h2>
+            <p>
+              Every celebration has a character of its own. Find an invitation
+              that reflects yours.
+            </p>
+            <a href="#templates">Invitation collection</a>
+            <a href="#statement">Our purpose</a>
+            <Link href="/studio" prefetch={false}>
+              Your invitations
+            </Link>
           </nav>
+          <div>
+            <h2>Invitation Help</h2>
+            <p>
+              A little help with the details, so you can focus on the
+              celebration.
+            </p>
+            {supportEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail) ? (
+              <a href={"mailto:" + supportEmail}>Contact us</a>
+            ) : (
+              <p>For guest questions, contact your wedding hosts.</p>
+            )}
+            {process.env.CHECKOUT_STAGING_POLICIES === "true" && (
+              <Link href="/checkout/information">
+                Payment &amp; refund information
+              </Link>
+            )}
+          </div>
+        </div>
+        <div className="brand-closing">
+          <BrandLogo
+            tone="sand"
+            variant="emblem"
+            decorative
+            className="closing-mark"
+          />
+          <p>Two lives. One journey.</p>
+          <small>© {new Date().getFullYear()} YUGMA</small>
         </div>
       </footer>
     </StorefrontExperience>

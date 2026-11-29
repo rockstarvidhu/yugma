@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
-import { Inter_Tight } from "next/font/google";
 import { Storefront } from "@/components/storefront/Storefront";
-import { canCreatePrivateDraft } from "@/lib/auth/service";
+import { getSupabaseConfig } from "@/lib/auth/client";
+import { getStudioUser } from "@/lib/auth/server";
 
-const interTight = Inter_Tight({
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  display: "swap",
-  variable: "--font-home-inter-tight",
-});
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: { absolute: "YUGMA — Digital wedding invitations" },
@@ -33,12 +28,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Home() {
-  const studioAvailable = canCreatePrivateDraft();
+export default async function Home() {
+  const signedIn = Boolean(getSupabaseConfig() && (await getStudioUser()));
   return (
     <Storefront
-      fontClass={interTight.variable}
-      studioAvailable={studioAvailable}
+      signedIn={signedIn}
+      supportEmail={process.env.STOREFRONT_SUPPORT_EMAIL}
     />
   );
 }

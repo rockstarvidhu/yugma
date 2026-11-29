@@ -1,120 +1,139 @@
 "use client";
-
 import { useEffect, useRef, type ReactNode } from "react";
-import { StorefrontHeader } from "./StorefrontHeader";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 
-const starts = [0.12, 0.25, 0.38, 0.51, 0.64];
-const ramp = 0.18;
+// Run while parsing the initial HTML, before the hero can paint. Without JS the overlay is absent.
+const arrivalScript = `try {
+  if (!sessionStorage.getItem("yugma-arrival") && !location.hash && !scrollY &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      performance.getEntriesByType("navigation")[0]?.type !== "back_forward") {
+    document.currentScript.parentElement.dataset.arrival = "play";
+  }
+  sessionStorage.setItem("yugma-arrival", "seen");
+} catch {}`;
 
 export function StorefrontExperience({
   children,
-  fontClass,
-  studioAvailable,
+  review,
 }: {
   children: ReactNode;
-  fontClass: string;
-  studioAvailable: boolean;
+  review: boolean;
 }) {
   const root = useRef<HTMLDivElement>(null);
-
   useEffect(() => {
     const page = root.current;
-    const hero = page?.querySelector<HTMLElement>(".home-hero");
-    const header = page?.querySelector<HTMLElement>(".home-header");
-    const scene = page?.querySelector<HTMLElement>(".home-statement");
-    const stage = scene?.querySelector<HTMLElement>(".home-statement-stage");
-    const words = stage?.querySelectorAll<HTMLElement>("[data-home-word]");
-    if (
-      !page ||
-      !hero ||
-      !header ||
-      !scene ||
-      !stage ||
-      !words ||
-      !window.matchMedia
-    )
-      return;
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0;
-    let heroEdge = 0;
-    let start = 0;
-    let travel = 1;
-    let light: boolean | undefined;
-    let progress = -1;
-
-    function update() {
-      frame = 0;
-      const position = window.scrollY;
-      const nextLight = position >= heroEdge;
-      if (page && light !== nextLight) {
-        page.dataset.headerTone = nextLight ? "light" : "dark";
-        light = nextLight;
-      }
-
-      const next = reduced.matches
-        ? 1
-        : Math.max(0, Math.min(1, (position - start) / travel));
-      if (next === progress) return;
-      progress = next;
-      words?.forEach((word, index) => {
-        const amount = Math.max(0, Math.min(1, (next - starts[index]) / ramp));
-        word.style.setProperty(
-          "--word-opacity",
-          String(amount * amount * (3 - 2 * amount)),
-        );
-      });
-    }
-
+    if (!page || !window.matchMedia) return;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const hero = page.querySelector<HTMLElement>(".home-hero");
+    const purpose = page.querySelector<HTMLElement>(".home-purpose");
+    const collection = page.querySelector<HTMLElement>(".home-collection");
+    const scene = page.querySelector<HTMLElement>(".chapter-sequence");
+    if (!scene || !hero || !purpose || !collection) return;
+    let frame = 0,
+      first = 0,
+      second = 0,
+      third = 0;
     function measure() {
-      if (!page || !hero || !header || !scene || !stage) return;
-      if (frame) cancelAnimationFrame(frame);
-      page.dataset.motion = reduced.matches ? "static" : "scroll";
-      start = Math.round(scene.getBoundingClientRect().top + window.scrollY);
-      heroEdge =
-        hero.getBoundingClientRect().bottom +
-        window.scrollY -
-        header.offsetHeight;
-      travel = Math.max(1, scene.offsetHeight - stage.offsetHeight);
-      update();
+      if (!scene || !hero || !purpose || !collection) return;
+      first = scene.getBoundingClientRect().top + scrollY;
+      second = first + purpose.offsetTop;
+      third = first + collection.offsetTop;
+      schedule();
     }
-
+    function fraction(y: number, start: number, end: number) {
+      const t = Math.max(
+        0,
+        Math.min(1, ((y - start) / Math.max(1, end - start) - 0.2) / 0.62),
+      );
+      return t * t * (3 - 2 * t);
+    }
+    function paint() {
+      frame = 0;
+      if (!scene) return;
+      const y = scrollY;
+      scene.toggleAttribute("data-motion", !reduced.matches);
+      scene.style.setProperty("--a", String(fraction(y, first, second)));
+      scene.style.setProperty("--b", String(fraction(y, second, third)));
+    }
     function schedule() {
-      if (!frame) frame = requestAnimationFrame(update);
+      if (!frame) frame = requestAnimationFrame(paint);
     }
-
+    function dismiss() {
+      page?.removeAttribute("data-arrival");
+    }
+    let gardenVisible = false;
+    function ambient() {
+      scene?.toggleAttribute(
+        "data-ambient",
+        gardenVisible && !document.hidden && !reduced.matches,
+      );
+    }
     const observer =
-      typeof ResizeObserver === "function"
+      typeof IntersectionObserver === "undefined"
+        ? null
+        : new IntersectionObserver(([entry]) => {
+            gardenVisible = entry.isIntersecting;
+            ambient();
+          });
+    if (collection) observer?.observe(collection);
+    document.addEventListener("visibilitychange", ambient);
+    reduced.addEventListener("change", ambient);
+    const sizes =
+      typeof ResizeObserver !== "undefined"
         ? new ResizeObserver(measure)
-        : undefined;
-    observer?.observe(hero);
-    observer?.observe(scene);
+        : null;
+    for (const el of [page, hero, purpose, collection])
+      if (el) sizes?.observe(el);
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", measure, { passive: true });
-    reduced.addEventListener("change", measure);
+    window.addEventListener("resize", measure);
+    for (const type of ["pointerdown", "keydown", "scroll", "pagehide"])
+      window.addEventListener(type, dismiss, { once: true, passive: true });
+    reduced.addEventListener("change", schedule);
     measure();
     return () => {
-      if (frame) cancelAnimationFrame(frame);
+      cancelAnimationFrame(frame);
+      sizes?.disconnect();
+      reduced.removeEventListener("change", ambient);
+      document.removeEventListener("visibilitychange", ambient);
       observer?.disconnect();
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", measure);
-      reduced.removeEventListener("change", measure);
+      for (const type of ["pointerdown", "keydown", "scroll", "pagehide"])
+        window.removeEventListener(type, dismiss);
+      reduced.removeEventListener("change", schedule);
     };
   }, []);
-
   return (
-    <div className={"yugma-brand home-editorial " + fontClass} ref={root}>
-      <noscript>
-        <style>
-          {
-            ".home-editorial .home-statement{min-height:0}.home-editorial .home-statement-stage{position:static;min-height:78svh}"
-          }
-        </style>
-      </noscript>
+    <div
+      ref={root}
+      suppressHydrationWarning
+      className="yugma-brand home-editorial"
+      data-art={review ? "review" : "brand"}
+    >
+      <script dangerouslySetInnerHTML={{ __html: arrivalScript }} />
+      <div
+        className="home-arrival forest-arrival"
+        aria-hidden="true"
+        onAnimationEnd={(e) => {
+          if (e.target === e.currentTarget)
+            root.current?.removeAttribute("data-arrival");
+        }}
+      >
+        <div>
+          <BrandLogo
+            variant="emblem"
+            tone="sand"
+            decorative
+            className="arrival-emblem"
+          />
+          <BrandLogo tone="sand" decorative className="arrival-name" />
+          <p>Wedding invitations, reimagined</p>
+          <i />
+        </div>
+      </div>
       <a className="home-skip" href="#home">
         Skip to content
       </a>
-      <StorefrontHeader studioAvailable={studioAvailable} />
       {children}
     </div>
   );
