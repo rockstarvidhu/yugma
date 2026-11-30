@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { getSupabaseConfig } from "./client";
 
-function getServiceConfig() {
+export function getServiceConfig() {
   const config = getSupabaseConfig();
   const secret = process.env.SUPABASE_SECRET_KEY;
   return config && secret?.startsWith("sb_secret_")

@@ -7,6 +7,8 @@ import { resolveCoverPhoto, type CoverPhotoSource } from "@/lib/cover-photo";
 import {
   draftMediaPath,
   IMAGE_TYPES,
+  MAX_ORIGINAL_PHOTO_MB,
+  MAX_ORIGINAL_PHOTO_MEGAPIXELS,
   privatePhotoId,
   privatePhotoReference,
 } from "@/lib/media/contract";
@@ -43,7 +45,9 @@ export function StudioPhoto({
   const input = useRef<HTMLInputElement>(null);
   const restoreFocus = useRef(false);
   const running = useRef<AbortController | null>(null);
-  const [progress, setProgress] = useState<number | "checking" | "verifying">();
+  const [progress, setProgress] = useState<
+    number | "preparing" | "verifying"
+  >();
   const [candidate, setCandidate] = useState<CoverPhotoSource>();
   const [retry, setRetry] = useState<Selection>();
   const [failure, setFailure] = useState("");
@@ -90,19 +94,19 @@ export function StudioPhoto({
     const { file, assetId } = selection;
     running.current = controller;
     onBusy(true);
-    setProgress("checking");
+    setProgress("preparing");
     setRetry(undefined);
     setFailure("");
     setNotice("");
-    let source: string | undefined;
+    let prepared: Awaited<ReturnType<typeof preparePhotoPreview>> | undefined;
     try {
-      source = await preparePhotoPreview(file, signal);
+      prepared = await preparePhotoPreview(file, signal);
       signal.throwIfAborted();
-      setCandidate({ src: source, alt: "Selected cover photograph" });
+      setCandidate({ src: prepared.src, alt: "Selected cover photograph" });
       setProgress(assetId ? "verifying" : 0);
       const verified = await uploadPrivatePhoto(
         draftId,
-        file,
+        prepared.file,
         signal,
         setProgress,
         assetId,
@@ -121,9 +125,9 @@ export function StudioPhoto({
         setFailure(
           error instanceof Error ? error.message : "Couldn’t upload the photo.",
         );
-        if (source)
+        if (prepared)
           setRetry({
-            file,
+            file: prepared.file,
             assetId:
               error instanceof PhotoVerificationError
                 ? error.assetId
@@ -131,7 +135,7 @@ export function StudioPhoto({
           });
       }
     } finally {
-      if (source) URL.revokeObjectURL(source);
+      if (prepared) URL.revokeObjectURL(prepared.src);
       if (running.current === controller) {
         running.current = null;
         setCandidate(undefined);
@@ -149,7 +153,10 @@ export function StudioPhoto({
     <fieldset className="studio-events" disabled={disabled}>
       <legend>Cover photo (optional)</legend>
       <p id="studio-photo-help" className="text-sm">
-        Use a JPEG, PNG, or WebP photo up to 5 MiB and 20 megapixels.
+        Choose a still JPEG, PNG, or WebP up to {MAX_ORIGINAL_PHOTO_MB} MB and{" "}
+        {MAX_ORIGINAL_PHOTO_MEGAPIXELS} megapixels. Export RAW or HEIC as JPEG
+        first. A sharp portrait with room around the faces works best. YUGMA
+        resizes and compresses the photo for guest viewing.
       </p>
       <div className="studio-grid">
         <div className="heirloom-cover studio-cover-window">
@@ -194,8 +201,8 @@ export function StudioPhoto({
             <p className="text-sm">Photo uploads are currently unavailable.</p>
           )}
           <p aria-live="polite" className="text-sm">
-            {progress === "checking"
-              ? "Checking photo…"
+            {progress === "preparing"
+              ? "Preparing photo…"
               : progress === "verifying"
                 ? "Verifying photo…"
                 : typeof progress === "number"

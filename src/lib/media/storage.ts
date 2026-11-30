@@ -1,6 +1,11 @@
 import "server-only";
 import { AwsClient } from "aws4fetch";
-import { UPLOAD_EXPIRY_SECONDS, type PhotoUploadRequest } from "./contract";
+import { createServiceClient, getServiceConfig } from "@/lib/auth/service";
+import {
+  draftMediaPath,
+  UPLOAD_EXPIRY_SECONDS,
+  type PhotoUploadRequest,
+} from "./contract";
 
 const stagingKey = (draft: string, id: string) => `incoming/${draft}/${id}`;
 export const finalKey = (draft: string, id: string) =>
@@ -37,9 +42,25 @@ function settings() {
   return { endpoint, bucket, accessKeyId, secretAccessKey };
 }
 
-export const privateMediaConfigured = () => Boolean(settings());
+function supabaseStorageConfig(bucket: string) {
+  const config = getServiceConfig();
+  if (config && /^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(bucket))
+    return { ...config, bucket };
+}
+
+export function privateMediaConfigured() {
+  const bucket = process.env.SUPABASE_PRIVATE_MEDIA_BUCKET;
+  return Boolean(bucket ? supabaseStorageConfig(bucket) : settings());
+}
 
 export function openStorage() {
+  const bucket = process.env.SUPABASE_PRIVATE_MEDIA_BUCKET;
+  if (bucket) {
+    const config = supabaseStorageConfig(bucket);
+    if (config) return openSupabaseStorage(config);
+    return;
+  }
+
   const config = settings();
   if (!config) return;
   const signer = new AwsClient({
@@ -74,6 +95,7 @@ export function openStorage() {
   }
 
   return {
+    proxiedUploads: false as const,
     async signUpload(draft: string, id: string, upload: PhotoUploadRequest) {
       const target = url(stagingKey(draft, id));
       target.searchParams.set("X-Amz-Expires", String(UPLOAD_EXPIRY_SECONDS));
@@ -112,6 +134,72 @@ export function openStorage() {
       const result = await request(finalKey(draft, id), "DELETE");
       if (!result.ok && result.status !== 404)
         throw new Error("R2 delete failed");
+    },
+  };
+}
+
+function openSupabaseStorage({
+  url,
+  secret,
+  bucket,
+}: NonNullable<ReturnType<typeof supabaseStorageConfig>>) {
+  async function objectRequest(
+    key: string,
+    method: "GET" | "POST",
+    bytes?: Uint8Array<ArrayBuffer>,
+  ) {
+    const path = method === "GET" ? "object/authenticated" : "object";
+    return fetch(`${url}/storage/v1/${path}/${bucket}/${key}`, {
+      method,
+      headers: {
+        apikey: secret,
+        Authorization: `Bearer ${secret}`,
+        ...(bytes && {
+          "Content-Type": "image/webp",
+          "Cache-Control": "private, no-store",
+          "x-upsert": "false",
+        }),
+      },
+      body: bytes,
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(10_000),
+    });
+  }
+
+  return {
+    proxiedUploads: true as const,
+    signUpload: (draft: string, id: string) => draftMediaPath(draft, id),
+    async final(draft: string, id: string) {
+      const result = await objectRequest(finalKey(draft, id), "GET");
+      if (result.status === 400) {
+        const problem = await result.json().catch(() => null);
+        if (problem?.code === "NoSuchKey" || problem?.statusCode === "404")
+          return new Response(null, { status: 404 });
+      }
+      return result;
+    },
+    async writeFinal(
+      draft: string,
+      id: string,
+      bytes: Uint8Array<ArrayBuffer>,
+    ) {
+      const result = await objectRequest(finalKey(draft, id), "POST", bytes);
+      if (result.status === 400 || result.status === 409) {
+        const problem = await result.json().catch(() => null);
+        if (
+          problem?.code === "KeyAlreadyExists" ||
+          problem?.code === "ResourceAlreadyExists"
+        )
+          return new Response(null, { status: 412 });
+      }
+      return result;
+    },
+    async deleteFinal(draft: string, id: string) {
+      const { error } = await createServiceClient()
+        .storage.from(bucket)
+        .remove([finalKey(draft, id)]);
+      if (error) throw new Error("Supabase Storage delete failed");
     },
   };
 }
