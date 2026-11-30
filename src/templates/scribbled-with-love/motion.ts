@@ -15,6 +15,7 @@ const ease = (progress: number) => 1 - (1 - progress) ** 3;
 export function useScribbledMotion(
   rootRef: RefObject<HTMLElement | null>,
   inkRef: RefObject<SVGSVGElement | null>,
+  skipOpening = false,
 ) {
   useEffect(() => {
     const root = rootRef.current;
@@ -36,6 +37,7 @@ export function useScribbledMotion(
     let paintFrame = 0;
     let opening: number | undefined;
     let openingTimer = 0;
+    let settledTimer = 0;
     let disposed = false;
     let total = 0;
     let openingLength = 0;
@@ -138,14 +140,17 @@ export function useScribbledMotion(
               portrait.left - box.left + portrait.width * 0.04,
               portrait.top - box.top + portrait.height * 0.81,
             );
-            add(narrow ? width * 0.12 : width * 0.47, bottom - 65);
+            add(
+              narrow ? width * 0.14 : width * 0.36,
+              bottom - (narrow ? 95 : 74),
+            );
             break;
           }
           case "story": {
             const photos = [...scene.querySelectorAll("figure")]
               .map((el) => el.getBoundingClientRect())
               .sort((a, b) => a.top - b.top);
-            add(width * (narrow ? 0.68 : 0.6), top + 27, false, 12);
+            add(width * (narrow ? 0.54 : 0.55), top + 24);
             if (photos.length) {
               for (const rect of photos)
                 add(
@@ -231,7 +236,14 @@ export function useScribbledMotion(
         for (let i = 1; i < anchors.length; i++) {
           const from = anchors[i - 1].point;
           const next = anchors[i];
-          const segment = inkCurve(from, next.point, next.loop);
+          const segment = inkCurve(
+            from,
+            next.point,
+            next.loop,
+            anchors[i - 2]?.point,
+            anchors[i + 1]?.point,
+            !!anchors[i - 1].loop,
+          );
           d += segment;
           lengthProbe.setAttribute("d", `M${from[0]} ${from[1]}${segment}`);
           distance += lengthProbe.getTotalLength();
@@ -335,27 +347,41 @@ export function useScribbledMotion(
       queueMeasure();
     }
 
+    function settle() {
+      if (disposed) return;
+      root!.dataset.swlOpening = "done";
+      // A skipped opening still leaves the complete decorative heart.
+      opening = performance.now() - 650;
+      queuePaint();
+    }
+
     function start() {
       if (disposed || opening !== undefined) return;
+      window.clearTimeout(openingTimer);
+      if (reduced || skipOpening || document.hidden || window.scrollY >= 5) {
+        settle();
+        return;
+      }
       opening = performance.now();
-      if (!reduced && root && window.scrollY < 5)
-        root.dataset.swlOpening = "playing";
-      else if (root) root.dataset.swlOpening = "done";
+      root!.dataset.swlOpening = "playing";
+      settledTimer = window.setTimeout(settle, 2950);
       queuePaint();
     }
 
     function onScroll() {
-      if (root && window.scrollY > 12 && root.dataset.swlOpening !== "done") {
-        root.dataset.swlOpening = "done";
-        start();
-      }
+      if (root && window.scrollY > 12 && root.dataset.swlOpening !== "done")
+        settle();
       queuePaint();
+    }
+
+    function onVisibility() {
+      if (document.hidden && root?.dataset.swlOpening !== "done") settle();
     }
 
     function preferenceChanged(event: MediaQueryListEvent) {
       reduced = event.matches;
       if (reduced && root) {
-        root.dataset.swlOpening = "done";
+        settle();
         for (const target of root.querySelectorAll<HTMLElement>(revealSelector))
           target.dataset.swlEntered = "";
       }
@@ -363,14 +389,28 @@ export function useScribbledMotion(
     }
 
     if (observer && !reduced) root.dataset.swlMotion = "ready";
-    if (!reduced && window.scrollY < 5) root.dataset.swlOpening = "waiting";
+    const artwork = [
+      ...root.querySelectorAll<HTMLImageElement>(".swl-portrait-layers img"),
+    ];
+    if (
+      !skipOpening &&
+      !reduced &&
+      !document.hidden &&
+      window.scrollY < 5 &&
+      artwork.length
+    ) {
+      root.dataset.swlOpening = "waiting";
+      openingTimer = window.setTimeout(settle, 950);
+      void Promise.all(
+        artwork.map((image) =>
+          typeof image.decode === "function"
+            ? image.decode()
+            : Promise.reject(),
+        ),
+      ).then(start, settle);
+    } else settle();
     register();
-    openingTimer = window.setTimeout(start, 360);
-    const portrait = new Image();
-    portrait.src = "/invitations/scribbled-with-love/v3/couple-color.png";
-    void Promise.allSettled([document.fonts?.ready, portrait.decode?.()]).then(
-      start,
-    );
+    document.addEventListener("visibilitychange", onVisibility);
     document.fonts?.addEventListener("loadingdone", queueMeasure);
     const resize = new ResizeObserver(queueMeasure);
     resize.observe(root);
@@ -386,6 +426,8 @@ export function useScribbledMotion(
     return () => {
       disposed = true;
       window.clearTimeout(openingTimer);
+      window.clearTimeout(settledTimer);
+      document.removeEventListener("visibilitychange", onVisibility);
       cancelAnimationFrame(measureFrame);
       cancelAnimationFrame(paintFrame);
       observer?.disconnect();
@@ -399,5 +441,5 @@ export function useScribbledMotion(
       delete root.dataset.swlOpening;
       delete root.dataset.swlInk;
     };
-  }, [rootRef, inkRef]);
+  }, [rootRef, inkRef, skipOpening]);
 }

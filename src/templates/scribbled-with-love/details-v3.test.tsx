@@ -6,17 +6,26 @@ import {
   screen,
   within,
 } from "@testing-library/react";
+import { demoCoverPhotoUrl } from "@/lib/cover-photo";
 import { VenueDirections } from "@/components/invitation/VenueDirections";
 import { supportedMapLink, venueDirections } from "@/lib/venue-directions";
-import { invitationSchema, weddingVenueSchema } from "@/lib/invitation-schema";
+import {
+  invitationDraftSchema,
+  invitationSchema,
+  weddingVenueSchema,
+} from "@/lib/invitation-schema";
 import { ScribbledWithLove } from "./ScribbledWithLove";
 import { ScribbledDemo } from "./ScribbledDemo";
-import { scribbledSample } from "./sample";
+import { scribbledSample, scribbledSamplePhotos } from "./sample";
 afterEach(cleanup);
 const venue = { name: "Courtyard", address: "Rose Lane, Kochi" };
 describe("Illustrated scrapbook", () => {
   it("retains old cover data and defaults to illustration, including a missing selected photo", () => {
     const data = structuredClone(scribbledSample);
+    data.coverImage = {
+      src: demoCoverPhotoUrl,
+      alt: "Legacy sample image",
+    };
     delete data.scribbled!.heroMode;
     const { rerender } = render(
       <ScribbledWithLove invitation={invitationSchema.parse(data)} />,
@@ -75,9 +84,30 @@ describe("Illustrated scrapbook", () => {
       parse([{ ...e, motif: "none", endsAt: "2027-04-25T10:00:00Z" }]),
     ).toBe(true);
     expect(parse([])).toBe(false);
-    expect(
-      parse(Array.from({ length: 8 }, (_, i) => ({ ...e, id: String(i) }))),
-    ).toBe(false);
+  });
+  it("keeps the five-ceremony limit aligned for drafts and published invitations", () => {
+    function withEvents(count: number) {
+      return {
+        ...scribbledSample,
+        events: Array.from({ length: count }, (_, index) => ({
+          ...scribbledSample.events[0],
+          id: String(index),
+        })),
+      };
+    }
+    for (const schema of [invitationDraftSchema, invitationSchema]) {
+      expect(schema.safeParse(withEvents(5)).success).toBe(true);
+      for (const count of [6, 8, 10]) {
+        const result = schema.safeParse(withEvents(count));
+        expect(result.success).toBe(false);
+        expect(
+          result.error?.issues.some(
+            (issue) =>
+              issue.code === "too_big" && issue.path.join(".") === "events",
+          ),
+        ).toBe(true);
+      }
+    }
   });
 });
 describe("Venue directions", () => {
@@ -146,4 +176,38 @@ describe("Venue directions", () => {
       ),
     ).toBe("Courtyard, Rose Lane, Kochi");
   });
+});
+it("populates the five synthetic photo slots only in the watermarked demo and restores removed slots", async () => {
+  const { container } = render(<ScribbledDemo />);
+  expect(
+    screen.getByText(
+      "Fictional demo · AI-generated illustration and sample photos",
+    ),
+  ).toBeVisible();
+  const pics = container.querySelectorAll(".swl-story img, .swl-gallery img");
+  expect(pics).toHaveLength(5);
+  expect(Array.from(pics).map((img) => img.getAttribute("alt"))).toEqual([
+    scribbledSamplePhotos.storyPortrait.alt,
+    scribbledSamplePhotos.storyDetail.alt,
+    scribbledSamplePhotos.galleryPortrait.alt,
+    scribbledSamplePhotos.gallerySunset.alt,
+    scribbledSamplePhotos.galleryHands.alt,
+  ]);
+  fireEvent.click(screen.getByText("Try Your Details"));
+  const portrait = within(
+    screen.getByRole("group", { name: "Story portrait" }),
+  );
+  fireEvent.click(portrait.getByLabelText("Remove this photograph"));
+  fireEvent.click(screen.getByText("Apply to Preview"));
+  await screen.findByText("Reset to Sample");
+  expect(
+    screen.queryByRole("img", {
+      name: scribbledSamplePhotos.storyPortrait.alt,
+    }),
+  ).not.toBeInTheDocument();
+  fireEvent.click(screen.getByText("Reset to Sample"));
+  expect(
+    screen.getByRole("img", { name: scribbledSamplePhotos.storyPortrait.alt }),
+  ).toBeVisible();
+  expect(scribbledSample.coverImage).toBeUndefined();
 });

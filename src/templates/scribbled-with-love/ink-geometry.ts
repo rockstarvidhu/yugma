@@ -1,15 +1,28 @@
 export type Point = readonly [x: number, y: number];
 export type InkAnchor = { point: Point; scrollY: number };
 
-// Cubics share an endpoint and tangent at each anchor. Vertical tangents let
-// the line weave sideways without overshooting into neighbouring content.
-export function inkCurve(from: Point, to: Point, loop = 0) {
+// Use the same bounded tangent on both sides of an anchor. A loop leaves
+// and rejoins its anchor in the same direction as the surrounding stroke.
+function sideways(before: Point, after: Point, height: number) {
+  const slope = (after[0] - before[0]) / Math.max(1, after[1] - before[1]);
+  return Math.max(-1.25, Math.min(1.25, slope)) * height;
+}
+export function inkCurve(
+  from: Point,
+  to: Point,
+  loop = 0,
+  before?: Point,
+  after?: Point,
+  afterLoop = false,
+) {
   const rise = (to[1] - from[1]) * 0.42;
-  const curve = `C${from[0]} ${from[1] + rise} ${to[0]} ${to[1] - rise} ${to[0]} ${to[1]}`;
+  const leave = before && !afterLoop ? sideways(before, to, rise) : 0;
+  const approach = after && !loop ? sideways(from, after, rise) : 0;
+  const curve = `C${from[0] + leave} ${from[1] + rise} ${to[0] - approach} ${to[1] - rise} ${to[0]} ${to[1]}`;
   if (!loop) return curve;
   return (
     curve +
-    `c0 ${loop} ${-loop * 1.8} ${loop * 0.8} ${-loop * 1.5} 0s${loop * 1.5} ${-loop} ${loop * 1.5} 0`
+    `c0 ${loop} ${-loop * 1.8} ${loop * 1.4} ${-loop * 1.5} 0s${loop * 1.5} ${-loop} ${loop * 1.5} 0`
   );
 }
 

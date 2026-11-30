@@ -1,6 +1,6 @@
 {
   "template": "scribbled-with-love",
-  "status": "V3 local creative review. Same-couple commercial demo permissions remain outstanding.",
+  "status": "V3.1 creative review. Demo sample imagery is fictional and generated. Commercial release review remains open.",
   "artwork": {
     "source": "Supplied Scribbled With Love asset pack",
     "runtimeSurface": "/invitations/scribbled-with-love/v2/paper-fine.webp",
@@ -17,6 +17,153 @@
       "source": "Supplied consolidated scribbled-v3, asset-manifest.json. Primary transparent couple-color.png and registered approximate couple-ink.png, each 298×281 native. Fictional illustrated couple.",
       "events": "Ten independent event PNGs reproduce the supplied pigment. Adapted hand-drawn SVG guides reveal the same settled bitmap. Two separate map cutouts decorate the venue disclosure.",
       "distribution": "Only the used transparent artwork is bundled. No boards, reference layouts, photographer originals or credentials."
+    },
+    "v3.1": {
+      "source": "Supplied scribbled-v3.1 kit from the YUGMA design conversation. Verified native dimensions, decode, alpha, file sizes and SHA-256 before import.",
+      "usage": "The symbolic cover is the template default. Five fictional photo slots and the optional sample photo cover are limited to the watermarked demo state. Customer invitation data receives no photo defaults.",
+      "terms": "No stock license, model release, exclusive rights or commercial legal clearance is asserted. Review generation-service terms before commercial release.",
+      "delivery": "Source files copied byte-identically. Runtime Next.js responsive variants use the same layer dimensions and aspect ratio.",
+      "assets": [
+        {
+          "path": "hero/couple-watercolour.png",
+          "slot": "hero.default",
+          "source_filename": "romantic_indian_couple_watercolour_portrait.png",
+          "source_type": "AI-generated fictional artwork",
+          "description": "Original approved synthetic watercolor illustration; retain exact RGBA pixels.",
+          "width": 1122,
+          "height": 1402,
+          "mode": "RGBA",
+          "bytes": 2259045,
+          "sha256": "d2575c30bc07ba73219c4ffb7d11af76111016683deae43928fbb766f0226143",
+          "source_sha256": "d2575c30bc07ba73219c4ffb7d11af76111016683deae43928fbb766f0226143",
+          "suggested_alt": "Illustrated couple in cream kurta and dusty-rose sari",
+          "transformation": "Byte-identical copy",
+          "generation_id": "1f7d744c-352b-462f-80eb-58f9e1a0e480",
+          "runtime_path": "/invitations/scribbled-with-love/v3.1/hero/couple-watercolour.png"
+        },
+        {
+          "path": "hero/couple-ink.png",
+          "slot": "hero.reveal",
+          "source_filename": "yugma-hero-ink-registered.png",
+          "source_type": "Derived from AI-generated artwork",
+          "description": "Ink approximation derived from original watercolor pixels, same canvas; not independently drawn vector linework.",
+          "width": 1122,
+          "height": 1402,
+          "mode": "RGBA",
+          "bytes": 723600,
+          "sha256": "f8fa4e78cda42b413108cd307d1e5df3ec37233908ee0ca2475930ca8249dbdb",
+          "source_sha256": "f8fa4e78cda42b413108cd307d1e5df3ec37233908ee0ca2475930ca8249dbdb",
+          "suggested_alt": "Decorative animation layer; aria-hidden",
+          "transformation": "Byte-identical copy",
+          "derived_from": "hero/couple-watercolour.png",
+          "runtime_path": "/invitations/scribbled-with-love/v3.1/hero/couple-ink.png"
+        },
+        {
+          "path": "photos/story-01-cafe.webp",
+          "slot": "story.1",
+          "source_filename": "a_warm_candid_outdoor_café_scene_in_soft_natural.png",
+          "source_type": "AI-generated fictional artwork",
+          "description": "Synthetic fictional sample photograph; café conversation.",
+          "width": 1448,
+          "height": 1086,
+          "mode": "RGB",
+          "bytes": 261906,
+          "sha256": "ceb8afb7a237e3d6c1f291a5ef7411319714ff3e131b6a4e137cda1405b93eaf",
+          "source_sha256": "b8b4f4af0c93e90704deda7af706b051465fc47a505daca1d8ed53e738c9ceac",
+          "suggested_alt": "A couple laughing together at an outdoor café",
+          "transformation": "WebP quality 90; native dimensions; no crop or upscale",
+          "generation_id": "e146931e-ee55-4b03-8223-9f9f5b4d9580",
+          "suggested_focal_point": {
+            "x": 0.51,
+            "y": 0.47
+          },
+          "runtime_path": "/invitations/scribbled-with-love/v3.1/photos/story-01-cafe.webp"
+        },
+        {
+          "path": "photos/story-02-seaside.webp",
+          "slot": "story.2",
+          "source_filename": "a_cinematic_warm_sunset_beach_scene_shot_from_beh.png",
+          "source_type": "AI-generated fictional artwork",
+          "description": "Synthetic fictional sample photograph; seaside memory.",
+          "width": 1448,
+          "height": 1086,
+          "mode": "RGB",
+          "bytes": 175004,
+          "sha256": "d2dbfc25db4d321156896548dd22f5844659bf00a38510c24a80edb82bd1edd1",
+          "source_sha256": "d59a860384d44f90f4a9c3dfe28f1f6a83d62a492bc8590404130c821b5d180d",
+          "suggested_alt": "A couple sitting on seaside rocks at sunset",
+          "transformation": "WebP quality 90; native dimensions; no crop or upscale",
+          "generation_id": "61304b81-0882-4edd-9d9f-b134605f5d8e",
+          "suggested_focal_point": {
+            "x": 0.53,
+            "y": 0.46
+          },
+          "runtime_path": "/invitations/scribbled-with-love/v3.1/photos/story-02-seaside.webp"
+        },
+        {
+          "path": "photos/gallery-01-portrait.webp",
+          "slot": "gallery.1",
+          "source_filename": "a_warm_romantic_outdoor_portrait_scene_in_soft_go.png",
+          "source_type": "AI-generated fictional artwork",
+          "description": "Synthetic fictional sample photograph; traditional portrait.",
+          "width": 1448,
+          "height": 1086,
+          "mode": "RGB",
+          "bytes": 306788,
+          "sha256": "097531e125adaa6b578df19af088fcfba39285759b0b507d2f2f3e6670f8bdad",
+          "source_sha256": "874c8892dfe3ecafe1d068a81cb997fbec794ebab4b4ca78321ec4848dc82030",
+          "suggested_alt": "A couple smiling together in a garden",
+          "transformation": "WebP quality 90; native dimensions; no crop or upscale",
+          "generation_id": "f9deffac-a80a-4b02-8b5b-43ab36c32cfa",
+          "suggested_focal_point": {
+            "x": 0.53,
+            "y": 0.43
+          },
+          "runtime_path": "/invitations/scribbled-with-love/v3.1/photos/gallery-01-portrait.webp"
+        },
+        {
+          "path": "photos/gallery-02-travel.webp",
+          "slot": "gallery.2",
+          "source_filename": "a_warm_cinematic_travel_style_photo_of_the_same_y.png",
+          "source_type": "AI-generated fictional artwork",
+          "description": "Synthetic fictional sample photograph; heritage town travel.",
+          "width": 1448,
+          "height": 1086,
+          "mode": "RGB",
+          "bytes": 289088,
+          "sha256": "d7fdd6c559d1aa01ef5dadae8a6517da27484b8ff32272bf77bd178246f4a4d6",
+          "source_sha256": "0815ae14cd2c45b1fd78aebe30ce2d66d43d379bc6b2c3435abaf5863288c36c",
+          "suggested_alt": "A couple walking hand in hand along a heritage lane",
+          "transformation": "WebP quality 90; native dimensions; no crop or upscale",
+          "generation_id": "72d2aeed-09b5-4369-9b41-78ec6475572e",
+          "suggested_focal_point": {
+            "x": 0.5,
+            "y": 0.49
+          },
+          "runtime_path": "/invitations/scribbled-with-love/v3.1/photos/gallery-02-travel.webp"
+        },
+        {
+          "path": "photos/gallery-03-engagement.webp",
+          "slot": "gallery.3",
+          "source_filename": "a_warm_romantic_close_up_detail_shot_in_soft_gol.png",
+          "source_type": "AI-generated fictional artwork",
+          "description": "Synthetic fictional sample photograph; engagement detail.",
+          "width": 1448,
+          "height": 1086,
+          "mode": "RGB",
+          "bytes": 188580,
+          "sha256": "12d94171d8edc28ce8320e904e5eba1103e16a4e04030eee857ec68494103c9a",
+          "source_sha256": "f42cf3c53450b7476c3e9df1748e544792b62218f19c790190fee165f63bdf9d",
+          "suggested_alt": "A couple holding hands, with an engagement ring visible",
+          "transformation": "WebP quality 90; native dimensions; no crop or upscale",
+          "generation_id": "8ad92296-30f7-4a7f-a47e-661c79e5810d",
+          "suggested_focal_point": {
+            "x": 0.49,
+            "y": 0.58
+          },
+          "runtime_path": "/invitations/scribbled-with-love/v3.1/photos/gallery-03-engagement.webp"
+        }
+      ]
     }
   },
   "fonts": [

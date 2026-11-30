@@ -1,6 +1,5 @@
 "use client";
 
-import { preload } from "react-dom";
 import { useContext, useId, useRef, type CSSProperties } from "react";
 import { resolveCoverPhoto, type CoverPhotoSource } from "@/lib/cover-photo";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
@@ -41,15 +40,10 @@ export function ScribbledWithLove({
   publishedCover,
   trustedImageOrigin,
 }: InvitationTemplateProps) {
-  if (invitation.scribbled?.heroMode !== "photo")
-    preload("/invitations/scribbled-with-love/v3/couple-color.png", {
-      as: "image",
-      fetchPriority: "high",
-    });
   const preview = useContext(ScribbledPreviewContext);
   const root = useRef<HTMLElement>(null);
   const ink = useRef<SVGSVGElement>(null);
-  useScribbledMotion(root, ink);
+  useScribbledMotion(root, ink, preview?.skipOpening);
   const id = useId();
   const storyId = `${id}-story`;
   const eventsId = `${id}-events`;

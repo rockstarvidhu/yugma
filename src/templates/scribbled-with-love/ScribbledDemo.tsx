@@ -26,7 +26,7 @@ import {
   type LocalPhotos,
   type Slot,
 } from "./art";
-import { scribbledSample } from "./sample";
+import { scribbledSample, scribbledSamplePhotos } from "./sample";
 
 const photoLabels = [
   "Cover photograph",
@@ -36,8 +36,6 @@ const photoLabels = [
   "Gallery sunset",
   "Gallery hands",
 ];
-const exampleAlt =
-  "Illustrative stock photograph of a couple in wedding attire in a garden";
 
 type InputProps = {
   label: string;
@@ -57,9 +55,9 @@ function Input({ label, initial, name, type = "text", max }: InputProps) {
 
 export function ScribbledDemo() {
   const [invitation, setInvitation] = useState(scribbledSample);
-  const [photos, setPhotos] = useState<LocalPhotos>({});
+  const [photos, setPhotos] = useState<LocalPhotos>(scribbledSamplePhotos);
   const [editing, setEditing] = useState(false);
-  const [showPhotoSlots, setShowPhotoSlots] = useState(true);
+  const [showPhotoSlots, setShowPhotoSlots] = useState(false);
   const [edited, setEdited] = useState(false);
   const [formVersion, setFormVersion] = useState(0);
   const urls = useRef(new Map<Slot, string>());
@@ -99,10 +97,10 @@ export function ScribbledDemo() {
             onClick={() => {
               for (const url of urls.current.values()) URL.revokeObjectURL(url);
               urls.current.clear();
-              setPhotos({});
+              setPhotos(scribbledSamplePhotos);
               setInvitation(scribbledSample);
               setEdited(false);
-              setShowPhotoSlots(true);
+              setShowPhotoSlots(false);
               setFormVersion((version) => version + 1);
             }}
           >
@@ -110,6 +108,9 @@ export function ScribbledDemo() {
           </button>
         )}
       </nav>
+      <p className="swl-demo-disclosure">
+        Fictional demo · AI-generated illustration and sample photos
+      </p>
       {editing && (
         <Editor
           key={formVersion}
@@ -141,7 +142,12 @@ export function ScribbledDemo() {
         />
       )}
       <ScribbledPreviewContext.Provider
-        value={{ photos, showPhotoSlots, rehearseRsvp: true }}
+        value={{
+          photos,
+          showPhotoSlots,
+          rehearseRsvp: true,
+          skipOpening: formVersion > 0,
+        }}
       >
         <InvitationRenderer
           key={formVersion}
@@ -349,7 +355,7 @@ function Editor({
             );
             continue;
           }
-          if (!alt || (alt === exampleAlt && slot === "cover")) {
+          if (!alt || alt === scribbledSamplePhotos[slot].alt) {
             problems.push(
               `Add a description for the new ${photoLabels[index].toLowerCase()}.`,
             );

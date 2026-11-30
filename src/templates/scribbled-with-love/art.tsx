@@ -17,6 +17,7 @@ export const ScribbledPreviewContext = createContext<{
   photos: LocalPhotos;
   rehearseRsvp: boolean;
   showPhotoSlots?: boolean;
+  skipOpening?: boolean;
 } | null>(null);
 
 const artwork: Record<string, string> = {
@@ -144,7 +145,13 @@ export function Polaroid({
             src={photo.src}
             alt={photo.alt}
             fill
-            sizes="(max-width: 600px) 85vw, (max-width: 1000px) 50vw, 550px"
+            sizes={
+              slot.startsWith("story")
+                ? "(max-width: 767px) 47vw, 335px"
+                : slot.startsWith("gallery")
+                  ? "(max-width: 767px) 64vw, 390px"
+                  : "(max-width: 767px) 85vw, 350px"
+            }
             loading={priority ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : undefined}
             unoptimized={
