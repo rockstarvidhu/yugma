@@ -1,0 +1,44 @@
+{
+  "template": "scribbled-with-love",
+  "status": "visual review preview",
+  "artwork": {
+    "source": "Supplied Scribbled With Love asset pack",
+    "runtimeSurface": "/invitations/scribbled-with-love/paper.webp",
+    "notes": "Vector ornaments, paper texture and CSS Polaroids are separate assets. The flattened references are review-only."
+  },
+  "fonts": [
+    {
+      "family": "Caveat",
+      "source": "https://github.com/google/fonts/tree/main/ofl/caveat",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "family": "Cormorant Garamond",
+      "source": "https://github.com/google/fonts/tree/main/ofl/cormorantgaramond",
+      "license": "SIL OFL 1.1"
+    }
+  ],
+  "sampleCover": {
+    "path": "/invitations/heirloom-demo.jpg",
+    "credit": "Sabesh Photography LTD",
+    "source": "https://unsplash.com/photos/couple-in-traditional-indian-wedding-attire-in-a-garden-RIOegGLaUbE",
+    "license": "Unsplash License",
+    "usage": "Existing YUGMA sample image, illustrative only"
+  },
+  "candidatePhotography": {
+    "sourceManifest": "Supplied scribbled-with-love/photo-sources.json",
+    "license": "https://www.pexels.com/license/",
+    "terms": "https://www.pexels.com/terms-of-service/",
+    "decision": "No new stock asset bundled. A coherent set with verified permissions for the intended commercial use is still required.",
+    "reviewedThumbnails": [
+      {
+        "id": "32792654",
+        "reason": "Identifiable subjects, with a different composition and palette from the approved scene."
+      },
+      {
+        "id": "7116827",
+        "reason": "The bright red clothing and ceremony context differ from the approved close-up."
+      }
+    ]
+  }
+}

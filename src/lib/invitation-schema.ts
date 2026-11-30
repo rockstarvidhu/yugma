@@ -67,6 +67,36 @@ export const invitationImageSchema = z.object({
   focalPosition: focalPositionSchema.optional(),
 });
 
+// Optional editorial content. Photograph fields use the canonical image contract.
+export const scribbledPhotoSlots = [
+  "storyPortrait",
+  "storyDetail",
+  "galleryPortrait",
+  "gallerySunset",
+  "galleryHands",
+] as const;
+
+const scribbledDetailsSchema = z.strictObject({
+  annotation: optionalText("Cover annotation", 160),
+  announcement: optionalText("Announcement", 120),
+  city: optionalText("Celebration city", 120),
+  storyEnding: optionalText("Second story note", 500),
+  memoriesNote: optionalText("Memories note", 240),
+  dateOnlyEventIds: z
+    .array(text("Date-only event ID", 100))
+    .max(MAX_EVENTS)
+    .optional(),
+  photos: z
+    .strictObject({
+      storyPortrait: invitationImageSchema.strict().optional(),
+      storyDetail: invitationImageSchema.strict().optional(),
+      galleryPortrait: invitationImageSchema.strict().optional(),
+      gallerySunset: invitationImageSchema.strict().optional(),
+      galleryHands: invitationImageSchema.strict().optional(),
+    })
+    .optional(),
+});
+
 export const weddingVenueSchema = z.object({
   name: text("Venue name", 120),
   address: text("Venue address", 240),
@@ -101,6 +131,7 @@ function checkEventIds(
 export const invitationSchema = z
   .object({
     couple: coupleSchema,
+    scribbled: scribbledDetailsSchema.optional(),
     timeZone: timeZoneSchema,
     welcomeNote: optionalText("Welcome note", 500),
     closingNote: optionalText("Closing note", 500),
