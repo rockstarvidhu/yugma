@@ -56,7 +56,7 @@ export function useScribbledMotion(
       paintFrame = 0;
       if (!total || !path || !svg) return;
       const heroProgress =
-        opening === undefined ? 0 : Math.min(1, (now - opening) / 650);
+        opening === undefined ? 0 : Math.min(1, (now - opening) / 500);
       const scroll = window.scrollY;
       // Keep the initial stroke under the opening timeline until the guest scrolls.
       const distance = reduced
@@ -351,7 +351,7 @@ export function useScribbledMotion(
       if (disposed) return;
       root!.dataset.swlOpening = "done";
       // A skipped opening still leaves the complete decorative heart.
-      opening = performance.now() - 650;
+      opening = performance.now() - 500;
       queuePaint();
     }
 
@@ -364,7 +364,7 @@ export function useScribbledMotion(
       }
       opening = performance.now();
       root!.dataset.swlOpening = "playing";
-      settledTimer = window.setTimeout(settle, 2950);
+      settledTimer = window.setTimeout(settle, 3200);
       queuePaint();
     }
 

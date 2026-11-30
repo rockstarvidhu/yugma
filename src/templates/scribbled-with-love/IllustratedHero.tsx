@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
-import { useState } from "react";
+import { useId, useState } from "react";
+import { PortraitInkMask } from "./PortraitInkMask";
 import { art } from "./art";
 import type { CoverPhotoSource } from "@/lib/cover-photo";
 
@@ -11,6 +12,7 @@ export function IllustratedHero({
   photo?: CoverPhotoSource;
   caption?: string;
 }) {
+  const inkMask = useId();
   const [failed, setFailed] = useState<string>();
   if (photo && failed !== photo.src)
     return (
@@ -43,7 +45,9 @@ export function IllustratedHero({
   const sizes = "(max-width: 767px) 84vw, (max-width: 1100px) 43vw, 512px";
   return (
     <figure className="swl-portrait swl-portrait-illustration">
+      <span className="swl-portrait-wash" aria-hidden="true" />
       <div className="swl-portrait-layers">
+        <PortraitInkMask id={inkMask} />
         <Image
           className="swl-portrait-color"
           src={art + "/v3.1/hero/couple-watercolour.png"}
@@ -56,6 +60,7 @@ export function IllustratedHero({
         />
         <Image
           className="swl-portrait-ink"
+          style={{ maskImage: `url(#${inkMask})` }}
           src={art + "/v3.1/hero/couple-ink.png"}
           alt=""
           aria-hidden="true"

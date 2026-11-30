@@ -163,7 +163,15 @@
           },
           "runtime_path": "/invitations/scribbled-with-love/v3.1/photos/gallery-03-engagement.webp"
         }
-      ]
+      ],
+      "opening_correction": {
+        "asset": "/invitations/scribbled-with-love/v3.1/hero/couple-peach-wash.webp",
+        "source": "Background pigment isolated from the supplied V3 couple-color.png. The two pastel samples were masked away from the subjects, feathered, arranged to fit the registered cover canvas and encoded as one transparent WebP.",
+        "dimensions": "561 × 701",
+        "bytes": 50690,
+        "sha256": "1b6dd65cbb1461406b8fd785cbdeff619c2486f7fae280de316c8ed3a9b4d161",
+        "usage": "Decorative background underneath both unchanged 1122 × 1402 layers."
+      }
     }
   },
   "fonts": [

@@ -937,17 +937,17 @@
     opacity: 0.62;
   }
   .swl-invitation[data-swl-opening="playing"] .swl-annotation {
-    animation: swl-reveal 0.45s 1.7s var(--swl-settle-ease) both;
+    animation: swl-reveal 0.36s 2.36s var(--swl-settle-ease) both;
   }
   .swl-invitation[data-swl-opening="playing"] .swl-name-word {
-    animation: swl-reading 0.38s calc(1.95s + var(--swl-word) * 0.075s) ease-out
+    animation: swl-reading 0.34s calc(2.58s + var(--swl-word) * 0.04s) ease-out
       both;
   }
   .swl-invitation[data-swl-opening="playing"] .swl-names::after {
-    animation: swl-reveal 0.53s 2.35s ease-out both;
+    animation: swl-reveal 0.39s 2.8s ease-out both;
   }
   .swl-invitation[data-swl-opening="playing"] .swl-hero-copy > :is(p, a) {
-    animation: swl-reading 0.4s 2.4s ease-out both;
+    animation: swl-reading 0.32s 2.86s ease-out both;
   }
 
   .swl-photo-storyPortrait {
@@ -1216,6 +1216,17 @@
     transparent
   );
 }
+.swl-portrait-wash {
+  position: absolute;
+  inset: 0;
+  background: url("/invitations/scribbled-with-love/v3.1/hero/couple-peach-wash.webp")
+    center / contain no-repeat;
+  pointer-events: none;
+}
+.swl-portrait-mask {
+  position: absolute;
+  pointer-events: none;
+}
 .swl-portrait-layers {
   position: absolute;
   inset: 0;
@@ -1435,20 +1446,23 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-swl-opening="waiting"] .swl-portrait-color {
+  [data-swl-opening="waiting"] :is(.swl-portrait-color, .swl-portrait-wash) {
     opacity: 0;
   }
+  [data-swl-opening="playing"] .swl-portrait-mask path {
+    stroke-dasharray: 1 1.02;
+    animation: swl-portrait-trace var(--ink-duration) var(--ink-delay) linear
+      both;
+  }
+  [data-swl-opening="playing"] .swl-portrait-wash {
+    animation: swl-pigment 0.58s 2.12s ease-out both;
+  }
   [data-swl-opening="playing"] .swl-portrait-ink {
-    mask-image: linear-gradient(173deg, #000 39%, transparent 52%);
-    mask-size: 100% 260%;
-    mask-repeat: no-repeat;
-    animation:
-      swl-draw-portrait 1.35s 0.18s both,
-      swl-ink-lift 0.76s 1.25s ease-in-out both;
+    animation: swl-ink-lift 0.56s 2.42s ease-in-out both;
   }
   [data-swl-opening="playing"] .swl-portrait-color {
     mix-blend-mode: plus-lighter;
-    animation: swl-pigment 0.76s 1.25s ease-in-out both;
+    animation: swl-pigment 0.56s 2.42s ease-in-out both;
   }
   @supports (animation-timeline: view()) {
     .swl-photo,
@@ -1477,12 +1491,12 @@
     translate: 0 calc(-1 * var(--swl-travel));
   }
 }
-@keyframes swl-draw-portrait {
+@keyframes swl-portrait-trace {
   from {
-    mask-position: 0 100%;
+    stroke-dashoffset: 1.01;
   }
   to {
-    mask-position: 0 0%;
+    stroke-dashoffset: 0;
   }
 }
 @keyframes swl-ink-lift {
