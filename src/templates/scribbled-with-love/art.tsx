@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { createContext, useEffect, useRef, useState } from "react";
+import { createContext, useId, useState } from "react";
 import type { CoverPhotoSource } from "@/lib/cover-photo";
 import { scribbledPhotoSlots } from "@/lib/invitation-schema";
+import { ornamentPaths } from "./ornament-paths";
 
 export const art = "/invitations/scribbled-with-love";
 export const slots = ["cover", ...scribbledPhotoSlots] as const;
@@ -14,6 +15,21 @@ export const ScribbledPreviewContext = createContext<{
   rehearseRsvp: boolean;
 } | null>(null);
 
+const artwork: Record<string, string> = {
+  leaf: "ink/leaf.png",
+  music: "ink/notes.png",
+  rings: "ink/rings.png",
+  camera: "ink/camera.png",
+  flowers: "ink/flowers.png",
+  heart: "ink/heart-small.png",
+  "brush-sage": "brushes/sage-wash.png",
+  "brush-rose": "brushes/rose-wash.png",
+  "brush-ochre": "brushes/ochre-wash.png",
+  "washi-tape": "tape/washi-01.png",
+  "tape-2": "tape/washi-02.png",
+  "tape-3": "tape/washi-03.png",
+  burst: "svg/burst.svg",
+};
 export function Doodle({
   name,
   className,
@@ -21,45 +37,67 @@ export function Doodle({
   name: string;
   className?: string;
 }) {
+  const maskId = useId();
+  const trace = ornamentPaths[name];
+  const source = `${art}/${artwork[name] ? `v2/${artwork[name]}` : `svg/${name}.svg`}`;
+  if (trace) {
+    const [, , width, height] = trace.viewBox.split(" ").map(Number);
+    return (
+      <span aria-hidden="true" className={`swl-doodle ${className ?? ""}`}>
+        <svg viewBox={trace.viewBox} className="swl-raster-ink">
+          <defs>
+            <mask
+              id={maskId}
+              maskUnits="userSpaceOnUse"
+              x="0"
+              y="0"
+              width={width}
+              height={height}
+            >
+              <g
+                fill="none"
+                stroke="white"
+                strokeWidth="21"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                {trace.paths.map((path, index) => (
+                  <path
+                    key={path}
+                    d={path}
+                    pathLength="1"
+                    style={{
+                      animationDelay: `calc(var(--swl-art-delay) + ${index * 0.035}s)`,
+                    }}
+                  />
+                ))}
+              </g>
+              <rect
+                className="swl-mask-finish"
+                width={width}
+                height={height}
+                fill="white"
+              />
+            </mask>
+          </defs>
+          <image
+            href={source}
+            width={width}
+            height={height}
+            mask={`url(#${maskId})`}
+          />
+        </svg>
+      </span>
+    );
+  }
   return (
     <span
       aria-hidden="true"
       className={`swl-doodle ${className ?? ""}`}
-      style={{ backgroundImage: `url(${art}/svg/${name}.svg)` }}
+      style={{
+        backgroundImage: `url(${source})`,
+      }}
     />
-  );
-}
-
-export function Thread({ kind = "flow" }: { kind?: "flow" | "heart" }) {
-  const ref = useRef<SVGSVGElement>(null);
-  const [seen, setSeen] = useState(false);
-  useEffect(() => {
-    if (!ref.current || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      setSeen(true);
-      observer.disconnect();
-    });
-    observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
-  return (
-    <svg
-      ref={ref}
-      aria-hidden="true"
-      className={`swl-thread ${seen ? "swl-thread-seen" : ""}`}
-      viewBox="0 0 400 90"
-      preserveAspectRatio="none"
-    >
-      <path
-        pathLength="1"
-        d={
-          kind === "heart"
-            ? "M0 40 C60 65 96 84 153 61 C199 43 200 10 178 17 C154 24 181 67 218 62 C282 53 318 4 400 40"
-            : "M0 40 C67 72 111 80 196 43 S325 4 400 40"
-        }
-      />
-    </svg>
   );
 }
 
@@ -81,7 +119,16 @@ export function Polaroid({
   const showPhoto = photo && failed !== photo.src;
   return (
     <figure className={`swl-photo swl-photo-${slot}`}>
-      <Doodle name="washi-tape" className="swl-tape" />
+      <Doodle
+        name={
+          slot === "storyDetail" || slot === "gallerySunset"
+            ? "tape-3"
+            : slot === "galleryPortrait" || slot === "storyPortrait"
+              ? "tape-2"
+              : "washi-tape"
+        }
+        className="swl-tape"
+      />
       <div className="swl-photo-crop">
         {showPhoto ? (
           <Image

@@ -1,18 +1,13 @@
 "use client";
 
-import { useContext, useEffect, useId, useRef } from "react";
+import { useContext, useId, useRef, type CSSProperties } from "react";
 import { resolveCoverPhoto, type CoverPhotoSource } from "@/lib/cover-photo";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
 import type { InvitationImage } from "@/types/invitation";
 import type { InvitationTemplateProps } from "../types";
-import {
-  Doodle,
-  Polaroid,
-  ScribbledPreviewContext,
-  Thread,
-  type Slot,
-} from "./art";
+import { Doodle, Polaroid, ScribbledPreviewContext, type Slot } from "./art";
 import { RsvpRehearsal } from "./RsvpRehearsal";
+import { useScribbledMotion } from "./motion";
 import "./scribbled.css";
 
 function trustedPhoto(photo: InvitationImage | undefined, origin?: string) {
@@ -51,6 +46,8 @@ export function ScribbledWithLove({
 }: InvitationTemplateProps) {
   const preview = useContext(ScribbledPreviewContext);
   const root = useRef<HTMLElement>(null);
+  const ink = useRef<SVGSVGElement>(null);
+  useScribbledMotion(root, ink);
   const id = useId();
   const storyId = `${id}-story`;
   const eventsId = `${id}-events`;
@@ -80,29 +77,6 @@ export function ScribbledWithLove({
   const hasTimes = events.some(
     (event) => !details?.dateOnlyEventIds?.includes(event.id),
   );
-
-  useEffect(() => {
-    if (
-      !root.current ||
-      typeof IntersectionObserver === "undefined" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          entry.target.classList.add("swl-arrived");
-          observer.unobserve(entry.target);
-        }
-      },
-      { threshold: 0.16 },
-    );
-    root.current
-      .querySelectorAll("[data-swl-reveal]")
-      .forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
-  }, []);
 
   const image = invitation.coverImage;
   const privateId = privateDraftId && privatePhotoId(image?.src);
@@ -160,7 +134,11 @@ export function ScribbledWithLove({
 
   return (
     <Page className="swl-invitation" ref={root}>
-      <header className="swl-scene swl-hero">
+      <svg ref={ink} className="swl-ink" aria-hidden="true">
+        <path />
+        <g />
+      </svg>
+      <header className="swl-scene swl-hero" data-swl-scene="hero">
         <div className="swl-hero-inner">
           <Doodle name="heart-loop" className="swl-hero-heart" />
           {details?.annotation && (
@@ -174,9 +152,34 @@ export function ScribbledWithLove({
             caption={image?.caption}
           />
           <div className="swl-hero-copy">
-            <h1 className="swl-names">
-              <span>{invitation.couple.partnerOne} &amp;</span>{" "}
-              <span>{invitation.couple.partnerTwo}</span>
+            <h1
+              className="swl-names"
+              aria-label={`${invitation.couple.partnerOne} & ${invitation.couple.partnerTwo}`}
+            >
+              {[
+                invitation.couple.partnerOne + " &",
+                invitation.couple.partnerTwo,
+              ].map((name, row) => (
+                <span className="swl-name-line" key={row}>
+                  {name.split(/(\s+)/).map((word, index) =>
+                    /^\s+$/.test(word) ? (
+                      word
+                    ) : (
+                      <span
+                        className="swl-name-word"
+                        key={index}
+                        style={
+                          {
+                            "--swl-word": Math.min(7, row * 3 + index / 2),
+                          } as CSSProperties
+                        }
+                      >
+                        {word}
+                      </span>
+                    ),
+                  )}
+                </span>
+              ))}
             </h1>
             {details?.announcement && (
               <p className="swl-announcement">{details.announcement}</p>
@@ -204,12 +207,12 @@ export function ScribbledWithLove({
             )}
           </div>
         </div>
-        <Thread />
       </header>
       {hasStory && (
         <section
           id={storyId}
           className="swl-scene swl-story"
+          data-swl-scene="story"
           data-swl-reveal
           aria-labelledby={`${id}-story-title`}
         >
@@ -217,7 +220,6 @@ export function ScribbledWithLove({
             <h2 id={`${id}-story-title`} className="swl-script swl-underlined">
               Our <span>Story</span>
             </h2>
-            <Doodle name="ink-flow" className="swl-story-ink" />
             {invitation.welcomeNote && (
               <p className="swl-story-first">{invitation.welcomeNote}</p>
             )}
@@ -238,13 +240,13 @@ export function ScribbledWithLove({
             />
             <Doodle name="camera" className="swl-camera" />
           </div>
-          <Thread />
         </section>
       )}
       {events.length > 0 && (
         <section
           id={eventsId}
           className="swl-scene swl-events"
+          data-swl-scene="events"
           data-swl-reveal
           aria-labelledby={`${id}-events-title`}
         >
@@ -255,13 +257,16 @@ export function ScribbledWithLove({
             <p className="swl-zone">All times shown in {invitation.timeZone}</p>
           )}
           <div className="swl-itinerary">
-            <Doodle name="event-timeline" className="swl-event-ink" />
             <ol role="list">
               {events.map((event, index) => {
                 const instant = Date.parse(event.startsAt);
                 const [icon, wash] = ornaments[index % ornaments.length];
                 return (
-                  <li key={event.id}>
+                  <li
+                    key={event.id}
+                    data-swl-reveal
+                    style={{ "--swl-row": Math.min(index, 2) } as CSSProperties}
+                  >
                     <div className="swl-event-art">
                       <Doodle name={`brush-${wash}`} />
                       <Doodle name={icon} />
@@ -306,12 +311,12 @@ export function ScribbledWithLove({
               })}
             </ol>
           </div>
-          <Thread />
         </section>
       )}
       {hasGallery && (
         <section
           className="swl-scene swl-gallery"
+          data-swl-scene="gallery"
           data-swl-reveal
           aria-labelledby={`${id}-memories`}
         >
@@ -329,6 +334,7 @@ export function ScribbledWithLove({
               />
             ))}
             <Doodle name="heart" className="swl-gallery-heart" />
+            <Doodle name="burst" className="swl-gallery-burst" />
             {details?.memoriesNote && <p>{details.memoriesNote}</p>}
           </div>
           {remainingGallery.length > 0 && (
@@ -343,7 +349,6 @@ export function ScribbledWithLove({
               ))}
             </div>
           )}
-          <Thread kind="heart" />
         </section>
       )}
       <RsvpRehearsal
@@ -351,7 +356,6 @@ export function ScribbledWithLove({
         hosts={invitation.hosts}
         preview={preview?.rehearseRsvp === true}
       />
-      <Thread kind="heart" />
     </Page>
   );
 }

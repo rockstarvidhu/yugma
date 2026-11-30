@@ -1,12 +1,27 @@
 {
   "template": "scribbled-with-love",
-  "status": "visual review preview",
+  "status": "V2 motion review; photo approval blocked pending a coherent cleared set",
   "artwork": {
     "source": "Supplied Scribbled With Love asset pack",
-    "runtimeSurface": "/invitations/scribbled-with-love/paper.webp",
-    "notes": "Vector ornaments, paper texture and CSS Polaroids are separate assets. The flattened references are review-only."
+    "runtimeSurface": "/invitations/scribbled-with-love/v2/paper-fine.webp",
+    "notes": "Vector ornaments, paper texture and CSS Polaroids are separate assets. The flattened references are review-only.",
+    "v2": {
+      "source": "Supplied scribbled-v2 kit; provenance and checksum per source in the supplied asset manifest.",
+      "texture": "1536 × 1536 procedural periodic grain, served as a single repeating canvas.",
+      "tape": "Three translucent cutouts isolated from approved generated reference art.",
+      "ink": "Cutouts for camera, leaf, music, rings, heart and flowers. SVG centreline masks reveal the original artwork and settle to the full cutouts. The continuous journey is a new SVG generated from invitation layout.",
+      "brushes": "Five procedural washes and underlines. CTA uses procedural charcoal with a separate SVG outline.",
+      "envelope": "Supplied matched back pocket, open and closed flap, and front pocket on the shared 360 × 260 coordinates. Front seal separated for the hinge transition."
+    }
   },
   "fonts": [
+    {
+      "family": "La Belle Aurore",
+      "source": "https://github.com/google/fonts/tree/b10cfc4df84371220fbc16f31aca046853cefa47/ofl/labelleaurore",
+      "artifact": "https://fonts.gstatic.com/s/labelleaurore/v23/RrQIbot8-mNYKnGNDkWlocovHeI4HO2EF1qELw.woff2",
+      "license": "SIL OFL 1.1",
+      "usage": "Primary Latin handwriting in V2. Caveat stays as a local fallback. Cormorant Garamond remains the cover serif."
+    },
     {
       "family": "Caveat",
       "source": "https://github.com/google/fonts/tree/main/ofl/caveat",
@@ -39,6 +54,15 @@
         "id": "7116827",
         "reason": "The bright red clothing and ceremony context differ from the approved close-up."
       }
-    ]
+    ],
+    "v2Slots": {
+      "hero": "Existing illustrative repository cover only. Replacement requires a warm close-medium portrait with rights clearance.",
+      "story-portrait": "Placeholder. Matching subject and commercially cleared image needed.",
+      "story-detail": "Placeholder. A distinct shared memory and commercially cleared image needed.",
+      "gallery-portrait": "Placeholder. A distinct, commercially cleared portrait of the same couple needed.",
+      "gallery-sunset": "Placeholder. A matching couple and commercially cleared sunset image needed.",
+      "gallery-hands": "Placeholder. A matching couple or personal detail with rights clearance needed."
+    },
+    "consentStatus": "The pack provides stock leads but no author permissions or recognisable-model consent for this fictional commercial demo. No V2 photograph acquired or distributed."
   }
 }
