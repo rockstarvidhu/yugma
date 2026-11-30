@@ -84,11 +84,18 @@ describe("Scribbled With Love", () => {
         .map(({ textContent }) => textContent),
     ).toEqual(["Mehendi", "Wedding"]);
     expect(screen.getByText("All times shown in Asia/Kolkata")).toBeVisible();
+    fireEvent.click(screen.getAllByText("Find your way")[0]);
     expect(
       screen.getByRole("link", { name: /Get directions to Fictional venue/ }),
     ).toHaveAttribute("rel", "noopener noreferrer");
+    expect(
+      screen.getByRole("link", { name: /Get directions to Fictional venue/ }),
+    ).toHaveAttribute("href", "https://maps.example.org/place");
     expect(screen.queryByRole("button", { name: "RSVP" })).toBeNull();
-    expect(screen.getByText("Photo placeholder")).toBeVisible();
+    expect(screen.queryByText("Photo placeholder")).toBeNull();
+    expect(
+      screen.getByRole("img", { name: /Watercolour illustration/ }),
+    ).toBeVisible();
     expect(invitation.events[0].id).toBe("wedding");
   });
 

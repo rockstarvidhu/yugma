@@ -150,7 +150,7 @@ export function validatePreview(original: Invitation, fields: PreviewFields) {
       startsAt,
       ...(venueChanged ? { location: undefined } : {}),
       venue: {
-        ...event.venue,
+        ...(venueChanged ? {} : event.venue),
         name,
         address,
         mapsUrl: venueChanged ? undefined : event.venue.mapsUrl,

@@ -7,9 +7,12 @@ import { InvitationRenderer } from "@/invitations/renderer/InvitationRenderer";
 import {
   invitationSchema,
   MAX_EVENTS,
+  eventMotifs,
+  timeZoneSchema,
   type InvitationDraft,
 } from "@/lib/invitation-schema";
-import { localEventTime } from "@/lib/preview-invitation";
+import { supportedMapLink } from "@/lib/venue-directions";
+import { localEventTime, resolveEventStart } from "@/lib/preview-invitation";
 import { readEditorSnapshot, type DateFields } from "@/lib/studio/draft-fields";
 import {
   IMAGE_TYPES,
@@ -56,6 +59,7 @@ export function ScribbledDemo() {
   const [invitation, setInvitation] = useState(scribbledSample);
   const [photos, setPhotos] = useState<LocalPhotos>({});
   const [editing, setEditing] = useState(false);
+  const [showPhotoSlots, setShowPhotoSlots] = useState(true);
   const [edited, setEdited] = useState(false);
   const [formVersion, setFormVersion] = useState(0);
   const urls = useRef(new Map<Slot, string>());
@@ -98,6 +102,7 @@ export function ScribbledDemo() {
               setPhotos({});
               setInvitation(scribbledSample);
               setEdited(false);
+              setShowPhotoSlots(true);
               setFormVersion((version) => version + 1);
             }}
           >
@@ -110,7 +115,9 @@ export function ScribbledDemo() {
           key={formVersion}
           invitation={invitation}
           photos={photos}
-          onApply={(next, nextPhotos, files) => {
+          showPhotoSlots={showPhotoSlots}
+          onApply={(next, nextPhotos, files, showSlots) => {
+            setShowPhotoSlots(showSlots);
             for (const slot of slots) {
               const file = files[slot];
               if (file || nextPhotos[slot] === null) {
@@ -133,7 +140,9 @@ export function ScribbledDemo() {
           }}
         />
       )}
-      <ScribbledPreviewContext.Provider value={{ photos, rehearseRsvp: true }}>
+      <ScribbledPreviewContext.Provider
+        value={{ photos, showPhotoSlots, rehearseRsvp: true }}
+      >
         <InvitationRenderer
           key={formVersion}
           templateId="scribbled-with-love"
@@ -147,19 +156,39 @@ export function ScribbledDemo() {
 function Editor({
   invitation,
   photos,
+  showPhotoSlots,
   onApply,
 }: {
   invitation: typeof scribbledSample;
   photos: LocalPhotos;
+  showPhotoSlots: boolean;
   onApply: (
     invitation: typeof scribbledSample,
     photos: LocalPhotos,
     files: Partial<Record<Slot, File>>,
+    showSlots: boolean,
   ) => void;
 }) {
   const [events, setEvents] = useState<NonNullable<InvitationDraft["events"]>>(
-    invitation.events,
+    () =>
+      invitation.scribbled?.customEventOrder
+        ? invitation.events
+        : [...invitation.events].sort(
+            (a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt),
+          ),
   );
+  const [customOrder, setCustomOrder] = useState(
+    !!invitation.scribbled?.customEventOrder,
+  );
+  function move(index: number, delta: number) {
+    const ordered = [...events];
+    [ordered[index], ordered[index + delta]] = [
+      ordered[index + delta],
+      ordered[index],
+    ];
+    setEvents(ordered);
+    setCustomOrder(true);
+  }
   const [errors, setErrors] = useState<string[]>([]);
   const [applying, setApplying] = useState(false);
   const errorBlock = useRef<HTMLDivElement>(null);
@@ -178,6 +207,8 @@ function Editor({
     const read = (key: string) => String(form.get(key) ?? "").trim();
     const dateFields: DateFields = {};
     const dateOnlyEventIds: string[] = [];
+    const issues: string[] = [];
+    const zone = timeZoneSchema.safeParse(read("timezone"));
     const nextEvents = events.map((previous) => {
       const key = previous.id;
       const date = read(`${key}-date`);
@@ -189,12 +220,53 @@ function Editor({
       const venueChanged =
         name !== previous.venue?.name || address !== previous.venue?.address;
       const mapsUrl = read(`${key}-map`);
+      const lat = read(`${key}-lat`),
+        lng = read(`${key}-lng`),
+        placeId = read(`${key}-place`),
+        arrivalNote = read(`${key}-arrival`);
+      const old = previous.venue;
+      if (Boolean(lat) !== Boolean(lng))
+        issues.push(
+          "Enter both latitude and longitude for " + read(`${key}-title`) + ".",
+        );
+      const coordinates =
+        lat && lng
+          ? { latitude: Number(lat), longitude: Number(lng) }
+          : undefined;
+      if (mapsUrl && mapsUrl !== old?.mapsUrl && !supportedMapLink(mapsUrl))
+        issues.push(
+          "Use a supported HTTPS map link for " + read(`${key}-title`) + ".",
+        );
+      const localEnd = read(`${key}-end`);
+      const end =
+        localEnd && zone.success
+          ? resolveEventStart(localEnd, zone.data, previous.endsAt)
+          : undefined;
+      if (end && "error" in end) issues.push("Ceremony end: " + end.error);
+      if (localEnd && !time)
+        issues.push("Add a start time when setting an end time.");
       return {
         ...previous,
+        endsAt: end && "startsAt" in end ? end.startsAt : undefined,
+        motif: eventMotifs.find((motif) => motif === read(`${key}-motif`)),
         title: read(`${key}-title`),
         venue: {
           name,
           address,
+          coordinates:
+            venueChanged &&
+            old?.coordinates?.latitude === coordinates?.latitude &&
+            old?.coordinates?.longitude === coordinates?.longitude
+              ? undefined
+              : coordinates,
+          placeId:
+            venueChanged && old?.placeId === placeId
+              ? undefined
+              : placeId || undefined,
+          arrivalNote:
+            venueChanged && old?.arrivalNote === arrivalNote
+              ? undefined
+              : arrivalNote || undefined,
           mapsUrl:
             venueChanged && mapsUrl === previous.venue?.mapsUrl
               ? undefined
@@ -205,6 +277,10 @@ function Editor({
         location: venueChanged ? undefined : previous.location,
       };
     });
+    if (issues.length) {
+      setErrors(issues);
+      return;
+    }
     const snapshot = readEditorSnapshot(
       {
         ...invitation,
@@ -217,6 +293,8 @@ function Editor({
         closingNote: read("closingNote"),
         scribbled: {
           ...invitation.scribbled,
+          heroMode: read("heroMode") === "photo" ? "photo" : "illustration",
+          customEventOrder: customOrder || undefined,
           annotation: read("annotation"),
           announcement: read("announcement"),
           city: read("city"),
@@ -295,11 +373,17 @@ function Editor({
             y: Number(read(`${slot}-y`)) / 100,
           };
           if (files[slot] || existing)
-            updated[slot] = { src: existing?.src ?? "", alt, focalPosition };
+            updated[slot] = {
+              src: existing?.src ?? "",
+              alt,
+              focalPosition,
+              caption: read(`${slot}-caption`) || undefined,
+            };
           else if (validated.data.coverImage)
             validated.data.coverImage = {
               ...validated.data.coverImage,
               alt,
+              caption: read(`${slot}-caption`) || undefined,
               focalPosition,
             };
         }
@@ -308,7 +392,7 @@ function Editor({
         setErrors(problems);
         return;
       }
-      onApply(validated.data, updated, files);
+      onApply(validated.data, updated, files, form.has("showSlots"));
     } catch {
       setErrors([
         "A photo could not be read. Select the file again and retry.",
@@ -327,8 +411,9 @@ function Editor({
     >
       <h2>Personalize the preview</h2>
       <p>
-        Changes and selected photographs stay on this page. Reload to return to
-        the sample.
+        Reload to return to the sample. Photos stay on this page. Opening
+        directions or loading a map shares the selected venue with the map
+        provider.
       </p>
       <div className="swl-editor-grid">
         <label>
@@ -359,6 +444,16 @@ function Editor({
           initial={invitation.scribbled?.city}
           max={120}
         />
+        <label>
+          Cover artwork
+          <select
+            name="heroMode"
+            defaultValue={invitation.scribbled?.heroMode ?? "illustration"}
+          >
+            <option value="illustration">Illustrated couple</option>
+            <option value="photo">Personal photograph</option>
+          </select>
+        </label>
         <Input
           label="Cover annotation"
           name="annotation"
@@ -427,6 +522,31 @@ function Editor({
                     : local.slice(11, 16)
                 }
               />
+              <label>
+                Ends at (optional)
+                <input
+                  type="datetime-local"
+                  name={`${key}-end`}
+                  defaultValue={
+                    event.endsAt
+                      ? localEventTime(event.endsAt, invitation.timeZone)
+                      : ""
+                  }
+                />
+              </label>
+              <label>
+                Event illustration
+                <select
+                  name={`${key}-motif`}
+                  defaultValue={event.motif ?? "celebration"}
+                >
+                  {eventMotifs.map((value) => (
+                    <option key={value} value={value}>
+                      {value.replaceAll("-", " ")}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <Input
                 name={`${key}-venue`}
                 label="Venue name"
@@ -447,6 +567,31 @@ function Editor({
                 max={2048}
               />
               <Input
+                name={`${key}-arrival`}
+                label="Parking or entrance note (optional)"
+                initial={event.venue?.arrivalNote}
+                max={300}
+              />
+              <Input
+                name={`${key}-place`}
+                label="Google place ID (optional)"
+                initial={event.venue?.placeId}
+                max={256}
+              />
+              {(["latitude", "longitude"] as const).map((axis, i) => (
+                <label key={axis}>
+                  {i === 0 ? "Latitude (optional)" : "Longitude (optional)"}
+                  <input
+                    type="number"
+                    step="any"
+                    min={i === 0 ? -90 : -180}
+                    max={i === 0 ? 90 : 180}
+                    name={key + (i === 0 ? "-lat" : "-lng")}
+                    defaultValue={event.venue?.coordinates?.[axis]}
+                  />
+                </label>
+              ))}
+              <Input
                 name={`${key}-description`}
                 label="Description (optional)"
                 initial={event.description}
@@ -459,6 +604,20 @@ function Editor({
                 max={100}
               />
             </div>
+            <button
+              type="button"
+              disabled={index === 0}
+              onClick={() => move(index, -1)}
+            >
+              Move ceremony {index + 1} up
+            </button>
+            <button
+              type="button"
+              disabled={index === events.length - 1}
+              onClick={() => move(index, 1)}
+            >
+              Move ceremony {index + 1} down
+            </button>
             {events.length > 1 && (
               <button
                 type="button"
@@ -480,6 +639,14 @@ function Editor({
       )}
       <details>
         <summary>Photographs and cropping</summary>
+        <label className="swl-remove">
+          <input
+            type="checkbox"
+            name="showSlots"
+            defaultChecked={showPhotoSlots}
+          />
+          Show empty photo slots in this rehearsal
+        </label>
         {slots.map((slot, index) => {
           const meta =
             photos[slot] ??
@@ -504,6 +671,12 @@ function Editor({
                   initial={meta?.alt}
                   max={240}
                 />
+                <Input
+                  name={`${slot}-caption`}
+                  label="Photo caption (optional)"
+                  initial={meta && "caption" in meta ? meta.caption : undefined}
+                  max={500}
+                />
                 {(["x", "y"] as const).map((axis) => (
                   <label key={axis}>
                     {axis === "x" ? "Horizontal" : "Vertical"} focal position
@@ -520,7 +693,7 @@ function Editor({
                 ))}
                 <label className="swl-remove">
                   <input type="checkbox" name={`${slot}-remove`} />
-                  Use placeholder for this slot
+                  Remove this photograph
                 </label>
               </div>
             </fieldset>

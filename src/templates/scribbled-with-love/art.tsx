@@ -4,15 +4,19 @@ import Image from "next/image";
 import { createContext, useId, useState } from "react";
 import type { CoverPhotoSource } from "@/lib/cover-photo";
 import { scribbledPhotoSlots } from "@/lib/invitation-schema";
+import { eventTraces } from "./event-traces";
 import { ornamentPaths } from "./ornament-paths";
 
 export const art = "/invitations/scribbled-with-love";
 export const slots = ["cover", ...scribbledPhotoSlots] as const;
 export type Slot = (typeof slots)[number];
-export type LocalPhotos = Partial<Record<Slot, CoverPhotoSource | null>>;
+export type LocalPhotos = Partial<
+  Record<Slot, (CoverPhotoSource & { caption?: string }) | null>
+>;
 export const ScribbledPreviewContext = createContext<{
   photos: LocalPhotos;
   rehearseRsvp: boolean;
+  showPhotoSlots?: boolean;
 } | null>(null);
 
 const artwork: Record<string, string> = {
@@ -38,8 +42,13 @@ export function Doodle({
   className?: string;
 }) {
   const maskId = useId();
-  const trace = ornamentPaths[name];
-  const source = `${art}/${artwork[name] ? `v2/${artwork[name]}` : `svg/${name}.svg`}`;
+  const eventArt = Object.hasOwn(eventTraces, name);
+  const trace = eventArt
+    ? eventTraces[name as keyof typeof eventTraces]
+    : ornamentPaths[name];
+  const source = eventArt
+    ? `${art}/v3/events/${name.slice(6)}.png`
+    : `${art}/${artwork[name] ? `v2/${artwork[name]}` : `svg/${name}.svg`}`;
   if (trace) {
     const [, , width, height] = trace.viewBox.split(" ").map(Number);
     return (
@@ -115,7 +124,7 @@ export function Polaroid({
   placeholder?: boolean;
 }) {
   const [failed, setFailed] = useState<string>();
-  if (!photo && !placeholder) return null;
+  if ((!photo || failed === photo.src) && !placeholder) return null;
   const showPhoto = photo && failed !== photo.src;
   return (
     <figure className={`swl-photo swl-photo-${slot}`}>

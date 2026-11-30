@@ -29,7 +29,7 @@ export function StudioEventFields({
     const changed = (venue[key] ?? "").trim() !== value.trim();
     update({
       venue: {
-        ...venue,
+        ...(changed ? { name: venue.name, address: venue.address } : venue),
         [key]: value,
         mapsUrl: changed ? undefined : venue.mapsUrl,
       },

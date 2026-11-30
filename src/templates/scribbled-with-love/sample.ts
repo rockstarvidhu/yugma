@@ -12,6 +12,7 @@ export const scribbledSample = invitationSchema.parse({
     focalPosition: { x: 0.5, y: 0.4 },
   },
   scribbled: {
+    heroMode: "illustration",
     annotation: "a little story scribbled with love...",
     announcement: "Are getting married",
     city: "Kochi",
@@ -21,8 +22,23 @@ export const scribbledSample = invitationSchema.parse({
   },
   // Midnight anchors a local calendar date. The sample deliberately specifies no time or venue.
   events: [
-    { id: "mehendi", title: "Mehendi", startsAt: "2027-04-24T00:00:00+05:30" },
-    { id: "sangeet", title: "Sangeet", startsAt: "2027-04-25T00:00:00+05:30" },
-    { id: "wedding", title: "Wedding", startsAt: "2027-04-26T00:00:00+05:30" },
+    {
+      id: "mehendi",
+      title: "Mehendi",
+      motif: "mehendi",
+      startsAt: "2027-04-24T00:00:00+05:30",
+    },
+    {
+      id: "sangeet",
+      title: "Sangeet",
+      motif: "sangeet",
+      startsAt: "2027-04-25T00:00:00+05:30",
+    },
+    {
+      id: "wedding",
+      title: "Wedding",
+      motif: "wedding-rings",
+      startsAt: "2027-04-26T00:00:00+05:30",
+    },
   ].map((event) => ({ ...event, venue: { name: "Kochi", address: "Kochi" } })),
 });

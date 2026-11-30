@@ -1,6 +1,6 @@
 {
   "template": "scribbled-with-love",
-  "status": "V2 motion review; photo approval blocked pending a coherent cleared set",
+  "status": "V3 local creative review. Same-couple commercial demo permissions remain outstanding.",
   "artwork": {
     "source": "Supplied Scribbled With Love asset pack",
     "runtimeSurface": "/invitations/scribbled-with-love/v2/paper-fine.webp",
@@ -12,6 +12,11 @@
       "ink": "Cutouts for camera, leaf, music, rings, heart and flowers. SVG centreline masks reveal the original artwork and settle to the full cutouts. The continuous journey is a new SVG generated from invitation layout.",
       "brushes": "Five procedural washes and underlines. CTA uses procedural charcoal with a separate SVG outline.",
       "envelope": "Supplied matched back pocket, open and closed flap, and front pocket on the shared 360 × 260 coordinates. Front seal separated for the hinge transition."
+    },
+    "v3": {
+      "source": "Supplied consolidated scribbled-v3, asset-manifest.json. Primary transparent couple-color.png and registered approximate couple-ink.png, each 298×281 native. Fictional illustrated couple.",
+      "events": "Ten independent event PNGs reproduce the supplied pigment. Adapted hand-drawn SVG guides reveal the same settled bitmap. Two separate map cutouts decorate the venue disclosure.",
+      "distribution": "Only the used transparent artwork is bundled. No boards, reference layouts, photographer originals or credentials."
     }
   },
   "fonts": [
@@ -63,6 +68,19 @@
       "gallery-sunset": "Placeholder. A matching couple and commercially cleared sunset image needed.",
       "gallery-hands": "Placeholder. A matching couple or personal detail with rights clearance needed."
     },
-    "consentStatus": "The pack provides stock leads but no author permissions or recognisable-model consent for this fictional commercial demo. No V2 photograph acquired or distributed."
+    "consentStatus": "The pack provides stock leads but no author permissions or recognisable-model consent for this fictional commercial demo. No V2 photograph acquired or distributed.",
+    "v3": {
+      "reviewDate": "2026-11-30",
+      "photographer": "Gaurav Vishwakarma (confirmed on accessible listings)",
+      "leads": [
+        "https://www.pexels.com/photo/romantic-indian-couple-embracing-outdoors-37380257/",
+        "https://www.pexels.com/photo/romantic-outdoor-pre-wedding-couple-embrace-37380246/",
+        "https://www.pexels.com/photo/romantic-couple-stroll-in-sunlit-garden-37380240/",
+        "https://www.pexels.com/photo/romantic-indian-couple-embracing-outdoors-37380244/",
+        "https://www.pexels.com/photo/romantic-couple-enjoying-a-sunny-day-outdoors-37380252/",
+        "https://www.pexels.com/photo/romantic-indian-couple-embracing-outdoors-37380245/"
+      ],
+      "clearance": "No evidence establishing same-couple continuity and permission to portray the people as fictional named hosts across five distinct memories. No V3 photos downloaded or transformed. Internal demo can show labeled slot placeholders; guests omit absent photos. Optional legacy sample cover remains available only by choosing photo mode."
+    }
   }
 }

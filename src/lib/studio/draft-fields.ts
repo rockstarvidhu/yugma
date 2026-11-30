@@ -46,6 +46,7 @@ export function readEditorSnapshot(
       title: blankToUndefined(event.title),
       startsAt,
       venue: event.venue && {
+        ...event.venue,
         name: blankToUndefined(event.venue.name),
         address: blankToUndefined(event.venue.address),
         mapsUrl: blankToUndefined(event.venue.mapsUrl),

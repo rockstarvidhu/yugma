@@ -84,17 +84,10 @@ export function useScribbledMotion(
       const rootTop = box.top + window.scrollY;
       const viewportHeight = window.innerHeight;
       const narrow = width < 650;
-      const gutter = Math.min(56, Math.max(9, width * 0.03));
       const scenes = [...root.querySelectorAll<HTMLElement>(sceneSelector)];
       const hero = scenes.find(
         (section) => section.dataset.swlScene === "hero",
       );
-      const firstRow = root
-        .querySelector(".swl-itinerary li")
-        ?.getBoundingClientRect();
-      const eventLane = firstRow
-        ? Math.max(7, firstRow.left - box.left - (narrow ? 9 : 28))
-        : gutter;
       const heart = hero
         ?.querySelector(".swl-hero-heart")
         ?.getBoundingClientRect();
@@ -109,10 +102,10 @@ export function useScribbledMotion(
         heart.top - box.top + 9,
         heartSize,
       );
-      const anchors: (InkAnchor & { dot?: boolean })[] = [
+      const anchors: (InkAnchor & { dot?: boolean; loop?: number })[] = [
         { point: lead.end, scrollY: 0 },
       ];
-      function add(x: number, y: number, dot = false) {
+      function add(x: number, y: number, dot = false, loop = 0) {
         const previous = anchors[anchors.length - 1];
         if (y < previous.point[1] + 1) return;
         const point = [Math.min(width - 5, Math.max(5, x)), y] as const;
@@ -123,6 +116,7 @@ export function useScribbledMotion(
             rootTop + y - viewportHeight * 0.71,
           ),
           dot,
+          loop,
         });
       }
 
@@ -132,79 +126,95 @@ export function useScribbledMotion(
         const bottom = bounds.bottom - box.top;
         const height = bounds.height;
         switch (scene.dataset.swlScene) {
-          case "hero":
-            add(gutter, top + height * 0.48);
-            if (!narrow) add(width * 0.29, top + height * 0.87);
-            add(narrow ? gutter * 0.76 : width * 0.41, bottom - 14);
+          case "hero": {
+            const portrait = scene
+              .querySelector(".swl-portrait")!
+              .getBoundingClientRect();
+            add(
+              portrait.left - box.left + portrait.width * 0.1,
+              portrait.top - box.top + portrait.height * 0.3,
+            );
+            add(
+              portrait.left - box.left + portrait.width * 0.04,
+              portrait.top - box.top + portrait.height * 0.81,
+            );
+            add(narrow ? width * 0.12 : width * 0.47, bottom - 65);
             break;
-          case "story":
-            if (narrow) {
-              add(gutter, top + height * 0.19);
-              add(gutter * 0.72, top + height * 0.43);
-              add(width * 0.15, top + height * 0.77);
-              add(gutter, bottom - 12);
+          }
+          case "story": {
+            const photos = [...scene.querySelectorAll("figure")]
+              .map((el) => el.getBoundingClientRect())
+              .sort((a, b) => a.top - b.top);
+            add(width * (narrow ? 0.68 : 0.6), top + 27, false, 12);
+            if (photos.length) {
+              for (const rect of photos)
+                add(
+                  rect.left - box.left + rect.width * 0.46,
+                  rect.top - box.top + rect.height * 0.49,
+                );
             } else {
-              const spread = scene
-                .querySelector(".swl-story-inner")
-                ?.getBoundingClientRect();
-              const center = spread
-                ? spread.left - box.left + spread.width * 0.51
-                : width * 0.5;
-              add(center, top + 21);
-              add(center + width * 0.06, top + height * 0.25);
-              add(center - width * 0.035, top + height * 0.48);
-              add(center + width * 0.035, top + height * 0.72);
-              add(eventLane, bottom - 15);
+              add(width * (narrow ? 0.84 : 0.73), top + height * 0.41);
+              add(width * (narrow ? 0.22 : 0.32), top + height * 0.82);
             }
+            const camera = scene
+              .querySelector(".swl-camera")!
+              .getBoundingClientRect();
+            add(
+              camera.left - box.left + camera.width * 0.46,
+              camera.bottom - box.top - 8,
+            );
             break;
+          }
           case "events": {
-            add(eventLane, top + 14);
-            const rows = [
-              ...scene.querySelectorAll<HTMLElement>("li[data-swl-reveal]"),
-            ];
-            for (const row of rows) {
-              const rect = row.getBoundingClientRect();
-              const centerY = rect.top - box.top + rect.height * 0.44;
-              const lane = rect.left - box.left - (narrow ? 7 : 19);
-              add(Math.max(gutter * 0.7, lane), centerY, true);
+            const heading = scene.querySelector("h2")!.getBoundingClientRect();
+            add(
+              Math.max(10, heading.left - box.left - 17),
+              heading.top - box.top - 10,
+            );
+            const rows = scene.querySelectorAll(".swl-event-art");
+            for (const [index, art] of [...rows].entries()) {
+              const rect = art.getBoundingClientRect(),
+                left = rect.left - box.left,
+                y = rect.top - box.top;
+              add(left + rect.width * (index % 2 ? 0.4 : 0.48), y - 18);
               add(
-                Math.max(6, lane - (narrow ? 8 : 23)),
-                rect.bottom - box.top + 4,
+                left + rect.width * (index % 2 ? 0.85 : 0.19),
+                y + rect.height * 0.22,
+              );
+              add(
+                left + rect.width * (index % 2 ? 0.19 : 0.85),
+                y + rect.height * 0.77,
+                true,
               );
             }
-            add(gutter * 1.05, bottom - 11);
+            add(width * 0.48, bottom - 12);
             break;
           }
           case "gallery": {
-            const caption = scene
-              .querySelector(".swl-gallery-inner > p")
-              ?.getBoundingClientRect();
-            const clearY = caption
-              ? Math.max(top + height * 0.79, caption.bottom - box.top + 8)
-              : top + height * 0.79;
-            add(gutter * 0.75, top + height * 0.15);
-            add(narrow ? width * 0.1 : width * 0.21, top + height * 0.51);
-            add(narrow ? 6 : gutter, Math.min(bottom - 21, clearY));
-            // Carry the sweep into the empty upper margin of the closing scene.
-            add(width * 0.41, bottom + (narrow ? 9 : 22));
-            add(width * 0.79, bottom + (narrow ? 29 : 67));
-            add(width - gutter, bottom + (narrow ? 53 : 126));
+            const photos = [...scene.querySelectorAll("figure")]
+              .map((el) => el.getBoundingClientRect())
+              .sort(
+                (a, b) => a.top + a.height * 0.55 - b.top - b.height * 0.55,
+              );
+            for (const rect of photos)
+              add(
+                rect.left - box.left + rect.width * 0.42,
+                rect.top - box.top + rect.height * 0.55,
+              );
+            add(width * 0.72, bottom - 20, false, 16);
             break;
           }
           case "closing": {
-            const flower = scene
-              .querySelector(".swl-flowers")
-              ?.getBoundingClientRect();
-            const y = Math.min(
-              bottom - 14,
-              flower ? flower.bottom - box.top - 4 : top + height * 0.8,
-            );
-            add(width - gutter, top + (y - top) * 0.53);
+            const env = scene
+              .querySelector(".swl-envelope")!
+              .getBoundingClientRect();
             add(
-              flower
-                ? flower.left - box.left + flower.width * 0.46
-                : width * 0.75,
-              y,
+              env.left - box.left + env.width * 0.15,
+              env.top - box.top + env.height * 0.21,
+            );
+            add(
+              env.left - box.left + env.width * 0.54,
+              env.top - box.top + env.height * 0.69,
             );
             break;
           }
@@ -221,7 +231,7 @@ export function useScribbledMotion(
         for (let i = 1; i < anchors.length; i++) {
           const from = anchors[i - 1].point;
           const next = anchors[i];
-          const segment = inkCurve(from, next.point);
+          const segment = inkCurve(from, next.point, next.loop);
           d += segment;
           lengthProbe.setAttribute("d", `M${from[0]} ${from[1]}${segment}`);
           distance += lengthProbe.getTotalLength();
@@ -237,6 +247,30 @@ export function useScribbledMotion(
             dotStops.push({ node, distance });
           }
         }
+        // Reserve paper around live type even when a long name wraps or a map opens.
+        const holes = [
+          ...root.querySelectorAll(
+            "h1,h2,h3,.swl-story-inner > p,.swl-gallery-inner > p,.swl-hero .swl-meta,.swl-annotation,.swl-announcement,.swl-way[open],.swl-response",
+          ),
+        ]
+          .filter((el) => !el.classList.contains("swl-visually-hidden"))
+          .flatMap((el) => {
+            // Block boxes span a whole column. Clip only the lines the guest reads.
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const rects = el.matches(".swl-response,.swl-way")
+              ? [el.getBoundingClientRect()]
+              : [range.getBoundingClientRect()];
+            return rects.map((rect) => {
+              return `M${rect.left - box.left - 3} ${rect.top - box.top - 3}h${rect.width + 6}v${rect.height + 6}h${-rect.width - 6}z`;
+            });
+          });
+        svg
+          .querySelector("clipPath path")
+          ?.setAttribute(
+            "d",
+            `M0 0h${width}v${box.height}h${-width}z ${holes.join(" ")}`,
+          );
         path.setAttribute("d", d);
         total = path.getTotalLength();
         const ratio = distance ? total / distance : 1;
@@ -332,7 +366,11 @@ export function useScribbledMotion(
     if (!reduced && window.scrollY < 5) root.dataset.swlOpening = "waiting";
     register();
     openingTimer = window.setTimeout(start, 360);
-    void document.fonts?.ready.then(start, start);
+    const portrait = new Image();
+    portrait.src = "/invitations/scribbled-with-love/v3/couple-color.png";
+    void Promise.allSettled([document.fonts?.ready, portrait.decode?.()]).then(
+      start,
+    );
     document.fonts?.addEventListener("loadingdone", queueMeasure);
     const resize = new ResizeObserver(queueMeasure);
     resize.observe(root);

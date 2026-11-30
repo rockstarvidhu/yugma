@@ -3,9 +3,14 @@ export type InkAnchor = { point: Point; scrollY: number };
 
 // Cubics share an endpoint and tangent at each anchor. Vertical tangents let
 // the line weave sideways without overshooting into neighbouring content.
-export function inkCurve(from: Point, to: Point) {
+export function inkCurve(from: Point, to: Point, loop = 0) {
   const rise = (to[1] - from[1]) * 0.42;
-  return `C${from[0]} ${from[1] + rise} ${to[0]} ${to[1] - rise} ${to[0]} ${to[1]}`;
+  const curve = `C${from[0]} ${from[1] + rise} ${to[0]} ${to[1] - rise} ${to[0]} ${to[1]}`;
+  if (!loop) return curve;
+  return (
+    curve +
+    `c0 ${loop} ${-loop * 1.8} ${loop * 0.8} ${-loop * 1.5} 0s${loop * 1.5} ${-loop} ${loop * 1.5} 0`
+  );
 }
 
 export function inkDistanceAt(
