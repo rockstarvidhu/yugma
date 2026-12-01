@@ -3,10 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTemplateRegistry } from "@/templates/registry";
 import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
 import TemplatePage from "@/app/templates/[slug]/page";
-import { canCreatePrivateDraft } from "@/lib/auth/service";
+import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
 import { readTestPrices } from "@/lib/checkout/catalogue";
-vi.mock("@/lib/auth/service", () => ({
-  canCreatePrivateDraft: vi.fn(() => false),
+vi.mock("@/lib/drafts/eligibility", () => ({
+  readDraftTemplateKeys: vi.fn(async () => []),
 }));
 vi.mock("@/lib/checkout/catalogue", () => ({
   readTestPrices: vi.fn(async () => ({})),
@@ -83,8 +83,8 @@ describe("Reference-led storefront", () => {
     ).toBeNull();
     expect(screen.queryByText("Heritage")).toBeNull();
     expect(
-      screen.queryByRole("button", { name: "Next invitation" }),
-    ).toBeNull();
+      screen.getByRole("button", { name: "Next invitation" }),
+    ).toBeVisible();
     expect(screen.queryByRole("link", { name: /github/i })).toBeNull();
   });
   it("renders the public desktop and mobile art with non-purchasable concepts", () => {
@@ -112,7 +112,7 @@ describe("Reference-led storefront", () => {
   });
   it("shows the server catalogue amount only on the private test product page", async () => {
     vi.stubEnv("YUGMA_STOREFRONT_PHOTO_PREVIEW", "1");
-    vi.mocked(canCreatePrivateDraft).mockReturnValueOnce(true);
+    vi.mocked(readDraftTemplateKeys).mockResolvedValueOnce(["afterglow"]);
     vi.mocked(readTestPrices).mockResolvedValueOnce({ afterglow: 91700 });
     render(
       await TemplatePage({

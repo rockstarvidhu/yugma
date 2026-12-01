@@ -7,8 +7,8 @@ export type StorefrontTemplate = {
   paletteLabel: string;
   demoUrl: `/demo/${string}`;
   personalizeUrl: `/demo/${string}?personalize=1#preview-editor`;
-  heirloomSampleUrl: "/demo/heirloom";
+  heirloomSampleUrl?: "/demo/heirloom";
   preview: { src: string; alt: string; width: number; height: number };
   availability: "demo-available";
-  price: { currency: "INR"; billing: "one-time" };
+  price?: { currency: "INR"; billing: "one-time" };
 };

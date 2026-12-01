@@ -1,3 +1,4 @@
+import { scribbledListing } from "./scribbled-with-love/listing";
 import { ScribbledWithLove } from "./scribbled-with-love/ScribbledWithLove";
 import { afterglowListing } from "./afterglow/listing";
 import { Afterglow } from "./afterglow/Afterglow";
@@ -22,5 +23,9 @@ export function createTemplateRegistry(
 
 export const templateRegistry = createTemplateRegistry([
   { id: "afterglow", Component: Afterglow, listing: afterglowListing },
-  { id: "scribbled-with-love", Component: ScribbledWithLove },
+  {
+    id: "scribbled-with-love",
+    Component: ScribbledWithLove,
+    listing: scribbledListing,
+  },
 ]);

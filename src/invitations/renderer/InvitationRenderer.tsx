@@ -7,7 +7,9 @@ export function InvitationRenderer({
   trustedImageOrigin,
   privateDraftId,
   publishedCover,
+  publishedPhotos,
   embedded,
+  liveRsvpSlug,
   registry = templateRegistry,
 }: InvitationTemplateProps & {
   templateId: string;
@@ -23,7 +25,9 @@ export function InvitationRenderer({
       trustedImageOrigin={trustedImageOrigin}
       privateDraftId={privateDraftId}
       publishedCover={publishedCover}
+      publishedPhotos={publishedPhotos}
       embedded={embedded}
+      liveRsvpSlug={liveRsvpSlug}
     />
   );
 }

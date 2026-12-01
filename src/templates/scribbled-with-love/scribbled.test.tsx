@@ -19,11 +19,14 @@ import { ScribbledDemo } from "./ScribbledDemo";
 afterEach(cleanup);
 
 describe("Scribbled With Love", () => {
-  it("registers the design without adding a commercial listing", () => {
+  it("lists the demo without configuring a commercial price", () => {
     expect(
-      templateRegistry.get("scribbled-with-love")?.listing,
+      templateRegistry.get("scribbled-with-love")?.listing?.price,
     ).toBeUndefined();
-    expect(templateRegistry.get("afterglow")?.listing).toBeDefined();
+    expect(templateRegistry.get("scribbled-with-love")?.listing?.demoUrl).toBe(
+      "/demo/scribbled-with-love",
+    );
+    expect(templateRegistry.get("afterglow")?.listing?.price).toBeDefined();
   });
 
   it("preserves independently editable content through the canonical draft contract", () => {

@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/Button";
+import { eventMotifs } from "@/lib/invitation-schema";
 import type { DraftEvent } from "@/lib/studio/draft-fields";
 import { StudioField } from "./StudioField";
 
@@ -11,6 +12,7 @@ export function StudioEventFields({
   update,
   updateDate,
   remove,
+  scrapbook,
 }: {
   event: DraftEvent;
   index: number;
@@ -20,6 +22,14 @@ export function StudioEventFields({
   update: (patch: Partial<DraftEvent>) => void;
   updateDate: (value: string) => void;
   remove: () => void;
+  scrapbook?: {
+    localEnd: string;
+    updateEnd: (value: string) => void;
+    coordinateInput: string;
+    updateCoordinates: (value: string) => void;
+    moveUp?: () => void;
+    moveDown?: () => void;
+  };
 }) {
   const n = index + 1;
   const prefix = `events.${index}`;
@@ -27,7 +37,9 @@ export function StudioEventFields({
 
   function changeVenue(key: "name" | "address", value: string) {
     const changed = (venue[key] ?? "").trim() !== value.trim();
+    if (changed) scrapbook?.updateCoordinates("");
     update({
+      ...(changed && scrapbook && { location: undefined }),
       venue: {
         ...(changed ? { name: venue.name, address: venue.address } : venue),
         [key]: value,
@@ -55,8 +67,39 @@ export function StudioEventFields({
           onChange={updateDate}
           issues={issues}
         />
+        {scrapbook && (
+          <>
+            <StudioField
+              path={prefix + ".endsAt"}
+              label="Event end (optional)"
+              type="datetime-local"
+              value={scrapbook.localEnd}
+              onChange={scrapbook.updateEnd}
+              issues={issues}
+            />
+            <label className="studio-field">
+              Illustration
+              <select
+                value={event.motif ?? "celebration"}
+                onChange={(e) =>
+                  update({
+                    motif: eventMotifs.find(
+                      (motif) => motif === e.target.value,
+                    ),
+                  })
+                }
+              >
+                {eventMotifs.map((motif) => (
+                  <option key={motif} value={motif}>
+                    {motif.replaceAll("-", " ")}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </>
+        )}
         <StudioField
-          path={`${prefix}.venue.name`}
+          path={prefix + ".venue.name"}
           label="Venue name"
           value={venue.name}
           onChange={(name) => changeVenue("name", name)}
@@ -78,8 +121,45 @@ export function StudioEventFields({
           hint="Changing the venue name or address clears its map link."
           issues={issues}
         />
+        {scrapbook && (
+          <>
+            <StudioField
+              path={prefix + ".venue.coordinates"}
+              label="Venue latitude, longitude"
+              value={scrapbook.coordinateInput}
+              onChange={scrapbook.updateCoordinates}
+              issues={{
+                ...issues,
+                [prefix + ".venue.coordinates"]:
+                  issues[prefix + ".venue.coordinates"] ??
+                  issues[prefix + ".venue.coordinates.latitude"] ??
+                  issues[prefix + ".venue.coordinates.longitude"],
+              }}
+            />
+            <StudioField
+              path={prefix + ".venue.placeId"}
+              label="Google place ID"
+              value={venue.placeId}
+              onChange={(placeId) =>
+                update({
+                  venue: { ...venue, placeId: placeId.trim() || undefined },
+                })
+              }
+              issues={issues}
+            />
+            <StudioField
+              path={prefix + ".venue.arrivalNote"}
+              label="Entrance or parking note"
+              value={venue.arrivalNote}
+              onChange={(arrivalNote) =>
+                update({ venue: { ...venue, arrivalNote } })
+              }
+              issues={issues}
+            />
+          </>
+        )}
         <StudioField
-          path={`${prefix}.location`}
+          path={prefix + ".location"}
           label="Location note"
           value={event.location}
           onChange={(location) => update({ location })}
@@ -101,7 +181,27 @@ export function StudioEventFields({
         onChange={(description) => update({ description })}
         issues={issues}
       />
-      <div>
+      <div className="flex flex-wrap gap-2">
+        {scrapbook && (
+          <>
+            <Button
+              variant="ghost"
+              disabled={!scrapbook.moveUp}
+              onClick={scrapbook.moveUp}
+              aria-label={"Move ceremony " + n + " up"}
+            >
+              Move up
+            </Button>
+            <Button
+              variant="ghost"
+              disabled={!scrapbook.moveDown}
+              onClick={scrapbook.moveDown}
+              aria-label={"Move ceremony " + n + " down"}
+            >
+              Move down
+            </Button>
+          </>
+        )}
         <Button
           variant="ghost"
           aria-label={`Remove ceremony ${n}`}

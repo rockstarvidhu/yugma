@@ -7,6 +7,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function ScribbledWithLoveDemoPage() {
-  return <ScribbledDemo />;
+export default async function ScribbledWithLoveDemoPage({
+  searchParams,
+}: PageProps<"/demo/scribbled-with-love">) {
+  return (
+    <ScribbledDemo startEditing={(await searchParams).personalize === "1"} />
+  );
 }

@@ -53,10 +53,12 @@ function Input({ label, initial, name, type = "text", max }: InputProps) {
   );
 }
 
-export function ScribbledDemo() {
+export function ScribbledDemo({
+  startEditing = false,
+}: { startEditing?: boolean } = {}) {
   const [invitation, setInvitation] = useState(scribbledSample);
   const [photos, setPhotos] = useState<LocalPhotos>(scribbledSamplePhotos);
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(startEditing);
   const [showPhotoSlots, setShowPhotoSlots] = useState(false);
   const [edited, setEdited] = useState(false);
   const [formVersion, setFormVersion] = useState(0);
@@ -112,34 +114,36 @@ export function ScribbledDemo() {
         Fictional demo · AI-generated illustration and sample photos
       </p>
       {editing && (
-        <Editor
-          key={formVersion}
-          invitation={invitation}
-          photos={photos}
-          showPhotoSlots={showPhotoSlots}
-          onApply={(next, nextPhotos, files, showSlots) => {
-            setShowPhotoSlots(showSlots);
-            for (const slot of slots) {
-              const file = files[slot];
-              if (file || nextPhotos[slot] === null) {
-                const old = urls.current.get(slot);
-                if (old) URL.revokeObjectURL(old);
-                urls.current.delete(slot);
+        <div id="preview-editor">
+          <Editor
+            key={formVersion}
+            invitation={invitation}
+            photos={photos}
+            showPhotoSlots={showPhotoSlots}
+            onApply={(next, nextPhotos, files, showSlots) => {
+              setShowPhotoSlots(showSlots);
+              for (const slot of slots) {
+                const file = files[slot];
+                if (file || nextPhotos[slot] === null) {
+                  const old = urls.current.get(slot);
+                  if (old) URL.revokeObjectURL(old);
+                  urls.current.delete(slot);
+                }
+                const metadata = nextPhotos[slot];
+                if (file && metadata) {
+                  const src = URL.createObjectURL(file);
+                  urls.current.set(slot, src);
+                  nextPhotos[slot] = { ...metadata, src };
+                }
               }
-              const metadata = nextPhotos[slot];
-              if (file && metadata) {
-                const src = URL.createObjectURL(file);
-                urls.current.set(slot, src);
-                nextPhotos[slot] = { ...metadata, src };
-              }
-            }
-            setInvitation(next);
-            setPhotos(nextPhotos);
-            setEdited(true);
-            focusOnClose.current = true;
-            setEditing(false);
-          }}
-        />
+              setInvitation(next);
+              setPhotos(nextPhotos);
+              setEdited(true);
+              focusOnClose.current = true;
+              setEditing(false);
+            }}
+          />
+        </div>
       )}
       <ScribbledPreviewContext.Provider
         value={{

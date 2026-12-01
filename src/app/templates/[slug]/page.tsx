@@ -6,7 +6,7 @@ import Link from "next/link";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
 import { readTestPrices } from "@/lib/checkout/catalogue";
-import { canCreatePrivateDraft } from "@/lib/auth/service";
+import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
 import { storefrontPhotoReviewEnabled } from "@/lib/home-hero-assets";
 import "@/components/storefront/storefront.css";
 
@@ -33,7 +33,9 @@ export default async function TemplatePage({
 }: PageProps<"/templates/[slug]">) {
   const item = await listing(params);
   const photographic = storefrontPhotoReviewEnabled();
-  const studioAvailable = canCreatePrivateDraft();
+  const studioAvailable = (
+    await readDraftTemplateKeys().catch((): string[] => [])
+  ).includes(item.templateId);
   const reviewPrices: Record<string, number> =
     photographic && studioAvailable
       ? await readTestPrices().catch(() => ({}))
@@ -73,7 +75,8 @@ export default async function TemplatePage({
               <KineticText text={item.description} delay={160} />
             </p>
             <span className="editorial-rule" />
-            {photographic &&
+            {item.price &&
+            photographic &&
             studioAvailable &&
             Number.isSafeInteger(reviewPrices[item.templateId]) ? (
               <>
@@ -143,7 +146,7 @@ export default async function TemplatePage({
                   : item.personalizeUrl
               }
             >
-              Edit Invitation
+              {studioAvailable ? "Edit Invitation" : "Try Your Details"}
             </a>
           </div>
         </section>

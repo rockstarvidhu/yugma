@@ -41,12 +41,15 @@ const ownerPublication = z.object({
   id: draftIdSchema,
   share_slug: shareSlugSchema,
   test_publication_title: publicationTitleSchema,
+  template: z.object({ registry_key: z.string() }).optional(),
 });
 
 function ownedPublications({ client, ownerId }: Reader) {
   return client
     .from("invitations")
-    .select("id,share_slug,test_publication_title")
+    .select(
+      "id,share_slug,test_publication_title,template:templates!invitations_template_id_fkey(registry_key)",
+    )
     .eq("owner_id", ownerId)
     .eq("status", "published")
     .not("test_publication_title", "is", null);

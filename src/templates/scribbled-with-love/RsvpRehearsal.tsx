@@ -1,17 +1,25 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { rsvpPath, type RsvpSubmission } from "@/lib/rsvp/contract";
 import { art, Doodle } from "./art";
 
 export function RsvpRehearsal({
   note,
   hosts,
   preview,
+  liveSlug,
 }: {
   note?: string;
   hosts?: readonly string[];
   preview: boolean;
+  liveSlug?: string;
 }) {
+  const live = !preview && liveSlug;
+  const [sending, setSending] = useState(false);
+  const [failure, setFailure] = useState("");
+  const attempt = useRef<{ data: string; id: string } | null>(null);
+  const inFlight = useRef(false);
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState<"attending" | "declining">();
   const [count, setCount] = useState(1);
@@ -42,20 +50,68 @@ export function RsvpRehearsal({
   }, [nameError]);
 
   function close() {
+    if (inFlight.current) return;
+    setFailure("");
     setOpen(false);
     setNameError(false);
     trigger.current?.focus();
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (inFlight.current) return;
     const input = name.current?.value.trim();
     if (!input) {
       setNameError(true);
       if (nameError) name.current?.focus();
       return;
     }
-    if (choice) setCompleted(true);
+    if (!choice) return;
+    if (!live) {
+      if (preview) setCompleted(true);
+      return;
+    }
+    const message = String(
+      new FormData(event.currentTarget).get("message") ?? "",
+    ).trim();
+    const fields: Omit<RsvpSubmission, "requestId"> = {
+      name: input,
+      attendance:
+        choice === "attending"
+          ? { status: choice, guests: count }
+          : { status: choice },
+      message: message || undefined,
+    };
+    const data = JSON.stringify(fields);
+    if (attempt.current?.data !== data)
+      attempt.current = { data, id: crypto.randomUUID() };
+    inFlight.current = true;
+    setSending(true);
+    setFailure("");
+    try {
+      const response = await fetch(rsvpPath(live), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...fields, requestId: attempt.current.id }),
+        signal: AbortSignal.timeout(12000),
+      });
+      if (response.ok) setCompleted(true);
+      else if (response.status === 404)
+        setFailure("RSVP is unavailable for this invitation.");
+      else if (response.status === 429)
+        setFailure("RSVP is busy. Please try again in a moment.");
+      else
+        setFailure(
+          "We couldn’t save your response. Please check it and try again.",
+        );
+    } catch {
+      setFailure(
+        "We couldn’t confirm your response. Try again to safely retry.",
+      );
+    } finally {
+      inFlight.current = false;
+      setSending(false);
+    }
   }
 
   return (
@@ -109,6 +165,7 @@ export function RsvpRehearsal({
                 className="swl-close"
                 aria-label="Close RSVP"
                 onClick={close}
+                disabled={sending}
               >
                 ×
               </button>
@@ -121,8 +178,9 @@ export function RsvpRehearsal({
               </h3>
               {completed ? (
                 <p role="status">
-                  You’ve completed the RSVP rehearsal. Your response wasn’t sent
-                  or saved.
+                  {live
+                    ? "Your response has been shared with the hosts."
+                    : "You’ve completed the RSVP rehearsal. Your response wasn’t sent or saved."}
                 </p>
               ) : (
                 <>
@@ -130,8 +188,9 @@ export function RsvpRehearsal({
                     We’d love to know if you can join us!
                   </p>
                   <p className="swl-rsvp-notice">
-                    Demo rehearsal. Use fictional details. Responses stay on
-                    this page.
+                    {live
+                      ? "Test invitation. Only use fictional details. The hosts can read your reply."
+                      : "Demo rehearsal. Use fictional details. Responses stay on this page."}
                   </p>
                   <form
                     className="swl-response-form"
@@ -199,10 +258,16 @@ export function RsvpRehearsal({
                     )}
                     <label>
                       A little note for us… (optional)
-                      <textarea maxLength={300} rows={2} />
+                      <textarea name="message" maxLength={300} rows={2} />
                     </label>
-                    <button className="swl-oval" type="submit">
-                      Try RSVP <span aria-hidden="true">→</span>
+                    {failure && <p role="alert">{failure}</p>}
+                    <button
+                      className="swl-oval"
+                      type="submit"
+                      disabled={sending}
+                    >
+                      {sending ? "Sending…" : live ? "Send RSVP" : "Try RSVP"}{" "}
+                      <span aria-hidden="true">→</span>
                     </button>
                   </form>
                 </>
@@ -215,12 +280,13 @@ export function RsvpRehearsal({
         {hosts?.length ? (
           <p className="swl-hosts">{hosts.join(" · ")}</p>
         ) : null}
-        {preview && (
+        {(preview || live) && (
           <button
             ref={trigger}
             type="button"
             className="swl-oval"
             aria-expanded={open}
+            disabled={sending}
             aria-controls={open ? panel : undefined}
             onClick={() => (open ? close() : setOpen(true))}
           >

@@ -96,6 +96,7 @@ const scribbledDetailsSchema = z.strictObject({
   annotation: optionalText("Cover annotation", 160),
   announcement: optionalText("Announcement", 120),
   city: optionalText("Celebration city", 120),
+  storyHeading: optionalText("Story heading", 120),
   storyEnding: optionalText("Second story note", 500),
   memoriesNote: optionalText("Memories note", 240),
   dateOnlyEventIds: z
@@ -173,6 +174,7 @@ export const invitationSchema = z
     couple: coupleSchema,
     scribbled: scribbledDetailsSchema.optional(),
     timeZone: timeZoneSchema,
+    rsvp: z.strictObject({ enabled: z.boolean() }).optional(),
     welcomeNote: optionalText("Welcome note", 500),
     closingNote: optionalText("Closing note", 500),
     hosts: z.array(text("Host name", 80)).max(10).optional(),

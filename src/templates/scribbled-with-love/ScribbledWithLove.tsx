@@ -38,7 +38,9 @@ export function ScribbledWithLove({
   embedded,
   privateDraftId,
   publishedCover,
+  publishedPhotos,
   trustedImageOrigin,
+  liveRsvpSlug,
 }: InvitationTemplateProps) {
   const preview = useContext(ScribbledPreviewContext);
   const root = useRef<HTMLElement>(null);
@@ -83,6 +85,12 @@ export function ScribbledWithLove({
     (privateId && image
       ? { ...image, src: draftMediaPath(privateDraftId, privateId) }
       : (resolveCoverPhoto(image) ?? trustedPhoto(image, trustedImageOrigin)));
+  function privateOrTrustedPhoto(entry?: InvitationImage) {
+    const assetId = privateDraftId && privatePhotoId(entry?.src);
+    return entry && assetId
+      ? { ...entry, src: draftMediaPath(privateDraftId, assetId) }
+      : trustedPhoto(entry, trustedImageOrigin);
+  }
   function photo(slot: Slot, canonical?: CoverPhotoSource) {
     return preview?.photos[slot] === undefined
       ? canonical
@@ -90,11 +98,13 @@ export function ScribbledWithLove({
   }
   const storyPortrait = photo(
     "storyPortrait",
-    trustedPhoto(details?.photos?.storyPortrait, trustedImageOrigin),
+    publishedPhotos?.storyPortrait ??
+      privateOrTrustedPhoto(details?.photos?.storyPortrait),
   );
   const storyDetail = photo(
     "storyDetail",
-    trustedPhoto(details?.photos?.storyDetail, trustedImageOrigin),
+    publishedPhotos?.storyDetail ??
+      privateOrTrustedPhoto(details?.photos?.storyDetail),
   );
   const namedGallery = (
     ["galleryPortrait", "gallerySunset", "galleryHands"] as const
@@ -102,8 +112,14 @@ export function ScribbledWithLove({
     const source = details?.photos?.[slot] ?? invitation.gallery?.[index];
     return {
       slot,
-      image: photo(slot, trustedPhoto(source, trustedImageOrigin)),
-      caption: preview?.photos[slot]?.caption ?? source?.caption,
+      image: photo(
+        slot,
+        publishedPhotos?.[slot] ?? privateOrTrustedPhoto(source),
+      ),
+      caption:
+        preview?.photos[slot]?.caption ??
+        publishedPhotos?.[slot]?.caption ??
+        source?.caption,
     };
   });
   const remainingGallery = (invitation.gallery ?? [])
@@ -226,7 +242,11 @@ export function ScribbledWithLove({
             }
           >
             <h2 id={`${id}-story-title`} className="swl-script swl-underlined">
-              Our <span>Story</span>
+              {details?.storyHeading || (
+                <>
+                  Our <span>Story</span>
+                </>
+              )}
             </h2>
             {invitation.welcomeNote && (
               <p className="swl-story-first">{invitation.welcomeNote}</p>
@@ -237,6 +257,7 @@ export function ScribbledWithLove({
               placeholder={showSlots}
               caption={
                 preview?.photos.storyPortrait?.caption ??
+                publishedPhotos?.storyPortrait?.caption ??
                 details?.photos?.storyPortrait?.caption
               }
             />
@@ -249,6 +270,7 @@ export function ScribbledWithLove({
               placeholder={showSlots}
               caption={
                 preview?.photos.storyDetail?.caption ??
+                publishedPhotos?.storyDetail?.caption ??
                 details?.photos?.storyDetail?.caption
               }
             />
@@ -378,6 +400,7 @@ export function ScribbledWithLove({
         note={invitation.closingNote}
         hosts={invitation.hosts}
         preview={preview?.rehearseRsvp === true}
+        liveSlug={liveRsvpSlug}
       />
     </Page>
   );

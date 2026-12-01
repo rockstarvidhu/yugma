@@ -16,6 +16,8 @@ const blankToUndefined = (value?: string) => value?.trim() || undefined;
 export function readEditorSnapshot(
   data: InvitationDraft,
   dateFields: DateFields,
+  endFields: DateFields = {},
+  pins: DateFields = {},
 ) {
   const issues: FieldIssue[] = [];
   const timeZone = blankToUndefined(data.timeZone);
@@ -41,12 +43,56 @@ export function readEditorSnapshot(
         else startsAt = converted.startsAt;
       }
     }
+    let { endsAt } = event;
+    if (Object.hasOwn(endFields, event.id)) {
+      const local = endFields[event.id];
+      if (!local) endsAt = undefined;
+      else if (zone.success) {
+        const converted = resolveEventStart(local, zone.data, endsAt);
+        if ("error" in converted)
+          issues.push({
+            path: `events.${index}.endsAt`,
+            message: converted.error,
+          });
+        else endsAt = converted.startsAt;
+      } else
+        issues.push({
+          path: "timeZone",
+          message: "Enter a valid timezone before setting an event end time.",
+        });
+    }
+    let coordinates = event.venue?.coordinates;
+    if (Object.hasOwn(pins, event.id)) {
+      const value = pins[event.id].trim();
+      const [latitude, longitude, ...rest] = value
+        .split(",")
+        .map((part) => part.trim());
+      if (!value) coordinates = undefined;
+      else if (
+        !latitude ||
+        !longitude ||
+        rest.length ||
+        !Number.isFinite(Number(latitude)) ||
+        !Number.isFinite(Number(longitude))
+      )
+        issues.push({
+          path: "events." + index + ".venue.coordinates",
+          message: "Enter latitude and longitude separated by a comma.",
+        });
+      else
+        coordinates = {
+          latitude: Number(latitude),
+          longitude: Number(longitude),
+        };
+    }
     return {
       ...event,
+      endsAt,
       title: blankToUndefined(event.title),
       startsAt,
       venue: event.venue && {
         ...event.venue,
+        coordinates,
         name: blankToUndefined(event.venue.name),
         address: blankToUndefined(event.venue.address),
         mapsUrl: blankToUndefined(event.venue.mapsUrl),

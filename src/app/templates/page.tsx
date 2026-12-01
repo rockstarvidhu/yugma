@@ -95,17 +95,18 @@ export default async function TemplatesPage() {
                       <p className="catalogue-description">
                         {template.description}
                       </p>
-                      {Number.isSafeInteger(prices[template.templateId]) && (
-                        <p className="catalogue-price">
-                          <strong>
-                            {priceFormat.format(
-                              prices[template.templateId] / 100,
-                            )}{" "}
-                            one-time
-                          </strong>{" "}
-                          in Test Mode
-                        </p>
-                      )}
+                      {template.price &&
+                        Number.isSafeInteger(prices[template.templateId]) && (
+                          <p className="catalogue-price">
+                            <strong>
+                              {priceFormat.format(
+                                prices[template.templateId] / 100,
+                              )}{" "}
+                              one-time
+                            </strong>{" "}
+                            in Test Mode
+                          </p>
+                        )}
                       <div className="catalogue-actions">
                         <Link
                           href={template.demoUrl}
@@ -119,12 +120,14 @@ export default async function TemplatesPage() {
                         >
                           Edit Invitation
                         </Link>
-                        <Link
-                          href={template.heirloomSampleUrl}
-                          className="catalogue-secondary"
-                        >
-                          Heirloom sample
-                        </Link>
+                        {template.heirloomSampleUrl && (
+                          <Link
+                            href={template.heirloomSampleUrl}
+                            className="catalogue-secondary"
+                          >
+                            Heirloom sample
+                          </Link>
+                        )}
                       </div>
                     </div>
                     <div className="catalogue-artwork">

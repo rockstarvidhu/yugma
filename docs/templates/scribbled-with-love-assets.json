@@ -1,6 +1,6 @@
 {
   "template": "scribbled-with-love",
-  "status": "V3.1 creative review. Demo sample imagery is fictional and generated. Commercial release review remains open.",
+  "status": "V3.1 approved creative baseline. Sample imagery is fictional and generated. Commercial usage review remains open.",
   "artwork": {
     "source": "Supplied Scribbled With Love asset pack",
     "runtimeSurface": "/invitations/scribbled-with-love/v2/paper-fine.webp",
@@ -237,5 +237,18 @@
       ],
       "clearance": "No evidence establishing same-couple continuity and permission to portray the people as fictional named hosts across five distinct memories. No V3 photos downloaded or transformed. Internal demo can show labeled slot placeholders; guests omit absent photos. Optional legacy sample cover remains available only by choosing photo mode."
     }
+  },
+  "storefrontThumbnail": {
+    "runtimePath": "/images/storefront/scribbled-with-love-preview.webp",
+    "source": "390 px settled-hero capture of the approved production demo at 662877e4b1a3057ccfaa737009f4c7f205381d18",
+    "transformation": "Crop of the illustration and invitation canvas for catalogue discovery, encoded as WebP. No artwork added.",
+    "dimensions": "390 × 718",
+    "bytes": 35506,
+    "sha256": "fb3bd9a12527294fc51316f2707b298a87ba07d67e2df998ae750404be61e524",
+    "usage": "Storefront preview of a fictional sample. Never included in personal invitation data."
+  },
+  "commercialReview": {
+    "generationTermsReference": "https://openai.com/policies/terms-of-use/",
+    "status": "Check the terms and account applicable to generation and approve the intended catalogue and default-illustration uses before launch. The illustration and generated samples do not depict actual customers or establish endorsements. Customer uploads are handled separately through private storage."
   }
 }
