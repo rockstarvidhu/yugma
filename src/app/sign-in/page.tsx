@@ -4,9 +4,9 @@ import { redirect } from "next/navigation";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Container } from "@/components/ui/Container";
 import { getSupabaseConfig } from "@/lib/auth/client";
+import { customerAccountOrigin } from "@/lib/auth/customer-accounts";
 import { getStudioUser } from "@/lib/auth/server";
 import { studioReturnPath } from "@/lib/auth/studio-path";
-import { stagingPublishingEnabled } from "@/lib/publish/store";
 import { SignInForm } from "./SignInForm";
 
 export const metadata: Metadata = {
@@ -19,7 +19,7 @@ export default async function SignInPage({
 }: PageProps<"/sign-in">) {
   const query = await searchParams;
   const returnTo = studioReturnPath(query.next);
-  const registration = stagingPublishingEnabled();
+  const registration = Boolean(customerAccountOrigin());
   const creating = registration && query.mode === "signup";
   const configured = Boolean(getSupabaseConfig());
   if (configured && (await getStudioUser())) redirect(returnTo);
@@ -43,6 +43,14 @@ export default async function SignInPage({
               returnTo={returnTo}
               creating={creating}
             />
+            {registration && !creating && (
+              <Link
+                className="underline justify-self-start"
+                href="/reset-password"
+              >
+                Forgot your password?
+              </Link>
+            )}
             {registration && (
               <Link
                 className="underline justify-self-start"

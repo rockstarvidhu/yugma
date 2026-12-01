@@ -6,7 +6,7 @@ import { publishRequestSchema } from "@/lib/publish/contract";
 import {
   loadOwnerPublication,
   publishTestInvitation,
-  stagingPublishingEnabled,
+  publishingMode,
 } from "@/lib/publish/store";
 import { invitationSchema } from "@/lib/invitation-schema";
 
@@ -22,7 +22,8 @@ export async function POST(
   { params }: RouteContext<"/api/publish/[id]">,
 ) {
   const { id } = await params;
-  if (!stagingPublishingEnabled() || !draftIdSchema.safeParse(id).success)
+  const mode = publishingMode();
+  if (!mode || !draftIdSchema.safeParse(id).success)
     return failure(404, "Invitation unavailable.");
 
   try {
@@ -58,7 +59,12 @@ export async function POST(
     );
     switch (outcome) {
       case "unpaid":
-        return failure(403, "An active test payment is required to publish.");
+        return failure(
+          403,
+          mode === "test"
+            ? "An active test payment is required to publish."
+            : "An active payment is required to publish.",
+        );
       case "stale":
         return failure(
           409,

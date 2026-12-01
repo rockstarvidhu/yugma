@@ -4,12 +4,13 @@ import { createTemplateRegistry } from "@/templates/registry";
 import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
 import TemplatePage from "@/app/templates/[slug]/page";
 import { canCreatePrivateDraft } from "@/lib/auth/service";
-import { readTestPrices } from "@/lib/checkout/catalogue";
+import { readCheckoutPrices } from "@/lib/checkout/catalogue";
 vi.mock("@/lib/auth/service", () => ({
   canCreatePrivateDraft: vi.fn(() => false),
 }));
+vi.mock("@/lib/checkout/mode", () => ({ checkoutMode: () => "test" }));
 vi.mock("@/lib/checkout/catalogue", () => ({
-  readTestPrices: vi.fn(async () => ({})),
+  readCheckoutPrices: vi.fn(async () => ({})),
 }));
 import { Storefront } from "./Storefront";
 beforeEach(() => {
@@ -113,7 +114,7 @@ describe("Reference-led storefront", () => {
   it("shows the server catalogue amount only on the private test product page", async () => {
     vi.stubEnv("YUGMA_STOREFRONT_PHOTO_PREVIEW", "1");
     vi.mocked(canCreatePrivateDraft).mockReturnValueOnce(true);
-    vi.mocked(readTestPrices).mockResolvedValueOnce({ afterglow: 91700 });
+    vi.mocked(readCheckoutPrices).mockResolvedValueOnce({ afterglow: 91700 });
     render(
       await TemplatePage({
         params: Promise.resolve({ slug: "afterglow" }),

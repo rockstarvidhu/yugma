@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { StudioShell } from "@/components/studio/StudioShell";
+import { PolicyLinks } from "@/components/storefront/PolicyLinks";
 
 export const metadata: Metadata = {
   title: "Test checkout information",
@@ -53,6 +54,7 @@ export default async function CheckoutInformationPage() {
           </p>
         )}
       </section>
+      <PolicyLinks />
     </StudioShell>
   );
 }

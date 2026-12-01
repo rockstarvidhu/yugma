@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Draft } from "@/lib/drafts/contract";
 import {
   draftMediaPath,
-  MAX_PHOTO_BYTES,
+  MAX_ORIGINAL_PHOTO_MB,
   privatePhotoReference,
 } from "@/lib/media/contract";
 import {
@@ -97,12 +97,20 @@ function mockLocalPhotos(decode = vi.fn().mockResolvedValue(undefined)) {
 }
 
 function pngFile(signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) {
-  const bytes = Uint8Array.from(signature);
+  // The image decoder is mocked, but the early format and dimensions check runs.
+  const bytes = new Uint8Array(45);
+  const view = new DataView(bytes.buffer);
+  bytes.set(signature);
+  view.setUint32(8, 13);
+  bytes.set([73, 72, 68, 82], 12); // IHDR
+  view.setUint32(16, 640);
+  view.setUint32(20, 480);
+  bytes.set([73, 68, 65, 84], 37); // IDAT
   const file = new File([bytes], "private-name.png", { type: "image/png" });
   // JSDOM's Blob does not implement arrayBuffer.
-  vi.spyOn(file, "slice").mockReturnValue({
-    arrayBuffer: () => Promise.resolve(bytes.buffer),
-  } as Blob);
+  Object.defineProperty(file, "arrayBuffer", {
+    value: () => Promise.resolve(bytes.buffer),
+  });
   return file;
 }
 
@@ -223,12 +231,14 @@ describe("Studio private cover photo", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Choose a JPEG, PNG, or WebP image.",
     );
-    chooseCover(
-      new File([new Uint8Array(MAX_PHOTO_BYTES + 1)], "large.png", {
-        type: "image/png",
-      }),
+    const tooLarge = pngFile();
+    Object.defineProperty(tooLarge, "size", {
+      value: MAX_ORIGINAL_PHOTO_MB * 1_000_000 + 1,
+    });
+    chooseCover(tooLarge);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      `up to ${MAX_ORIGINAL_PHOTO_MB} MB`,
     );
-    expect(await screen.findByRole("alert")).toHaveTextContent("up to 5 MiB");
     expect(createObjectURL).not.toHaveBeenCalled();
     expect(upload).not.toHaveBeenCalled();
     chooseCover(pngFile());

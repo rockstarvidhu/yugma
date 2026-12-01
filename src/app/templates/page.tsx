@@ -1,9 +1,11 @@
-import { readTestPrices } from "@/lib/checkout/catalogue";
+import { readCheckoutPrices } from "@/lib/checkout/catalogue";
+import { checkoutMode } from "@/lib/checkout/mode";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Container } from "@/components/ui/Container";
+import { PolicyLinks } from "@/components/storefront/PolicyLinks";
 import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
 import { storefrontRoutes } from "@/lib/storefront-routes";
 import "./catalogue.css";
@@ -40,7 +42,7 @@ const priceFormat = new Intl.NumberFormat("en-IN", {
 
 export const dynamic = "force-dynamic";
 export default async function TemplatesPage() {
-  const prices: Record<string, number> = await readTestPrices().catch(
+  const prices: Record<string, number> = await readCheckoutPrices().catch(
     () => ({}),
   );
   const collection = getStorefrontCatalogue();
@@ -103,7 +105,7 @@ export default async function TemplatesPage() {
                             )}{" "}
                             one-time
                           </strong>{" "}
-                          in Test Mode
+                          {checkoutMode() === "test" && "in Test Mode"}
                         </p>
                       )}
                       <div className="catalogue-actions">
@@ -141,6 +143,11 @@ export default async function TemplatesPage() {
           )}
         </Container>
       </main>
+      <footer>
+        <Container className="pb-12">
+          <PolicyLinks />
+        </Container>
+      </footer>
     </div>
   );
 }

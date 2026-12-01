@@ -1,13 +1,14 @@
 import { ProductTransition } from "@/components/storefront/ProductTransition";
+import { PolicyLinks } from "@/components/storefront/PolicyLinks";
 import { KineticText } from "@/components/storefront/KineticText";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
-import { readTestPrices } from "@/lib/checkout/catalogue";
+import { readCheckoutPrices } from "@/lib/checkout/catalogue";
+import { checkoutMode } from "@/lib/checkout/mode";
 import { canCreatePrivateDraft } from "@/lib/auth/service";
-import { storefrontPhotoReviewEnabled } from "@/lib/home-hero-assets";
 import "@/components/storefront/storefront.css";
 
 async function listing(params: PageProps<"/templates/[slug]">["params"]) {
@@ -22,22 +23,41 @@ export async function generateMetadata({
   params,
 }: PageProps<"/templates/[slug]">) {
   const item = await listing(params);
+  const url = `/templates/${item.templateId}`;
   return {
     title: item.name,
     description: item.description,
-    alternates: { canonical: "/templates/" + item.templateId },
+    alternates: { canonical: url },
+    openGraph: {
+      title: item.name,
+      description: item.description,
+      url,
+      type: "website",
+      images: [
+        {
+          url: item.preview.src,
+          width: item.preview.width,
+          height: item.preview.height,
+          alt: item.preview.alt,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: item.name,
+      description: item.description,
+      images: [item.preview.src],
+    },
   };
 }
 export default async function TemplatePage({
   params,
 }: PageProps<"/templates/[slug]">) {
   const item = await listing(params);
-  const photographic = storefrontPhotoReviewEnabled();
   const studioAvailable = canCreatePrivateDraft();
-  const reviewPrices: Record<string, number> =
-    photographic && studioAvailable
-      ? await readTestPrices().catch(() => ({}))
-      : {};
+  const reviewPrices: Record<string, number> = await readCheckoutPrices().catch(
+    () => ({}),
+  );
   return (
     <div className="home-editorial product-page">
       <ProductTransition />
@@ -73,9 +93,7 @@ export default async function TemplatePage({
               <KineticText text={item.description} delay={160} />
             </p>
             <span className="editorial-rule" />
-            {photographic &&
-            studioAvailable &&
-            Number.isSafeInteger(reviewPrices[item.templateId]) ? (
+            {Number.isSafeInteger(reviewPrices[item.templateId]) ? (
               <>
                 <p className="product-availability">
                   {new Intl.NumberFormat("en-IN", {
@@ -85,7 +103,11 @@ export default async function TemplatePage({
                     minimumFractionDigits: 0,
                   }).format(reviewPrices[item.templateId] / 100)}
                 </p>
-                <small>One-time test payment. No money is charged.</small>
+                <small>
+                  {checkoutMode() === "live"
+                    ? "One-time payment"
+                    : "One-time test payment. No money is charged."}
+                </small>
               </>
             ) : (
               <>
@@ -149,7 +171,7 @@ export default async function TemplatePage({
         </section>
       </main>
       <footer>
-        <Link href="/#contact">Invitation help</Link>
+        <PolicyLinks />
         {process.env.CHECKOUT_STAGING_POLICIES === "true" && (
           <Link href="/checkout/information">Payment information</Link>
         )}

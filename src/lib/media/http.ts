@@ -6,6 +6,7 @@ import { loadDraft, loadOwnedPublishedInvitation } from "@/lib/drafts/store";
 import {
   completeUploadSchema,
   MAX_PHOTO_BYTES,
+  MAX_STUDIO_UPLOAD_BYTES,
   uploadRequestSchema,
 } from "./contract";
 import {
@@ -25,6 +26,10 @@ const missingDraft = () => failure(404, "Draft not found.");
 const missingPhoto = () => failure(404, "Photo not found.");
 const invalidPhoto = () =>
   failure(422, "Choose a valid JPEG, PNG or WebP photo up to 5 MB.");
+const expiredUpload = () =>
+  failure(410, "This photo upload expired. Select the photo again.");
+const uploadNotStored = () =>
+  failure(409, "The photo has not reached storage. Try uploading it again.");
 
 type Session = NonNullable<Awaited<ReturnType<typeof getVerifiedSession>>>;
 type Storage = NonNullable<ReturnType<typeof openStorage>>;
@@ -77,6 +82,23 @@ async function ownedAsset(session: Session, draft: string, id: string) {
     : null;
 }
 
+async function loadUploadReservation(
+  service: ReturnType<typeof createServiceClient>,
+  owner: string,
+  draft: string,
+  id: string,
+) {
+  const { data, error } = await service
+    .from("draft_media_uploads")
+    .select("input_type,input_size,expires_at")
+    .eq("id", id)
+    .eq("invitation_id", draft)
+    .eq("owner_id", owner)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
 async function cleanupExpired(
   service: ReturnType<typeof createServiceClient>,
   bucket: Storage,
@@ -93,10 +115,12 @@ async function cleanupExpired(
     data
       .filter(({ id }) => typeof id === "string" && uuid(id))
       .map(async ({ id }) => {
-        await Promise.all([
-          bucket.deleteStaging(draft, id),
-          bucket.deleteFinal(draft, id),
-        ]);
+        if (bucket.proxiedUploads) await bucket.deleteFinal(draft, id);
+        else
+          await Promise.all([
+            bucket.deleteStaging(draft, id),
+            bucket.deleteFinal(draft, id),
+          ]);
         await service
           .from("draft_media_uploads")
           .delete()
@@ -128,6 +152,8 @@ export function beginMedia(request: Request, draft: string) {
       await readUploadRequest(request),
     );
     if (!result.success) return invalidPhoto();
+    if (bucket.proxiedUploads && result.data.bytes > MAX_STUDIO_UPLOAD_BYTES)
+      return failure(422, "The prepared photo exceeds the upload limit.");
 
     const service = createServiceClient();
     const id = crypto.randomUUID();
@@ -155,6 +181,48 @@ export function beginMedia(request: Request, draft: string) {
   });
 }
 
+export function putMedia(request: Request, draft: string, id: string) {
+  return withOwnedDraft(draft, id, async ({ ownerId }, bucket) => {
+    if (!bucket.proxiedUploads) return missingPhoto();
+    const reservation = await loadUploadReservation(
+      createServiceClient(),
+      ownerId,
+      draft,
+      id,
+    );
+    if (!reservation) return missingPhoto();
+    if (Date.parse(reservation.expires_at) <= Date.now())
+      return expiredUpload();
+
+    const { type, bytes } = uploadRequestSchema.parse({
+      type: reservation.input_type,
+      bytes: reservation.input_size,
+    });
+    const length = request.headers.get("content-length");
+    if (
+      !request.body ||
+      bytes > MAX_STUDIO_UPLOAD_BYTES ||
+      request.headers.get("content-type") !== type ||
+      (length !== null && Number(length) !== bytes)
+    )
+      return invalidPhoto();
+
+    try {
+      const input = await readLimitedBytes(new Response(request.body), bytes);
+      if (input.length !== bytes) return invalidPhoto();
+      const photo = await normalizePhoto(input, type, MAX_STUDIO_UPLOAD_BYTES);
+      const written = await bucket.writeFinal(draft, id, photo.bytes);
+      void written.body?.cancel().catch(() => undefined);
+      if (!written.ok && written.status !== 412)
+        throw new Error("Photo write failed");
+      return new Response(null, { status: 204, headers });
+    } catch (error) {
+      if (error instanceof InvalidPhoto) return invalidPhoto();
+      throw error;
+    }
+  });
+}
+
 export function completeMedia(request: Request, draft: string, id: string) {
   return withOwnedDraft(draft, id, async (session, bucket) => {
     if (
@@ -165,21 +233,14 @@ export function completeMedia(request: Request, draft: string, id: string) {
     if (await ownedAsset(session, draft, id)) return complete();
 
     const service = createServiceClient();
-    const { data, error } = await service
-      .from("draft_media_uploads")
-      .select("input_type,input_size,expires_at")
-      .eq("id", id)
-      .eq("invitation_id", draft)
-      .eq("owner_id", session.ownerId)
-      .maybeSingle();
-    if (error) throw error;
+    const data = await loadUploadReservation(
+      service,
+      session.ownerId,
+      draft,
+      id,
+    );
     if (!data) return missingPhoto();
-    if (Date.parse(data.expires_at) <= Date.now())
-      return failure(410, "This photo upload expired. Select the photo again.");
-    const expected = uploadRequestSchema.parse({
-      type: data.input_type,
-      bytes: data.input_size,
-    });
+    if (Date.parse(data.expires_at) <= Date.now()) return expiredUpload();
 
     async function readFinal() {
       const response = await bucket.final(draft, id);
@@ -196,16 +257,17 @@ export function completeMedia(request: Request, draft: string, id: string) {
 
     let photo = await readFinal();
     if (!photo) {
+      if (bucket.proxiedUploads) return uploadNotStored();
+      const expected = uploadRequestSchema.parse({
+        type: data.input_type,
+        bytes: data.input_size,
+      });
       const incoming = await bucket.staging(draft, id);
       if (incoming.status === 404) {
         void incoming.body?.cancel().catch(() => undefined);
         // Another completion may have written the final object and deleted staging.
         photo = await readFinal();
-        if (!photo)
-          return failure(
-            409,
-            "The photo has not reached storage. Try uploading it again.",
-          );
+        if (!photo) return uploadNotStored();
       } else {
         if (!incoming.ok) {
           void incoming.body?.cancel().catch(() => undefined);
@@ -257,7 +319,6 @@ export function completeMedia(request: Request, draft: string, id: string) {
         410,
         "This photo upload expired or the draft is unavailable.",
       );
-    // The bucket lifecycle expires staging after the grant can no longer write.
     return complete();
   });
 }

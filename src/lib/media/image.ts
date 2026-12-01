@@ -2,6 +2,7 @@ import "server-only";
 import sharp from "sharp";
 import {
   MAX_PHOTO_BYTES,
+  MAX_PHOTO_EDGE,
   MAX_PHOTO_PIXELS,
   matchesPhotoSignature,
   type PhotoUploadRequest,
@@ -40,6 +41,7 @@ export async function readLimitedBytes(response: Response, limit: number) {
 export async function normalizePhoto(
   input: Buffer,
   type: PhotoUploadRequest["type"],
+  maxBytes = MAX_PHOTO_BYTES,
 ) {
   if (!matchesPhotoSignature(input, type)) throw new InvalidPhoto();
   try {
@@ -54,15 +56,15 @@ export async function normalizePhoto(
     const converted = await source
       .rotate()
       .resize({
-        width: 2400,
-        height: 2400,
+        width: MAX_PHOTO_EDGE,
+        height: MAX_PHOTO_EDGE,
         fit: "inside",
         withoutEnlargement: true,
       })
       .webp({ quality: 82 })
       .timeout({ seconds: 5 })
       .toBuffer({ resolveWithObject: true });
-    if (converted.data.length > MAX_PHOTO_BYTES) throw new InvalidPhoto();
+    if (converted.data.length > maxBytes) throw new InvalidPhoto();
     return {
       bytes: new Uint8Array(converted.data),
       width: converted.info.width,
@@ -75,7 +77,9 @@ export async function normalizePhoto(
 
 export async function finalMetadata(response: Response) {
   const bytes = await readLimitedBytes(response, MAX_PHOTO_BYTES);
-  const info = await sharp(bytes, { limitInputPixels: 2400 * 2400 }).metadata();
+  const info = await sharp(bytes, {
+    limitInputPixels: MAX_PHOTO_EDGE ** 2,
+  }).metadata();
   if (
     response.headers.get("content-type") !== "image/webp" ||
     info.format !== "webp" ||

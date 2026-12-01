@@ -6,7 +6,8 @@ import { StudioShell } from "@/components/studio/StudioShell";
 import { getServerAuth, requireStudioUser } from "@/lib/auth/server";
 import { canCreatePrivateDraft, createServiceClient } from "@/lib/auth/service";
 import { CHECKOUT_CURRENCY } from "@/lib/checkout/contract";
-import { getRazorpayTestConfig } from "@/lib/checkout/gateway";
+import { getCheckoutKey } from "@/lib/checkout/gateway";
+import { checkoutMode } from "@/lib/checkout/mode";
 import {
   checkoutState,
   findTestOrder,
@@ -14,11 +15,10 @@ import {
 } from "@/lib/checkout/store";
 import { draftIdSchema } from "@/lib/drafts/contract";
 import { loadDraft } from "@/lib/drafts/store";
+import { invitationSchema } from "@/lib/invitation-schema";
 import { publishPath } from "@/lib/publish/contract";
-import {
-  loadOwnerPublication,
-  stagingPublishingEnabled,
-} from "@/lib/publish/store";
+import { loadOwnerPublication, publishingMode } from "@/lib/publish/store";
+import { PolicyLinks } from "@/components/storefront/PolicyLinks";
 import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
 import { CheckoutButton } from "./CheckoutButton";
 import "./checkout.css";
@@ -32,7 +32,8 @@ export default async function CheckoutPage({
   params,
 }: PageProps<"/checkout/[id]">) {
   const { id } = await params;
-  if (!draftIdSchema.safeParse(id).success) notFound();
+  const mode = checkoutMode();
+  if (!mode || !draftIdSchema.safeParse(id).success) notFound();
   const user = await requireStudioUser(`/checkout/${id}`);
   const client = await getServerAuth();
   if (!client) notFound();
@@ -68,14 +69,16 @@ export default async function CheckoutPage({
         .then((order) => ({ order }))
         .catch(() => null)
     : null;
-  const keyId = eligible ? getRazorpayTestConfig()?.keyId : undefined;
+  const complete =
+    mode === "test" || invitationSchema.safeParse(draft.data).success;
+  const keyId = eligible && complete ? getCheckoutKey() : undefined;
   const amount = payment?.order?.amount_paise ?? eligible?.amount;
   const currency =
     payment?.order?.currency ?? eligible?.currency ?? CHECKOUT_CURRENCY;
   if (amount === undefined || !template)
     return (
       <StudioShell title="Invitation checkout" back={edit}>
-        <p>This invitation is currently unavailable for test checkout.</p>
+        <p>This invitation is currently unavailable for checkout.</p>
       </StudioShell>
     );
   const initialState = checkoutState(payment?.order ?? null);
@@ -133,9 +136,14 @@ export default async function CheckoutPage({
             {priceFormat.format(amount / 100)}
           </p>
           <p>
-            One-time test payment in INR. Use Razorpay test details. No money
-            will be charged.
+            {mode === "test"
+              ? "One-time test payment in INR. Use Razorpay test details. No money will be charged."
+              : "One-time payment in INR through Razorpay. After verification, you can review and publish your invitation."}
           </p>
+          {mode === "live" && <PolicyLinks />}
+          {!complete && (
+            <p>Complete your invitation in Studio before paying.</p>
+          )}
           {showPolicies && (
             <nav
               aria-label="Test checkout information"
@@ -171,14 +179,14 @@ export default async function CheckoutPage({
               amount={amount}
               currency={currency}
               initialState={initialState}
+              paymentMode={mode}
+              templateName={template.name}
               keyId={keyId}
-              publishUrl={
-                stagingPublishingEnabled() ? publishPath(id) : undefined
-              }
+              publishUrl={publishingMode() ? publishPath(id) : undefined}
             />
           ) : (
             <p role="status">
-              Test checkout is temporarily unavailable. Your draft is saved.
+              Checkout is temporarily unavailable. Your draft is saved.
             </p>
           )}
         </section>

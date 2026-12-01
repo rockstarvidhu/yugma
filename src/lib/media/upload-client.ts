@@ -113,7 +113,11 @@ export async function uploadPrivatePhoto(
       signal,
     }),
   );
-  if (!ticket.success)
+  if (
+    !ticket.success ||
+    (ticket.data.uploadUrl.startsWith("/") &&
+      ticket.data.uploadUrl !== draftMediaPath(draft, ticket.data.assetId))
+  )
     throw new Error("Couldn’t start the photo upload. Try again.");
 
   const { assetId, uploadUrl } = ticket.data;

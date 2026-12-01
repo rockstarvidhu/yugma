@@ -4,6 +4,7 @@ import { cache } from "react";
 import { InvitationRenderer } from "@/invitations/renderer/InvitationRenderer";
 import { invitationDescription, invitationPath } from "@/lib/publish/contract";
 import { loadPublicInvitation } from "@/lib/publish/store";
+import { brandSocialImage } from "@/lib/site-metadata";
 
 export const dynamic = "force-dynamic";
 const load = cache(loadPublicInvitation);
@@ -22,8 +23,19 @@ export async function generateMetadata({
     description,
     robots: { index: false, follow: false },
     alternates: { canonical: url },
-    openGraph: { title, description, url, type: "website" },
-    twitter: { card: "summary", title, description },
+    openGraph: {
+      title,
+      description,
+      url,
+      type: "website",
+      images: [brandSocialImage],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [brandSocialImage.url],
+    },
   };
 }
 

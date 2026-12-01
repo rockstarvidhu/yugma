@@ -1,9 +1,16 @@
 import "server-only";
 import { getServerAuth } from "@/lib/auth/server";
 import { canCreatePrivateDraft } from "@/lib/auth/service";
-import { getRazorpayTestConfig } from "./gateway";
-export async function readTestPrices() {
-  if (!canCreatePrivateDraft() || !getRazorpayTestConfig()) return {};
+import { getCheckoutKey } from "./gateway";
+import { checkoutMode } from "./mode";
+export async function readCheckoutPrices() {
+  if (
+    (checkoutMode() === "test" &&
+      process.env.CHECKOUT_STAGING_POLICIES !== "true") ||
+    !canCreatePrivateDraft() ||
+    !getCheckoutKey()
+  )
+    return {};
   const client = await getServerAuth();
   if (!client) return {};
   const { data } = await client

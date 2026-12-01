@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
+import { publicIndexingEnabled, siteMetadataBase } from "@/lib/site-metadata";
 import "./globals.css";
 
 const inter = Inter({
@@ -14,13 +15,7 @@ const playfair = Playfair_Display({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.SITE_URL ||
-      (process.env.VERCEL_PROJECT_PRODUCTION_URL
-        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-        : "http://localhost:3000"),
-  ),
+const metadata: Metadata = {
   title: { default: "YUGMA", template: "%s | YUGMA" },
   description: "Thoughtfully crafted digital invitations.",
   icons: {
@@ -32,6 +27,16 @@ export const metadata: Metadata = {
   },
   manifest: "/brand/site.webmanifest",
 };
+
+export function generateMetadata(): Metadata {
+  return {
+    ...metadata,
+    metadataBase: siteMetadataBase(),
+    robots: publicIndexingEnabled()
+      ? undefined
+      : { index: false, follow: false },
+  };
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

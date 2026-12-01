@@ -52,6 +52,16 @@ const statusCopy: Record<CheckoutState, string> = {
     "This test payment was refunded. Your invitation is saved and guest access is disabled.",
 };
 
+const liveStatusCopy: Record<CheckoutState, string> = {
+  ...statusCopy,
+  failed: "Payment failed. We’ll check its status before you retry.",
+  verified: "Payment verified. You can now review and publish your invitation.",
+  suspended:
+    "Publication is on hold while this payment is reviewed. Your invitation is saved.",
+  revoked:
+    "This payment was refunded. Your invitation is saved and guest access is disabled.",
+};
+
 export function CheckoutButton({
   draftId,
   amount,
@@ -59,6 +69,8 @@ export function CheckoutButton({
   initialState,
   keyId,
   publishUrl,
+  paymentMode = "test",
+  templateName = "Afterglow",
 }: {
   draftId: string;
   amount: number;
@@ -66,6 +78,8 @@ export function CheckoutButton({
   initialState: CheckoutState;
   keyId?: string;
   publishUrl?: string;
+  paymentMode?: "test" | "live";
+  templateName?: string;
 }) {
   const router = useRouter();
   const [ready, setReady] = useState(false);
@@ -76,7 +90,10 @@ export function CheckoutButton({
   const [confirmation, setConfirmation] = useState<CheckoutConfirmation>();
   const launching = useRef(false);
   const signInUrl = `/sign-in?next=${encodeURIComponent(`/checkout/${draftId}`)}`;
-  const storageKey = `yugma:checkout:${draftId}`;
+  const storageKey =
+    paymentMode === "test"
+      ? `yugma:checkout:${draftId}`
+      : `yugma:checkout:live:${draftId}`;
 
   const remember = useCallback(
     (payment?: CheckoutConfirmation) => {
@@ -263,7 +280,7 @@ export function CheckoutButton({
         amount: data.amount,
         currency: data.currency,
         name: "YUGMA",
-        description: "Afterglow invitation (test)",
+        description: `${templateName} invitation${paymentMode === "test" ? " (test)" : ""}`,
         handler: (payment) => {
           if (submitted || payment.razorpay_order_id !== data.order_id) return;
           submitted = true;
@@ -284,7 +301,11 @@ export function CheckoutButton({
       checkout.on("payment.failed", () => {
         if (submitted) return;
         failed = true;
-        setMessage("Test payment failed. Retry in Razorpay or close checkout.");
+        setMessage(
+          paymentMode === "test"
+            ? "Test payment failed. Retry in Razorpay or close checkout."
+            : "Payment failed. Retry in Razorpay or close checkout.",
+        );
       });
       checkout.open();
     } catch {
@@ -295,6 +316,11 @@ export function CheckoutButton({
 
   const canOpen =
     keyId && ["ready", "pending", "failed"].includes(state) && !signIn;
+  const copy = paymentMode === "live" ? liveStatusCopy : statusCopy;
+  const openLabel =
+    paymentMode === "live" ? "Pay with Razorpay" : "Open Razorpay Test Mode";
+  const retryLabel =
+    paymentMode === "live" ? "Retry payment" : "Retry test payment";
   return (
     <div className="grid gap-2">
       {canOpen && (
@@ -317,14 +343,14 @@ export function CheckoutButton({
           {busy
             ? "Opening checkout…"
             : state === "failed"
-              ? "Retry test payment"
-              : "Open Razorpay Test Mode"}
+              ? retryLabel
+              : openLabel}
         </Button>
       )}
       <p role="status">
         {state === "processing" || state === "verified"
-          ? statusCopy[state]
-          : message || statusCopy[state]}
+          ? copy[state]
+          : message || copy[state]}
       </p>
       {state === "processing" && message && <p role="status">{message}</p>}
       {state === "verified" && publishUrl && (

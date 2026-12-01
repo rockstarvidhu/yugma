@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { createHmac } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getRazorpayTestConfig } from "./gateway";
+import { getCheckoutKey, getRazorpayTestConfig } from "./gateway";
 import {
   createOrder,
   getCheckoutStatus,
@@ -32,7 +32,8 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth/server", () => ({
   getVerifiedSession: mocks.getVerifiedSession,
 }));
-vi.mock("@/lib/auth/service", () => ({
+vi.mock("@/lib/auth/service", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/auth/service")>()),
   createServiceClient: mocks.createServiceClient,
 }));
 vi.mock("./store", async (importOriginal) => ({
@@ -49,7 +50,7 @@ vi.mock("./store", async (importOriginal) => ({
 }));
 vi.mock("./gateway", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./gateway")>()),
-  getTestGateway: mocks.getTestGateway,
+  getCheckoutGateway: mocks.getTestGateway,
 }));
 
 const draftId = "e1000000-0000-4000-8000-000000000001";
@@ -148,6 +149,57 @@ beforeEach(() => {
 });
 
 afterEach(() => vi.unstubAllEnvs());
+
+describe("live checkout configuration", () => {
+  it("requires live keys, the launch configuration and an explicit sales switch", () => {
+    const settings = {
+      YUGMA_PAYMENT_MODE: "live",
+      YUGMA_ENABLE_LIVE_CHECKOUT: "true",
+      YUGMA_CUSTOMER_SIGNUP: "true",
+      SITE_URL: "https://invitations.example.test",
+      VERCEL_ENV: "production",
+      STAGING_INVITATION_PUBLISHING: "false",
+      CHECKOUT_STAGING_POLICIES: "false",
+      SUPABASE_URL: "https://project.example.test",
+      SUPABASE_PUBLISHABLE_KEY: "sb_publishable_fixture",
+      SUPABASE_SECRET_KEY: "sb_secret_fixture",
+      SUPABASE_PRIVATE_MEDIA_BUCKET: "private-fixture",
+      STOREFRONT_SUPPORT_EMAIL: "support@example.test",
+      YUGMA_LIVE_PRIVACY_URL: "https://policies.example.test/privacy",
+      YUGMA_LIVE_TERMS_URL: "https://policies.example.test/terms",
+      YUGMA_LIVE_DELIVERY_REFUNDS_URL: "https://policies.example.test/delivery",
+      RAZORPAY_KEY_ID: "rzp_live_Fixture",
+      NEXT_PUBLIC_RAZORPAY_KEY_ID: "rzp_live_Fixture",
+      RAZORPAY_KEY_SECRET: secret,
+      RAZORPAY_WEBHOOK_SECRET: webhookSecret,
+    };
+    for (const [name, value] of Object.entries(settings))
+      vi.stubEnv(name, value);
+    expect(getCheckoutKey()).toBe("rzp_live_Fixture");
+
+    for (const [name, value] of [
+      ["YUGMA_ENABLE_LIVE_CHECKOUT", "false"],
+      ["VERCEL_ENV", "preview"],
+      ["STAGING_INVITATION_PUBLISHING", "true"],
+      ["YUGMA_LIVE_PRIVACY_URL", "http://policies.example.test/privacy"],
+      ["RAZORPAY_KEY_ID", keyId],
+      ["RAZORPAY_WEBHOOK_SECRET", secret],
+    ] as const) {
+      vi.stubEnv(name, value);
+      expect(getCheckoutKey()).toBeUndefined();
+      vi.stubEnv(name, settings[name]);
+    }
+  });
+
+  it("does not call the gateway when production purchases are paused", async () => {
+    vi.stubEnv("YUGMA_PAYMENT_MODE", "live");
+    vi.stubEnv("SITE_URL", "https://invitations.example.test");
+    vi.stubEnv("YUGMA_ENABLE_LIVE_CHECKOUT", "false");
+    expect((await createOrder(request({ draftId }))).status).toBe(503);
+    expect(mocks.getTestGateway).not.toHaveBeenCalled();
+    expect(mocks.reserveTestOrder).not.toHaveBeenCalled();
+  });
+});
 
 describe("Razorpay Test Mode routes", () => {
   it("creates an owner-scoped INR order at the server price", async () => {
