@@ -6,7 +6,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
-import { readTestPrices } from "@/lib/checkout/catalogue";
+import { readCheckoutPrices } from "@/lib/checkout/catalogue";
+import { checkoutMode } from "@/lib/checkout/mode";
 import { canCreatePrivateDraft } from "@/lib/auth/service";
 import "@/components/storefront/storefront.css";
 
@@ -54,7 +55,7 @@ export default async function TemplatePage({
 }: PageProps<"/templates/[slug]">) {
   const item = await listing(params);
   const studioAvailable = canCreatePrivateDraft();
-  const reviewPrices: Record<string, number> = await readTestPrices().catch(
+  const reviewPrices: Record<string, number> = await readCheckoutPrices().catch(
     () => ({}),
   );
   return (
@@ -102,7 +103,11 @@ export default async function TemplatePage({
                     minimumFractionDigits: 0,
                   }).format(reviewPrices[item.templateId] / 100)}
                 </p>
-                <small>One-time test payment. No money is charged.</small>
+                <small>
+                  {checkoutMode() === "live"
+                    ? "One-time payment"
+                    : "One-time test payment. No money is charged."}
+                </small>
               </>
             ) : (
               <>

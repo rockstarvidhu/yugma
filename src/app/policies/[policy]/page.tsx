@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { PolicyLinks } from "@/components/storefront/PolicyLinks";
 import { StudioShell } from "@/components/studio/StudioShell";
+import { checkoutMode } from "@/lib/checkout/mode";
+import { livePolicyLinks } from "@/lib/customer-support";
 
 const policies = {
   privacy: {
@@ -15,7 +17,7 @@ const policies = {
       ],
       [
         "Services and published links",
-        "Supabase provides authentication and stores drafts and checkout records. Private uploads are stored in Cloudflare R2. Razorpay receives the test order reference, amount and currency. Publishing makes the invitation and its selected cover available to anyone with the link.",
+        "Supabase provides authentication and stores drafts and checkout records. Uploaded photos are kept in private storage. Razorpay receives the test order reference, amount and currency. Publishing makes the invitation and its selected cover available to anyone with the link.",
       ],
       [
         "Data requests",
@@ -64,6 +66,11 @@ const policies = {
 async function selectPolicy(params: PageProps<"/policies/[policy]">["params"]) {
   const { policy } = await params;
   if (!Object.hasOwn(policies, policy)) notFound();
+  if (checkoutMode() === "live") {
+    const url = livePolicyLinks()[policy as keyof typeof policies];
+    if (!url) notFound();
+    redirect(url);
+  }
   return {
     path: `/policies/${policy}`,
     ...policies[policy as keyof typeof policies],

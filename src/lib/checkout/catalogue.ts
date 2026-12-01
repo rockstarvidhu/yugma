@@ -1,12 +1,14 @@
 import "server-only";
 import { getServerAuth } from "@/lib/auth/server";
 import { canCreatePrivateDraft } from "@/lib/auth/service";
-import { getRazorpayTestConfig } from "./gateway";
-export async function readTestPrices() {
+import { getCheckoutKey } from "./gateway";
+import { checkoutMode } from "./mode";
+export async function readCheckoutPrices() {
   if (
-    process.env.CHECKOUT_STAGING_POLICIES !== "true" ||
+    (checkoutMode() === "test" &&
+      process.env.CHECKOUT_STAGING_POLICIES !== "true") ||
     !canCreatePrivateDraft() ||
-    !getRazorpayTestConfig()
+    !getCheckoutKey()
   )
     return {};
   const client = await getServerAuth();

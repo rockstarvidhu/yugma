@@ -83,11 +83,13 @@ export function StudioEditor({
   initialDraft,
   templateName,
   checkoutUrl,
+  checkoutLabel = "Test checkout",
   mediaAvailable = false,
 }: {
   initialDraft: Draft;
   templateName: string;
   checkoutUrl?: string;
+  checkoutLabel?: string;
   mediaAvailable?: boolean;
 }) {
   const [saved, setSaved] = useState(initialDraft);
@@ -679,7 +681,7 @@ export function StudioEditor({
           aria-labelledby="studio-checkout-heading"
         >
           <h2 id="studio-checkout-heading" className="font-semibold">
-            Test checkout
+            {checkoutLabel}
           </h2>
           {dirty || busy || photoBusy ? (
             <p>Finish saving your draft before continuing to checkout.</p>

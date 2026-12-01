@@ -2,24 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { StudioShell } from "@/components/studio/StudioShell";
 import { PolicyLinks } from "@/components/storefront/PolicyLinks";
+import { checkoutMode } from "@/lib/checkout/mode";
+import { supportMailbox } from "@/lib/customer-support";
 
 export const metadata: Metadata = {
   title: "Invitation support",
   description:
-    "Get help with a private draft, Test Mode checkout, or a shared wedding invitation.",
+    "Get help with a private draft, checkout, or a shared wedding invitation.",
   alternates: { canonical: "/support" },
 };
 
 export const dynamic = "force-dynamic";
 
 export default function SupportPage() {
-  const email = (
-    process.env.STOREFRONT_SUPPORT_EMAIL || process.env.CHECKOUT_SUPPORT_EMAIL
-  )?.trim();
-  const mailbox =
-    email && /^[^?&#\s@]+@[^?&#\s@]+\.[^?&#\s@]+$/.test(email)
-      ? email
-      : undefined;
+  const mailbox = supportMailbox();
+  const live = checkoutMode() === "live";
   return (
     <StudioShell
       title="Invitation support"
@@ -40,7 +37,9 @@ export default function SupportPage() {
           </a>
         ) : (
           <p>
-            For help during staging, contact the YUGMA teammate who invited you.
+            {live
+              ? "Support is currently unavailable."
+              : "For help during staging, contact the YUGMA teammate who invited you."}
           </p>
         )}
         <p>
@@ -60,8 +59,8 @@ export default function SupportPage() {
             after signing in.
           </li>
           <li>
-            If Test Mode checkout is still processing, reopen the same order and
-            use Check payment status.
+            If checkout is still processing, reopen the same order and use Check
+            payment status.
           </li>
           <li>
             If a guest link is unavailable, ask the invitation owner to check

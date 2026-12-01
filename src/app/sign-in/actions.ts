@@ -2,9 +2,9 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { customerAccountOrigin } from "@/lib/auth/customer-accounts";
 import { getServerAuth } from "@/lib/auth/server";
 import { studioReturnPath } from "@/lib/auth/studio-path";
-import { stagingPublishingEnabled } from "@/lib/publish/store";
 
 const credentialsSchema = z.object({
   email: z.string().trim().max(254).pipe(z.email()),
@@ -34,8 +34,8 @@ export async function signUp(
   _state: SignUpState,
   formData: FormData,
 ): Promise<SignUpState> {
-  if (!stagingPublishingEnabled())
-    return { message: "Account creation is currently unavailable." };
+  const origin = customerAccountOrigin();
+  if (!origin) return { message: "Account creation is currently unavailable." };
   const credentials = credentialsSchema
     .extend({ password: z.string().min(8).max(1024) })
     .safeParse({
@@ -50,12 +50,11 @@ export async function signUp(
   const client = await getServerAuth({ writeCookies: true });
   if (!client) return { message: "Account creation is currently unavailable." };
   const next = studioReturnPath(formData.get("next"));
-  const origin = process.env.SITE_URL && URL.parse(process.env.SITE_URL);
-  const callback = origin && new URL("/auth/confirm", origin);
-  if (callback) callback.searchParams.set("next", next);
+  const callback = new URL("/auth/confirm", origin);
+  callback.searchParams.set("next", next);
   const { data, error } = await client.auth.signUp({
     ...credentials.data,
-    options: { emailRedirectTo: callback ? callback.href : undefined },
+    options: { emailRedirectTo: callback.href },
   });
   if (error)
     return {

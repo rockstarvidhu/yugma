@@ -2,8 +2,12 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import Razorpay from "razorpay";
 import { z } from "zod";
+import { customerAccountOrigin } from "@/lib/auth/customer-accounts";
+import { livePolicyLinks, supportMailbox } from "@/lib/customer-support";
+import { privateMediaConfigured } from "@/lib/media/storage";
+import { checkoutMode } from "./mode";
 
-export function getRazorpayTestConfig() {
+function razorpayConfig(mode: "test" | "live") {
   const {
     RAZORPAY_KEY_ID: keyId,
     RAZORPAY_KEY_SECRET: keySecret,
@@ -11,7 +15,8 @@ export function getRazorpayTestConfig() {
   } = process.env;
   if (
     !keyId ||
-    !/^rzp_test_[A-Za-z0-9]+$/.test(keyId) ||
+    !/^rzp_(test|live)_[A-Za-z0-9]+$/.test(keyId) ||
+    !keyId.startsWith(`rzp_${mode}_`) ||
     keyId !== publicKeyId ||
     !keySecret
   ) {
@@ -20,9 +25,31 @@ export function getRazorpayTestConfig() {
   return { keyId, keySecret };
 }
 
-export function getTestGateway() {
-  const config = getRazorpayTestConfig();
-  if (!config) throw new Error("Razorpay Test Mode is unavailable");
+export function getRazorpayTestConfig() {
+  return razorpayConfig("test");
+}
+
+export function getCheckoutKey() {
+  const mode = checkoutMode();
+  if (!mode) return undefined;
+  if (
+    mode === "live" &&
+    (process.env.YUGMA_ENABLE_LIVE_CHECKOUT !== "true" ||
+      !customerAccountOrigin() ||
+      !privateMediaConfigured() ||
+      !supportMailbox() ||
+      !Object.values(livePolicyLinks()).every(Boolean) ||
+      !process.env.RAZORPAY_WEBHOOK_SECRET ||
+      process.env.RAZORPAY_WEBHOOK_SECRET === process.env.RAZORPAY_KEY_SECRET)
+  )
+    return undefined;
+  return razorpayConfig(mode)?.keyId;
+}
+
+export function getCheckoutGateway() {
+  const mode = checkoutMode();
+  const config = mode && razorpayConfig(mode);
+  if (!config) throw new Error("Razorpay is unavailable");
   const sdk = new Razorpay({
     key_id: config.keyId,
     key_secret: config.keySecret,
@@ -32,7 +59,8 @@ export function getTestGateway() {
   if (
     !origin ||
     (local &&
-      (config.keyId !== "rzp_test_Day06Fixture" ||
+      (mode !== "test" ||
+        config.keyId !== "rzp_test_Day06Fixture" ||
         origin.hostname !== "127.0.0.1" ||
         origin.protocol !== "http:" ||
         origin.origin !== local))

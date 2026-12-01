@@ -4,6 +4,7 @@ import type { getServerAuth } from "@/lib/auth/server";
 import type { createServiceClient } from "@/lib/auth/service";
 import { draftIdSchema } from "@/lib/drafts/contract";
 import { CHECKOUT_CURRENCY, type CheckoutState } from "./contract";
+import { checkoutMode } from "./mode";
 
 type ScopedReader = {
   client: NonNullable<Awaited<ReturnType<typeof getServerAuth>>>;
@@ -142,10 +143,12 @@ export async function findTestOrder(
   ownerId: string | null,
   match: { draftId: string } | { gatewayOrderId: string },
 ) {
-  if (ownerId === null && "draftId" in match) return null;
+  const mode = checkoutMode();
+  if (!mode || (ownerId === null && "draftId" in match)) return null;
   const query = db
     .from("orders")
     .select(orderColumns)
+    .eq("payment_mode", mode)
     .in("status", orderStatus.options);
   if (ownerId !== null) query.eq("owner_id", ownerId);
   const { data, error } = await (
@@ -216,10 +219,13 @@ export async function reserveTestOrder(
   ownerId: string,
   draftId: string,
 ) {
+  const mode = checkoutMode();
+  if (!mode) return null;
   const { data, error } = await db
-    .rpc("reserve_razorpay_test_order", {
+    .rpc("reserve_razorpay_order", {
       p_owner_id: ownerId,
       p_invitation_id: draftId,
+      p_mode: mode,
     })
     .maybeSingle();
   if (error) throw error;
@@ -232,6 +238,8 @@ export async function attachGatewayTestOrder(
   reservation: z.output<typeof reservationSchema>,
   gatewayOrderId: string,
 ) {
+  const mode = checkoutMode();
+  if (!mode) return null;
   const { data, error } = await db
     .from("orders")
     .update({
@@ -241,6 +249,7 @@ export async function attachGatewayTestOrder(
       reservation_expires_at: null,
     })
     .eq("id", reservation.id)
+    .eq("payment_mode", mode)
     .eq("owner_id", ownerId)
     .eq("status", "test_reserving")
     .eq("reservation_token", reservation.reservation_token)
