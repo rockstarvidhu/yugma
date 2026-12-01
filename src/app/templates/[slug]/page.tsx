@@ -135,10 +135,10 @@ export default async function TemplatePage({
             ))}
           </ul>
           <div className="home-actions product-actions">
-            <a className="home-button forest" href={item.demoUrl}>
+            <Link className="home-button forest" href={item.demoUrl}>
               View Demo
-            </a>
-            <a
+            </Link>
+            <Link
               className="home-button outline"
               href={
                 studioAvailable
@@ -147,7 +147,7 @@ export default async function TemplatePage({
               }
             >
               {studioAvailable ? "Edit Invitation" : "Try Your Details"}
-            </a>
+            </Link>
           </div>
         </section>
       </main>
