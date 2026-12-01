@@ -1,9 +1,7 @@
--- Preserve all existing checkout receipts in Test Mode. The live reservation
--- reuses the same catalogue checks, attempt ledger and capture state machine.
+-- Preserve all existing checkout receipts in Test Mode. Both modes use the
+-- same reservation constraints, attempt ledger and capture state machine.
 alter table public.orders add column payment_mode text not null default 'test'
   check (payment_mode in ('test', 'live'));
-alter table public.orders alter column payment_mode set default
-  coalesce(nullif(current_setting('yugma.payment_mode', true), ''), 'test');
 
 create function yugma_private.protect_payment_mode()
 returns trigger language plpgsql set search_path = '' as $$
@@ -20,7 +18,10 @@ for each row execute function yugma_private.protect_payment_mode();
 
 create function public.reserve_razorpay_order(p_owner_id uuid, p_invitation_id uuid, p_mode text)
 returns table (id uuid, amount_paise integer, currency text, reservation_token uuid, recovering boolean)
-language plpgsql set search_path = '' set yugma.payment_mode = 'test' as $$
+language plpgsql set search_path = '' as $$
+declare
+  claim uuid := gen_random_uuid();
+  expires_at timestamptz := statement_timestamp() + interval '45 seconds';
 begin
   if p_mode is null or p_mode not in ('test', 'live') then return; end if;
 
@@ -32,8 +33,29 @@ begin
       and starts_with(o.status, 'test_') and o.payment_mode <> p_mode
   ) then return; end if;
 
-  perform set_config('yugma.payment_mode', p_mode, true);
-  return query select r.* from public.reserve_razorpay_test_order(p_owner_id, p_invitation_id) r;
+  return query
+    insert into public.orders as o (
+      invitation_id, owner_id, template_id, amount_paise, currency, status,
+      payment_mode, reservation_token, reservation_expires_at
+    )
+    select i.id, i.owner_id, i.template_id, t.price_in_paise, t.currency, 'test_reserving',
+      p_mode, claim, expires_at
+    from public.invitations i join public.templates t on t.id = i.template_id
+    where i.id = p_invitation_id and i.owner_id = p_owner_id and i.status = 'draft'
+      and t.draft_eligible and t.status = 'active' and t.price_in_paise >= 100 and t.currency = 'INR'
+    on conflict (invitation_id)
+      where status in ('test_reserving', 'test_created', 'test_failed', 'test_processing', 'test_verified')
+      do nothing
+    returning o.id, o.amount_paise, o.currency, o.reservation_token, false;
+  if found then return; end if;
+
+  return query
+    update public.orders as o set reservation_token = claim, reservation_expires_at = expires_at
+    from public.invitations i join public.templates t on t.id = i.template_id
+    where o.invitation_id = p_invitation_id and o.owner_id = p_owner_id and o.payment_mode = p_mode
+      and o.status = 'test_reserving' and o.reservation_expires_at <= statement_timestamp()
+      and i.id = o.invitation_id and i.status = 'draft' and t.draft_eligible and t.status = 'active'
+    returning o.id, o.amount_paise, o.currency, o.reservation_token, true;
 end;
 $$;
 
