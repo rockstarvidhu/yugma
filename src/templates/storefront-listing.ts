@@ -8,7 +8,13 @@ export type StorefrontTemplate = {
   demoUrl: `/demo/${string}`;
   personalizeUrl: `/demo/${string}?personalize=1#preview-editor`;
   heirloomSampleUrl?: "/demo/heirloom";
-  preview: { src: string; alt: string; width: number; height: number };
+  preview: {
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+    unoptimized?: boolean;
+  };
   availability: "demo-available";
   price?: { currency: "INR"; billing: "one-time" };
 };

@@ -96,7 +96,7 @@ describe("YUGMA brand foundations", () => {
       screen.queryByText(/₹|one-time in Test Mode/i),
     ).not.toBeInTheDocument();
   });
-  it("lists both designs and keeps the Scribbled demo free of test pricing", async () => {
+  it("lists the designs and keeps preview-only templates free of test pricing", async () => {
     vi.mocked(readCheckoutPrices).mockResolvedValue({
       afterglow: 91200,
       "scribbled-with-love": 123400,
@@ -109,7 +109,14 @@ describe("YUGMA brand foundations", () => {
       }),
     ).toBeVisible();
     const cards = screen.getAllByRole("article");
-    expect(cards).toHaveLength(2);
+    expect(cards).toHaveLength(3);
+    expect(
+      within(cards[2]).getByRole("link", { name: "Vow in Velvet" }),
+    ).toHaveAttribute("href", "/templates/vow-in-velvet");
+    expect(
+      within(cards[2]).getByRole("img", { name: /wedding countdown/ }),
+    ).toHaveAttribute("src", "/templates/vow-in-velvet/cover.webp");
+    expect(within(cards[2]).queryByText(/Test Mode|₹/)).toBeNull();
     expect(
       within(cards[1]).getByRole("link", { name: "Scribbled With Love" }),
     ).toHaveAttribute("href", "/templates/scribbled-with-love");

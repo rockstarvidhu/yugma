@@ -429,6 +429,12 @@
   height: 100%;
   object-fit: cover;
 }
+.collection-art#design-vow-in-velvet {
+  background: #310818;
+}
+.collection-art#design-vow-in-velvet img {
+  object-fit: contain;
+}
 .concept > div {
   position: absolute;
   inset: 0;
