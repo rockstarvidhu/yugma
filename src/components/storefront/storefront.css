@@ -430,9 +430,10 @@
   object-fit: cover;
 }
 .collection-art#design-vow-in-velvet {
-  background: #310818;
+  background: radial-gradient(ellipse, #451425, #290715);
 }
 .collection-art#design-vow-in-velvet img {
+  padding: 8% 6%;
   object-fit: contain;
 }
 .concept > div {
@@ -993,6 +994,12 @@
   width: clamp(12rem, 23vw, 23rem);
   border: 0;
   box-shadow: 0 15px 45px #37271138;
+}
+.product-page #design-vow-in-velvet .product-cover {
+  aspect-ratio: 592 / 833;
+  padding: clamp(0.875rem, 1.8vw, 1.625rem);
+  background: radial-gradient(ellipse, #451425, #290715);
+  object-fit: contain;
 }
 @media (max-width: 680px) {
   .product-page .product-art {
