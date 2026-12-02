@@ -2,6 +2,9 @@ import { scribbledListing } from "./scribbled-with-love/listing";
 import { ScribbledWithLove } from "./scribbled-with-love/ScribbledWithLove";
 import { afterglowListing } from "./afterglow/listing";
 import { Afterglow } from "./afterglow/Afterglow";
+import { VOW_IN_VELVET_ID } from "./vow-in-velvet/content";
+import { photoboothListing } from "./vow-in-velvet/listing";
+import { VowInVelvet } from "./vow-in-velvet/VowInVelvet";
 import type { TemplateDefinition } from "./types";
 
 export function createTemplateRegistry(
@@ -28,5 +31,10 @@ export const templateRegistry = createTemplateRegistry([
     Component: ScribbledWithLove,
     listing: scribbledListing,
     defaultSoundtrack: { src: "/dev/invitation-audio", localReview: true },
+  },
+  {
+    id: VOW_IN_VELVET_ID,
+    Component: VowInVelvet,
+    listing: photoboothListing,
   },
 ]);

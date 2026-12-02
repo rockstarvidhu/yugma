@@ -400,7 +400,10 @@
 }
 .collection-rail:has(.collection-slide:nth-child(2)):after {
   content: "";
-  flex: 0 0 max(0px, calc(100% - var(--tile) - var(--gap)));
+  flex: 0 0 max(0px, calc(100% - var(--last-tile, var(--tile)) - var(--gap)));
+}
+.collection-rail:has(.collection-slide:last-child > #design-vow-in-velvet) {
+  --last-tile: calc(var(--tile) * 0.84);
 }
 .collection-slide {
   flex: 0 0 var(--tile);
@@ -428,6 +431,15 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+.collection-slide:has(> #design-vow-in-velvet) {
+  flex-basis: calc(var(--tile) * 0.84);
+}
+.collection-art#design-vow-in-velvet {
+  aspect-ratio: auto;
+}
+.collection-art#design-vow-in-velvet img {
+  height: auto;
 }
 .concept > div {
   position: absolute;
