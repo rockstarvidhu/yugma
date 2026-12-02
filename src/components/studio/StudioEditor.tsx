@@ -86,6 +86,7 @@ export function StudioEditor({
   initialDraft,
   templateName,
   checkoutUrl,
+  checkoutLabel = "Test checkout",
   mediaAvailable = false,
   rsvpAvailable = false,
   localSoundtrack = false,
@@ -93,6 +94,7 @@ export function StudioEditor({
   initialDraft: Draft;
   templateName: string;
   checkoutUrl?: string;
+  checkoutLabel?: string;
   mediaAvailable?: boolean;
   rsvpAvailable?: boolean;
   localSoundtrack?: boolean;
@@ -841,7 +843,7 @@ export function StudioEditor({
           aria-labelledby="studio-checkout-heading"
         >
           <h2 id="studio-checkout-heading" className="font-semibold">
-            Test checkout
+            {checkoutLabel}
           </h2>
           {dirty || busy || photoBusy ? (
             <p>Finish saving your draft before continuing to checkout.</p>

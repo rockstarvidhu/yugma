@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { createServiceClient } from "@/lib/auth/service";
+import { canCreatePrivateDraft, createServiceClient } from "@/lib/auth/service";
 import { draftIdSchema } from "@/lib/drafts/contract";
 import {
   focalPositionSchema,
@@ -8,7 +8,7 @@ import {
   scribbledPhotoSlots,
 } from "@/lib/invitation-schema";
 import { shareSlugSchema, invitationPath } from "@/lib/publish/contract";
-import { stagingPublishingEnabled } from "@/lib/publish/store";
+import { publishingMode } from "@/lib/publish/store";
 import { MAX_PHOTO_BYTES } from "@/lib/media/contract";
 
 export const scrapbookSlot = z.enum(scribbledPhotoSlots);
@@ -33,7 +33,11 @@ const projection = z.object({
 });
 
 export async function loadTestScrapbook(slug: string) {
-  if (!stagingPublishingEnabled() || !shareSlugSchema.safeParse(slug).success)
+  if (
+    publishingMode() !== "test" ||
+    !canCreatePrivateDraft() ||
+    !shareSlugSchema.safeParse(slug).success
+  )
     return null;
   const { data, error } = await createServiceClient()
     .rpc("get_test_scrapbook", { p_slug: slug })

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { createHmac, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -12,6 +12,7 @@ const evidence = resolve(
   project,
   process.env.PUBLISH_EVIDENCE_DIR ?? "artifacts/day-06",
 );
+const recordWalkthrough = process.argv.includes("--walkthrough");
 const moduleUrl = (path, entry) => pathToFileURL(resolve(path, entry)).href;
 const { chromium } = await import(
   process.env.PLAYWRIGHT_MODULE
@@ -33,6 +34,11 @@ const serviceKey = "sb_secret_local-publish-check";
 const publishableKey = "sb_publishable_local-publish-check";
 const webhookSecret = randomUUID();
 const users = new Map();
+const authCodes = new Map();
+const authLinks = new Map();
+const recoveryEmail = "day06-recovery@example.test";
+let recoveryUser;
+let recoveryPassword;
 const objects = new Map();
 const providerOrders = new Map();
 const providerPayments = new Map();
@@ -41,6 +47,8 @@ let failProviderReads = false;
 let base;
 let app;
 let browser;
+let walkthroughPage;
+let walkthroughVideo;
 
 const rpc = {
   create_private_draft: ["p_owner_id", "p_registry_key", "p_data"],
@@ -60,7 +68,7 @@ const rpc = {
     "p_size",
   ],
   expired_draft_media: ["p_owner", "p_draft"],
-  reserve_razorpay_test_order: ["p_owner_id", "p_invitation_id"],
+  reserve_razorpay_order: ["p_owner_id", "p_invitation_id", "p_mode"],
   claim_razorpay_test_reconciliation: ["p_owner_id", "p_id"],
   authorize_razorpay_test_checkout: [
     "p_owner_id",
@@ -84,14 +92,16 @@ const rpc = {
     "p_request_sha256",
     "p_checked_at",
   ],
-  publish_test_invitation: [
+  publish_checkout_invitation: [
     "p_owner",
     "p_id",
     "p_version",
     "p_title",
     "p_slug",
+    "p_mode",
   ],
-  get_test_publication: ["p_slug"],
+  get_checkout_publication: ["p_slug", "p_mode"],
+  list_checkout_publications: ["p_owner", "p_mode", "p_id"],
   get_published_invitation: ["p_slug"],
 };
 const scalarRpc = new Set([
@@ -101,13 +111,47 @@ const scalarRpc = new Set([
   "claim_razorpay_test_reconciliation",
   "authorize_razorpay_test_checkout",
   "reconcile_razorpay_test_attempts",
-  "publish_test_invitation",
+  "publish_checkout_invitation",
 ]);
 
 async function bytes(req) {
   const chunks = [];
   for await (const chunk of req) chunks.push(chunk);
   return Buffer.concat(chunks);
+}
+
+function authSession(user) {
+  const token = [
+    Buffer.from(JSON.stringify({ alg: "HS256" })),
+    Buffer.from(
+      JSON.stringify({
+        sub: user.id,
+        exp: Math.floor(Date.now() / 1000) + 3600,
+        role: user.role,
+        session_id: randomUUID(),
+      }),
+    ),
+    Buffer.from(randomUUID()),
+  ]
+    .map((value) => value.toString("base64url"))
+    .join(".");
+  users.set(token, user);
+  return {
+    access_token: token,
+    token_type: "bearer",
+    expires_in: 3600,
+    refresh_token: randomUUID(),
+    user,
+  };
+}
+
+function issueAuthCode(url, challenge, user) {
+  const callback = new URL(url.searchParams.get("redirect_to"));
+  assert.equal(callback.origin, base);
+  const code = randomUUID();
+  authCodes.set(code, { challenge, user });
+  callback.searchParams.set("code", code);
+  authLinks.set(callback.pathname, callback.href);
 }
 
 const transport = createServer(async (req, res) => {
@@ -208,7 +252,7 @@ const transport = createServer(async (req, res) => {
       url.pathname === "/auth/v1/signup" &&
       req.headers.apikey === publishableKey
     ) {
-      const { email } = JSON.parse(await bytes(req));
+      const { email, password, code_challenge } = JSON.parse(await bytes(req));
       const user = {
         id: randomUUID(),
         email,
@@ -217,24 +261,47 @@ const transport = createServer(async (req, res) => {
         is_anonymous: false,
       };
       await db.query("insert into auth.users (id) values ($1)", [user.id]);
-      const expires = Math.floor(Date.now() / 1000) + 3600;
-      const token = [
-        Buffer.from(JSON.stringify({ alg: "HS256" })),
-        Buffer.from(
-          JSON.stringify({ sub: user.id, exp: expires, role: user.role }),
-        ),
-        Buffer.from(randomUUID()),
-      ]
-        .map((value) => value.toString("base64url"))
-        .join(".");
-      users.set(token, user);
-      return send(200, {
-        access_token: token,
-        token_type: "bearer",
-        expires_in: 3600,
-        refresh_token: randomUUID(),
-        user,
-      });
+      if (email === recoveryEmail) {
+        recoveryUser = user;
+        recoveryPassword = password;
+        issueAuthCode(url, code_challenge, user);
+        return send(200, user);
+      }
+      return send(200, authSession(user));
+    }
+    if (url.pathname === "/auth/v1/recover") {
+      const { email, code_challenge } = JSON.parse(await bytes(req));
+      if (email === recoveryEmail && recoveryUser)
+        issueAuthCode(url, code_challenge, recoveryUser);
+      return send(200, {});
+    }
+    if (url.pathname === "/auth/v1/token") {
+      const input = JSON.parse(await bytes(req));
+      if (url.searchParams.get("grant_type") === "pkce") {
+        const code = authCodes.get(input.auth_code);
+        const challenge = createHash("sha256")
+          .update(input.code_verifier ?? "")
+          .digest("base64url");
+        if (code && challenge === code.challenge) {
+          authCodes.delete(input.auth_code);
+          return send(200, authSession(code.user));
+        }
+      } else if (
+        input.email === recoveryEmail &&
+        input.password === recoveryPassword
+      ) {
+        return send(200, authSession(recoveryUser));
+      }
+      return send(400, { message: "Invalid credentials" });
+    }
+    if (
+      url.pathname === "/auth/v1/user" &&
+      req.method === "PUT" &&
+      user === recoveryUser
+    ) {
+      const { password } = JSON.parse(await bytes(req));
+      recoveryPassword = password;
+      return send(200, user);
     }
     if (url.pathname === "/auth/v1/user")
       return user ? send(200, user) : send(401, {});
@@ -248,6 +315,20 @@ const transport = createServer(async (req, res) => {
         (
           await db.query(
             "select registry_key,price_in_paise from public.templates where status='active' and draft_eligible and currency='INR' and price_in_paise>=100",
+          )
+        ).rows,
+      );
+    if (
+      url.pathname === "/rest/v1/templates" &&
+      req.headers.apikey === publishableKey &&
+      url.searchParams.get("select") === "registry_key" &&
+      eq("draft_eligible") === "true"
+    )
+      return send(
+        200,
+        (
+          await db.query(
+            "select registry_key from public.templates where draft_eligible",
           )
         ).rows,
       );
@@ -274,13 +355,14 @@ const transport = createServer(async (req, res) => {
         return send(
           200,
           await query(
-            "update public.orders set gateway_order_id=$4,status=$5,reservation_token=null,reservation_expires_at=null where id=$1 and owner_id=$2 and reservation_token=$3 and status='test_reserving' returning *",
+            "update public.orders set gateway_order_id=$4,status=$5,reservation_token=null,reservation_expires_at=null where id=$1 and owner_id=$2 and reservation_token=$3 and status='test_reserving' and payment_mode=$6 returning *",
             [
               eq("id"),
               eq("owner_id"),
               eq("reservation_token"),
               updates.gateway_order_id,
               updates.status,
+              eq("payment_mode"),
             ],
           ),
         );
@@ -288,8 +370,13 @@ const transport = createServer(async (req, res) => {
       return send(
         200,
         await query(
-          "select * from public.orders where ($1::uuid is null or owner_id=$1) and (invitation_id=$2 or gateway_order_id=$3) and status in ('test_created','test_failed','test_processing','test_verified')",
-          [eq("owner_id"), eq("invitation_id"), eq("gateway_order_id")],
+          "select * from public.orders where ($1::uuid is null or owner_id=$1) and (invitation_id=$2 or gateway_order_id=$3) and payment_mode=$4 and status in ('test_created','test_failed','test_processing','test_verified')",
+          [
+            eq("owner_id"),
+            eq("invitation_id"),
+            eq("gateway_order_id"),
+            eq("payment_mode"),
+          ],
         ),
       );
     }
@@ -508,10 +595,11 @@ async function verifyAttemptIsolation(page, guest, source, body) {
     } else {
       await hold();
       if (sequence === "owner-reconciliation") {
-        const status = await page.request.get(
-          base + "/api/checkout/" + invitation,
+        const status = await page.evaluate(
+          async (url) => (await fetch(url)).json(),
+          "/api/checkout/" + invitation,
         );
-        assert.deepEqual(await status.json(), { state: "verified" });
+        assert.deepEqual(status, { state: "verified" });
       } else await capture();
       await callback();
     }
@@ -542,6 +630,112 @@ async function verifyAttemptIsolation(page, guest, source, body) {
   );
 }
 
+async function verifyPaymentModes(source) {
+  for (const mode of ["test", "live"]) {
+    const otherMode = mode === "live" ? "test" : "live";
+    const invitation = randomUUID();
+    const order = "order_Mode" + mode;
+    const payment = "pay_Mode" + mode;
+    const slug = "payment-mode-" + mode;
+    const {
+      rows: [draft],
+    } = await db.query(
+      "insert into public.invitations (id,owner_id,template_id,data) select $1,owner_id,template_id,data - 'coverImage' from public.invitations where id=$2 returning owner_id,version",
+      [invitation, source],
+    );
+    const {
+      rows: [reservation],
+    } = await db.query(
+      "select * from public.reserve_razorpay_order($1,$2,$3)",
+      [draft.owner_id, invitation, mode],
+    );
+    assert.equal(reservation.amount_paise, 89900);
+    assert.deepEqual(
+      (
+        await db.query("select payment_mode from public.orders where id=$1", [
+          reservation.id,
+        ])
+      ).rows,
+      [{ payment_mode: mode }],
+    );
+    await db.query(
+      "update public.orders set reservation_expires_at=now()-interval '1 minute' where id=$1",
+      [reservation.id],
+    );
+    assert.equal(
+      (
+        await db.query(
+          "select * from public.reserve_razorpay_order($1,$2,$3)",
+          [draft.owner_id, invitation, otherMode],
+        )
+      ).rows.length,
+      0,
+    );
+    await assert.rejects(
+      db.query("update public.orders set payment_mode=$2 where id=$1", [
+        reservation.id,
+        otherMode,
+      ]),
+      /Payment mode is immutable/,
+    );
+    await db.query(
+      "update public.orders set gateway_order_id=$2,status='test_created',reservation_token=null,reservation_expires_at=null where id=$1",
+      [reservation.id, order],
+    );
+    const capture = await db.query(
+      "select public.record_razorpay_test_payment($1,$2,89900,'INR','captured',$3,null,null,null) as state",
+      [order, payment, draft.owner_id],
+    );
+    assert.equal(capture.rows[0].state, "verified");
+    const publication = (selectedMode) =>
+      db.query(
+        "select public.publish_checkout_invitation($1,$2,$3,'Mode fixture',$4,$5) as state",
+        [draft.owner_id, invitation, draft.version, slug, selectedMode],
+      );
+    assert.equal((await publication(otherMode)).rows[0].state, "unpaid");
+    assert.equal((await publication(mode)).rows[0].state, "published");
+    assert.equal(
+      (
+        await db.query("select * from public.get_checkout_publication($1,$2)", [
+          slug,
+          otherMode,
+        ])
+      ).rows.length,
+      0,
+    );
+    assert.equal(
+      (
+        await db.query("select * from public.get_checkout_publication($1,$2)", [
+          slug,
+          mode,
+        ])
+      ).rows.length,
+      1,
+    );
+    assert.equal(
+      (
+        await db.query(
+          "select * from public.list_checkout_publications($1,$2,$3)",
+          [draft.owner_id, otherMode, invitation],
+        )
+      ).rows.length,
+      0,
+    );
+    assert.equal(
+      (
+        await db.query(
+          "select * from public.list_checkout_publications($1,$2,$3)",
+          [draft.owner_id, mode, invitation],
+        )
+      ).rows.length,
+      1,
+    );
+  }
+  pass(
+    "Test and live reservations, captures, owner publications and guest links stay confined to their payment mode.",
+  );
+}
+
 const listen = (server) =>
   new Promise((done) => server.listen(0, "127.0.0.1", done));
 const close = (server) => new Promise((done) => server.close(done));
@@ -559,7 +753,9 @@ async function shot(page, name) {
     path: resolve(evidence, name + ".png"),
     animations: "disabled",
   });
-  if (original) {
+  if (page === walkthroughPage) {
+    await delay(16000);
+  } else if (original) {
     const alternate =
       original.width === 390
         ? { width: 1440, height: 900 }
@@ -606,6 +802,89 @@ async function signUp(page, localPart) {
         { cause: error },
       );
     });
+}
+
+async function verifyCustomerAccounts() {
+  const context = await browser.newContext();
+  const clean = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    page.setDefaultTimeout(12000);
+    page.on("pageerror", (error) =>
+      console.error("Account browser error", error.message),
+    );
+    await page.goto(base + "/sign-in?mode=signup");
+    await page.getByLabel("Email address").fill(recoveryEmail);
+    await page.getByLabel("Password").fill("day-06-browser-fixture");
+    await role(page, "button", "Create account").click();
+    await page
+      .getByRole("status")
+      .filter({ hasText: "Check your email" })
+      .waitFor();
+    await page.goto(authLinks.get("/auth/confirm"));
+    await page.waitForURL("**/studio");
+
+    await context.clearCookies();
+    await page.goto(base + "/sign-in");
+    await role(page, "link", "Forgot your password?").click();
+    await page.waitForURL("**/reset-password");
+    await page.getByLabel("Email address").fill(recoveryEmail);
+    await role(page, "button", "Send reset link").click();
+    await page
+      .getByRole("status")
+      .filter({ hasText: "receive a reset link" })
+      .waitFor()
+      .catch(async (error) => {
+        throw new Error(
+          `Recovery email request did not complete. ${await page.locator("main").innerText()}`,
+          { cause: error },
+        );
+      });
+    const link = authLinks.get("/auth/recovery");
+    const cleanPage = await clean.newPage();
+    await cleanPage.goto(link);
+    await cleanPage
+      .getByRole("alert")
+      .filter({ hasText: "reset link couldn’t be used" })
+      .waitFor();
+    await page.goto(link);
+    await role(page, "heading", "Choose a new password").waitFor();
+    await page
+      .getByLabel("New password", { exact: true })
+      .fill("new-password-fixture");
+    await page.getByLabel("Confirm new password").fill("wrong-confirmation");
+    await role(page, "button", "Save new password").click();
+    await page
+      .getByRole("alert")
+      .filter({ hasText: "same password" })
+      .waitFor();
+    await page
+      .getByLabel("New password", { exact: true })
+      .fill("new-password-fixture");
+    await page.getByLabel("Confirm new password").fill("new-password-fixture");
+    await role(page, "button", "Save new password").click();
+    await page.waitForURL("**/studio");
+    await page.goto(base + "/reset-password");
+    await role(page, "heading", "Reset your password").waitFor();
+
+    await cleanPage.goto(base + "/sign-in");
+    await cleanPage.getByLabel("Email address").fill(recoveryEmail);
+    await cleanPage.getByLabel("Password").fill("day-06-browser-fixture");
+    await role(cleanPage, "button", "Sign in").click();
+    await cleanPage
+      .getByRole("alert")
+      .filter({ hasText: "couldn’t sign you in" })
+      .waitFor();
+    await cleanPage.getByLabel("Password").fill("new-password-fixture");
+    await role(cleanPage, "button", "Sign in").click();
+    await cleanPage.waitForURL("**/studio");
+    pass(
+      "Verified signup confirmation, browser-bound password recovery, confirmation mismatch, consumed reset context and sign-in with the new password.",
+    );
+  } finally {
+    await context.close();
+    await clean.close();
+  }
 }
 
 try {
@@ -655,7 +934,9 @@ try {
         RAZORPAY_KEY_SECRET: checkoutSecret,
         RAZORPAY_TEST_LOCAL_ENDPOINT: dataOrigin,
         RAZORPAY_WEBHOOK_SECRET: webhookSecret,
+        CHECKOUT_STAGING_POLICIES: "true",
         STAGING_INVITATION_PUBLISHING: "true",
+        YUGMA_PAYMENT_MODE: "test",
         SITE_URL: base,
       },
     },
@@ -672,6 +953,7 @@ try {
     await delay(200);
   }
   browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+  await verifyCustomerAccounts();
   if (process.env.YUGMA_STOREFRONT_PHOTO_PREVIEW === "1") {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
@@ -703,6 +985,12 @@ try {
     viewport: { width: 1440, height: 900 },
     reducedMotion: "reduce",
     permissions: ["clipboard-read", "clipboard-write"],
+    ...(recordWalkthrough && {
+      recordVideo: {
+        dir: resolve(evidence, "recordings"),
+        size: { width: 1280, height: 800 },
+      },
+    }),
   });
   await desktop.route("https://checkout.razorpay.com/v1/checkout.js", (route) =>
     route.fulfill({
@@ -715,24 +1003,31 @@ try {
     }`,
     }),
   );
-  const page = await desktop.newPage();
+  let page = await desktop.newPage();
+  if (recordWalkthrough) {
+    walkthroughPage = page;
+    walkthroughVideo = page.video();
+    await page.goto(base + "/templates");
+    await shot(page, "00-catalogue");
+  }
   page.setDefaultTimeout(15000);
   page.on("pageerror", (error) =>
     console.error("Browser error", error.message),
   );
-  if (process.env.YUGMA_STOREFRONT_PHOTO_PREVIEW === "1") {
-    await db.query(
-      "update public.templates set price_in_paise=91700 where registry_key='afterglow'",
-    );
-    await page.goto(base + "/templates/afterglow");
-    await page.getByText("₹917", { exact: true }).waitFor();
-    await db.query(
-      "update public.templates set price_in_paise=89900 where registry_key='afterglow'",
-    );
-    pass(
-      "The gated product detail read the current active test price from PostgreSQL.",
-    );
-  }
+  await db.query(
+    "update public.templates set price_in_paise=91700 where registry_key='afterglow'",
+  );
+  await page.goto(base + "/templates");
+  await page.getByText("₹917 one-time", { exact: true }).waitFor();
+  await page.goto(base + "/templates/afterglow");
+  await page.getByText("₹917", { exact: true }).waitFor();
+  await page.getByText("One-time test payment. No money is charged.").waitFor();
+  await db.query(
+    "update public.templates set price_in_paise=89900 where registry_key='afterglow'",
+  );
+  pass(
+    "The catalogue and product detail displayed the active one-time Test Mode price from PostgreSQL.",
+  );
   await page.goto(base + "/demo/afterglow");
   await page.getByRole("complementary", { name: "Demo preview" }).waitFor();
   await shot(page, "01-sample");
@@ -828,7 +1123,13 @@ try {
   assert.equal((await post(strangerPage, endpoint, body)).status, 404);
   const photoId = (await row()).data.coverImage.src.split("/").at(-1);
   const privatePhoto = base + "/api/drafts/" + id + "/media/" + photoId;
-  assert.equal((await stranger.request.get(privatePhoto)).status(), 404);
+  assert.equal(
+    await strangerPage.evaluate(
+      async (url) => (await fetch(url)).status,
+      privatePhoto,
+    ),
+    404,
+  );
   assert.equal((await fetch(privatePhoto)).status, 401);
   assert.equal((await fetch(base + "/api/drafts/" + id)).status, 401);
   await stranger.close();
@@ -1043,11 +1344,34 @@ try {
     await publicPage.locator('link[rel="canonical"]').getAttribute("href"),
     guestUrl,
   );
+  const shareImage = await publicPage
+    .locator('meta[property="og:image"]')
+    .getAttribute("content");
+  assert.ok(shareImage?.startsWith(base + "/brand/"));
+  assert.match(
+    (await guest.request.get(shareImage)).headers()["content-type"],
+    /^image\//,
+  );
   assert.equal(
     (await guest.request.get(guestUrl + "/cover")).headers()["content-type"],
     "image/webp",
   );
   await shot(publicPage, "08-incognito-public");
+  if (recordWalkthrough) {
+    const ownerCookies = await desktop.cookies();
+    await desktop.clearCookies();
+    await page.goto(guestUrl);
+    await role(page, "heading", "Tara & Neel").waitFor();
+    await shot(page, "09-walkthrough-guest");
+    await page.close();
+    await walkthroughVideo.saveAs(
+      resolve(evidence, "customer-walkthrough.webm"),
+    );
+    await walkthroughVideo.delete();
+    await desktop.addCookies(ownerCookies);
+    page = await desktop.newPage();
+    page.setDefaultTimeout(15000);
+  }
   pass(
     "Mobile copy and Web Share received the correct URL. A fresh anonymous context rendered the cover, metadata and invitation without a watermark.",
   );
@@ -1064,6 +1388,7 @@ try {
   await page.goto(base + "/studio");
   await role(page, "link", "View and share").waitFor();
   await verifyAttemptIsolation(page, guest, id, body);
+  await verifyPaymentModes(id);
   assert.equal(
     (
       await sendWebhook({
@@ -1127,7 +1452,13 @@ try {
   await privateCover.waitFor();
   const privatePhotoUrl = new URL(await privateCover.getAttribute("src"), base)
     .href;
-  assert.equal((await desktop.request.get(privatePhotoUrl)).status(), 200);
+  assert.equal(
+    await page.evaluate(
+      async (url) => (await fetch(url)).status,
+      privatePhotoUrl,
+    ),
+    200,
+  );
   assert.equal((await guest.request.get(privatePhotoUrl)).status(), 401);
   providerPayments.set(payment.id, {
     ...payment,

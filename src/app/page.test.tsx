@@ -6,15 +6,16 @@ import TemplatesPage, { metadata as catalogueMetadata } from "./templates/page";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Button } from "@/components/ui/Button";
 import { canCreatePrivateDraft } from "@/lib/auth/service";
-import { readTestPrices } from "@/lib/checkout/catalogue";
+import { readCheckoutPrices } from "@/lib/checkout/catalogue";
 import { getRazorpayTestConfig } from "@/lib/checkout/gateway";
 
 vi.mock("@/lib/auth/client", () => ({ getSupabaseConfig: vi.fn(() => null) }));
 vi.mock("@/lib/auth/server", () => ({
   getStudioUser: vi.fn(async () => null),
 }));
+vi.mock("@/lib/checkout/mode", () => ({ checkoutMode: () => "test" }));
 vi.mock("@/lib/checkout/catalogue", () => ({
-  readTestPrices: vi.fn(async () => ({})),
+  readCheckoutPrices: vi.fn(async () => ({})),
 }));
 vi.mock("@/lib/auth/service", () => ({
   canCreatePrivateDraft: vi.fn(() => false),
@@ -96,7 +97,7 @@ describe("YUGMA brand foundations", () => {
     ).not.toBeInTheDocument();
   });
   it("lists both designs and keeps the Scribbled demo free of test pricing", async () => {
-    vi.mocked(readTestPrices).mockResolvedValue({
+    vi.mocked(readCheckoutPrices).mockResolvedValue({
       afterglow: 91200,
       "scribbled-with-love": 123400,
     });

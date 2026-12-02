@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getSupabaseConfig } from "@/lib/auth/client";
 import type { getServerAuth } from "@/lib/auth/server";
 import { createServiceClient } from "@/lib/auth/service";
+import { checkoutMode } from "@/lib/checkout/mode";
 import { DRAFT_SCHEMA_VERSION, draftIdSchema } from "@/lib/drafts/contract";
 import { focalPositionSchema, invitationSchema } from "@/lib/invitation-schema";
 import { MAX_PHOTO_BYTES } from "@/lib/media/contract";
@@ -25,6 +26,13 @@ export function stagingPublishingEnabled() {
   return process.env.STAGING_INVITATION_PUBLISHING === "true";
 }
 
+export function publishingMode() {
+  const mode = checkoutMode();
+  return mode === "live" || (mode === "test" && stagingPublishingEnabled())
+    ? mode
+    : null;
+}
+
 export function suggestSlug(title: string) {
   const prefix = title
     .normalize("NFKD")
@@ -41,34 +49,36 @@ const ownerPublication = z.object({
   id: draftIdSchema,
   share_slug: shareSlugSchema,
   test_publication_title: publicationTitleSchema,
-  template: z.object({ registry_key: z.string() }).optional(),
 });
 
-function ownedPublications({ client, ownerId }: Reader) {
-  return client
-    .from("invitations")
-    .select(
-      "id,share_slug,test_publication_title,template:templates!invitations_template_id_fkey(registry_key)",
-    )
-    .eq("owner_id", ownerId)
-    .eq("status", "published")
-    .not("test_publication_title", "is", null);
+function ownedPublications(
+  ownerId: string,
+  mode: "test" | "live",
+  id?: string,
+) {
+  return createServiceClient().rpc("list_checkout_publications", {
+    p_owner: ownerId,
+    p_mode: mode,
+    p_id: id ?? null,
+  });
 }
 
 export async function loadOwnerPublication(reader: Reader, id: string) {
-  if (!stagingPublishingEnabled()) return null;
-  const { data, error } = await ownedPublications(reader)
-    .eq("id", id)
-    .maybeSingle();
+  const mode = publishingMode();
+  if (!mode) return null;
+  const { data, error } = await ownedPublications(
+    reader.ownerId,
+    mode,
+    id,
+  ).maybeSingle();
   if (error) throw error;
   return data ? ownerPublication.parse(data) : null;
 }
 
 export async function listOwnerPublications(reader: Reader) {
-  if (!stagingPublishingEnabled()) return [];
-  const { data, error } = await ownedPublications(reader)
-    .order("published_at", { ascending: false })
-    .limit(20);
+  const mode = publishingMode();
+  if (!mode) return [];
+  const { data, error } = await ownedPublications(reader.ownerId, mode);
   if (error) throw error;
   return ownerPublication.array().parse(data);
 }
@@ -78,14 +88,17 @@ export async function publishTestInvitation(
   id: string,
   input: z.output<typeof publishRequestSchema>,
 ) {
+  const mode = publishingMode();
+  if (!mode) return "missing";
   const { data, error } = await createServiceClient().rpc(
-    "publish_test_invitation",
+    "publish_checkout_invitation",
     {
       p_owner: ownerId,
       p_id: id,
       p_version: input.expectedVersion,
       p_title: input.title,
       p_slug: input.slug,
+      p_mode: mode,
     },
   );
   if (error) throw error;
@@ -121,14 +134,16 @@ const testPublicRow = publicRow.extend({
 });
 
 export async function loadTestPublication(slug: string) {
-  if (!stagingPublishingEnabled() || !shareSlugSchema.safeParse(slug).success)
-    return null;
+  const mode = publishingMode();
+  if (!mode || !shareSlugSchema.safeParse(slug).success) return null;
   const { data, error } = await createServiceClient()
-    .rpc("get_test_publication", { p_slug: slug })
+    .rpc("get_checkout_publication", { p_slug: slug, p_mode: mode })
     .maybeSingle();
   if (error) throw error;
   const parsed = testPublicRow.safeParse(data);
-  return parsed.success && templateRegistry.get(parsed.data.registry_key)
+  return parsed.success &&
+    templateRegistry.get(parsed.data.registry_key) &&
+    (parsed.data.registry_key !== "scribbled-with-love" || mode === "test")
     ? parsed.data
     : null;
 }
@@ -158,7 +173,11 @@ export async function loadPublicInvitation(slug: string) {
     .maybeSingle();
   if (error) throw error;
   const parsed = publicRow.safeParse(data);
-  if (!parsed.success || !templateRegistry.get(parsed.data.registry_key))
+  if (
+    !parsed.success ||
+    parsed.data.registry_key === "scribbled-with-love" ||
+    !templateRegistry.get(parsed.data.registry_key)
+  )
     return null;
   return {
     ...parsed.data,

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { StudioDraftLink } from "@/components/studio/StudioDraftLink";
 import { StudioShell } from "@/components/studio/StudioShell";
 import { getServerAuth, requireStudioUser } from "@/lib/auth/server";
-import { stagingRsvpEnabled } from "@/lib/rsvp/store";
+import { scrapbookPublicationIds, stagingRsvpEnabled } from "@/lib/rsvp/store";
 import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
 import { draftIdSchema } from "@/lib/drafts/contract";
 import { listDrafts } from "@/lib/drafts/store";
@@ -40,6 +40,14 @@ export default async function StudioPage({
         listOwnerPublications(session).catch(() => null),
       ])
     : [null, []];
+  const rsvpIds =
+    session && publications && stagingRsvpEnabled()
+      ? await scrapbookPublicationIds(
+          session.client,
+          session.ownerId,
+          publications.map(({ id }) => id),
+        ).catch(() => new Set<string>())
+      : new Set<string>();
   const catalogue = getStorefrontCatalogue();
   const eligible = await readDraftTemplateKeys().catch((): string[] => []);
   const availableDesigns = catalogue.filter(({ templateId }) =>
@@ -65,7 +73,9 @@ export default async function StudioPage({
             href={`/create/${design.templateId}`}
             className="studio-primary-link"
           >
-            Create {design.name}
+            {availableDesigns.length === 1
+              ? "Start a new invitation"
+              : `Create ${design.name}`}
           </Link>
         ))}
       </div>
@@ -170,17 +180,15 @@ export default async function StudioPage({
                 >
                   View and share
                 </Link>
-                {stagingRsvpEnabled() &&
-                  publication.template?.registry_key ===
-                    "scribbled-with-love" && (
-                    <Link
-                      href={"/studio/" + publication.id + "/rsvp"}
-                      className="studio-link"
-                      prefetch={false}
-                    >
-                      Guest responses
-                    </Link>
-                  )}
+                {rsvpIds.has(publication.id) && (
+                  <Link
+                    href={"/studio/" + publication.id + "/rsvp"}
+                    className="studio-link"
+                    prefetch={false}
+                  >
+                    Guest responses
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { getServerAuth, requireStudioUser } from "@/lib/auth/server";
 import { StudioShell } from "@/components/studio/StudioShell";
 import { draftIdSchema } from "@/lib/drafts/contract";
+import { loadOwnerPublication } from "@/lib/publish/store";
 import { loadOwnedPublishedInvitation } from "@/lib/drafts/store";
 import { listRsvps, stagingRsvpEnabled } from "@/lib/rsvp/store";
 
@@ -20,11 +21,12 @@ export default async function RsvpPage({
   const user = await requireStudioUser("/studio/" + id + "/rsvp");
   const client = await getServerAuth();
   if (!client) notFound();
-  const draft = await loadOwnedPublishedInvitation(
-    { client, ownerId: user.id },
-    id,
-  );
-  if (!draft || draft.templateKey !== "scribbled-with-love") notFound();
+  const session = { client, ownerId: user.id };
+  const [draft, publication] = await Promise.all([
+    loadOwnedPublishedInvitation(session, id),
+    loadOwnerPublication(session, id),
+  ]);
+  if (!publication || draft?.templateKey !== "scribbled-with-love") notFound();
   const responses = await listRsvps(client, id, user.id).catch(() => null);
   return (
     <StudioShell

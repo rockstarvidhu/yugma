@@ -42,7 +42,7 @@ language sql stable set search_path = '' as $$
     cross join lateral yugma_private.staged_public_cover(i.id,i.owner_id,item.photo ->> 'src') a
     where item.slot in ('storyPortrait','storyDetail','galleryPortrait','gallerySunset','galleryHands')
   ), '[]'::jsonb)
-  from public.get_test_publication(p_slug) p
+  from public.get_checkout_publication(p_slug, 'test') p
   join public.invitations i on i.share_slug = p_slug
   where p.registry_key = 'scribbled-with-love';
 $$;

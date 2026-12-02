@@ -24,7 +24,7 @@ returns boolean language sql stable set search_path = '' as $$
   select exists (
     select 1 from public.invitations i
     where i.share_slug = p_slug and i.data #> '{rsvp,enabled}' = 'true'::jsonb
-      and exists (select 1 from public.get_test_publication(p_slug) p
+      and exists (select 1 from public.get_checkout_publication(p_slug, 'test') p
         where p.registry_key = 'scribbled-with-love')
   );
 $$;

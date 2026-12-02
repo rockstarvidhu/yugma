@@ -17,7 +17,7 @@ import { invitationSchema } from "@/lib/invitation-schema";
 import { invitationTitle, publishPath } from "@/lib/publish/contract";
 import {
   loadOwnerPublication,
-  stagingPublishingEnabled,
+  publishingMode,
   suggestSlug,
 } from "@/lib/publish/store";
 import { PublishForm } from "./PublishForm";
@@ -32,8 +32,8 @@ export default async function PublishPage({
   params,
 }: PageProps<"/publish/[id]">) {
   const { id } = await params;
-  if (!stagingPublishingEnabled() || !draftIdSchema.safeParse(id).success)
-    notFound();
+  const mode = publishingMode();
+  if (!mode || !draftIdSchema.safeParse(id).success) notFound();
   const user = await requireStudioUser(publishPath(id));
   const client = await getServerAuth();
   if (!client) notFound();
@@ -140,16 +140,16 @@ export default async function PublishPage({
         </h2>
         {verified ? (
           <p>
-            Test payment verified. You can still edit your draft before
-            publishing.
+            {mode === "test" ? "Test payment" : "Payment"} verified. You can
+            still edit your draft before publishing.
           </p>
         ) : (
           <>
             <p>
               {state === "suspended" || state === "revoked"
-                ? "Guest access is disabled for this test payment. Your draft is saved."
+                ? "Guest access is disabled for this payment. Your invitation is saved."
                 : order
-                  ? "Verify your test payment to publish this invitation."
+                  ? "Verify your payment to publish this invitation."
                   : "Payment status is temporarily unavailable."}
             </p>
             <Link

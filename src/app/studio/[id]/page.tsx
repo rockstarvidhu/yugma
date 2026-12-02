@@ -5,6 +5,7 @@ import { StudioEditor } from "@/components/studio/StudioEditor";
 import { StudioShell } from "@/components/studio/StudioShell";
 import { getServerAuth, requireStudioUser } from "@/lib/auth/server";
 import { canCreatePrivateDraft } from "@/lib/auth/service";
+import { checkoutMode } from "@/lib/checkout/mode";
 import { draftIdSchema } from "@/lib/drafts/contract";
 import { loadDraft } from "@/lib/drafts/store";
 import { privateMediaConfigured } from "@/lib/media/storage";
@@ -66,6 +67,9 @@ export default async function DraftStudioPage({
       localSoundtrack={await localInvitationAudioEnabled()}
       checkoutUrl={
         draft.templateKey === "afterglow" ? `/checkout/${id}` : undefined
+      }
+      checkoutLabel={
+        checkoutMode() === "live" ? "Continue to checkout" : undefined
       }
     />
   );

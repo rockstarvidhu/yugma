@@ -2,7 +2,8 @@ import "server-only";
 import { z } from "zod";
 import { canCreatePrivateDraft, createServiceClient } from "@/lib/auth/service";
 import type { getServerAuth } from "@/lib/auth/server";
-import { stagingPublishingEnabled } from "@/lib/publish/store";
+import { publishingMode } from "@/lib/publish/store";
+import { draftIdSchema } from "@/lib/drafts/contract";
 import type { RsvpSubmission } from "./contract";
 
 export function rsvpOrigin() {
@@ -20,7 +21,7 @@ export function rsvpOrigin() {
 export function stagingRsvpEnabled() {
   return (
     process.env.STAGING_INVITATION_RSVP === "true" &&
-    stagingPublishingEnabled() &&
+    publishingMode() === "test" &&
     canCreatePrivateDraft() &&
     Boolean(rsvpOrigin())
   );
@@ -47,6 +48,25 @@ export async function submitRsvp(slug: string, value: RsvpSubmission) {
   return z
     .enum(["saved", "duplicate", "conflict", "closed", "limited"])
     .parse(data);
+}
+
+export async function scrapbookPublicationIds(
+  client: NonNullable<Awaited<ReturnType<typeof getServerAuth>>>,
+  owner: string,
+  publicationIds: string[],
+) {
+  if (!publicationIds.length) return new Set<string>();
+  const { data, error } = await client
+    .from("invitations")
+    .select(
+      "id,template:templates!invitations_template_id_fkey!inner(registry_key)",
+    )
+    .eq("owner_id", owner)
+    .eq("status", "published")
+    .eq("template.registry_key", "scribbled-with-love")
+    .in("id", publicationIds);
+  if (error) throw error;
+  return new Set((data ?? []).map(({ id }) => draftIdSchema.parse(id)));
 }
 
 const row = z.object({

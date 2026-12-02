@@ -8,6 +8,7 @@ do $$
 declare
   owner constant uuid := 'ee000000-0000-4000-8000-000000000001';
   target uuid;
+  live_target uuid;
   asset constant uuid := 'ee000000-0000-4000-8000-000000000003';
   idempotency constant uuid := 'ee000000-0000-4000-8000-000000000004';
   contents jsonb := '{
@@ -42,6 +43,20 @@ begin
     or yugma_private.project_guest_invitation(contents || '{"music":{"enabled":true,"src":"secret"}}'::jsonb)
        #> '{music,src}' is not null
   then raise exception 'Guest music projection must include only a boolean preference'; end if;
+  -- A live-mode receipt uses the same legacy status values but must not
+  -- enable the staged guest or RSVP paths.
+  select d.id into strict live_target from public.create_private_draft(owner,'scribbled-with-love','{}') d;
+  perform public.save_private_draft(owner,live_target,1,contents #- '{scribbled,photos}');
+  insert into public.orders(invitation_id,owner_id,template_id,amount_paise,gateway_order_id,gateway_payment_id,status,test_entitlement,verified_at,payment_mode)
+    select i.id, i.owner_id, i.template_id, 100, 'order_ScrapbookLiveFixture','pay_ScrapbookLiveFixture','test_verified','active',clock_timestamp(),'live'
+    from public.invitations i where i.id=live_target;
+  update public.invitations set status='published',test_publication_title='Live receipt fixture',share_slug='scrapbook-live-fixture',published_at=clock_timestamp()
+    where id=live_target;
+  if not exists(select 1 from public.get_checkout_publication('scrapbook-live-fixture','live'))
+    or exists(select 1 from public.get_test_scrapbook('scrapbook-live-fixture'))
+    or public.test_rsvp_is_open('scrapbook-live-fixture')
+    or public.record_test_rsvp('scrapbook-live-fixture',gen_random_uuid(),'Guest',1,null) <> 'closed'
+  then raise exception 'Staged guest data must require a Test Mode receipt'; end if;
   select s.content,s.media into strict guest,photos from public.get_test_scrapbook('scrapbook-fixture') s;
   if guest::text like '%yugma.invalid%' or guest::text like '%"photos"%'
     or guest #>> '{scribbled,storyHeading}' <> 'Fictional history'

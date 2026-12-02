@@ -1,8 +1,13 @@
 // @vitest-environment node
 import sharp from "sharp";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { MAX_PHOTO_BYTES, type PhotoUploadRequest } from "./contract";
-import { beginMedia, completeMedia, getMedia } from "./http";
+import {
+  draftMediaPath,
+  MAX_PHOTO_BYTES,
+  MAX_STUDIO_UPLOAD_BYTES,
+  type PhotoUploadRequest,
+} from "./contract";
+import { beginMedia, completeMedia, getMedia, putMedia } from "./http";
 import { InvalidPhoto, normalizePhoto } from "./image";
 
 const m = vi.hoisted(() => ({
@@ -18,6 +23,7 @@ const m = vi.hoisted(() => ({
   writeFinal: vi.fn(),
   deleteStaging: vi.fn(),
   deleteFinal: vi.fn(),
+  proxiedUploads: false,
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth/server", () => ({ getVerifiedSession: m.getSession }));
@@ -41,6 +47,7 @@ vi.mock("@/lib/auth/service", () => ({
 vi.mock("./storage", () => ({
   finalKey: (draft: string, id: string) => "draft-media/" + draft + "/" + id,
   openStorage: () => ({
+    proxiedUploads: m.proxiedUploads,
     signUpload: m.signUpload,
     staging: m.staging,
     final: m.final,
@@ -82,6 +89,7 @@ function reserve(bytes: number, expires = "2099-01-01T00:00:00Z") {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  m.proxiedUploads = false;
   const query = { select: () => query, eq: () => query, maybeSingle: m.owned };
   m.getSession.mockResolvedValue({ ownerId, client: { from: () => query } });
   m.loadDraft.mockResolvedValue({ id: draft });
@@ -101,6 +109,77 @@ beforeEach(() => {
     error: null,
   }));
   m.signUpload.mockResolvedValue("https://private.example/test-grant");
+});
+
+describe("Studio uploads to Supabase Storage", () => {
+  const putRequest = (input: Buffer) =>
+    new Request("http://localhost/media", {
+      method: "PUT",
+      headers: { "Content-Type": "image/png" },
+      body: new Uint8Array(input),
+    });
+
+  beforeEach(() => {
+    m.proxiedUploads = true;
+  });
+
+  it("does not reserve files over the Studio transport limit", async () => {
+    const response = await beginMedia(
+      startRequest({ type: "image/png", bytes: MAX_STUDIO_UPLOAD_BYTES + 1 }),
+      draft,
+    );
+    expect(response.status).toBe(422);
+    expect(m.signUpload).not.toHaveBeenCalled();
+    expect(m.rpc).not.toHaveBeenCalled();
+  });
+
+  it("checks session, ownership, expiry and exact byte count before writing", async () => {
+    const input = await photo("png");
+    m.getSession.mockResolvedValueOnce(null);
+    expect((await putMedia(putRequest(input), draft, asset)).status).toBe(401);
+    m.loadDraft.mockResolvedValueOnce(null);
+    expect((await putMedia(putRequest(input), draft, asset)).status).toBe(404);
+    expect((await putMedia(putRequest(input), draft, asset)).status).toBe(404);
+    reserve(input.length, "2000-01-01T00:00:00Z");
+    expect((await putMedia(putRequest(input), draft, asset)).status).toBe(410);
+    reserve(input.length + 1);
+    expect((await putMedia(putRequest(input), draft, asset)).status).toBe(422);
+    expect(m.writeFinal).not.toHaveBeenCalled();
+  });
+
+  it("writes a normalized photo and registers the stored file on completion", async () => {
+    const input = await photo("png");
+    reserve(input.length);
+    m.signUpload.mockImplementation(async (draft, id) =>
+      draftMediaPath(draft, id),
+    );
+    const response = await beginMedia(
+      startRequest({ type: "image/png", bytes: input.length }),
+      draft,
+    );
+    const ticket = await response.json();
+    expect(ticket.uploadUrl).toBe(draftMediaPath(draft, ticket.assetId));
+    expect((await putMedia(putRequest(input), draft, asset)).status).toBe(204);
+    const normalized = Buffer.from(m.writeFinal.mock.calls[0][2]);
+    expect((await sharp(normalized).metadata()).format).toBe("webp");
+    m.final.mockImplementation(async () =>
+      photoResponse(normalized, "image/webp"),
+    );
+    m.writeFinal.mockResolvedValueOnce(empty(412));
+    expect((await putMedia(putRequest(input), draft, asset)).status).toBe(204);
+    expect((await completeMedia(completeRequest(), draft, asset)).status).toBe(
+      200,
+    );
+    expect(m.staging).not.toHaveBeenCalled();
+    expect(m.rpc).toHaveBeenCalledWith("register_draft_media", {
+      p_owner: ownerId,
+      p_draft: draft,
+      p_id: asset,
+      p_width: 16,
+      p_height: 24,
+      p_size: normalized.length,
+    });
+  });
 });
 
 describe("private draft media HTTP", () => {

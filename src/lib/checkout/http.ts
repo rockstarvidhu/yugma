@@ -4,9 +4,17 @@ import { z } from "zod";
 import { getVerifiedSession } from "@/lib/auth/server";
 import { createServiceClient } from "@/lib/auth/service";
 import { draftIdSchema } from "@/lib/drafts/contract";
+import { loadDraft } from "@/lib/drafts/store";
 import { parseJson, readJsonBodyBytes } from "@/lib/http-json";
+import { invitationSchema } from "@/lib/invitation-schema";
 import type { CheckoutOrder, CheckoutState } from "./contract";
-import { getTestGateway, matchesHmac, matchesSignature } from "./gateway";
+import {
+  getCheckoutGateway,
+  getCheckoutKey,
+  matchesHmac,
+  matchesSignature,
+} from "./gateway";
+import { checkoutMode } from "./mode";
 import {
   attachGatewayTestOrder,
   authorizeTestCheckout,
@@ -189,7 +197,7 @@ function isCheckoutState(state: string): state is CheckoutState {
 
 async function getOrderEvidence(order: TestOrder) {
   const result = orderPayments.parse(
-    await getTestGateway().fetchOrderPayments(order.gateway_order_id),
+    await getCheckoutGateway().fetchOrderPayments(order.gateway_order_id),
   );
   return result.items.map((item) => {
     const payment = matchedPayment(item, order);
@@ -251,15 +259,29 @@ async function withCheckout<T>(
 
 export function createOrder(request: Request) {
   return withCheckout(request, orderInput, async (session, { draftId }) => {
+    const mode = checkoutMode();
+    if (!mode || (mode === "live" && !getCheckoutKey()))
+      return failure(
+        503,
+        "Checkout is temporarily unavailable. Your draft is saved.",
+      );
     const draft = await loadAfterglowCheckoutDraft(session, draftId);
     if (!draft) return failure(404, "Draft unavailable for checkout.");
-    const { orders } = getTestGateway();
+    if (mode === "live") {
+      const saved = await loadDraft(session, draftId);
+      if (!saved || !invitationSchema.safeParse(saved.data).success)
+        return failure(
+          422,
+          "Complete your invitation in Studio before paying.",
+        );
+    }
+    const { orders } = getCheckoutGateway();
     const db = createServiceClient();
     let order = await findTestOrder(db, session.ownerId, { draftId });
     if (!order) {
       const reservation = await reserveTestOrder(db, session.ownerId, draftId);
       if (reservation) {
-        const receipt = `test_${reservation.id.replaceAll("-", "")}`;
+        const receipt = `${mode}_${reservation.id.replaceAll("-", "")}`;
         const previousOrders = reservation.recovering
           ? await orders.all({ receipt, count: 10 })
           : null;
@@ -308,7 +330,7 @@ export function createOrder(request: Request) {
 
 export function verifyPayment(request: Request) {
   return withCheckout(request, signatureInput, async ({ ownerId }, input) => {
-    const { fetchPayment, keySecret } = getTestGateway();
+    const { fetchPayment, keySecret } = getCheckoutGateway();
     const db = createServiceClient();
     const order = await findTestOrder(db, ownerId, {
       gatewayOrderId: input.razorpay_order_id,
@@ -382,7 +404,7 @@ export async function getCheckoutStatus(draftId: string) {
       const [attempts, funding] = await Promise.all([
         getOrderEvidence(order).catch(() => []),
         fundingId
-          ? getTestGateway()
+          ? getCheckoutGateway()
               .fetchPayment(fundingId)
               .catch(() => null)
           : null,
@@ -425,7 +447,7 @@ export async function getCheckoutStatus(draftId: string) {
 
 export async function razorpayWebhook(request: Request) {
   const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
-  if (!secret || secret === process.env.RAZORPAY_KEY_SECRET)
+  if (!checkoutMode() || !secret || secret === process.env.RAZORPAY_KEY_SECRET)
     return failure(503, "Webhook unavailable.");
   try {
     const body = await readJsonBodyBytes(request, 256 * 1024);
@@ -485,7 +507,7 @@ export async function razorpayWebhook(request: Request) {
 
     const checkedAt = new Date().toISOString();
     const payment = matchedPayment(
-      providerPayment.parse(await getTestGateway().fetchPayment(entity.id)),
+      providerPayment.parse(await getCheckoutGateway().fetchPayment(entity.id)),
       order,
       entity.id,
     );
@@ -559,7 +581,7 @@ async function handleFinancialWebhook(
   if (held !== "awaiting_verification")
     return failure(503, "Checkout order matching is pending. Retry delivery.");
   const payment = matchedPayment(
-    await getTestGateway().fetchPayment(entity.id),
+    await getCheckoutGateway().fetchPayment(entity.id),
     order,
     entity.id,
   );
