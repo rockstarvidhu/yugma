@@ -175,6 +175,7 @@ export const invitationSchema = z
     scribbled: scribbledDetailsSchema.optional(),
     timeZone: timeZoneSchema,
     rsvp: z.strictObject({ enabled: z.boolean() }).optional(),
+    music: z.strictObject({ enabled: z.boolean() }).optional(),
     welcomeNote: optionalText("Welcome note", 500),
     closingNote: optionalText("Closing note", 500),
     hosts: z.array(text("Host name", 80)).max(10).optional(),

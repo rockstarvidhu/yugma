@@ -1515,3 +1515,19 @@
     opacity: 1;
   }
 }
+
+/* Reserve the music button's touch area without moving the artwork. */
+@media (max-width: 600px) {
+  .swl-demo:has(.yugma-background-music) .swl-editor {
+    padding-right: calc(3.25rem + env(safe-area-inset-right, 0px));
+  }
+  .yugma-background-music + .swl-invitation {
+    --swl-music-gutter: calc(3.25rem + env(safe-area-inset-right, 0px));
+  }
+  .yugma-background-music + .swl-invitation .swl-way {
+    padding-right: max(0px, calc(var(--swl-music-gutter) - max(1.05rem, 5vw)));
+  }
+  .yugma-background-music + .swl-invitation .swl-envelope[data-open] {
+    padding-right: max(6%, calc(var(--swl-music-gutter) - max(1.05rem, 5vw)));
+  }
+}

@@ -600,3 +600,32 @@ describe("Studio draft editor", () => {
     expect(button("Preview invitation")).toHaveFocus();
   });
 });
+
+it("saves and reloads a disabled soundtrack through the versioned draft API", async () => {
+  let saved: Draft = { ...fixture, templateKey: "scribbled-with-love" };
+  const fetchDraft = vi.fn((_url, init) => {
+    saved = {
+      ...saved,
+      version: saved.version + 1,
+      data: JSON.parse(init.body).data,
+    };
+    return Promise.resolve(response(saved));
+  });
+  vi.stubGlobal("fetch", fetchDraft);
+  edit(saved);
+  const toggle = screen.getByRole("checkbox", {
+    name: "Play background music",
+  });
+  expect(toggle).toBeChecked();
+  fireEvent.click(toggle);
+  fireEvent.click(button("Save draft"));
+  await waitFor(() => expect(saved.data.music).toEqual({ enabled: false }));
+  expect(JSON.parse(fetchDraft.mock.calls[0][1].body).expectedVersion).toBe(
+    fixture.version,
+  );
+  cleanup();
+  edit(saved);
+  expect(
+    screen.getByRole("checkbox", { name: "Play background music" }),
+  ).not.toBeChecked();
+});

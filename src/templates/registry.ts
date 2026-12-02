@@ -27,5 +27,6 @@ export const templateRegistry = createTemplateRegistry([
     id: "scribbled-with-love",
     Component: ScribbledWithLove,
     listing: scribbledListing,
+    defaultSoundtrack: { src: "/dev/invitation-audio", localReview: true },
   },
 ]);

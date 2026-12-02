@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Cover } from "@/components/invitation/Cover";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { InvitationRenderer } from "@/invitations/renderer/InvitationRenderer";
+import { templateRegistry } from "@/templates/registry";
 import {
   MAX_EVENTS,
   scribbledPhotoSlots,
@@ -87,12 +88,14 @@ export function StudioEditor({
   checkoutUrl,
   mediaAvailable = false,
   rsvpAvailable = false,
+  localSoundtrack = false,
 }: {
   initialDraft: Draft;
   templateName: string;
   checkoutUrl?: string;
   mediaAvailable?: boolean;
   rsvpAvailable?: boolean;
+  localSoundtrack?: boolean;
 }) {
   const [saved, setSaved] = useState(initialDraft);
   const [draft, setDraft] = useState(initialDraft.data);
@@ -100,6 +103,7 @@ export function StudioEditor({
   const [endDates, setEndDates] = useState<DateFields>({});
   const [pins, setPins] = useState<DateFields>({});
   const scrapbook = saved.templateKey === "scribbled-with-love";
+  const soundtrack = templateRegistry.get(saved.templateKey)?.defaultSoundtrack;
   const [hosts, setHosts] = useState(initialDraft.data.hosts?.join("\n") ?? "");
   const [busy, setBusy] = useState<"save" | "reload">();
   const [notice, setNotice] = useState("");
@@ -409,6 +413,7 @@ export function StudioEditor({
           templateId={saved.templateKey}
           invitation={preview.invitation}
           privateDraftId={saved.id}
+          localSoundtrack={localSoundtrack}
         />
       </>
     );
@@ -606,6 +611,33 @@ export function StudioEditor({
                     update({ scribbled: { ...draft.scribbled, ...patch } })
                   }
                 />
+              )}
+              {soundtrack && (
+                <div>
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={draft.music?.enabled ?? true}
+                      aria-describedby={
+                        soundtrack.localReview
+                          ? "studio-music-status"
+                          : undefined
+                      }
+                      onChange={(event) =>
+                        update({
+                          music: { enabled: event.currentTarget.checked },
+                        })
+                      }
+                    />
+                    Play background music
+                  </label>
+                  {soundtrack.localReview && (
+                    <p id="studio-music-status" className="text-sm">
+                      The soundtrack is available only for local review. A
+                      published track requires rights approval.
+                    </p>
+                  )}
+                </div>
               )}
               {scrapbook && rsvpAvailable && (
                 <label className="flex items-center gap-2">

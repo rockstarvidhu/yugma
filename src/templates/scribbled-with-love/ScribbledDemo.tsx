@@ -55,7 +55,8 @@ function Input({ label, initial, name, type = "text", max }: InputProps) {
 
 export function ScribbledDemo({
   startEditing = false,
-}: { startEditing?: boolean } = {}) {
+  localSoundtrack = false,
+}: { startEditing?: boolean; localSoundtrack?: boolean } = {}) {
   const [invitation, setInvitation] = useState(scribbledSample);
   const [photos, setPhotos] = useState<LocalPhotos>(scribbledSamplePhotos);
   const [editing, setEditing] = useState(startEditing);
@@ -154,7 +155,8 @@ export function ScribbledDemo({
         }}
       >
         <InvitationRenderer
-          key={formVersion}
+          presentationKey={formVersion}
+          localSoundtrack={localSoundtrack}
           templateId="scribbled-with-love"
           invitation={invitation}
         />

@@ -20,8 +20,16 @@ export type InvitationTemplateProps = {
   embedded?: boolean;
   liveRsvpSlug?: string;
 };
+export type TemplateSoundtrack =
+  | {
+      readonly src: `/media/soundtracks/${string}`;
+      readonly localReview?: false;
+    }
+  | { readonly src: "/dev/invitation-audio"; readonly localReview: true };
+
 export type TemplateDefinition = {
   readonly id: string;
   readonly listing?: StorefrontTemplate;
+  readonly defaultSoundtrack?: TemplateSoundtrack;
   readonly Component: ComponentType<InvitationTemplateProps>;
 };

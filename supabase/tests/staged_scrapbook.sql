@@ -14,6 +14,7 @@ declare
     "couple":{"partnerOne":"Demo","partnerTwo":"Hosts"},
     "timeZone":"Asia/Kolkata",
     "rsvp":{"enabled":true},
+    "music":{"enabled":false},
     "events":[{"id":"night","title":"Dinner","startsAt":"2028-01-01T22:00:00+05:30","endsAt":"2028-01-02T01:00:00+05:30","motif":"welcome-dinner","venue":{"name":"Garden","address":"Fictional lane","arrivalNote":"Side entrance","coordinates":{"latitude":1,"longitude":2}}}],
     "scribbled":{"heroMode":"photo","storyHeading":"Fictional history","photos":{"storyPortrait":{"src":"https://media.yugma.invalid/ee000000-0000-4000-8000-000000000003","alt":"Fictional photograph","caption":"First portrait","focalPosition":{"x":0.4,"y":0.6}}}}
   }'::jsonb;
@@ -35,6 +36,12 @@ begin
     then raise exception 'Scribbled publish eligibility changed'; end if;
   update public.invitations set status='published',test_publication_title='Fictional wedding',share_slug='scrapbook-fixture',published_at=clock_timestamp()
     where id=target;
+  if (select p.data #> '{music,enabled}' from public.get_test_publication('scrapbook-fixture') p)
+      is distinct from 'false'::jsonb
+    or yugma_private.project_guest_invitation(contents || '{"music":{"enabled":"false","src":"secret"}}'::jsonb) ? 'music'
+    or yugma_private.project_guest_invitation(contents || '{"music":{"enabled":true,"src":"secret"}}'::jsonb)
+       #> '{music,src}' is not null
+  then raise exception 'Guest music projection must include only a boolean preference'; end if;
   select s.content,s.media into strict guest,photos from public.get_test_scrapbook('scrapbook-fixture') s;
   if guest::text like '%yugma.invalid%' or guest::text like '%"photos"%'
     or guest #>> '{scribbled,storyHeading}' <> 'Fictional history'
