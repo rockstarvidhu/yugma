@@ -135,7 +135,7 @@ export function PhotoboothOpening({
       {music && !embedded && (
         <audio
           ref={soundtrack}
-          src="/media/soundtracks/vow-in-velvet.mp3"
+          src="/media/soundtracks/vow-in-velvet-i-want-you.mp3"
           preload="auto"
           muted={muted}
           loop
