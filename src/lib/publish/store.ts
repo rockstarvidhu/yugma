@@ -141,7 +141,9 @@ export async function loadTestPublication(slug: string) {
     .maybeSingle();
   if (error) throw error;
   const parsed = testPublicRow.safeParse(data);
-  return parsed.success && templateRegistry.get(parsed.data.registry_key)
+  return parsed.success &&
+    templateRegistry.get(parsed.data.registry_key) &&
+    (parsed.data.registry_key !== "scribbled-with-love" || mode === "test")
     ? parsed.data
     : null;
 }
@@ -171,7 +173,11 @@ export async function loadPublicInvitation(slug: string) {
     .maybeSingle();
   if (error) throw error;
   const parsed = publicRow.safeParse(data);
-  if (!parsed.success || !templateRegistry.get(parsed.data.registry_key))
+  if (
+    !parsed.success ||
+    parsed.data.registry_key === "scribbled-with-love" ||
+    !templateRegistry.get(parsed.data.registry_key)
+  )
     return null;
   return {
     ...parsed.data,

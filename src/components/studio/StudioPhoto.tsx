@@ -27,6 +27,8 @@ const defaultAlt = "Wedding cover photograph";
 
 export function StudioPhoto({
   draftId,
+  field = "coverImage",
+  label = "Cover photo",
   photo,
   available,
   disabled,
@@ -35,6 +37,8 @@ export function StudioPhoto({
   onBusy,
 }: {
   draftId: string;
+  field?: string;
+  label?: string;
   photo?: Photo;
   available: boolean;
   disabled: boolean;
@@ -42,6 +46,12 @@ export function StudioPhoto({
   onChange: (photo?: Photo) => void;
   onBusy: (busy: boolean) => void;
 }) {
+  const prefix =
+    field === "coverImage"
+      ? "studio-photo"
+      : `studio-${field.replaceAll(".", "-")}`;
+  const lowerLabel = label.toLowerCase();
+  const description = field === "coverImage" ? defaultAlt : label;
   const input = useRef<HTMLInputElement>(null);
   const restoreFocus = useRef(false);
   const running = useRef<AbortController | null>(null);
@@ -60,7 +70,7 @@ export function StudioPhoto({
       ? {
           ...photo,
           src: draftMediaPath(draftId, id),
-          alt: photo.alt.trim() || defaultAlt,
+          alt: photo.alt.trim() || description,
         }
       : resolveCoverPhoto(photo);
   const display = candidate ?? current;
@@ -68,7 +78,7 @@ export function StudioPhoto({
   const focal = photo?.focalPosition ?? center;
   const fieldIssues = {
     ...issues,
-    "coverImage.alt": issues["coverImage.alt"] ?? issues["coverImage.src"],
+    [`${field}.alt`]: issues[`${field}.alt`] ?? issues[`${field}.src`],
   };
 
   useEffect(
@@ -102,7 +112,13 @@ export function StudioPhoto({
     try {
       prepared = await preparePhotoPreview(file, signal);
       signal.throwIfAborted();
-      setCandidate({ src: prepared.src, alt: "Selected cover photograph" });
+      setCandidate({
+        src: prepared.src,
+        alt:
+          field === "coverImage"
+            ? "Selected cover photograph"
+            : `Selected ${lowerLabel}`,
+      });
       setProgress(assetId ? "verifying" : 0);
       const verified = await uploadPrivatePhoto(
         draftId,
@@ -114,7 +130,7 @@ export function StudioPhoto({
       signal.throwIfAborted();
       onChange({
         src: privatePhotoReference(verified),
-        alt: defaultAlt,
+        alt: description,
         focalPosition: center,
       });
       setNotice("Photo ready. Save the draft to keep it.");
@@ -151,8 +167,8 @@ export function StudioPhoto({
 
   return (
     <fieldset className="studio-events" disabled={disabled}>
-      <legend>Cover photo (optional)</legend>
-      <p id="studio-photo-help" className="text-sm">
+      <legend>{label} (optional)</legend>
+      <p id={`${prefix}-help`} className="text-sm">
         Choose a still JPEG, PNG, or WebP up to {MAX_ORIGINAL_PHOTO_MB} MB and{" "}
         {MAX_ORIGINAL_PHOTO_MEGAPIXELS} megapixels. Export RAW or HEIC as JPEG
         first. A sharp portrait with room around the faces works best. YUGMA
@@ -169,24 +185,22 @@ export function StudioPhoto({
             />
           )}
           <div className="heirloom-cover__veil" aria-hidden="true" />
-          {!display && <span>No cover photo</span>}
-          {unavailable && <span>Cover preview unavailable</span>}
+          {!display && <span>No {lowerLabel}</span>}
+          {unavailable && <span>{label} preview unavailable</span>}
         </div>
         <div className="studio-events">
           {available ? (
             <div className="studio-field">
-              <label htmlFor="studio-photo-file">
-                {current ? "Replace cover photo" : "Choose cover photo"}
+              <label htmlFor={`${prefix}-file`}>
+                {`${current ? "Replace" : "Choose"} ${lowerLabel}`}
               </label>
               <input
-                id="studio-photo-file"
+                id={`${prefix}-file`}
                 ref={input}
                 type="file"
                 accept={IMAGE_TYPES.join(",")}
                 aria-describedby={
-                  failure
-                    ? "studio-photo-help studio-photo-error"
-                    : "studio-photo-help"
+                  failure ? `${prefix}-help ${prefix}-error` : `${prefix}-help`
                 }
                 aria-invalid={failure ? true : undefined}
                 disabled={uploading}
@@ -211,13 +225,13 @@ export function StudioPhoto({
           </p>
           {typeof progress === "number" && (
             <progress
-              aria-label="Cover photo upload progress"
+              aria-label={`${label} upload progress`}
               value={progress}
               max={100}
             />
           )}
           {failure && (
-            <p id="studio-photo-error" role="alert" className="studio-error">
+            <p id={`${prefix}-error`} role="alert" className="studio-error">
               {failure}
             </p>
           )}
@@ -245,7 +259,7 @@ export function StudioPhoto({
                 variant="secondary"
                 onClick={() => setFailedSource(undefined)}
               >
-                Retry cover preview
+                Retry {field === "coverImage" ? "cover" : lowerLabel} preview
               </Button>
             )}
             {current && (
@@ -263,7 +277,7 @@ export function StudioPhoto({
                   input.current?.focus();
                 }}
               >
-                Remove cover photo
+                Remove {lowerLabel}
               </Button>
             )}
           </div>
@@ -272,7 +286,7 @@ export function StudioPhoto({
       {current && photo && (
         <>
           <StudioField
-            path="coverImage.alt"
+            path={`${field}.alt`}
             label="Photo description"
             value={photo.alt}
             onChange={(alt) => onChange({ ...photo, alt })}
@@ -280,10 +294,20 @@ export function StudioPhoto({
             disabled={uploading}
             hint="Describe what the photo shows for guests who use screen readers."
           />
+          {field !== "coverImage" && (
+            <StudioField
+              path={`${field}.caption`}
+              label="Photo caption"
+              value={photo.caption}
+              onChange={(caption) => onChange({ ...photo, caption })}
+              disabled={uploading}
+              issues={issues}
+            />
+          )}
           <div className="studio-grid">
             {(["x", "y"] as const).map((axis) => (
               <div className="studio-field" key={axis}>
-                <label htmlFor={`studio-photo-${axis}`}>
+                <label htmlFor={`${prefix}-${axis}`}>
                   {axis === "x"
                     ? "Horizontal crop position"
                     : "Vertical crop position"}

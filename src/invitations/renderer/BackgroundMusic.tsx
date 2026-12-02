@@ -1,0 +1,199 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import "./background-music.css";
+
+const volume = 0.32;
+const startingVolume = 0.015;
+const fadeMs = 1500;
+
+export function BackgroundMusic({ src }: { src: string }) {
+  const media = useRef<HTMLAudioElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const manualToggle = useRef<() => void>(null);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    const element = media.current;
+    if (!element) return;
+    const audio: HTMLAudioElement = element;
+
+    let intentionalPause = false;
+    let listeningForActivation = false;
+    let attempt = 0;
+    let failed = false;
+    let active = true;
+    let fadeFrame = 0;
+
+    function stopFade() {
+      cancelAnimationFrame(fadeFrame);
+    }
+
+    function fadeIn() {
+      stopFade();
+      // Some mobile browsers reserve volume control for the device.
+      if (audio.volume !== startingVolume) return;
+      const start = performance.now();
+      function frame(now: number) {
+        const progress = Math.min((now - start) / fadeMs, 1);
+        audio.volume = startingVolume + (volume - startingVolume) * progress;
+        if (progress < 1) fadeFrame = requestAnimationFrame(frame);
+      }
+      fadeFrame = requestAnimationFrame(frame);
+    }
+
+    function started() {
+      if (audio.paused) return;
+      stopListeningForActivation();
+      setPlaying(true);
+      fadeIn();
+    }
+
+    function stopped() {
+      stopFade();
+      setPlaying(false);
+    }
+
+    function unavailable() {
+      failed = true;
+      stopListeningForActivation();
+      stopped();
+    }
+
+    function play() {
+      if (!audio.paused || intentionalPause) return;
+      const currentAttempt = ++attempt;
+      audio.volume = startingVolume;
+      void audio.play().then(
+        () => {
+          if (!active || currentAttempt !== attempt) return;
+          stopListeningForActivation();
+          if (!audio.paused && !audio.ended) setPlaying(true);
+        },
+        (error: unknown) => {
+          if (!active || currentAttempt !== attempt) return;
+          if (audio.paused) stopped();
+          if (
+            error instanceof DOMException &&
+            error.name === "NotAllowedError" &&
+            !intentionalPause &&
+            !failed
+          ) {
+            listenForActivation();
+          } else {
+            stopListeningForActivation();
+          }
+        },
+      );
+    }
+
+    function onGesture(event: Event) {
+      const button = toggle.current;
+      if (
+        !event.isTrusted ||
+        failed ||
+        intentionalPause ||
+        (button && event.composedPath().includes(button))
+      )
+        return;
+      // Invoke play in the native event so Safari still sees the activation.
+      play();
+    }
+
+    function onPointerUp(event: PointerEvent) {
+      if (event.isPrimary && event.pointerType !== "mouse") onGesture(event);
+    }
+
+    function onKey(event: KeyboardEvent) {
+      if (
+        !event.repeat &&
+        !event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        (event.key === "Enter" || event.key === " ")
+      )
+        onGesture(event);
+    }
+
+    function listenForActivation() {
+      if (listeningForActivation) return;
+      listeningForActivation = true;
+      document.addEventListener("pointerup", onPointerUp, true);
+      document.addEventListener("touchend", onGesture, {
+        capture: true,
+        passive: true,
+      });
+      document.addEventListener("click", onGesture, true);
+      document.addEventListener("keydown", onKey, true);
+    }
+
+    function stopListeningForActivation() {
+      if (!listeningForActivation) return;
+      listeningForActivation = false;
+      document.removeEventListener("pointerup", onPointerUp, true);
+      document.removeEventListener("touchend", onGesture, true);
+      document.removeEventListener("click", onGesture, true);
+      document.removeEventListener("keydown", onKey, true);
+    }
+
+    manualToggle.current = () => {
+      if (!audio.paused) {
+        intentionalPause = true;
+        ++attempt;
+        stopListeningForActivation();
+        audio.pause();
+        return;
+      }
+      intentionalPause = false;
+      if (failed) {
+        failed = false;
+        audio.load();
+      }
+      play();
+    };
+
+    audio.addEventListener("playing", started);
+    audio.addEventListener("pause", stopped);
+    audio.addEventListener("ended", stopped);
+    audio.addEventListener("error", unavailable);
+    // play() starts loading when needed, even with preload="none".
+    play();
+
+    return () => {
+      active = false;
+      manualToggle.current = null;
+      stopFade();
+      audio.removeEventListener("playing", started);
+      audio.removeEventListener("pause", stopped);
+      audio.removeEventListener("ended", stopped);
+      audio.removeEventListener("error", unavailable);
+      stopListeningForActivation();
+      if (!audio.paused) audio.pause();
+    };
+  }, [src]);
+
+  return (
+    <div className="yugma-background-music">
+      <audio ref={media} src={src} preload="none" loop />
+      <button
+        ref={toggle}
+        type="button"
+        className="yugma-background-music__toggle"
+        aria-label={
+          playing ? "Pause background music" : "Play background music"
+        }
+        onClick={() => manualToggle.current?.()}
+      >
+        <span>
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            {playing ? (
+              <path d="M4 3h2.5v10H4zm5.5 0H12v10H9.5z" />
+            ) : (
+              <path d="M5 3v10l8-5z" />
+            )}
+          </svg>
+        </span>
+      </button>
+    </div>
+  );
+}

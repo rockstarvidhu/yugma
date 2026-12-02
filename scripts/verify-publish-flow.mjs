@@ -318,6 +318,20 @@ const transport = createServer(async (req, res) => {
           )
         ).rows,
       );
+    if (
+      url.pathname === "/rest/v1/templates" &&
+      req.headers.apikey === publishableKey &&
+      url.searchParams.get("select") === "registry_key" &&
+      eq("draft_eligible") === "true"
+    )
+      return send(
+        200,
+        (
+          await db.query(
+            "select registry_key from public.templates where draft_eligible",
+          )
+        ).rows,
+      );
     if (url.pathname === "/rest/v1/templates" && user)
       return send(
         200,

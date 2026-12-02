@@ -190,15 +190,23 @@ async function withDraftSession(
       "code" in error &&
       error.code === "23514" &&
       "message" in error &&
-      error.message === "Invalid private cover reference"
+      [
+        "Invalid private cover reference",
+        "Invalid private scrapbook photo reference",
+        "Use named Scribbled photo slots",
+      ].includes(String(error.message))
     ) {
       return failure(invalidMediaStatus, {
         code: "INVALID_DRAFT",
         message: "The draft photo is unavailable.",
         issues: [
           {
-            path: "data.coverImage.src",
-            message: "Choose a photo uploaded to this draft.",
+            path:
+              error.message === "Invalid private cover reference"
+                ? "data.coverImage.src"
+                : "data.scribbled.photos",
+            message:
+              "Choose a photo uploaded to this draft and attach it to its photo slot.",
           },
         ],
       });

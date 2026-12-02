@@ -8,7 +8,7 @@ import { BrandLogo } from "@/components/brand/BrandLogo";
 import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
 import { readCheckoutPrices } from "@/lib/checkout/catalogue";
 import { checkoutMode } from "@/lib/checkout/mode";
-import { canCreatePrivateDraft } from "@/lib/auth/service";
+import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
 import "@/components/storefront/storefront.css";
 
 async function listing(params: PageProps<"/templates/[slug]">["params"]) {
@@ -54,7 +54,9 @@ export default async function TemplatePage({
   params,
 }: PageProps<"/templates/[slug]">) {
   const item = await listing(params);
-  const studioAvailable = canCreatePrivateDraft();
+  const studioAvailable = (
+    await readDraftTemplateKeys().catch((): string[] => [])
+  ).includes(item.templateId);
   const reviewPrices: Record<string, number> = await readCheckoutPrices().catch(
     () => ({}),
   );
@@ -93,7 +95,8 @@ export default async function TemplatePage({
               <KineticText text={item.description} delay={160} />
             </p>
             <span className="editorial-rule" />
-            {Number.isSafeInteger(reviewPrices[item.templateId]) ? (
+            {item.price &&
+            Number.isSafeInteger(reviewPrices[item.templateId]) ? (
               <>
                 <p className="product-availability">
                   {new Intl.NumberFormat("en-IN", {
@@ -154,10 +157,10 @@ export default async function TemplatePage({
             ))}
           </ul>
           <div className="home-actions product-actions">
-            <a className="home-button forest" href={item.demoUrl}>
+            <Link className="home-button forest" href={item.demoUrl}>
               View Demo
-            </a>
-            <a
+            </Link>
+            <Link
               className="home-button outline"
               href={
                 studioAvailable
@@ -165,8 +168,8 @@ export default async function TemplatePage({
                   : item.personalizeUrl
               }
             >
-              Edit Invitation
-            </a>
+              {studioAvailable ? "Edit Invitation" : "Try Your Details"}
+            </Link>
           </div>
         </section>
       </main>

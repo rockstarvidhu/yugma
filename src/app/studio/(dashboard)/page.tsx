@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/Button";
 import { StudioDraftLink } from "@/components/studio/StudioDraftLink";
 import { StudioShell } from "@/components/studio/StudioShell";
 import { getServerAuth, requireStudioUser } from "@/lib/auth/server";
-import { canCreatePrivateDraft } from "@/lib/auth/service";
+import { scrapbookPublicationIds, stagingRsvpEnabled } from "@/lib/rsvp/store";
+import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
 import { draftIdSchema } from "@/lib/drafts/contract";
 import { listDrafts } from "@/lib/drafts/store";
 import { publishPath } from "@/lib/publish/contract";
@@ -39,8 +40,19 @@ export default async function StudioPage({
         listOwnerPublications(session).catch(() => null),
       ])
     : [null, []];
+  const rsvpIds =
+    session && publications && stagingRsvpEnabled()
+      ? await scrapbookPublicationIds(
+          session.client,
+          session.ownerId,
+          publications.map(({ id }) => id),
+        ).catch(() => new Set<string>())
+      : new Set<string>();
   const catalogue = getStorefrontCatalogue();
-  const firstDesign = catalogue[0];
+  const eligible = await readDraftTemplateKeys().catch((): string[] => []);
+  const availableDesigns = catalogue.filter(({ templateId }) =>
+    eligible.includes(templateId),
+  );
 
   return (
     <StudioShell
@@ -55,14 +67,17 @@ export default async function StudioPage({
     >
       <div className="studio-actions">
         <p>Create a private invitation or pick up where you left off.</p>
-        {firstDesign && canCreatePrivateDraft() && (
+        {availableDesigns.map((design) => (
           <Link
-            href={`/create/${firstDesign.templateId}`}
+            key={design.templateId}
+            href={`/create/${design.templateId}`}
             className="studio-primary-link"
           >
-            Start a new invitation
+            {availableDesigns.length === 1
+              ? "Start a new invitation"
+              : `Create ${design.name}`}
           </Link>
-        )}
+        ))}
       </div>
       {query.error === "sign-out" && (
         <p className="studio-error" role="alert">
@@ -165,6 +180,15 @@ export default async function StudioPage({
                 >
                   View and share
                 </Link>
+                {rsvpIds.has(publication.id) && (
+                  <Link
+                    href={"/studio/" + publication.id + "/rsvp"}
+                    className="studio-link"
+                    prefetch={false}
+                  >
+                    Guest responses
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

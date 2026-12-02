@@ -6,8 +6,10 @@ import { Button } from "@/components/ui/Button";
 import { Cover } from "@/components/invitation/Cover";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { InvitationRenderer } from "@/invitations/renderer/InvitationRenderer";
+import { templateRegistry } from "@/templates/registry";
 import {
   MAX_EVENTS,
+  scribbledPhotoSlots,
   timeZoneSchema,
   type Invitation,
   type InvitationDraft,
@@ -28,6 +30,7 @@ import {
 import { StudioShell } from "./StudioShell";
 import { StudioField } from "./StudioField";
 import { StudioEventFields } from "./StudioEventFields";
+import { ScribbledFields } from "./ScribbledFields";
 import { StudioPhoto } from "./StudioPhoto";
 
 type Problem = {
@@ -85,20 +88,32 @@ export function StudioEditor({
   checkoutUrl,
   checkoutLabel = "Test checkout",
   mediaAvailable = false,
+  rsvpAvailable = false,
+  localSoundtrack = false,
 }: {
   initialDraft: Draft;
   templateName: string;
   checkoutUrl?: string;
   checkoutLabel?: string;
   mediaAvailable?: boolean;
+  rsvpAvailable?: boolean;
+  localSoundtrack?: boolean;
 }) {
   const [saved, setSaved] = useState(initialDraft);
   const [draft, setDraft] = useState(initialDraft.data);
   const [dates, setDates] = useState<DateFields>({});
+  const [endDates, setEndDates] = useState<DateFields>({});
+  const [pins, setPins] = useState<DateFields>({});
+  const scrapbook = saved.templateKey === "scribbled-with-love";
+  const soundtrack = templateRegistry.get(saved.templateKey)?.defaultSoundtrack;
   const [hosts, setHosts] = useState(initialDraft.data.hosts?.join("\n") ?? "");
   const [busy, setBusy] = useState<"save" | "reload">();
   const [notice, setNotice] = useState("");
-  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoUploads, setPhotoUploads] = useState(0);
+  const photoBusy = photoUploads > 0;
+  function trackPhotoUpload(running: boolean) {
+    setPhotoUploads((count) => count + (running ? 1 : -1));
+  }
   const [problem, setProblem] = useState<Problem>();
   const [confirmReload, setConfirmReload] = useState(false);
   const [preview, setPreview] = useState<{
@@ -117,6 +132,8 @@ export function StudioEditor({
   const dirty =
     JSON.stringify(draft) !== JSON.stringify(saved.data) ||
     Object.keys(dates).length > 0 ||
+    Object.keys(endDates).length > 0 ||
+    Object.keys(pins).length > 0 ||
     hosts !== savedHostsText;
   const signIn = `/sign-in?next=${encodeURIComponent(`/studio/${saved.id}`)}`;
   const zone = timeZoneSchema.safeParse(draft.timeZone);
@@ -187,17 +204,32 @@ export function StudioEditor({
     markEdited();
   }
 
+  function moveEvent(index: number, delta: number) {
+    setDraft((current) => {
+      const events = [...(current.events ?? [])];
+      const to = index + delta;
+      if (!events[index] || !events[to]) return current;
+      [events[index], events[to]] = [events[to], events[index]];
+      return {
+        ...current,
+        events,
+        scribbled: { ...current.scribbled, customEventOrder: true },
+      };
+    });
+    markEdited();
+  }
+
   function removeEvent(id: string) {
     eventHeading.current?.focus();
     setDraft((current) => ({
       ...current,
       events: current.events?.filter((event) => event.id !== id),
     }));
-    setDates((current) => {
-      const next = { ...current };
-      delete next[id];
-      return next;
-    });
+    const removeField = (current: DateFields) =>
+      Object.fromEntries(Object.entries(current).filter(([key]) => key !== id));
+    setDates(removeField);
+    setEndDates(removeField);
+    setPins(removeField);
     markEdited();
   }
 
@@ -217,11 +249,14 @@ export function StudioEditor({
       formRef.current?.querySelectorAll<HTMLInputElement>(
         'input[type="datetime-local"]',
       ) ?? [],
-    ).flatMap((input, index) =>
+    ).flatMap((input) =>
       input.validity.badInput
         ? [
             {
-              path: `events.${index}.startsAt`,
+              path: input.id.replace(
+                /^studio-events-(\d+)-(startsAt|endsAt)$/,
+                "events.$1.$2",
+              ),
               message:
                 "Complete the ceremony date and time or clear the field.",
             },
@@ -245,6 +280,8 @@ export function StudioEditor({
           hosts === savedHostsText || entries?.length ? entries : undefined,
       },
       dates,
+      endDates,
+      pins,
     );
   }
 
@@ -252,6 +289,8 @@ export function StudioEditor({
     setSaved(current);
     setDraft(current.data);
     setDates({});
+    setEndDates({});
+    setPins({});
     setHosts(current.data.hosts?.join("\n") ?? "");
     setProblem(undefined);
     setConfirmReload(false);
@@ -376,11 +415,12 @@ export function StudioEditor({
           templateId={saved.templateKey}
           invitation={preview.invitation}
           privateDraftId={saved.id}
+          localSoundtrack={localSoundtrack}
         />
       </>
     );
 
-  const current = readEditorSnapshot(draft, dates).snapshot;
+  const current = readEditorSnapshot(draft, dates, endDates, pins).snapshot;
   const cover = current && prepareStudioPreview(current).invitation;
   return (
     <StudioShell
@@ -565,6 +605,54 @@ export function StudioEditor({
                 onChange={(welcomeNote) => update({ welcomeNote })}
                 issues={fieldErrors}
               />
+              {scrapbook && (
+                <ScribbledFields
+                  details={draft.scribbled}
+                  issues={fieldErrors}
+                  change={(patch) =>
+                    update({ scribbled: { ...draft.scribbled, ...patch } })
+                  }
+                />
+              )}
+              {soundtrack && (
+                <div>
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={draft.music?.enabled ?? true}
+                      aria-describedby={
+                        soundtrack.localReview
+                          ? "studio-music-status"
+                          : undefined
+                      }
+                      onChange={(event) =>
+                        update({
+                          music: { enabled: event.currentTarget.checked },
+                        })
+                      }
+                    />
+                    Play background music
+                  </label>
+                  {soundtrack.localReview && (
+                    <p id="studio-music-status" className="text-sm">
+                      The soundtrack is available only for local review. A
+                      published track requires rights approval.
+                    </p>
+                  )}
+                </div>
+              )}
+              {scrapbook && rsvpAvailable && (
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={draft.rsvp?.enabled ?? false}
+                    onChange={(event) =>
+                      update({ rsvp: { enabled: event.currentTarget.checked } })
+                    }
+                  />
+                  Accept RSVP responses on eligible test invitations
+                </label>
+              )}
               <StudioField
                 path="closingNote"
                 label="Closing message"
@@ -602,8 +690,39 @@ export function StudioEditor({
                 disabled={Boolean(busy)}
                 issues={fieldErrors}
                 onChange={(coverImage) => update({ coverImage })}
-                onBusy={setPhotoBusy}
+                onBusy={trackPhotoUpload}
               />
+              {scrapbook &&
+                scribbledPhotoSlots.map((slot, index) => (
+                  <StudioPhoto
+                    key={slot}
+                    field={"scribbled.photos." + slot}
+                    label={
+                      index < 2
+                        ? "Story photo " + (index + 1)
+                        : "Gallery photo " + (index - 1)
+                    }
+                    draftId={saved.id}
+                    photo={draft.scribbled?.photos?.[slot]}
+                    available={mediaAvailable}
+                    disabled={Boolean(busy)}
+                    issues={fieldErrors}
+                    onBusy={trackPhotoUpload}
+                    onChange={(photo) => {
+                      setDraft((current) => ({
+                        ...current,
+                        scribbled: {
+                          ...current.scribbled,
+                          photos: {
+                            ...current.scribbled?.photos,
+                            [slot]: photo,
+                          },
+                        },
+                      }));
+                      markEdited();
+                    }}
+                  />
+                ))}
             </div>
             <section
               className="studio-events"
@@ -635,6 +754,44 @@ export function StudioEditor({
                         ? localEventTime(event.startsAt, displayZone)
                         : ""
                   }
+                  scrapbook={
+                    scrapbook
+                      ? {
+                          localEnd:
+                            endDates[event.id] ??
+                            (event.endsAt
+                              ? localEventTime(event.endsAt, displayZone)
+                              : ""),
+                          updateEnd: (value) => {
+                            setEndDates((current) => ({
+                              ...current,
+                              [event.id]: value,
+                            }));
+                            markEdited();
+                          },
+                          coordinateInput:
+                            pins[event.id] ??
+                            (event.venue?.coordinates
+                              ? event.venue.coordinates.latitude +
+                                ", " +
+                                event.venue.coordinates.longitude
+                              : ""),
+                          updateCoordinates: (value) => {
+                            setPins((current) => ({
+                              ...current,
+                              [event.id]: value,
+                            }));
+                            markEdited();
+                          },
+                          moveUp:
+                            index > 0 ? () => moveEvent(index, -1) : undefined,
+                          moveDown:
+                            index + 1 < (draft.events?.length ?? 0)
+                              ? () => moveEvent(index, 1)
+                              : undefined,
+                        }
+                      : undefined
+                  }
                   update={(patch) => updateEvent(event.id, patch)}
                   remove={() => removeEvent(event.id)}
                   updateDate={(value) => {
@@ -659,7 +816,12 @@ export function StudioEditor({
         </div>
         <aside className="studio-live" aria-label="Live cover preview">
           <h2>Cover preview</h2>
-          {cover ? (
+          {cover && scrapbook ? (
+            <p>
+              Open the private preview to see your illustrated cover, ceremony
+              timeline and scrapbook.
+            </p>
+          ) : cover ? (
             <div className="afterglow-invitation studio-live-cover">
               <Cover invitation={cover} privateDraftId={saved.id} />
             </div>

@@ -1,0 +1,254 @@
+{
+  "template": "scribbled-with-love",
+  "status": "V3.1 approved creative baseline. Sample imagery is fictional and generated. Commercial usage review remains open.",
+  "artwork": {
+    "source": "Supplied Scribbled With Love asset pack",
+    "runtimeSurface": "/invitations/scribbled-with-love/v2/paper-fine.webp",
+    "notes": "Vector ornaments, paper texture and CSS Polaroids are separate assets. The flattened references are review-only.",
+    "v2": {
+      "source": "Supplied scribbled-v2 kit; provenance and checksum per source in the supplied asset manifest.",
+      "texture": "1536 × 1536 procedural periodic grain, served as a single repeating canvas.",
+      "tape": "Three translucent cutouts isolated from approved generated reference art.",
+      "ink": "Cutouts for camera, leaf, music, rings, heart and flowers. SVG centreline masks reveal the original artwork and settle to the full cutouts. The continuous journey is a new SVG generated from invitation layout.",
+      "brushes": "Five procedural washes and underlines. CTA uses procedural charcoal with a separate SVG outline.",
+      "envelope": "Supplied matched back pocket, open and closed flap, and front pocket on the shared 360 × 260 coordinates. Front seal separated for the hinge transition."
+    },
+    "v3": {
+      "source": "Supplied consolidated scribbled-v3, asset-manifest.json. Primary transparent couple-color.png and registered approximate couple-ink.png, each 298×281 native. Fictional illustrated couple.",
+      "events": "Ten independent event PNGs reproduce the supplied pigment. Adapted hand-drawn SVG guides reveal the same settled bitmap. Two separate map cutouts decorate the venue disclosure.",
+      "distribution": "Only the used transparent artwork is bundled. No boards, reference layouts, photographer originals or credentials."
+    },
+    "v3.1": {
+      "source": "Supplied scribbled-v3.1 kit from the YUGMA design conversation. Verified native dimensions, decode, alpha, file sizes and SHA-256 before import.",
+      "usage": "The symbolic cover is the template default. Five fictional photo slots and the optional sample photo cover are limited to the watermarked demo state. Customer invitation data receives no photo defaults.",
+      "terms": "No stock license, model release, exclusive rights or commercial legal clearance is asserted. Review generation-service terms before commercial release.",
+      "delivery": "Source files copied byte-identically. Runtime Next.js responsive variants use the same layer dimensions and aspect ratio.",
+      "assets": [
+        {
+          "path": "hero/couple-watercolour.png",
+          "slot": "hero.default",
+          "source_filename": "romantic_indian_couple_watercolour_portrait.png",
+          "source_type": "AI-generated fictional artwork",
+          "description": "Original approved synthetic watercolor illustration; retain exact RGBA pixels.",
+          "width": 1122,
+          "height": 1402,
+          "mode": "RGBA",
+          "bytes": 2259045,
+          "sha256": "d2575c30bc07ba73219c4ffb7d11af76111016683deae43928fbb766f0226143",
+          "source_sha256": "d2575c30bc07ba73219c4ffb7d11af76111016683deae43928fbb766f0226143",
+          "suggested_alt": "Illustrated couple in cream kurta and dusty-rose sari",
+          "transformation": "Byte-identical copy",
+          "generation_id": "1f7d744c-352b-462f-80eb-58f9e1a0e480",
+          "runtime_path": "/invitations/scribbled-with-love/v3.1/hero/couple-watercolour.png"
+        },
+        {
+          "path": "hero/couple-ink.png",
+          "slot": "hero.reveal",
+          "source_filename": "yugma-hero-ink-registered.png",
+          "source_type": "Derived from AI-generated artwork",
+          "description": "Ink approximation derived from original watercolor pixels, same canvas; not independently drawn vector linework.",
+          "width": 1122,
+          "height": 1402,
+          "mode": "RGBA",
+          "bytes": 723600,
+          "sha256": "f8fa4e78cda42b413108cd307d1e5df3ec37233908ee0ca2475930ca8249dbdb",
+          "source_sha256": "f8fa4e78cda42b413108cd307d1e5df3ec37233908ee0ca2475930ca8249dbdb",
+          "suggested_alt": "Decorative animation layer; aria-hidden",
+          "transformation": "Byte-identical copy",
+          "derived_from": "hero/couple-watercolour.png",
+          "runtime_path": "/invitations/scribbled-with-love/v3.1/hero/couple-ink.png"
+        },
+        {
+          "path": "photos/story-01-cafe.webp",
+          "slot": "story.1",
+          "source_filename": "a_warm_candid_outdoor_café_scene_in_soft_natural.png",
+          "source_type": "AI-generated fictional artwork",
+          "description": "Synthetic fictional sample photograph; café conversation.",
+          "width": 1448,
+          "height": 1086,
+          "mode": "RGB",
+          "bytes": 261906,
+          "sha256": "ceb8afb7a237e3d6c1f291a5ef7411319714ff3e131b6a4e137cda1405b93eaf",
+          "source_sha256": "b8b4f4af0c93e90704deda7af706b051465fc47a505daca1d8ed53e738c9ceac",
+          "suggested_alt": "A couple laughing together at an outdoor café",
+          "transformation": "WebP quality 90; native dimensions; no crop or upscale",
+          "generation_id": "e146931e-ee55-4b03-8223-9f9f5b4d9580",
+          "suggested_focal_point": {
+            "x": 0.51,
+            "y": 0.47
+          },
+          "runtime_path": "/invitations/scribbled-with-love/v3.1/photos/story-01-cafe.webp"
+        },
+        {
+          "path": "photos/story-02-seaside.webp",
+          "slot": "story.2",
+          "source_filename": "a_cinematic_warm_sunset_beach_scene_shot_from_beh.png",
+          "source_type": "AI-generated fictional artwork",
+          "description": "Synthetic fictional sample photograph; seaside memory.",
+          "width": 1448,
+          "height": 1086,
+          "mode": "RGB",
+          "bytes": 175004,
+          "sha256": "d2dbfc25db4d321156896548dd22f5844659bf00a38510c24a80edb82bd1edd1",
+          "source_sha256": "d59a860384d44f90f4a9c3dfe28f1f6a83d62a492bc8590404130c821b5d180d",
+          "suggested_alt": "A couple sitting on seaside rocks at sunset",
+          "transformation": "WebP quality 90; native dimensions; no crop or upscale",
+          "generation_id": "61304b81-0882-4edd-9d9f-b134605f5d8e",
+          "suggested_focal_point": {
+            "x": 0.53,
+            "y": 0.46
+          },
+          "runtime_path": "/invitations/scribbled-with-love/v3.1/photos/story-02-seaside.webp"
+        },
+        {
+          "path": "photos/gallery-01-portrait.webp",
+          "slot": "gallery.1",
+          "source_filename": "a_warm_romantic_outdoor_portrait_scene_in_soft_go.png",
+          "source_type": "AI-generated fictional artwork",
+          "description": "Synthetic fictional sample photograph; traditional portrait.",
+          "width": 1448,
+          "height": 1086,
+          "mode": "RGB",
+          "bytes": 306788,
+          "sha256": "097531e125adaa6b578df19af088fcfba39285759b0b507d2f2f3e6670f8bdad",
+          "source_sha256": "874c8892dfe3ecafe1d068a81cb997fbec794ebab4b4ca78321ec4848dc82030",
+          "suggested_alt": "A couple smiling together in a garden",
+          "transformation": "WebP quality 90; native dimensions; no crop or upscale",
+          "generation_id": "f9deffac-a80a-4b02-8b5b-43ab36c32cfa",
+          "suggested_focal_point": {
+            "x": 0.53,
+            "y": 0.43
+          },
+          "runtime_path": "/invitations/scribbled-with-love/v3.1/photos/gallery-01-portrait.webp"
+        },
+        {
+          "path": "photos/gallery-02-travel.webp",
+          "slot": "gallery.2",
+          "source_filename": "a_warm_cinematic_travel_style_photo_of_the_same_y.png",
+          "source_type": "AI-generated fictional artwork",
+          "description": "Synthetic fictional sample photograph; heritage town travel.",
+          "width": 1448,
+          "height": 1086,
+          "mode": "RGB",
+          "bytes": 289088,
+          "sha256": "d7fdd6c559d1aa01ef5dadae8a6517da27484b8ff32272bf77bd178246f4a4d6",
+          "source_sha256": "0815ae14cd2c45b1fd78aebe30ce2d66d43d379bc6b2c3435abaf5863288c36c",
+          "suggested_alt": "A couple walking hand in hand along a heritage lane",
+          "transformation": "WebP quality 90; native dimensions; no crop or upscale",
+          "generation_id": "72d2aeed-09b5-4369-9b41-78ec6475572e",
+          "suggested_focal_point": {
+            "x": 0.5,
+            "y": 0.49
+          },
+          "runtime_path": "/invitations/scribbled-with-love/v3.1/photos/gallery-02-travel.webp"
+        },
+        {
+          "path": "photos/gallery-03-engagement.webp",
+          "slot": "gallery.3",
+          "source_filename": "a_warm_romantic_close_up_detail_shot_in_soft_gol.png",
+          "source_type": "AI-generated fictional artwork",
+          "description": "Synthetic fictional sample photograph; engagement detail.",
+          "width": 1448,
+          "height": 1086,
+          "mode": "RGB",
+          "bytes": 188580,
+          "sha256": "12d94171d8edc28ce8320e904e5eba1103e16a4e04030eee857ec68494103c9a",
+          "source_sha256": "f42cf3c53450b7476c3e9df1748e544792b62218f19c790190fee165f63bdf9d",
+          "suggested_alt": "A couple holding hands, with an engagement ring visible",
+          "transformation": "WebP quality 90; native dimensions; no crop or upscale",
+          "generation_id": "8ad92296-30f7-4a7f-a47e-661c79e5810d",
+          "suggested_focal_point": {
+            "x": 0.49,
+            "y": 0.58
+          },
+          "runtime_path": "/invitations/scribbled-with-love/v3.1/photos/gallery-03-engagement.webp"
+        }
+      ],
+      "opening_correction": {
+        "asset": "/invitations/scribbled-with-love/v3.1/hero/couple-peach-wash.webp",
+        "source": "Background pigment isolated from the supplied V3 couple-color.png. The two pastel samples were masked away from the subjects, feathered, arranged to fit the registered cover canvas and encoded as one transparent WebP.",
+        "dimensions": "561 × 701",
+        "bytes": 50690,
+        "sha256": "1b6dd65cbb1461406b8fd785cbdeff619c2486f7fae280de316c8ed3a9b4d161",
+        "usage": "Decorative background underneath both unchanged 1122 × 1402 layers."
+      }
+    }
+  },
+  "fonts": [
+    {
+      "family": "La Belle Aurore",
+      "source": "https://github.com/google/fonts/tree/b10cfc4df84371220fbc16f31aca046853cefa47/ofl/labelleaurore",
+      "artifact": "https://fonts.gstatic.com/s/labelleaurore/v23/RrQIbot8-mNYKnGNDkWlocovHeI4HO2EF1qELw.woff2",
+      "license": "SIL OFL 1.1",
+      "usage": "Primary Latin handwriting in V2. Caveat stays as a local fallback. Cormorant Garamond remains the cover serif."
+    },
+    {
+      "family": "Caveat",
+      "source": "https://github.com/google/fonts/tree/main/ofl/caveat",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "family": "Cormorant Garamond",
+      "source": "https://github.com/google/fonts/tree/main/ofl/cormorantgaramond",
+      "license": "SIL OFL 1.1"
+    }
+  ],
+  "sampleCover": {
+    "path": "/invitations/heirloom-demo.jpg",
+    "credit": "Sabesh Photography LTD",
+    "source": "https://unsplash.com/photos/couple-in-traditional-indian-wedding-attire-in-a-garden-RIOegGLaUbE",
+    "license": "Unsplash License",
+    "usage": "Existing YUGMA sample image, illustrative only"
+  },
+  "candidatePhotography": {
+    "sourceManifest": "Supplied scribbled-with-love/photo-sources.json",
+    "license": "https://www.pexels.com/license/",
+    "terms": "https://www.pexels.com/terms-of-service/",
+    "decision": "No new stock asset bundled. A coherent set with verified permissions for the intended commercial use is still required.",
+    "reviewedThumbnails": [
+      {
+        "id": "32792654",
+        "reason": "Identifiable subjects, with a different composition and palette from the approved scene."
+      },
+      {
+        "id": "7116827",
+        "reason": "The bright red clothing and ceremony context differ from the approved close-up."
+      }
+    ],
+    "v2Slots": {
+      "hero": "Existing illustrative repository cover only. Replacement requires a warm close-medium portrait with rights clearance.",
+      "story-portrait": "Placeholder. Matching subject and commercially cleared image needed.",
+      "story-detail": "Placeholder. A distinct shared memory and commercially cleared image needed.",
+      "gallery-portrait": "Placeholder. A distinct, commercially cleared portrait of the same couple needed.",
+      "gallery-sunset": "Placeholder. A matching couple and commercially cleared sunset image needed.",
+      "gallery-hands": "Placeholder. A matching couple or personal detail with rights clearance needed."
+    },
+    "consentStatus": "The pack provides stock leads but no author permissions or recognisable-model consent for this fictional commercial demo. No V2 photograph acquired or distributed.",
+    "v3": {
+      "reviewDate": "2026-11-30",
+      "photographer": "Gaurav Vishwakarma (confirmed on accessible listings)",
+      "leads": [
+        "https://www.pexels.com/photo/romantic-indian-couple-embracing-outdoors-37380257/",
+        "https://www.pexels.com/photo/romantic-outdoor-pre-wedding-couple-embrace-37380246/",
+        "https://www.pexels.com/photo/romantic-couple-stroll-in-sunlit-garden-37380240/",
+        "https://www.pexels.com/photo/romantic-indian-couple-embracing-outdoors-37380244/",
+        "https://www.pexels.com/photo/romantic-couple-enjoying-a-sunny-day-outdoors-37380252/",
+        "https://www.pexels.com/photo/romantic-indian-couple-embracing-outdoors-37380245/"
+      ],
+      "clearance": "No evidence establishing same-couple continuity and permission to portray the people as fictional named hosts across five distinct memories. No V3 photos downloaded or transformed. Internal demo can show labeled slot placeholders; guests omit absent photos. Optional legacy sample cover remains available only by choosing photo mode."
+    }
+  },
+  "storefrontThumbnail": {
+    "runtimePath": "/images/storefront/scribbled-with-love-preview.webp",
+    "source": "390 px settled-hero capture of the approved production demo at 662877e4b1a3057ccfaa737009f4c7f205381d18",
+    "transformation": "Crop of the illustration and invitation canvas for catalogue discovery, encoded as WebP. No artwork added.",
+    "dimensions": "390 × 718",
+    "bytes": 35506,
+    "sha256": "fb3bd9a12527294fc51316f2707b298a87ba07d67e2df998ae750404be61e524",
+    "usage": "Storefront preview of a fictional sample. Never included in personal invitation data."
+  },
+  "commercialReview": {
+    "generationTermsReference": "https://openai.com/policies/terms-of-use/",
+    "status": "Check the terms and account applicable to generation and approve the intended catalogue and default-illustration uses before launch. The illustration and generated samples do not depict actual customers or establish endorsements. Customer uploads are handled separately through private storage."
+  }
+}

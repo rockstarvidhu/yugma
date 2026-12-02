@@ -67,15 +67,76 @@ export const invitationImageSchema = z.object({
   focalPosition: focalPositionSchema.optional(),
 });
 
+// Optional editorial content. Photograph fields use the canonical image contract.
+export const scribbledPhotoSlots = [
+  "storyPortrait",
+  "storyDetail",
+  "galleryPortrait",
+  "gallerySunset",
+  "galleryHands",
+] as const;
+
+export const eventMotifs = [
+  "haldi",
+  "mehendi",
+  "sangeet",
+  "wedding-rings",
+  "reception",
+  "engagement",
+  "wedding-bells",
+  "ceremony-arch",
+  "welcome-dinner",
+  "celebration",
+  "none",
+] as const;
+
+const scribbledDetailsSchema = z.strictObject({
+  heroMode: z.enum(["illustration", "photo"]).optional(),
+  customEventOrder: z.boolean().optional(),
+  annotation: optionalText("Cover annotation", 160),
+  announcement: optionalText("Announcement", 120),
+  city: optionalText("Celebration city", 120),
+  storyHeading: optionalText("Story heading", 120),
+  storyEnding: optionalText("Second story note", 500),
+  memoriesNote: optionalText("Memories note", 240),
+  dateOnlyEventIds: z
+    .array(text("Date-only event ID", 100))
+    .max(MAX_EVENTS)
+    .optional(),
+  photos: z
+    .strictObject({
+      storyPortrait: invitationImageSchema.strict().optional(),
+      storyDetail: invitationImageSchema.strict().optional(),
+      galleryPortrait: invitationImageSchema.strict().optional(),
+      gallerySunset: invitationImageSchema.strict().optional(),
+      galleryHands: invitationImageSchema.strict().optional(),
+    })
+    .optional(),
+});
+
 export const weddingVenueSchema = z.object({
   name: text("Venue name", 120),
   address: text("Venue address", 240),
+  coordinates: z
+    .strictObject({
+      latitude: z.number().min(-90).max(90),
+      longitude: z.number().min(-180).max(180),
+    })
+    .optional(),
+  placeId: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9_-]{1,256}$/, "Enter a valid place ID.")
+    .optional(),
+  arrivalNote: optionalText("Arrival note", 300),
   mapsUrl: webUrl("Map URL").optional(),
 });
 export const weddingEventSchema = z.object({
   id: text("Event ID", 100),
   title: text("Event name", 100),
   startsAt: eventDateTime,
+  endsAt: eventDateTime.optional(),
+  motif: z.enum(eventMotifs).optional(),
   venue: weddingVenueSchema,
   location: optionalText("Event location", 240),
   description: optionalText("Ceremony description", 500),
@@ -83,11 +144,21 @@ export const weddingEventSchema = z.object({
 });
 
 function checkEventIds(
-  events: readonly { id: string }[],
+  events: readonly { id: string; startsAt?: string; endsAt?: string }[],
   ctx: z.RefinementCtx,
 ) {
   const ids = new Set<string>();
   events.forEach((event, index) => {
+    if (
+      event.startsAt &&
+      event.endsAt &&
+      Date.parse(event.endsAt) <= Date.parse(event.startsAt)
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["events", index, "endsAt"],
+        message: "End must follow the ceremony start.",
+      });
     if (ids.has(event.id))
       ctx.addIssue({
         code: "custom",
@@ -101,7 +172,10 @@ function checkEventIds(
 export const invitationSchema = z
   .object({
     couple: coupleSchema,
+    scribbled: scribbledDetailsSchema.optional(),
     timeZone: timeZoneSchema,
+    rsvp: z.strictObject({ enabled: z.boolean() }).optional(),
+    music: z.strictObject({ enabled: z.boolean() }).optional(),
     welcomeNote: optionalText("Welcome note", 500),
     closingNote: optionalText("Closing note", 500),
     hosts: z.array(text("Host name", 80)).max(10).optional(),

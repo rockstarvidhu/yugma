@@ -11,6 +11,8 @@ import { loadDraft } from "@/lib/drafts/store";
 import { privateMediaConfigured } from "@/lib/media/storage";
 import { publishPath } from "@/lib/publish/contract";
 import { loadOwnerPublication } from "@/lib/publish/store";
+import { stagingRsvpEnabled } from "@/lib/rsvp/store";
+import { localInvitationAudioEnabled } from "@/lib/local-invitation-audio";
 import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
 
 export const metadata: Metadata = {
@@ -61,6 +63,8 @@ export default async function DraftStudioPage({
       initialDraft={draft}
       templateName={templateName}
       mediaAvailable={privateMediaConfigured() && canCreatePrivateDraft()}
+      rsvpAvailable={stagingRsvpEnabled()}
+      localSoundtrack={await localInvitationAudioEnabled()}
       checkoutUrl={
         draft.templateKey === "afterglow" ? `/checkout/${id}` : undefined
       }

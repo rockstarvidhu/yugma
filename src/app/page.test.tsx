@@ -96,8 +96,11 @@ describe("YUGMA brand foundations", () => {
       screen.queryByText(/₹|one-time in Test Mode/i),
     ).not.toBeInTheDocument();
   });
-  it("lists the registered design with separate sample and personalization links", async () => {
-    vi.mocked(readCheckoutPrices).mockResolvedValue({ afterglow: 91200 });
+  it("lists both designs and keeps the Scribbled demo free of test pricing", async () => {
+    vi.mocked(readCheckoutPrices).mockResolvedValue({
+      afterglow: 91200,
+      "scribbled-with-love": 123400,
+    });
     render(await TemplatesPage());
     expect(
       screen.getByRole("heading", {
@@ -106,18 +109,24 @@ describe("YUGMA brand foundations", () => {
       }),
     ).toBeVisible();
     const cards = screen.getAllByRole("article");
-    expect(cards).toHaveLength(1);
+    expect(cards).toHaveLength(2);
+    expect(
+      within(cards[1]).getByRole("link", { name: "Scribbled With Love" }),
+    ).toHaveAttribute("href", "/templates/scribbled-with-love");
+    expect(within(cards[1]).queryByText(/Test Mode|₹/)).toBeNull();
+    expect(
+      within(cards[1]).getByRole("link", { name: "Try Demo" }),
+    ).toHaveAttribute("href", "/demo/scribbled-with-love");
     expect(
       within(cards[0]).getByRole("link", { name: "Heirloom sample" }),
     ).toHaveAttribute("href", "/demo/heirloom");
     expect(screen.getByText("₹912 one-time")).toBeVisible();
     expect(screen.getByText("in Test Mode")).toBeVisible();
-    expect(screen.getByRole("link", { name: "Try Demo" })).toHaveAttribute(
-      "href",
-      "/demo/afterglow",
-    );
     expect(
-      screen.getByRole("link", { name: "Edit Invitation" }),
+      within(cards[0]).getByRole("link", { name: "Try Demo" }),
+    ).toHaveAttribute("href", "/demo/afterglow");
+    expect(
+      within(cards[0]).getByRole("link", { name: "Edit Invitation" }),
     ).toHaveAttribute("href", "/demo/afterglow?personalize=1#preview-editor");
     expect(catalogueMetadata.alternates?.canonical).toBe("/templates");
   });
