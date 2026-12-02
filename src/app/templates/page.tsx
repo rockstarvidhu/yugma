@@ -132,10 +132,7 @@ export default async function TemplatesPage() {
                         )}
                       </div>
                     </div>
-                    <div
-                      className="catalogue-artwork"
-                      data-template={template.templateId}
-                    >
+                    <div className="catalogue-artwork">
                       <Image
                         {...template.preview}
                         alt={template.preview.alt}

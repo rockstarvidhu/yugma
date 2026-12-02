@@ -400,7 +400,10 @@
 }
 .collection-rail:has(.collection-slide:nth-child(2)):after {
   content: "";
-  flex: 0 0 max(0px, calc(100% - var(--tile) - var(--gap)));
+  flex: 0 0 max(0px, calc(100% - var(--last-tile, var(--tile)) - var(--gap)));
+}
+.collection-rail:has(.collection-slide:last-child > #design-vow-in-velvet) {
+  --last-tile: calc(var(--tile) * 0.84);
 }
 .collection-slide {
   flex: 0 0 var(--tile);
@@ -429,12 +432,14 @@
   height: 100%;
   object-fit: cover;
 }
+.collection-slide:has(> #design-vow-in-velvet) {
+  flex-basis: calc(var(--tile) * 0.84);
+}
 .collection-art#design-vow-in-velvet {
-  background: radial-gradient(ellipse, #451425, #290715);
+  aspect-ratio: auto;
 }
 .collection-art#design-vow-in-velvet img {
-  padding: 8% 6%;
-  object-fit: contain;
+  height: auto;
 }
 .concept > div {
   position: absolute;
@@ -994,12 +999,6 @@
   width: clamp(12rem, 23vw, 23rem);
   border: 0;
   box-shadow: 0 15px 45px #37271138;
-}
-.product-page #design-vow-in-velvet .product-cover {
-  aspect-ratio: 592 / 833;
-  padding: clamp(0.875rem, 1.8vw, 1.625rem);
-  background: radial-gradient(ellipse, #451425, #290715);
-  object-fit: contain;
 }
 @media (max-width: 680px) {
   .product-page .product-art {

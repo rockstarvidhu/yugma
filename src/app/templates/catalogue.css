@@ -130,13 +130,6 @@
   box-shadow: 0 1.25rem 2.5rem -0.9rem #3b262987;
 }
 
-.catalogue-artwork[data-template="vow-in-velvet"] img {
-  aspect-ratio: 592 / 833;
-  padding: clamp(0.875rem, 1.8vw, 1.625rem);
-  background: radial-gradient(ellipse, #451425, #290715);
-  object-fit: contain;
-}
-
 @media (min-width: 48rem) {
   .catalogue-card {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
