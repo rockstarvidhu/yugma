@@ -19,7 +19,8 @@ export function BackgroundMusic({ src }: { src: string }) {
     const audio: HTMLAudioElement = element;
 
     let intentionalPause = false;
-    let triedGesture = false;
+    let listeningForActivation = false;
+    let attempt = 0;
     let failed = false;
     let active = true;
     let fadeFrame = 0;
@@ -42,7 +43,8 @@ export function BackgroundMusic({ src }: { src: string }) {
     }
 
     function started() {
-      triedGesture = true;
+      if (audio.paused) return;
+      stopListeningForActivation();
       setPlaying(true);
       fadeIn();
     }
@@ -54,42 +56,94 @@ export function BackgroundMusic({ src }: { src: string }) {
 
     function unavailable() {
       failed = true;
+      stopListeningForActivation();
       stopped();
     }
 
     function play() {
       if (!audio.paused || intentionalPause) return;
+      const currentAttempt = ++attempt;
       audio.volume = startingVolume;
-      void audio.play().catch(() => {
-        if (active && audio.paused) stopped();
-      });
+      void audio.play().then(
+        () => {
+          if (!active || currentAttempt !== attempt) return;
+          stopListeningForActivation();
+          if (!audio.paused && !audio.ended) setPlaying(true);
+        },
+        (error: unknown) => {
+          if (!active || currentAttempt !== attempt) return;
+          if (audio.paused) stopped();
+          if (
+            error instanceof DOMException &&
+            error.name === "NotAllowedError" &&
+            !intentionalPause &&
+            !failed
+          ) {
+            listenForActivation();
+          } else {
+            stopListeningForActivation();
+          }
+        },
+      );
     }
 
     function onGesture(event: Event) {
+      const button = toggle.current;
       if (
         !event.isTrusted ||
-        triedGesture ||
         failed ||
         intentionalPause ||
-        !audio.paused ||
-        (event.target instanceof Node && toggle.current?.contains(event.target))
+        (button && event.composedPath().includes(button))
       )
         return;
-      triedGesture = true;
+      // Invoke play in the native event so Safari still sees the activation.
       play();
     }
 
+    function onPointerUp(event: PointerEvent) {
+      if (event.isPrimary && event.pointerType !== "mouse") onGesture(event);
+    }
+
     function onKey(event: KeyboardEvent) {
-      if (event.key === "Enter" || event.key === " ") onGesture(event);
+      if (
+        !event.repeat &&
+        !event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        (event.key === "Enter" || event.key === " ")
+      )
+        onGesture(event);
+    }
+
+    function listenForActivation() {
+      if (listeningForActivation) return;
+      listeningForActivation = true;
+      document.addEventListener("pointerup", onPointerUp, true);
+      document.addEventListener("touchend", onGesture, {
+        capture: true,
+        passive: true,
+      });
+      document.addEventListener("click", onGesture, true);
+      document.addEventListener("keydown", onKey, true);
+    }
+
+    function stopListeningForActivation() {
+      if (!listeningForActivation) return;
+      listeningForActivation = false;
+      document.removeEventListener("pointerup", onPointerUp, true);
+      document.removeEventListener("touchend", onGesture, true);
+      document.removeEventListener("click", onGesture, true);
+      document.removeEventListener("keydown", onKey, true);
     }
 
     manualToggle.current = () => {
       if (!audio.paused) {
         intentionalPause = true;
+        ++attempt;
+        stopListeningForActivation();
         audio.pause();
         return;
       }
-      triedGesture = true;
       intentionalPause = false;
       if (failed) {
         failed = false;
@@ -102,8 +156,7 @@ export function BackgroundMusic({ src }: { src: string }) {
     audio.addEventListener("pause", stopped);
     audio.addEventListener("ended", stopped);
     audio.addEventListener("error", unavailable);
-    document.addEventListener("click", onGesture, true);
-    document.addEventListener("keydown", onKey, true);
+    // play() starts loading when needed, even with preload="none".
     play();
 
     return () => {
@@ -114,9 +167,8 @@ export function BackgroundMusic({ src }: { src: string }) {
       audio.removeEventListener("pause", stopped);
       audio.removeEventListener("ended", stopped);
       audio.removeEventListener("error", unavailable);
-      document.removeEventListener("click", onGesture, true);
-      document.removeEventListener("keydown", onKey, true);
-      audio.pause();
+      stopListeningForActivation();
+      if (!audio.paused) audio.pause();
     };
   }, [src]);
 

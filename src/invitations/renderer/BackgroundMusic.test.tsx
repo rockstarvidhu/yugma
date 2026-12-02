@@ -1,4 +1,11 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { BackgroundMusic } from "./BackgroundMusic";
 import { InvitationRenderer } from "./InvitationRenderer";
@@ -72,6 +79,52 @@ it("stays playable after an autoplay rejection and retries a failed load on dema
   expect(load).toHaveBeenCalledOnce();
   expect(
     screen.getByRole("button", { name: "Pause background music" }),
+  ).toBeVisible();
+});
+
+it("installs trusted-input fallback only for a policy rejection and removes it when playback starts", async () => {
+  const add = vi.spyOn(document, "addEventListener");
+  const remove = vi.spyOn(document, "removeEventListener");
+  let rejectAutoplay!: (error: DOMException) => void;
+  vi.mocked(HTMLMediaElement.prototype.play).mockImplementationOnce(
+    () =>
+      new Promise((_, reject) => {
+        rejectAutoplay = reject;
+      }),
+  );
+  render(<BackgroundMusic src="/media/soundtracks/test.m4a" />);
+  const onTouchEnd = () => add.mock.calls.find(([type]) => type === "touchend");
+  expect(onTouchEnd()).toBeUndefined();
+  await act(async () =>
+    rejectAutoplay(new DOMException("Blocked", "NotAllowedError")),
+  );
+  const listener = onTouchEnd()?.[1];
+  expect(listener).toBeDefined();
+  fireEvent.touchEnd(document.body);
+  expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1);
+  fireEvent.click(
+    screen.getByRole("button", { name: "Play background music" }),
+  );
+  await waitFor(() =>
+    expect(remove).toHaveBeenCalledWith("touchend", listener, true),
+  );
+  fireEvent.click(
+    screen.getByRole("button", { name: "Pause background music" }),
+  );
+  expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2);
+});
+
+it("does not arm automatic input retries after a non-policy playback failure", async () => {
+  const add = vi.spyOn(document, "addEventListener");
+  vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValueOnce(
+    new DOMException("Media unavailable", "NotSupportedError"),
+  );
+  await act(async () => {
+    render(<BackgroundMusic src="/media/soundtracks/test.m4a" />);
+  });
+  expect(add.mock.calls.some(([type]) => type === "touchend")).toBe(false);
+  expect(
+    screen.getByRole("button", { name: "Play background music" }),
   ).toBeVisible();
 });
 
