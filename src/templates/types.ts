@@ -31,6 +31,7 @@ export type TemplateSoundtrack = (
 export type TemplateDefinition = {
   readonly id: string;
   readonly listing?: StorefrontTemplate;
+  readonly draftOnlyName?: string;
   readonly defaultSoundtrack?: TemplateSoundtrack;
   readonly Component: ComponentType<InvitationTemplateProps>;
 };

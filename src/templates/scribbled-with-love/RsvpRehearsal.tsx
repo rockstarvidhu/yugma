@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { rsvpPath, type RsvpSubmission } from "@/lib/rsvp/contract";
+import type { RsvpSubmission } from "@/lib/rsvp/contract";
+import { sendInvitationRsvp } from "@/lib/rsvp/client";
 import { art, Doodle } from "./art";
 
 export function RsvpRehearsal({
@@ -89,11 +90,9 @@ export function RsvpRehearsal({
     setSending(true);
     setFailure("");
     try {
-      const response = await fetch(rsvpPath(live), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...fields, requestId: attempt.current.id }),
-        signal: AbortSignal.timeout(12000),
+      const response = await sendInvitationRsvp(live, {
+        ...fields,
+        requestId: attempt.current.id,
       });
       if (response.ok) setCompleted(true);
       else if (response.status === 404)

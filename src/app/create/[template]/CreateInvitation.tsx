@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
+import { MAZHA_ID } from "@/templates/mazha/content";
 import { createStudioDraft } from "@/lib/studio/draft-client";
 import {
   THE_TERRACE_ID,
@@ -25,7 +26,11 @@ export function CreateInvitation({ templateKey }: { templateKey: string }) {
     setError(undefined);
     const result = await createStudioDraft(
       templateKey,
-      templateKey === THE_TERRACE_ID ? terraceDraftDefaults : undefined,
+      templateKey === THE_TERRACE_ID
+        ? terraceDraftDefaults
+        : templateKey === MAZHA_ID
+          ? { timeZone: "Asia/Kolkata" }
+          : undefined,
     );
     if ("draft" in result && result.draft.templateKey === templateKey) {
       router.replace(`/studio/${result.draft.id}`);

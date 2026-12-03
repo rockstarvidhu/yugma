@@ -87,7 +87,7 @@
   position: absolute;
   bottom: -1px;
   left: 50%;
-  width: clamp(205px, 91vw, 448px);
+  width: clamp(235px, 109vw, 525px);
   max-width: none;
   height: auto;
   transform: translate(-50%, calc(var(--mazha-scroll) * 0.09));
@@ -136,7 +136,7 @@
   width: auto;
   height: min(43.1vh, 445px);
   height: min(43.1svh, 445px);
-  transform: translate(-43%, -50%);
+  transform: translate(-53%, -50%) rotate(180deg);
   pointer-events: none;
 }
 
@@ -163,7 +163,7 @@
 
 .mazha-hero-text {
   position: absolute;
-  top: 34.5%;
+  top: 31%;
   inset-inline: 5%;
   color: #fff9e9;
   text-align: center;
@@ -179,8 +179,10 @@
     "Mazha Chilanka",
     Malayalam Sangam MN,
     sans-serif;
-  font-size: clamp(5.15rem, 19vw, 9rem);
-  line-height: 0.99;
+  font-size: clamp(7.75rem, 29vw, 12.5rem);
+  color: #fff;
+  text-shadow: none;
+  line-height: 0.88;
   font-weight: 400;
   opacity: var(--mazha-title);
 }
@@ -193,7 +195,7 @@
 
 .mazha-names {
   font-style: italic;
-  margin: 0.04em auto 0;
+  margin: 0.18em auto 0;
   font-size: clamp(2.1rem, 8.7vw, 3.5rem);
   line-height: 0.99;
   text-wrap: balance;
@@ -228,7 +230,7 @@
 }
 
 .mazha-cue {
-  font-size: clamp(1.05rem, 4.7vw, 1.35rem);
+  font-size: clamp(1.3rem, 5.5vw, 1.65rem);
   line-height: 1.3;
   font-style: italic;
   text-shadow:
@@ -256,8 +258,12 @@
   cursor: pointer;
 }
 
-.mazha-invitation[data-mazha-stage="open"] .mazha-leaf-left,
-.mazha-invitation[data-mazha-stage="open"] .mazha-leaf-right {
+.mazha-invitation[data-mazha-stage="open"]
+  .mazha-stage[data-visible]:not([data-paused])
+  .mazha-leaf-left,
+.mazha-invitation[data-mazha-stage="open"]
+  .mazha-stage[data-visible]:not([data-paused])
+  .mazha-leaf-right {
   animation-play-state: running;
 }
 
@@ -270,21 +276,22 @@
   opacity: 1;
 }
 
-.mazha-stationery {
+.mazha-chapters {
   --mazha-paper:
     linear-gradient(rgb(250 242 218 / 63%), rgb(250 242 218 / 63%)),
     url("/invitations/mazha/ivory-paper.webp") center / 370px auto, #f1e4c5;
+}
 
+.mazha-stationery {
   position: relative;
   min-height: 57svh;
   padding: clamp(5rem, 14vw, 10rem) 1.25rem clamp(5rem, 12vw, 10rem);
-  background: var(--mazha-paper);
   font-style: italic;
   color: #333a2a;
   text-align: center;
 }
 
-.mazha-stationery[hidden] {
+.mazha-chapters:not([data-open]) {
   display: none;
 }
 
@@ -371,12 +378,12 @@
   }
 
   .mazha-hero-text {
-    top: 34%;
+    top: 30%;
     inset-inline: 6% 50%;
   }
 
   .mazha-title {
-    font-size: clamp(7rem, 12vw, min(23svh, 13rem));
+    font-size: clamp(10rem, 18vw, min(31svh, 17.5rem));
   }
 
   .mazha-names {
@@ -384,14 +391,14 @@
   }
 
   .mazha-couple {
-    left: 65%;
-    width: clamp(280px, 39vw, min(84svh, 620px));
+    left: 68%;
+    width: clamp(330px, 47vw, min(89svh, 745px));
   }
 }
 
 @media (max-height: 535px) {
   .mazha-title {
-    font-size: min(17svh, 5.25rem);
+    font-size: min(24svh, 7.5rem);
   }
 
   .mazha-names {
@@ -409,4 +416,795 @@
   .mazha-leaf-right {
     animation: none;
   }
+}
+
+/* The opening and the stationery share a single native scrolling surface. */
+.mazha-invitation[data-mazha-stage="sealed"] .mazha-hero-text {
+  visibility: hidden;
+}
+
+@media (min-width: 850px) {
+  .mazha-folded {
+    height: min(54.5svh, 540px);
+  }
+}
+
+.mazha-open:disabled {
+  cursor: default;
+}
+
+.mazha-chapters {
+  --mazha-ink: #293a2b;
+  --mazha-deep: #22372b;
+  background: var(--mazha-paper);
+  color: var(--mazha-ink);
+}
+
+.mazha-chapter {
+  --mazha-drift: 0px;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-inline: clamp(1.35rem, 6vw, 7rem);
+  padding-block: clamp(4rem, 10vw, 8.75rem);
+}
+
+.mazha-stationery {
+  overflow: visible;
+}
+
+.mazha-chapter-inner {
+  position: relative;
+  max-width: 74rem;
+  margin-inline: auto;
+}
+
+.mazha-chapter h2 {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(3.15rem, 9.5vw, 7.25rem);
+  line-height: 0.94;
+  font-weight: 500;
+  font-style: italic;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+.mazha-chapter h3 {
+  font-size: clamp(1.85rem, 5.3vw, 3.15rem);
+  line-height: 0.98;
+  font-weight: 500;
+  font-style: italic;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+.mazha-chapter p,
+.mazha-chapter address {
+  overflow-wrap: anywhere;
+  font-size: clamp(1.22rem, 3.6vw, 1.55rem);
+  line-height: 1.34;
+}
+
+.mazha-stationery {
+  padding-block: clamp(5rem, 15vw, 11rem);
+  min-height: auto;
+}
+
+.mazha-stationery .mazha-blessing {
+  font-size: clamp(1.05rem, 3.5vw, 1.35rem);
+  letter-spacing: 0.03em;
+}
+
+.mazha-stationery .mazha-when {
+  margin-block: 1.15em 1em;
+  max-width: 28ch;
+}
+
+.mazha-when span {
+  display: block;
+}
+
+.mazha-stationery .mazha-hosts,
+.mazha-stationery .mazha-formal-copy {
+  max-width: 32ch;
+  white-space: pre-line;
+}
+
+.mazha-formal-sprig,
+.mazha-venue-sprig,
+.mazha-gallery-jasmine,
+.mazha-closing-sprig {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.7;
+  width: clamp(92px, 23vw, 280px);
+  height: auto;
+  transform: translateY(var(--mazha-drift))
+    rotate(var(--mazha-sprig-angle, 0deg));
+}
+
+.mazha-formal-sprig {
+  top: 0;
+  left: 0;
+  width: clamp(72px, 20vw, 245px);
+  --mazha-sprig-angle: 155deg;
+}
+
+.mazha-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  min-height: 44px;
+  font-style: italic;
+  line-height: 1.2;
+  font-size: clamp(1.1rem, 3.5vw, 1.45rem);
+  text-underline-offset: 0.23em;
+  text-decoration-line: underline;
+  cursor: pointer;
+}
+
+.mazha-link:focus-visible,
+.mazha-rsvp :is(input, select, textarea, button):focus-visible,
+.mazha-footer a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.mazha-festivities {
+  background: radial-gradient(
+    ellipse at 8% 25%,
+    rgb(137 150 107 / 12%),
+    transparent 62%
+  );
+}
+
+.mazha-itinerary > div:first-child {
+  margin-bottom: clamp(2.8rem, 5vw, 5.5rem);
+}
+
+.mazha-timezone {
+  margin: 1rem 0 0;
+}
+
+.mazha-itinerary ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.mazha-itinerary li {
+  display: grid;
+  grid-template-columns: minmax(40px, 0.62fr) minmax(0, 1fr);
+  gap: clamp(1rem, 4.3vw, 4rem);
+  align-items: center;
+  padding-block: clamp(1.25rem, 4.3vw, 3rem);
+}
+
+.mazha-itinerary li + li {
+  border-top: 1px solid rgb(57 72 49 / 22%);
+}
+
+.mazha-itinerary li :is(time, p) {
+  line-height: 1.18;
+  margin: 0.35rem 0;
+  font-size: clamp(1.12rem, 3.6vw, 1.45rem);
+}
+
+.mazha-itinerary li h3 + time {
+  display: block;
+  margin-top: 0.65rem;
+}
+
+.mazha-itinerary .mazha-event-venue {
+  font-style: italic;
+}
+
+.mazha-event-art {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  min-height: 5.3rem;
+}
+
+.mazha-event-art img {
+  width: min(100%, 14rem);
+  height: auto;
+  transform-origin: 50% 12%;
+}
+
+.mazha-event-art span {
+  width: 1.8rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+.mazha-lantern {
+  animation: mazha-lantern-sway 7s ease-in-out infinite alternate paused;
+}
+
+.mazha-venue {
+  padding-bottom: 0;
+  background: linear-gradient(
+    transparent 46%,
+    rgb(154 167 145 / 13%) 68%,
+    #abb59a 100%
+  );
+}
+
+.mazha-venue-sprig {
+  right: -1.9rem;
+  top: 0.5rem;
+  --mazha-sprig-angle: -30deg;
+}
+
+.mazha-venue-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.5rem, 7vw, 8rem);
+  text-align: center;
+}
+
+.mazha-venue-content > div {
+  min-width: 0;
+}
+
+.mazha-venue-content h3 {
+  margin-top: 0.85em;
+}
+
+.mazha-venue-content address {
+  margin: 0.45em 0 0.35em;
+  white-space: pre-line;
+}
+
+.mazha-backwater {
+  position: relative;
+  isolation: isolate;
+  height: clamp(140px, 24vw, 390px);
+  margin-top: clamp(1.5rem, 4vw, 4.25rem);
+  margin-inline: calc(-1 * clamp(1.35rem, 6vw, 7rem));
+  background: linear-gradient(
+    transparent 33%,
+    rgb(86 116 90 / 16%) 57%,
+    rgb(110 131 106 / 38%)
+  );
+}
+
+.mazha-bank {
+  position: absolute;
+  width: 100%;
+  height: 65%;
+  object-fit: cover;
+  object-position: center bottom;
+  bottom: 35%;
+  opacity: 0.82;
+  mask-image: linear-gradient(#000 67%, transparent 100%);
+}
+
+.mazha-canoe {
+  position: absolute;
+  width: clamp(172px, 39vw, 555px);
+  right: 8%;
+  bottom: 13%;
+  z-index: 1;
+  translate: var(--mazha-drift) 0;
+  animation: mazha-canoe-drift 8s ease-in-out infinite alternate paused;
+}
+
+.mazha-gallery {
+  background: linear-gradient(#abb59a, transparent 8rem);
+}
+
+.mazha-gallery h2 {
+  text-align: center;
+}
+
+.mazha-photos {
+  position: relative;
+  display: grid;
+  max-width: 54rem;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  align-items: start;
+  gap: 0.75rem 0;
+  margin: clamp(2.5rem, 7vw, 5.5rem) auto 1.5rem;
+}
+
+.mazha-photo-frame {
+  grid-column: span 6;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.mazha-photo-frame:nth-child(1) {
+  grid-column: 1 / 8;
+  grid-row: 1;
+  rotate: -3deg;
+}
+
+.mazha-photo-frame:nth-child(2) {
+  grid-column: 7 / 13;
+  grid-row: 1;
+  translate: 0 calc(19% - var(--mazha-drift));
+  rotate: 2.6deg;
+}
+
+.mazha-photo-frame:nth-child(3) {
+  grid-column: 3 / 11;
+  translate: 0 calc(-4% + var(--mazha-drift));
+  rotate: -1.8deg;
+}
+
+.mazha-photos[data-count="1"] .mazha-photo-frame:first-child {
+  grid-column: 3 / 11;
+}
+
+.mazha-photos[data-count="2"] {
+  margin-bottom: clamp(3.5rem, 11vw, 7rem);
+}
+
+.mazha-photo-frame:empty {
+  display: none;
+}
+
+.mazha-photograph {
+  display: grid;
+  align-content: start;
+  background: #fcf2d9;
+  padding: clamp(5px, 1.2vw, 13px);
+  margin: 0;
+}
+
+.mazha-photograph img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 4.5;
+  height: auto;
+  object-fit: cover;
+  background: #c7c8a9;
+}
+
+.mazha-photo-frame:nth-child(2) img {
+  aspect-ratio: 4 / 5;
+}
+
+.mazha-photo-frame:nth-child(3) img,
+.mazha-venue-photo img {
+  aspect-ratio: 4 / 2.75;
+}
+
+.mazha-venue-photo {
+  width: min(100%, 26rem);
+}
+
+.mazha-photograph figcaption {
+  font-style: italic;
+  color: var(--mazha-ink);
+  margin-top: 0.35rem;
+  overflow-wrap: anywhere;
+}
+
+.mazha-gallery-jasmine {
+  z-index: 2;
+  bottom: 4%;
+  right: -3%;
+  --mazha-sprig-angle: -24deg;
+}
+
+.mazha-gallery .mazha-photo-caption {
+  margin: 0;
+  text-align: center;
+  font-size: 1.08rem;
+}
+
+.mazha-countdown {
+  background:
+    linear-gradient(rgb(21 40 29 / 62%), rgb(21 40 29 / 76%)),
+    url("/invitations/mazha/monsoon-opening-background.webp") center 73% / cover,
+    var(--mazha-deep);
+  color: #fff9e9;
+  padding-block: clamp(7rem, 17vw, 16rem);
+  text-align: center;
+}
+
+.mazha-countdown h2 {
+  font-size: clamp(2.8rem, 8.9vw, 6.5rem);
+}
+
+.mazha-clock {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.25rem, 2vw, 2.5rem);
+  width: min(100%, 42rem);
+  margin: clamp(1.5rem, 5vw, 3.5rem) auto;
+}
+
+.mazha-clock div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.mazha-clock dd {
+  font-size: clamp(2.65rem, 11vw, 7.5rem);
+  line-height: 0.93;
+  margin: 0;
+  font-family: Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 400;
+  letter-spacing: -0.06em;
+}
+
+.mazha-clock dt {
+  margin-top: 0.7rem;
+  font-size: clamp(0.95rem, 3.5vw, 1.32rem);
+}
+
+.mazha-countdown .mazha-arrived {
+  margin: 1.9em auto 1em;
+}
+
+.mazha-calendar {
+  background: transparent;
+  border: 0;
+  padding: 0 0.8rem;
+}
+
+.mazha-water-effects {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.mazha-water-effects i {
+  position: absolute;
+  left: 20%;
+  bottom: 12%;
+  width: clamp(72px, 17vw, 220px);
+  height: clamp(14px, 3vw, 32px);
+  border-radius: 50%;
+  border: 1px solid rgb(252 240 194 / 55%);
+  animation: mazha-ripple 5.5s ease-out infinite paused;
+}
+
+.mazha-water-effects i:nth-child(2) {
+  left: 60%;
+  bottom: 23%;
+  animation-delay: -2.2s;
+}
+
+.mazha-water-effects i:nth-child(3) {
+  left: 38%;
+  bottom: 38%;
+  animation-delay: -3.7s;
+}
+
+.mazha-countdown .mazha-water-effects::before {
+  content: "";
+  position: absolute;
+  inset: -40% 0 0;
+  background: repeating-linear-gradient(
+    108deg,
+    transparent 0 55px,
+    rgb(255 248 207 / 21%) 56px,
+    transparent 57px 118px
+  );
+  mask-image: repeating-linear-gradient(
+    12deg,
+    transparent 0 8px,
+    #000 8px 25px,
+    transparent 25px 49px
+  );
+  animation: mazha-drizzle 1.65s linear infinite paused;
+  opacity: 0.45;
+}
+
+.mazha-floating-leaf {
+  position: absolute;
+  z-index: -1;
+  bottom: 10%;
+  right: 13%;
+  width: clamp(61px, 15vw, 155px);
+  animation: mazha-canoe-drift 11s ease-in-out infinite alternate paused;
+}
+
+.mazha-closing {
+  padding-bottom: 1.6rem;
+  text-align: center;
+  background: linear-gradient(
+    rgb(204 208 171 / 45%),
+    transparent 15%,
+    transparent 78%,
+    rgb(115 140 114 / 26%)
+  );
+}
+
+.mazha-closing-note {
+  max-width: 29ch;
+  margin: 1.3rem auto 1.65rem;
+  white-space: pre-line;
+}
+
+.mazha-rsvp {
+  width: min(100%, 34rem);
+  display: grid;
+  gap: 0.65rem;
+  margin: 1.5rem auto 0;
+  text-align: left;
+  font-size: 1.18rem;
+}
+
+.mazha-rsvp .mazha-rsvp-privacy {
+  margin: 0 0 0.3rem;
+  font-size: 1.04rem;
+}
+
+.mazha-rsvp :is(fieldset, legend) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.mazha-rsvp legend {
+  padding-bottom: 0.4rem;
+}
+
+.mazha-rsvp input:not([type="radio"]),
+.mazha-rsvp select,
+.mazha-rsvp textarea {
+  display: block;
+  width: 100%;
+  padding: 0.55rem 0.72rem;
+  min-height: 44px;
+  border: 1px solid #65735b;
+  background: rgb(255 252 238 / 63%);
+  border-radius: 2px;
+}
+
+.mazha-rsvp-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.63em;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.mazha-rsvp-choice input {
+  appearance: auto;
+  width: 16px;
+  height: 16px;
+  accent-color: #2a412f;
+}
+
+.mazha-rsvp-send {
+  justify-self: start;
+  background: #304434;
+  color: #fff9e9;
+  border: 1px solid #304434;
+  min-height: 44px;
+  padding: 0.55rem 1.3rem;
+  cursor: pointer;
+  margin-top: 0.48rem;
+}
+
+.mazha-rsvp-send:focus-visible {
+  outline-color: #304434 !important;
+}
+
+.mazha-closing-art {
+  position: relative;
+  isolation: isolate;
+  height: clamp(140px, 24vw, 285px);
+  margin-top: 1.5rem;
+}
+
+.mazha-closing-sprig {
+  left: -8%;
+  bottom: 0;
+}
+
+.mazha-closing-art .mazha-canoe {
+  right: 50%;
+  margin-right: calc(clamp(172px, 39vw, 555px) * -0.5);
+}
+
+.mazha-footer {
+  font-size: 1.05rem;
+}
+
+.mazha-footer a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  text-underline-offset: 0.24em;
+  text-decoration: underline;
+}
+
+[data-mazha-motion][data-visible]
+  :is(
+    .mazha-lantern,
+    .mazha-canoe,
+    .mazha-floating-leaf,
+    .mazha-water-effects i,
+    .mazha-water-effects::before
+  ) {
+  animation-play-state: running;
+}
+
+.mazha-chapters[data-paused] *,
+.mazha-chapters[data-paused] *::before {
+  animation-play-state: paused !important;
+}
+
+[data-mazha-motion][data-entered] [data-mazha-ink] {
+  animation: mazha-ink-in 0.78s ease-out both;
+}
+
+[data-mazha-motion][data-entered] [data-mazha-ink]:nth-child(2) {
+  animation-delay: 90ms;
+}
+[data-mazha-motion][data-entered] [data-mazha-ink]:nth-child(3) {
+  animation-delay: 165ms;
+}
+[data-mazha-motion][data-entered] [data-mazha-ink]:nth-child(4) {
+  animation-delay: 235ms;
+}
+
+@keyframes mazha-ink-in {
+  from {
+    opacity: 0.19;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes mazha-lantern-sway {
+  from {
+    rotate: -2deg;
+  }
+  to {
+    rotate: 1.6deg;
+  }
+}
+@keyframes mazha-canoe-drift {
+  from {
+    transform: translate(0, 0) rotate(-0.9deg);
+  }
+  to {
+    transform: translate(9px, 4px) rotate(0.9deg);
+  }
+}
+@keyframes mazha-ripple {
+  from {
+    opacity: 0.48;
+    scale: 0.2;
+  }
+  to {
+    opacity: 0;
+    scale: 1.65;
+  }
+}
+@keyframes mazha-drizzle {
+  to {
+    transform: translate(-39px, 117px);
+  }
+}
+
+@media (min-width: 850px) {
+  .mazha-itinerary {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr);
+    gap: clamp(3rem, 8vw, 9rem);
+  }
+
+  .mazha-itinerary > div:first-child {
+    padding-top: 2rem;
+    margin: 0;
+  }
+
+  .mazha-itinerary h2 {
+    font-size: clamp(3rem, 6.15vw, 5.75rem);
+    overflow-wrap: normal;
+  }
+
+  .mazha-photos[data-count="3"] .mazha-photo-frame:nth-child(1) {
+    grid-column: 1 / 7;
+  }
+
+  .mazha-photos[data-count="3"] .mazha-photo-frame:nth-child(2) {
+    grid-column: 8 / 13;
+    translate: 0 calc(13% - var(--mazha-drift));
+  }
+
+  .mazha-photos[data-count="3"] .mazha-photo-frame:nth-child(3) {
+    grid-row: 2;
+    grid-column: 4 / 10;
+    margin-top: -5rem;
+    translate: 0 var(--mazha-drift);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mazha-chapters *,
+  .mazha-chapters *::before,
+  .mazha-chapters *::after {
+    animation: none !important;
+    --mazha-drift: 0px;
+  }
+}
+
+.mazha-countdown::before,
+.mazha-countdown::after {
+  position: absolute;
+  z-index: 1;
+  content: "";
+  inset-inline: 0;
+  height: clamp(20px, 4.8vw, 70px);
+  background: var(--mazha-paper);
+  mask: url("/invitations/mazha/torn-paper-transition.webp") center top / 100%
+    auto no-repeat;
+  pointer-events: none;
+}
+
+.mazha-countdown::before {
+  top: -1px;
+  rotate: 180deg;
+}
+
+.mazha-countdown::after {
+  bottom: -1px;
+}
+
+.mazha-venue + .mazha-countdown::before {
+  background: #abb59a;
+}
+
+.mazha-scenery::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 48% 19% at 50% 40%,
+    rgb(28 49 36 / 23%),
+    transparent
+  );
+}
+
+.mazha-closing {
+  background: linear-gradient(transparent 64%, rgb(115 140 114 / 26%));
+}
+
+@media (min-width: 650px) and (min-aspect-ratio: 6/5) {
+  .mazha-scenery::after {
+    background: radial-gradient(
+      ellipse 30% 24% at 28% 40%,
+      rgb(28 49 36 / 27%),
+      transparent
+    );
+  }
+}
+
+.mazha-clock dd[data-long-days] {
+  font-size: clamp(1.1rem, 5vw, 3.8rem);
+}
+
+.mazha-demo-surface {
+  position: relative;
+}
+
+.mazha-demo-surface > .yugma-demo-watermark {
+  position: absolute;
+  inset: 0 0 auto;
+  background: linear-gradient(rgb(21 36 27 / 85%), rgb(21 36 27 / 35%));
+}
+
+.mazha-gallery:not(:has(.mazha-photograph)) {
+  display: none;
 }

@@ -7,7 +7,9 @@ import { scribbledPhotoSlots } from "@/lib/invitation-schema";
 import { eventTraces } from "./event-traces";
 import { ornamentPaths } from "./ornament-paths";
 
-export const art = "/invitations/scribbled-with-love";
+import { art } from "./art-path";
+
+export { art };
 export const slots = ["cover", ...scribbledPhotoSlots] as const;
 export type Slot = (typeof slots)[number];
 export type LocalPhotos = Partial<

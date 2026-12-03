@@ -13,7 +13,7 @@ export function StudioEventFields({
   update,
   updateDate,
   remove,
-  scrapbook,
+  details,
 }: {
   event: DraftEvent;
   index: number;
@@ -24,13 +24,13 @@ export function StudioEventFields({
   update: (patch: Partial<DraftEvent>) => void;
   updateDate: (value: string) => void;
   remove: () => void;
-  scrapbook?: {
+  details?: {
     localEnd: string;
     updateEnd: (value: string) => void;
     coordinateInput: string;
     updateCoordinates: (value: string) => void;
-    moveUp?: () => void;
-    moveDown?: () => void;
+    motifLabels?: Partial<Record<(typeof eventMotifs)[number], string>>;
+    order?: { moveUp?: () => void; moveDown?: () => void };
   };
 }) {
   const n = index + 1;
@@ -39,9 +39,9 @@ export function StudioEventFields({
 
   function changeVenue(key: "name" | "address", value: string) {
     const changed = (venue[key] ?? "").trim() !== value.trim();
-    if (changed) scrapbook?.updateCoordinates("");
+    if (changed) details?.updateCoordinates("");
     update({
-      ...(changed && scrapbook && { location: undefined }),
+      ...(changed && details && { location: undefined }),
       venue: {
         ...(changed ? { name: venue.name, address: venue.address } : venue),
         [key]: value,
@@ -71,20 +71,22 @@ export function StudioEventFields({
           onChange={updateDate}
           issues={issues}
         />
-        {scrapbook && (
+        {details && (
           <>
             <StudioField
               path={prefix + ".endsAt"}
               label="Event end (optional)"
               type="datetime-local"
-              value={scrapbook.localEnd}
-              onChange={scrapbook.updateEnd}
+              value={details.localEnd}
+              onChange={details.updateEnd}
               issues={issues}
             />
             <label className="studio-field">
               Illustration
               <select
-                value={event.motif ?? "celebration"}
+                value={
+                  event.motif ?? (details.motifLabels ? "none" : "celebration")
+                }
                 onChange={(e) =>
                   update({
                     motif: eventMotifs.find(
@@ -93,11 +95,17 @@ export function StudioEventFields({
                   })
                 }
               >
-                {eventMotifs.map((motif) => (
-                  <option key={motif} value={motif}>
-                    {motif.replaceAll("-", " ")}
-                  </option>
-                ))}
+                {eventMotifs
+                  .filter(
+                    (motif) =>
+                      !details.motifLabels || details.motifLabels[motif],
+                  )
+                  .map((motif) => (
+                    <option key={motif} value={motif}>
+                      {details.motifLabels?.[motif] ??
+                        motif.replaceAll("-", " ")}
+                    </option>
+                  ))}
               </select>
             </label>
           </>
@@ -125,13 +133,13 @@ export function StudioEventFields({
           hint="Changing the venue name or address clears its map link."
           issues={issues}
         />
-        {scrapbook && (
+        {details && (
           <>
             <StudioField
               path={prefix + ".venue.coordinates"}
               label="Venue latitude, longitude"
-              value={scrapbook.coordinateInput}
-              onChange={scrapbook.updateCoordinates}
+              value={details.coordinateInput}
+              onChange={details.updateCoordinates}
               issues={{
                 ...issues,
                 [prefix + ".venue.coordinates"]:
@@ -186,20 +194,20 @@ export function StudioEventFields({
         issues={issues}
       />
       <div className="flex flex-wrap gap-2">
-        {scrapbook && (
+        {details?.order && (
           <>
             <Button
               variant="ghost"
-              disabled={!scrapbook.moveUp}
-              onClick={scrapbook.moveUp}
+              disabled={!details.order.moveUp}
+              onClick={details.order.moveUp}
               aria-label={"Move ceremony " + n + " up"}
             >
               Move up
             </Button>
             <Button
               variant="ghost"
-              disabled={!scrapbook.moveDown}
-              onClick={scrapbook.moveDown}
+              disabled={!details.order.moveDown}
+              onClick={details.order.moveDown}
               aria-label={"Move ceremony " + n + " down"}
             >
               Move down

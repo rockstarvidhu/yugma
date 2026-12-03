@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { preload } from "react-dom";
-import type { Couple } from "@/lib/invitation-schema";
+import type { InvitationTemplateProps } from "@/templates/types";
+import { MazhaSections } from "./MazhaSections";
 import { mazhaAssets } from "./assets";
 import {
   openingDuration,
@@ -15,17 +16,28 @@ import "./mazha.css";
 
 type Stage = "sealed" | "opening" | "open";
 
-export function MazhaInvitation({ couple }: { couple: Couple }) {
+export function MazhaInvitation({
+  invitation,
+  embedded,
+  privateDraftId,
+  publishedCover,
+  liveRsvpSlug,
+  demoPhotos,
+}: InvitationTemplateProps &
+  Pick<React.ComponentProps<typeof MazhaSections>, "demoPhotos">) {
+  const { couple } = invitation;
   const scene = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const stage = useRef<Stage>("sealed");
+  const stage = useRef<Stage>(embedded ? "open" : "sealed");
   const started = useRef(0);
   const redraw = useRef<(() => void) | null>(null);
-  const [view, setView] = useState<Stage>("sealed");
+  const [view, setView] = useState<Stage>(embedded ? "open" : "sealed");
 
-  preload(mazhaAssets.opening, { as: "image", fetchPriority: "high" });
-  preload(mazhaAssets.folded, { as: "image", fetchPriority: "high" });
+  if (!embedded) {
+    preload(mazhaAssets.opening, { as: "image", fetchPriority: "high" });
+    preload(mazhaAssets.folded, { as: "image", fetchPriority: "high" });
+  }
   preload(mazhaAssets.landscape, { as: "image", fetchPriority: "high" });
   preload(mazhaAssets.couple, { as: "image" });
   preload("/invitations/mazha/chilanka-malayalam.woff2", {
@@ -48,8 +60,9 @@ export function MazhaInvitation({ couple }: { couple: Couple }) {
   }
 
   useEffect(() => {
-    if (view === "open") heading.current?.focus({ preventScroll: true });
-  }, [view]);
+    if (view === "open" && !embedded)
+      heading.current?.focus({ preventScroll: true });
+  }, [view, embedded]);
 
   useEffect(() => {
     const section = scene.current;
@@ -67,6 +80,7 @@ export function MazhaInvitation({ couple }: { couple: Couple }) {
     let width = 0;
     let height = 0;
     let resolution = 1;
+    let sizeDirty = true;
     let scroll = 0;
 
     function queue() {
@@ -76,6 +90,16 @@ export function MazhaInvitation({ couple }: { couple: Couple }) {
     function draw(now: number) {
       animation = 0;
       if (!section || !surface) return;
+      if (sizeDirty) {
+        sizeDirty = false;
+        width = section.clientWidth;
+        height = section.clientHeight;
+        resolution = Math.min(window.devicePixelRatio || 1, 1.75);
+        const pixelWidth = Math.round(width * resolution);
+        const pixelHeight = Math.round(height * resolution);
+        if (surface.width !== pixelWidth) surface.width = pixelWidth;
+        if (surface.height !== pixelHeight) surface.height = pixelHeight;
+      }
       const opening = stage.current === "opening";
       const elapsed = opening ? now - started.current : 0;
       if (opening && (elapsed >= openingDuration || reduced.matches)) {
@@ -129,12 +153,7 @@ export function MazhaInvitation({ couple }: { couple: Couple }) {
     }
 
     function resize() {
-      if (!section || !surface) return;
-      width = section.clientWidth;
-      height = section.clientHeight;
-      resolution = Math.min(window.devicePixelRatio || 1, 1.75);
-      surface.width = Math.round(width * resolution);
-      surface.height = Math.round(height * resolution);
+      sizeDirty = true;
       queue();
     }
 
@@ -150,6 +169,7 @@ export function MazhaInvitation({ couple }: { couple: Couple }) {
     const sizeObserver = new ResizeObserver(resize);
     const viewObserver = new IntersectionObserver(([entry]) => {
       onscreen = entry.isIntersecting;
+      section.toggleAttribute("data-visible", onscreen);
       if (onscreen) queue();
     });
 
@@ -169,7 +189,12 @@ export function MazhaInvitation({ couple }: { couple: Couple }) {
     sizeObserver.observe(section);
     viewObserver.observe(section);
     reduced.addEventListener("change", queue);
-    document.addEventListener("visibilitychange", queue);
+    function onVisibility() {
+      section?.toggleAttribute("data-paused", document.hidden);
+      queue();
+    }
+    document.addEventListener("visibilitychange", onVisibility);
+    onVisibility();
     window.addEventListener("scroll", onScroll, { passive: true });
     resize();
     onScroll();
@@ -181,7 +206,7 @@ export function MazhaInvitation({ couple }: { couple: Couple }) {
       sizeObserver.disconnect();
       viewObserver.disconnect();
       reduced.removeEventListener("change", queue);
-      document.removeEventListener("visibilitychange", queue);
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("scroll", onScroll);
     };
   }, []);
@@ -190,6 +215,20 @@ export function MazhaInvitation({ couple }: { couple: Couple }) {
 
   return (
     <main className="mazha-invitation" data-mazha-stage={view}>
+      {view !== "open" && (
+        <noscript>
+          <style>{`
+        .mazha-invitation .mazha-landscape { mask-image: none }
+        .mazha-invitation[data-mazha-stage="sealed"] .mazha-hero-text { visibility: visible }
+        .mazha-invitation .mazha-rsvp, .mazha-invitation .mazha-calendar { display: none }
+        .mazha-invitation .mazha-fallback-canopy { visibility: visible }
+        .mazha-invitation .mazha-folded, .mazha-invitation .mazha-open,
+        .mazha-invitation .mazha-skip { display: none }
+        .mazha-invitation .mazha-title, .mazha-invitation .mazha-names { opacity: 1 }
+        .mazha-invitation .mazha-chapters:not([data-open]) { display: block }
+      `}</style>
+        </noscript>
+      )}
       <section
         className="mazha-stage"
         ref={scene}
@@ -222,7 +261,7 @@ export function MazhaInvitation({ couple }: { couple: Couple }) {
         />
         <canvas ref={canvas} className="mazha-rain" aria-hidden="true" />
 
-        <div className="mazha-hero-text" aria-hidden={view !== "open"}>
+        <div className="mazha-hero-text">
           <h1 ref={heading} tabIndex={-1} className="mazha-title" lang="ml">
             മഴ
           </h1>
@@ -248,15 +287,15 @@ export function MazhaInvitation({ couple }: { couple: Couple }) {
           </button>
         )}
       </section>
-      <section
-        className="mazha-stationery"
-        hidden={view !== "open"}
-        aria-labelledby="mazha-formal"
-      >
-        <div className="mazha-torn" aria-hidden="true" />
-        <p>You are warmly invited to celebrate the wedding of</p>
-        <h2 id="mazha-formal">{names}</h2>
-      </section>
+      <MazhaSections
+        invitation={invitation}
+        open={view === "open"}
+        privateDraftId={privateDraftId}
+        publishedCover={publishedCover}
+        liveRsvpSlug={liveRsvpSlug}
+        demoPhotos={demoPhotos}
+        rehearsal={Boolean(privateDraftId || demoPhotos)}
+      />
     </main>
   );
 }

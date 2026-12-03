@@ -79,7 +79,7 @@ export function paintUmbrella(
   time: number,
   scroll: number,
 ) {
-  const length = Math.min(height * 0.431, 445);
+  const length = Math.min(height * (width >= 850 ? 0.545 : 0.431), 540);
   const approach = frame.approach;
   const open = Math.min(1, frame.release);
   const crown = -0.49;
@@ -91,7 +91,7 @@ export function paintUmbrella(
   );
   const altitude = mix(height * 0.46, height * 0.218, approach);
   const shake = Math.sin(time / 1650) * 0.024 * (1 - frame.turn);
-  const rotation = (1 - frame.turn) * Math.PI + shake - 0.055 * approach;
+  const rotation = shake - 0.11 * frame.turn + 0.11 * open - 0.055 * approach;
   const curvature = mix(1, 0.81, approach);
   ctx.save();
   ctx.translate(
@@ -101,53 +101,65 @@ export function paintUmbrella(
   ctx.rotate(rotation);
   ctx.scale(length * zoom, length * zoom * curvature);
 
+  const tail = mix(0.271, -0.17, open);
+  const dip = mix(0.005, 0.205, open);
+  const front = Array.from({ length: 9 }, (_, index) => {
+    const theta = (Math.PI * index) / 8;
+    return {
+      x: -radius * Math.cos(theta),
+      y: tail + dip * Math.sin(theta),
+    };
+  });
+  const back = front.map(({ x, y }) => ({ x, y: tail - (y - tail) * 0.53 }));
+  const hub = mix(0.16, -0.275, open);
+  const shaftLength = mix(1.015, 0.483, approach);
+  const hook = 0.115;
+  const grip = crown + shaftLength - hook;
+  const wood = 0.024;
+  ctx.drawImage(
+    images.handle,
+    96,
+    7,
+    29,
+    318,
+    -wood / 2,
+    crown + 0.012,
+    wood,
+    grip - crown,
+  );
+  ctx.drawImage(
+    images.handle,
+    0,
+    335,
+    137,
+    140,
+    -hook * 0.82,
+    grip,
+    hook,
+    hook * (140 / 137),
+  );
+
   if (frame.rig < 1) {
     ctx.globalAlpha = 1 - frame.rig;
     ctx.save();
     ctx.rotate(Math.PI);
-    ctx.drawImage(images.folded, -72 / 812, -418 / 812, 167 / 812, 824 / 812);
+    // Only use the original folded textile; the shaft and hook remain registered.
+    ctx.drawImage(
+      images.folded,
+      0,
+      158,
+      167,
+      598,
+      -72 / 812,
+      -260 / 812,
+      167 / 812,
+      598 / 812,
+    );
     ctx.restore();
   }
 
   if (frame.rig > 0) {
     ctx.globalAlpha = frame.rig;
-    const tail = mix(0.25, -0.17, open);
-    const dip = mix(0.006, 0.205, open);
-    const front = Array.from({ length: 9 }, (_, index) => {
-      const theta = (Math.PI * index) / 8;
-      return {
-        x: -radius * Math.cos(theta),
-        y: tail + dip * Math.sin(theta),
-      };
-    });
-    const back = front.map(({ x, y }) => ({ x, y: tail - (y - tail) * 0.53 }));
-    const hub = mix(0.16, -0.275, open);
-    const shaftLength = mix(1.015, 0.483, approach);
-    const hook = 0.115;
-    const grip = crown + shaftLength - hook;
-    const wood = 0.024;
-    ctx.drawImage(
-      images.handle,
-      96,
-      7,
-      29,
-      318,
-      -wood / 2,
-      crown + 0.012,
-      wood,
-      grip - crown,
-    );
-    ctx.drawImage(
-      images.handle,
-      0,
-      335,
-      137,
-      140,
-      -hook * 0.82,
-      grip,
-      hook,
-      hook * (140 / 137),
-    );
 
     dome(ctx, crown, front[8], front[0], radius, open);
     rim(ctx, front, 0.26);

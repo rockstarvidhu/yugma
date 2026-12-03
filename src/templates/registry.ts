@@ -1,3 +1,5 @@
+import { MAZHA_ID, MAZHA_NAME } from "./mazha/content";
+import { MazhaInvitation } from "./mazha/MazhaInvitation";
 import { scribbledListing } from "./scribbled-with-love/listing";
 import { ScribbledWithLove } from "./scribbled-with-love/ScribbledWithLove";
 import { afterglowListing } from "./afterglow/listing";
@@ -29,6 +31,7 @@ export function createTemplateRegistry(
 
 export const templateRegistry = createTemplateRegistry([
   { id: "afterglow", Component: Afterglow, listing: afterglowListing },
+  { id: MAZHA_ID, Component: MazhaInvitation, draftOnlyName: MAZHA_NAME },
   {
     id: "scribbled-with-love",
     Component: ScribbledWithLove,

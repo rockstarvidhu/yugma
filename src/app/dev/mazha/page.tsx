@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MazhaInvitation } from "@/templates/mazha/MazhaInvitation";
-import { coupleSchema } from "@/lib/invitation-schema";
+import { mazhaSample, mazhaSamplePhotos } from "@/templates/mazha/sample";
+import { mazhaPreviewEnabled } from "@/lib/mazha-preview";
+import { DemoWatermark } from "@/components/preview/DemoWatermark";
 
 export const dynamic = "force-dynamic";
 
@@ -11,14 +13,15 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const couple = coupleSchema.parse({ partnerOne: "Anand", partnerTwo: "Meera" });
-
 export default function MazhaPreview() {
-  if (
-    process.env.NODE_ENV !== "development" &&
-    (process.env.YUGMA_MAZHA_PREVIEW !== "1" || process.env.VERCEL)
-  ) {
-    notFound();
-  }
-  return <MazhaInvitation couple={couple} />;
+  if (!mazhaPreviewEnabled()) notFound();
+  return (
+    <div className="mazha-demo-surface">
+      <DemoWatermark mode="sample" />
+      <MazhaInvitation
+        invitation={mazhaSample}
+        demoPhotos={mazhaSamplePhotos}
+      />
+    </div>
+  );
 }

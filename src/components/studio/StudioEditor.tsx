@@ -12,6 +12,11 @@ import {
   TERRACE_PHOTO_LABELS,
   THE_TERRACE_ID,
 } from "@/templates/the-terrace/content";
+import {
+  MAZHA_ID,
+  MAZHA_STUDIO_GALLERY_LIMIT,
+  mazhaMotifLabels,
+} from "@/templates/mazha/content";
 import { TerraceFields } from "@/templates/the-terrace/TerraceFields";
 import {
   MAX_EVENTS,
@@ -112,6 +117,7 @@ export function StudioEditor({
   const [pins, setPins] = useState<DateFields>({});
   const scrapbook = saved.templateKey === "scribbled-with-love";
   const terrace = saved.templateKey === THE_TERRACE_ID;
+  const mazha = saved.templateKey === MAZHA_ID;
   const photoSlots = scrapbook
     ? scribbledPhotoSlots
     : terrace
@@ -426,6 +432,7 @@ export function StudioEditor({
         <InvitationRenderer
           templateId={saved.templateKey}
           invitation={preview.invitation}
+          embedded={mazha}
           privateDraftId={saved.id}
           localSoundtrack={localSoundtrack}
         />
@@ -614,13 +621,61 @@ export function StudioEditor({
                 label={
                   terrace
                     ? "With Love & Best Wishes · Couple’s message"
-                    : "Welcome message"
+                    : mazha
+                      ? "Formal invitation copy"
+                      : "Welcome message"
                 }
                 multiline
                 value={draft.welcomeNote}
                 onChange={(welcomeNote) => update({ welcomeNote })}
                 issues={fieldErrors}
               />
+              {mazha && (
+                <>
+                  <StudioField
+                    path="mazha.heading"
+                    label="Invitation heading"
+                    value={draft.mazha?.heading}
+                    issues={fieldErrors}
+                    onChange={(heading) =>
+                      update({ mazha: { ...draft.mazha, heading } })
+                    }
+                  />
+                  <StudioField
+                    path="mazha.blessing"
+                    label="Family blessing"
+                    value={draft.mazha?.blessing}
+                    issues={fieldErrors}
+                    multiline
+                    onChange={(blessing) =>
+                      update({ mazha: { ...draft.mazha, blessing } })
+                    }
+                  />
+                  <label className="studio-field">
+                    Main wedding event
+                    <select
+                      value={draft.mazha?.mainEventId ?? ""}
+                      onChange={({ currentTarget }) =>
+                        update({
+                          mazha: {
+                            ...draft.mazha,
+                            mainEventId: currentTarget.value || undefined,
+                          },
+                        })
+                      }
+                    >
+                      <option value="">
+                        Choose from the wedding schedule automatically
+                      </option>
+                      {(draft.events ?? []).map((event, index) => (
+                        <option key={event.id} value={event.id}>
+                          {event.title || `Event ${index + 1}`}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </>
+              )}
               {terrace && (
                 <TerraceFields
                   details={draft.terrace}
@@ -663,7 +718,7 @@ export function StudioEditor({
                   )}
                 </div>
               )}
-              {scrapbook && rsvpAvailable && (
+              {((scrapbook && rsvpAvailable) || mazha) && (
                 <label className="flex items-center gap-2">
                   <input
                     type="checkbox"
@@ -672,7 +727,9 @@ export function StudioEditor({
                       update({ rsvp: { enabled: event.currentTarget.checked } })
                     }
                   />
-                  Accept RSVP responses on eligible test invitations
+                  {mazha
+                    ? "Include the RSVP rehearsal in private preview"
+                    : "Accept RSVP responses on eligible test invitations"}
                 </label>
               )}
               <StudioField
@@ -689,7 +746,7 @@ export function StudioEditor({
               />
               <StudioField
                 path="hosts"
-                label="Hosts"
+                label={mazha ? "Parents and hosts" : "Hosts"}
                 multiline
                 value={hosts}
                 onChange={(value) => {
@@ -711,6 +768,7 @@ export function StudioEditor({
             <div id="studio-photos">
               <StudioPhoto
                 draftId={saved.id}
+                label={mazha ? "Venue photo" : undefined}
                 photo={draft.coverImage}
                 available={mediaAvailable}
                 disabled={Boolean(busy)}
@@ -718,6 +776,41 @@ export function StudioEditor({
                 onChange={(coverImage) => update({ coverImage })}
                 onBusy={trackPhotoUpload}
               />
+              {mazha && (
+                <section aria-label="Gallery photographs">
+                  <h2 className="font-editorial text-2xl">Our Moments</h2>
+                  {Array.from(
+                    {
+                      length: Math.min(
+                        (draft.gallery?.length ?? 0) + 1,
+                        MAZHA_STUDIO_GALLERY_LIMIT,
+                      ),
+                    },
+                    (_, index) => (
+                      <StudioPhoto
+                        key={index}
+                        draftId={saved.id}
+                        field={`gallery.${index}`}
+                        label={`Gallery photo ${index + 1}`}
+                        photo={draft.gallery?.[index]}
+                        available={mediaAvailable}
+                        disabled={Boolean(busy) || photoBusy}
+                        issues={fieldErrors}
+                        onBusy={trackPhotoUpload}
+                        onChange={(photo) => {
+                          setDraft((current) => {
+                            const gallery = [...(current.gallery ?? [])];
+                            if (photo) gallery[index] = photo;
+                            else gallery.splice(index, 1);
+                            return { ...current, gallery };
+                          });
+                          markEdited();
+                        }}
+                      />
+                    ),
+                  )}
+                </section>
+              )}
               {photoSlots.map((slot, index) => (
                 <StudioPhoto
                   key={slot}
@@ -783,8 +876,8 @@ export function StudioEditor({
                         ? localEventTime(event.startsAt, displayZone)
                         : ""
                   }
-                  scrapbook={
-                    scrapbook
+                  details={
+                    scrapbook || mazha
                       ? {
                           localEnd:
                             endDates[event.id] ??
@@ -812,12 +905,19 @@ export function StudioEditor({
                             }));
                             markEdited();
                           },
-                          moveUp:
-                            index > 0 ? () => moveEvent(index, -1) : undefined,
-                          moveDown:
-                            index + 1 < (draft.events?.length ?? 0)
-                              ? () => moveEvent(index, 1)
-                              : undefined,
+                          motifLabels: mazha ? mazhaMotifLabels : undefined,
+                          order: scrapbook
+                            ? {
+                                moveUp:
+                                  index > 0
+                                    ? () => moveEvent(index, -1)
+                                    : undefined,
+                                moveDown:
+                                  index + 1 < (draft.events?.length ?? 0)
+                                    ? () => moveEvent(index, 1)
+                                    : undefined,
+                              }
+                            : undefined,
                         }
                       : undefined
                   }
@@ -852,6 +952,11 @@ export function StudioEditor({
               privateDraftId={saved.id}
               embedded
             />
+          ) : cover && mazha ? (
+            <p>
+              Open the private preview to see the revealed Mazha cover and all
+              invitation details.
+            </p>
           ) : cover && scrapbook ? (
             <p>
               Open the private preview to see your illustrated cover, ceremony

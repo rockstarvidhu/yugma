@@ -11,5 +11,13 @@ export const mazhaAssets = {
   sprig: `${root}leafy-sprig.webp`,
   banana: `${root}banana-leaf-large.webp`,
   torn: `${root}torn-paper-transition.webp`,
+  haldi: `${root}haldi.webp`,
+  mehendi: `${root}mehendi.webp`,
+  wedding: `${root}wedding-nilavilakku-kasavu.webp`,
+  reception: `${root}reception-lanterns.webp`,
+  canoe: `${root}canoe-plain.webp`,
+  closingCanoe: `${root}canoe-jasmine.webp`,
+  jasmine: `${root}jasmine-branch.webp`,
+  floatingLeaf: `${root}floating-leaf.webp`,
   paper: `${root}ivory-paper.webp`,
 };

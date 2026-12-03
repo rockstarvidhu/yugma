@@ -7,7 +7,7 @@ import {
 } from "@/components/studio/StudioShell";
 import { getServerAuth, requireStudioUser } from "@/lib/auth/server";
 import { canCreatePrivateDraft } from "@/lib/auth/service";
-import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
+import { studioTemplateVisible } from "@/lib/mazha-preview";
 import { templateRegistry } from "@/templates/registry";
 import { CreateInvitation } from "./CreateInvitation";
 
@@ -20,7 +20,8 @@ export default async function CreatePage({
   params,
 }: PageProps<"/create/[template]">) {
   const { template } = await params;
-  if (!templateRegistry.get(template)) notFound();
+  const design = templateRegistry.get(template);
+  if (!design || !studioTemplateVisible(design)) notFound();
   await requireStudioUser(`/create/${template}`);
   const client = await getServerAuth();
   if (!client || !canCreatePrivateDraft())
@@ -46,9 +47,7 @@ export default async function CreatePage({
         This design is currently unavailable for private drafts.
       </StudioUnavailable>
     );
-  const name =
-    getStorefrontCatalogue().find((design) => design.templateId === template)
-      ?.name ?? "an invitation";
+  const name = design.draftOnlyName ?? design.listing?.name ?? "an invitation";
 
   return (
     <StudioShell
