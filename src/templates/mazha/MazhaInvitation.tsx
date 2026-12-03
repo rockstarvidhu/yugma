@@ -1,0 +1,262 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
+import type { Couple } from "@/lib/invitation-schema";
+import { mazhaAssets } from "./assets";
+import {
+  openingDuration,
+  openingFrame,
+  revealedFrame,
+  sealedFrame,
+} from "./choreography";
+import { fabricPattern, loadRig, paintRain, paintUmbrella } from "./stage";
+import "./mazha.css";
+
+type Stage = "sealed" | "opening" | "open";
+
+export function MazhaInvitation({ couple }: { couple: Couple }) {
+  const scene = useRef<HTMLElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const stage = useRef<Stage>("sealed");
+  const started = useRef(0);
+  const redraw = useRef<(() => void) | null>(null);
+  const [view, setView] = useState<Stage>("sealed");
+
+  preload(mazhaAssets.opening, { as: "image", fetchPriority: "high" });
+  preload(mazhaAssets.folded, { as: "image", fetchPriority: "high" });
+  preload(mazhaAssets.landscape, { as: "image", fetchPriority: "high" });
+  preload(mazhaAssets.couple, { as: "image" });
+  preload("/invitations/mazha/chilanka-malayalam.woff2", {
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous",
+  });
+
+  function reveal(skip = false) {
+    if (stage.current === "open" || (!skip && stage.current === "opening"))
+      return;
+
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    stage.current = skip || reduce ? "open" : "opening";
+    started.current = performance.now();
+    setView(stage.current);
+    redraw.current?.();
+  }
+
+  useEffect(() => {
+    if (view === "open") heading.current?.focus({ preventScroll: true });
+  }, [view]);
+
+  useEffect(() => {
+    const section = scene.current;
+    const surface = canvas.current;
+    if (!section || !surface) return;
+
+    const ctx = surface.getContext("2d");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const origin = performance.now();
+    let rig: Awaited<ReturnType<typeof loadRig>> | undefined;
+    let pattern: CanvasPattern | null = null;
+    let disposed = false;
+    let onscreen = true;
+    let animation = 0;
+    let width = 0;
+    let height = 0;
+    let resolution = 1;
+    let scroll = 0;
+
+    function queue() {
+      if (!animation && !disposed) animation = requestAnimationFrame(draw);
+    }
+
+    function draw(now: number) {
+      animation = 0;
+      if (!section || !surface) return;
+      const opening = stage.current === "opening";
+      const elapsed = opening ? now - started.current : 0;
+      if (opening && (elapsed >= openingDuration || reduced.matches)) {
+        stage.current = "open";
+        setView("open");
+      }
+      const frame =
+        stage.current === "open"
+          ? revealedFrame
+          : opening
+            ? openingFrame(elapsed)
+            : sealedFrame;
+      section.style.setProperty("--mazha-cue", String(frame.cue));
+      section.style.setProperty(
+        "--mazha-landscape",
+        `${frame.landscape * 111 - 11}%`,
+      );
+      section.style.setProperty("--mazha-title", String(frame.title));
+      section.style.setProperty("--mazha-names", String(frame.names));
+      section.style.setProperty(
+        "--mazha-scroll",
+        `${reduced.matches ? 0 : scroll}px`,
+      );
+
+      if (ctx && width && height) {
+        ctx.setTransform(resolution, 0, 0, resolution, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+        const dimensions = { width, height };
+        const clock = reduced.matches ? 0 : (now - origin) / 1000;
+        if (rig) {
+          paintUmbrella(
+            ctx,
+            dimensions,
+            frame,
+            rig,
+            pattern,
+            reduced.matches ? 0 : now,
+            reduced.matches ? 0 : scroll,
+          );
+          if (section.dataset.rig !== "ready") section.dataset.rig = "ready";
+        }
+        if (!reduced.matches)
+          paintRain(ctx, dimensions, clock, elapsed / 1000, frame);
+      }
+
+      if (
+        stage.current === "opening" ||
+        (!reduced.matches && onscreen && !document.hidden)
+      )
+        queue();
+    }
+
+    function resize() {
+      if (!section || !surface) return;
+      width = section.clientWidth;
+      height = section.clientHeight;
+      resolution = Math.min(window.devicePixelRatio || 1, 1.75);
+      surface.width = Math.round(width * resolution);
+      surface.height = Math.round(height * resolution);
+      queue();
+    }
+
+    function onScroll() {
+      if (!section) return;
+      scroll = Math.min(
+        height,
+        Math.max(0, -section.getBoundingClientRect().top),
+      );
+      queue();
+    }
+
+    const sizeObserver = new ResizeObserver(resize);
+    const viewObserver = new IntersectionObserver(([entry]) => {
+      onscreen = entry.isIntersecting;
+      if (onscreen) queue();
+    });
+
+    // Let the local poster remain in place if Canvas or image decoding is unavailable.
+    if (ctx) {
+      void loadRig()
+        .then((images) => {
+          if (disposed) return;
+          rig = images;
+          pattern = fabricPattern(ctx, images.fabric);
+          queue();
+        })
+        .catch(() => {});
+    }
+
+    redraw.current = queue;
+    sizeObserver.observe(section);
+    viewObserver.observe(section);
+    reduced.addEventListener("change", queue);
+    document.addEventListener("visibilitychange", queue);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    resize();
+    onScroll();
+
+    return () => {
+      disposed = true;
+      redraw.current = null;
+      cancelAnimationFrame(animation);
+      sizeObserver.disconnect();
+      viewObserver.disconnect();
+      reduced.removeEventListener("change", queue);
+      document.removeEventListener("visibilitychange", queue);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  const names = `${couple.partnerOne} & ${couple.partnerTwo}`;
+
+  return (
+    <main className="mazha-invitation" data-mazha-stage={view}>
+      <section
+        className="mazha-stage"
+        ref={scene}
+        aria-label="Mazha invitation opening"
+      >
+        <div className="mazha-night" aria-hidden="true" />
+        <div className="mazha-landscape" aria-hidden="true">
+          <div className="mazha-scenery" />
+          <div className="mazha-hills" />
+          {/* These cutouts retain the approved image registration and native aspect ratio. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className="mazha-couple"
+            src={mazhaAssets.couple}
+            width={270}
+            height={189}
+            alt=""
+          />
+          <div className="mazha-leaf-left" />
+          <div className="mazha-leaf-right" />
+        </div>
+        <div className="mazha-fallback-canopy" aria-hidden="true" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          className="mazha-folded"
+          src={mazhaAssets.folded}
+          width={167}
+          height={824}
+          alt=""
+        />
+        <canvas ref={canvas} className="mazha-rain" aria-hidden="true" />
+
+        <div className="mazha-hero-text" aria-hidden={view !== "open"}>
+          <h1 ref={heading} tabIndex={-1} className="mazha-title" lang="ml">
+            മഴ
+          </h1>
+          <p className="mazha-names">{names}</p>
+        </div>
+        {view !== "open" && (
+          <button
+            className="mazha-open"
+            type="button"
+            disabled={view !== "sealed"}
+            onClick={() => reveal()}
+          >
+            <span className="mazha-cue">Tap to open</span>
+          </button>
+        )}
+        {view !== "open" && (
+          <button
+            className="mazha-skip"
+            type="button"
+            onClick={() => reveal(true)}
+          >
+            Skip opening
+          </button>
+        )}
+      </section>
+      <section
+        className="mazha-stationery"
+        hidden={view !== "open"}
+        aria-labelledby="mazha-formal"
+      >
+        <div className="mazha-torn" aria-hidden="true" />
+        <p>You are warmly invited to celebrate the wedding of</p>
+        <h2 id="mazha-formal">{names}</h2>
+      </section>
+    </main>
+  );
+}

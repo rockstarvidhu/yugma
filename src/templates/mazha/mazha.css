@@ -1,0 +1,412 @@
+@font-face {
+  font-family: Mazha Chilanka;
+  src: url("/invitations/mazha/chilanka-malayalam.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Mazha Cormorant;
+  src: url("/invitations/scribbled-with-love/fonts/cormorant-garamond-latin.woff2")
+    format("woff2");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+.mazha-invitation {
+  background: #263b30;
+  color: #fff7e2;
+  font-family: "Mazha Cormorant", Georgia, serif;
+  font-weight: 500;
+}
+
+.mazha-stage {
+  --mazha-landscape: -11%;
+  --mazha-scroll: 0px;
+  --mazha-cue: 1;
+  --mazha-title: 0;
+  --mazha-names: 0;
+
+  position: relative;
+  isolation: isolate;
+  height: 100vh;
+  height: 100svh;
+  overflow: clip;
+}
+
+.mazha-night,
+.mazha-landscape,
+.mazha-scenery,
+.mazha-rain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mazha-night {
+  background:
+    radial-gradient(
+      ellipse at 50% 47%,
+      rgb(29 48 38 / 27%),
+      rgb(17 34 25 / 69%)
+    ),
+    url("/invitations/mazha/monsoon-opening-background.webp") center 54% / cover,
+    #253c30;
+}
+
+.mazha-landscape {
+  overflow: hidden;
+  background: #849585;
+  mask-image: linear-gradient(
+    to bottom,
+    #000 var(--mazha-landscape),
+    transparent calc(var(--mazha-landscape) + 11%)
+  );
+  pointer-events: none;
+}
+
+.mazha-scenery {
+  background:
+    linear-gradient(
+      to bottom,
+      rgb(34 51 37 / 10%) 28%,
+      rgb(32 51 39 / 37%) 49%,
+      transparent 85%
+    ),
+    url("/invitations/mazha/hero-backwater-landscape.webp") center 56% / cover;
+  transform: translateY(calc(var(--mazha-scroll) * 0.08));
+}
+
+.mazha-hills {
+  display: none;
+}
+
+.mazha-couple {
+  position: absolute;
+  bottom: -1px;
+  left: 50%;
+  width: clamp(205px, 91vw, 448px);
+  max-width: none;
+  height: auto;
+  transform: translate(-50%, calc(var(--mazha-scroll) * 0.09));
+}
+
+.mazha-leaf-left,
+.mazha-leaf-right {
+  position: absolute;
+  pointer-events: none;
+  transform-origin: 40% 100%;
+  animation: mazha-leaves 7.5s ease-in-out infinite alternate paused;
+  translate: 0 calc(var(--mazha-scroll) * -0.14);
+}
+
+.mazha-leaf-left {
+  bottom: -29px;
+  left: -17px;
+  width: clamp(72px, 18vw, 200px);
+  aspect-ratio: 519 / 757;
+  background: url("/invitations/mazha/leafy-sprig.webp") center / contain
+    no-repeat;
+  opacity: 0.63;
+}
+
+.mazha-leaf-right {
+  right: -24px;
+  bottom: -55px;
+  width: clamp(78px, 18vw, 218px);
+  aspect-ratio: 434 / 851;
+  background: url("/invitations/mazha/banana-leaf-large.webp") center / contain
+    no-repeat;
+  transform-origin: 75% 100%;
+  animation-delay: -3.5s;
+  opacity: 0.58;
+  translate: 0 calc(var(--mazha-scroll) * -0.22);
+}
+
+.mazha-rain {
+  pointer-events: none;
+}
+
+.mazha-folded {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  width: auto;
+  height: min(43.1vh, 445px);
+  height: min(43.1svh, 445px);
+  transform: translate(-43%, -50%);
+  pointer-events: none;
+}
+
+.mazha-fallback-canopy {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 29%;
+  background: url("/invitations/mazha/umbrella-canopy-fallback.webp") center
+    bottom / 127% auto no-repeat;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.mazha-stage[data-rig="ready"] .mazha-folded,
+.mazha-invitation[data-mazha-stage="open"] .mazha-folded {
+  visibility: hidden;
+}
+
+.mazha-invitation[data-mazha-stage="open"]
+  .mazha-stage:not([data-rig="ready"])
+  .mazha-fallback-canopy {
+  visibility: visible;
+}
+
+.mazha-hero-text {
+  position: absolute;
+  top: 34.5%;
+  inset-inline: 5%;
+  color: #fff9e9;
+  text-align: center;
+  text-shadow:
+    0 2px 11px #17291d,
+    0 1px 2px #17291d;
+}
+
+.mazha-title {
+  width: fit-content;
+  margin: 0 auto;
+  font-family:
+    "Mazha Chilanka",
+    Malayalam Sangam MN,
+    sans-serif;
+  font-size: clamp(5.15rem, 19vw, 9rem);
+  line-height: 0.99;
+  font-weight: 400;
+  opacity: var(--mazha-title);
+}
+
+.mazha-title:focus-visible {
+  outline: 1px solid #fff7da;
+  outline-offset: 5px;
+  border-radius: 4px;
+}
+
+.mazha-names {
+  font-style: italic;
+  margin: 0.04em auto 0;
+  font-size: clamp(2.1rem, 8.7vw, 3.5rem);
+  line-height: 0.99;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  opacity: var(--mazha-names);
+}
+
+.mazha-open {
+  position: absolute;
+  top: 20.5%;
+  left: 50%;
+  width: clamp(124px, 34%, 192px);
+  height: 62%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding: 0 4px 14px;
+  transform: translateX(-50%);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  opacity: var(--mazha-cue);
+}
+
+.mazha-open:focus-visible,
+.mazha-skip:focus-visible {
+  outline: 1px solid #fbebc7;
+  outline-offset: 4px;
+  border-radius: 5px;
+}
+
+.mazha-cue {
+  font-size: clamp(1.05rem, 4.7vw, 1.35rem);
+  line-height: 1.3;
+  font-style: italic;
+  text-shadow:
+    0 1px 5px #0c2016,
+    0 0 2px #0c2016;
+  animation: mazha-breathe 3.8s ease-in-out infinite alternate;
+}
+
+.mazha-skip {
+  position: absolute;
+  right: max(13px, env(safe-area-inset-right));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: #fff4da;
+  font: inherit;
+  font-size: 0.94rem;
+  text-shadow:
+    0 1px 5px #14231c,
+    0 1px 2px #14231c;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+}
+
+.mazha-invitation[data-mazha-stage="open"] .mazha-leaf-left,
+.mazha-invitation[data-mazha-stage="open"] .mazha-leaf-right {
+  animation-play-state: running;
+}
+
+.mazha-invitation[data-mazha-stage="open"] .mazha-landscape {
+  mask-image: none;
+}
+
+.mazha-invitation[data-mazha-stage="open"] .mazha-title,
+.mazha-invitation[data-mazha-stage="open"] .mazha-names {
+  opacity: 1;
+}
+
+.mazha-stationery {
+  --mazha-paper:
+    linear-gradient(rgb(250 242 218 / 63%), rgb(250 242 218 / 63%)),
+    url("/invitations/mazha/ivory-paper.webp") center / 370px auto, #f1e4c5;
+
+  position: relative;
+  min-height: 57svh;
+  padding: clamp(5rem, 14vw, 10rem) 1.25rem clamp(5rem, 12vw, 10rem);
+  background: var(--mazha-paper);
+  font-style: italic;
+  color: #333a2a;
+  text-align: center;
+}
+
+.mazha-stationery[hidden] {
+  display: none;
+}
+
+.mazha-torn {
+  position: absolute;
+  top: 1px;
+  inset-inline: 0;
+  height: clamp(25px, 6.8vw, 82px);
+  transform: translateY(-100%);
+  background: var(--mazha-paper);
+  mask: url("/invitations/mazha/torn-paper-transition.webp") center top / 100%
+    auto no-repeat;
+  pointer-events: none;
+}
+
+.mazha-stationery p {
+  max-width: 18em;
+  margin: 0 auto 1.1em;
+  font-size: clamp(1.25rem, 4vw, 1.8rem);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.mazha-stationery h2 {
+  margin: 0;
+  font-size: clamp(3rem, 13vw, 6.5rem);
+  font-weight: 500;
+  line-height: 1;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+@keyframes mazha-breathe {
+  from {
+    opacity: 0.82;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mazha-leaves {
+  from {
+    rotate: -2deg;
+  }
+  to {
+    rotate: 2deg;
+  }
+}
+
+@media (min-width: 650px) and (min-aspect-ratio: 6/5) {
+  .mazha-night {
+    background-position:
+      center,
+      center 56%;
+  }
+
+  .mazha-scenery {
+    background:
+      linear-gradient(
+        to bottom,
+        rgb(30 47 34 / 10%) 30%,
+        rgb(41 57 38 / 31%) 65%,
+        rgb(32 51 39 / 5%)
+      ),
+      url("/invitations/mazha/hero-backwater-landscape.webp") center 47% / cover;
+  }
+
+  .mazha-hills {
+    display: block;
+    position: absolute;
+    inset: 39% 0 auto;
+    height: 22%;
+    background: url("/invitations/mazha/distant-hills-and-palms.webp") center
+      bottom / 100% auto no-repeat;
+    opacity: 0.54;
+    mask-image: linear-gradient(
+      transparent,
+      #000 27%,
+      #000 49%,
+      transparent 97%
+    );
+    transform: translateY(calc(var(--mazha-scroll) * 0.12));
+  }
+
+  .mazha-hero-text {
+    top: 34%;
+    inset-inline: 6% 50%;
+  }
+
+  .mazha-title {
+    font-size: clamp(7rem, 12vw, min(23svh, 13rem));
+  }
+
+  .mazha-names {
+    font-size: clamp(2.65rem, 5vw, min(9svh, 5.5rem));
+  }
+
+  .mazha-couple {
+    left: 65%;
+    width: clamp(280px, 39vw, min(84svh, 620px));
+  }
+}
+
+@media (max-height: 535px) {
+  .mazha-title {
+    font-size: min(17svh, 5.25rem);
+  }
+
+  .mazha-names {
+    font-size: min(8svh, 2.1rem);
+  }
+
+  .mazha-couple {
+    width: min(54vw, 57svh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mazha-cue,
+  .mazha-leaf-left,
+  .mazha-leaf-right {
+    animation: none;
+  }
+}
