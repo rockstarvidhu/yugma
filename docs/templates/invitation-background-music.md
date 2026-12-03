@@ -2,6 +2,10 @@
 
 The template registry owns each default soundtrack. A template without an approved source renders silently. Studio saves the optional `music.enabled` boolean in the existing versioned draft. Setting it to off removes the audio element and its control. Older invitations use the template default. Drafts accept neither track IDs nor audio URLs. The guest projection exposes only this boolean.
 
+## The Olive Letter
+
+The Olive Letter plays the supplied Red Velvet MP3 from `public/media/soundtracks/the-terrace-red-velvet.mp3`. Playback starts from the guest’s envelope-opening click. The playback control appears alongside the invitation, and embedded Studio previews stay silent.
+
 ## Private Scribbled With Love review
 
 Keep the supplied Iktara excerpt, derivative audio and recordings outside the repository. It is for private development and playback testing. Commercial rights are unconfirmed.

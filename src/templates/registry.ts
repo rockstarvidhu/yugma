@@ -5,6 +5,9 @@ import { Afterglow } from "./afterglow/Afterglow";
 import { VOW_IN_VELVET_ID } from "./vow-in-velvet/content";
 import { photoboothListing } from "./vow-in-velvet/listing";
 import { VowInVelvet } from "./vow-in-velvet/VowInVelvet";
+import { THE_TERRACE_ID, terraceSoundtrack } from "./the-terrace/content";
+import { terraceListing } from "./the-terrace/listing";
+import { TerraceInvitation } from "./the-terrace/TerraceInvitation";
 import type { TemplateDefinition } from "./types";
 
 export function createTemplateRegistry(
@@ -36,5 +39,11 @@ export const templateRegistry = createTemplateRegistry([
     id: VOW_IN_VELVET_ID,
     Component: VowInVelvet,
     listing: photoboothListing,
+  },
+  {
+    id: THE_TERRACE_ID,
+    Component: TerraceInvitation,
+    listing: terraceListing,
+    defaultSoundtrack: terraceSoundtrack,
   },
 ]);

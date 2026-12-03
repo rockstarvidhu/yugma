@@ -20,12 +20,13 @@ export type InvitationTemplateProps = {
   embedded?: boolean;
   liveRsvpSlug?: string;
 };
-export type TemplateSoundtrack =
+export type TemplateSoundtrack = (
   | {
       readonly src: `/media/soundtracks/${string}`;
       readonly localReview?: false;
     }
-  | { readonly src: "/dev/invitation-audio"; readonly localReview: true };
+  | { readonly src: "/dev/invitation-audio"; readonly localReview: true }
+) & { readonly startOn?: "open" };
 
 export type TemplateDefinition = {
   readonly id: string;

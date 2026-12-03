@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   DRAFT_SCHEMA_VERSION,
   draftIdSchema,
+  type CreateDraftRequest,
   type Draft,
   type DraftErrorResponse,
   type SaveDraftRequest,
@@ -60,13 +61,16 @@ function json(method: "POST" | "PUT", payload: object): RequestInit {
   };
 }
 
-export function createStudioDraft(templateKey: string) {
+export function createStudioDraft(
+  templateKey: string,
+  data: CreateDraftRequest["data"] = {},
+) {
   return requestDraft(
     "/api/drafts",
     json("POST", {
       templateKey,
       schemaVersion: DRAFT_SCHEMA_VERSION,
-      data: {},
+      data,
     }),
   );
 }

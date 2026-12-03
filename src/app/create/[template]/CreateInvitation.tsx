@@ -5,6 +5,10 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { createStudioDraft } from "@/lib/studio/draft-client";
+import {
+  THE_TERRACE_ID,
+  terraceDraftDefaults,
+} from "@/templates/the-terrace/content";
 
 export function CreateInvitation({ templateKey }: { templateKey: string }) {
   const router = useRouter();
@@ -19,7 +23,10 @@ export function CreateInvitation({ templateKey }: { templateKey: string }) {
     locked.current = true;
     setPending(true);
     setError(undefined);
-    const result = await createStudioDraft(templateKey);
+    const result = await createStudioDraft(
+      templateKey,
+      templateKey === THE_TERRACE_ID ? terraceDraftDefaults : undefined,
+    );
     if ("draft" in result && result.draft.templateKey === templateKey) {
       router.replace(`/studio/${result.draft.id}`);
       return;
@@ -32,8 +39,8 @@ export function CreateInvitation({ templateKey }: { templateKey: string }) {
   return (
     <form className="studio-panel" onSubmit={create}>
       <p>
-        Start with an empty private draft. You can add details and preview the
-        design in Studio.
+        Start a private draft. You can add details and preview the design in
+        Studio.
       </p>
       {error !== undefined && (
         <p className="studio-error" role="alert">

@@ -397,6 +397,53 @@ describe("Studio draft editor", () => {
     expect(screen.getByText(/You can save your draft before/)).toBeVisible();
   });
 
+  it("saves a custom Terrace event with its own local time and venue", async () => {
+    const initial = { ...fixture, templateKey: "the-terrace" };
+    const request = vi.fn().mockImplementation((_url, init) =>
+      Promise.resolve(
+        response({
+          ...initial,
+          version: 3,
+          data: JSON.parse(init.body).data,
+        }),
+      ),
+    );
+    vi.stubGlobal("fetch", request);
+    render(
+      <StudioEditor initialDraft={initial} templateName="The Olive Letter" />,
+    );
+
+    fireEvent.click(button("Add event"));
+    const event = within(screen.getByRole("group", { name: "Event 3" }));
+    expect(event.getByLabelText("Event name")).toHaveFocus();
+    const map =
+      "https://www.google.com/maps/search/?api=1&query=Lotus%20Courtyard";
+    for (const [label, value] of [
+      ["Event name", "Sangeet"],
+      ["Date and time", "2027-12-11T18:30"],
+      ["Venue name", "Lotus Courtyard"],
+      ["Venue address", "Fort Kochi, Kerala"],
+      ["Map link", map],
+    ]) {
+      fireEvent.change(event.getByLabelText(label), { target: { value } });
+    }
+    fireEvent.click(button("Save draft"));
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent("Draft saved"),
+    );
+    const { data } = JSON.parse(request.mock.calls[0][1].body);
+    expect(data.events[2]).toEqual({
+      id: expect.any(String),
+      title: "Sangeet",
+      startsAt: "2027-12-11T13:00:00.000Z",
+      venue: {
+        name: "Lotus Courtyard",
+        address: "Fort Kochi, Kerala",
+        mapsUrl: map,
+      },
+    });
+  });
+
   it("requires explicit discard before loading a newer version and never retries a stale snapshot", async () => {
     const latest = {
       ...fixture,

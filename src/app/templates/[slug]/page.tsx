@@ -158,7 +158,7 @@ export default async function TemplatePage({
           </ul>
           <div className="home-actions product-actions">
             <Link className="home-button forest" href={item.demoUrl}>
-              View Demo
+              {item.demoLabel ?? "View Demo"}
             </Link>
             <Link
               className="home-button outline"

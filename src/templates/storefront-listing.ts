@@ -6,6 +6,7 @@ export type StorefrontTemplate = {
   features: readonly (readonly [string, string])[];
   paletteLabel: string;
   demoUrl: `/demo/${string}`;
+  demoLabel?: string;
   personalizeUrl: `/demo/${string}?personalize=1#preview-editor`;
   heirloomSampleUrl?: "/demo/heirloom";
   preview: {

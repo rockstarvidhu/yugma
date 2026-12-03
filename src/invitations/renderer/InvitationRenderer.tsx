@@ -28,6 +28,7 @@ export function InvitationRenderer({
   return (
     <>
       {track &&
+        track.startOn !== "open" &&
         !embedded &&
         invitation.music?.enabled !== false &&
         (!track.localReview || localSoundtrack) && (

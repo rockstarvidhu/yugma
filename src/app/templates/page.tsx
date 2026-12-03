@@ -114,7 +114,7 @@ export default async function TemplatesPage() {
                           href={template.demoUrl}
                           className="catalogue-primary"
                         >
-                          Try Demo
+                          {template.demoLabel ?? "Try Demo"}
                         </Link>
                         <Link
                           href={template.personalizeUrl}

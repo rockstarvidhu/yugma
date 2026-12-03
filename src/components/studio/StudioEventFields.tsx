@@ -6,6 +6,7 @@ import { StudioField } from "./StudioField";
 export function StudioEventFields({
   event,
   index,
+  eventLabel = "Ceremony",
   localDate,
   issues,
   disabled,
@@ -16,6 +17,7 @@ export function StudioEventFields({
 }: {
   event: DraftEvent;
   index: number;
+  eventLabel?: "Ceremony" | "Event";
   localDate: string;
   issues: Record<string, string>;
   disabled: boolean;
@@ -50,11 +52,13 @@ export function StudioEventFields({
 
   return (
     <fieldset disabled={disabled} className="studio-events">
-      <legend>Ceremony {n}</legend>
+      <legend>
+        {eventLabel} {n}
+      </legend>
       <div className="studio-grid">
         <StudioField
           path={`${prefix}.title`}
-          label="Ceremony name"
+          label={`${eventLabel} name`}
           value={event.title}
           onChange={(title) => update({ title })}
           issues={issues}
@@ -175,7 +179,7 @@ export function StudioEventFields({
       </div>
       <StudioField
         path={`${prefix}.description`}
-        label="Ceremony description"
+        label={`${eventLabel} description`}
         multiline
         value={event.description}
         onChange={(description) => update({ description })}
@@ -204,10 +208,10 @@ export function StudioEventFields({
         )}
         <Button
           variant="ghost"
-          aria-label={`Remove ceremony ${n}`}
+          aria-label={`Remove ${eventLabel.toLowerCase()} ${n}`}
           onClick={remove}
         >
-          Remove ceremony
+          Remove {eventLabel.toLowerCase()}
         </Button>
       </div>
     </fieldset>

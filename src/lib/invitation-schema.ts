@@ -114,6 +114,33 @@ const scribbledDetailsSchema = z.strictObject({
     .optional(),
 });
 
+export const terraceDisplayFonts = ["cormorant", "georgia", "modern"] as const;
+export const terraceBodyFonts = ["sans", "serif"] as const;
+export const TERRACE_SWATCH_COUNT = 5;
+
+const terraceDetailsSchema = z.strictObject({
+  displayFont: z.enum(terraceDisplayFonts).optional(),
+  bodyFont: z.enum(terraceBodyFonts).optional(),
+  story: optionalText("Our story", 2400),
+  attire: z
+    .strictObject({
+      enabled: z.boolean(),
+      note: optionalText("Attire guidance", 500),
+      palette: z
+        .array(
+          z.strictObject({
+            color: z
+              .string()
+              .regex(/^#[0-9a-f]{6}$/i, "Use a six-digit hex color."),
+            name: optionalText("Color name", 40),
+          }),
+        )
+        .length(TERRACE_SWATCH_COUNT)
+        .optional(),
+    })
+    .optional(),
+});
+
 export const weddingVenueSchema = z.object({
   name: text("Venue name", 120),
   address: text("Venue address", 240),
@@ -173,6 +200,7 @@ export const invitationSchema = z
   .object({
     couple: coupleSchema,
     scribbled: scribbledDetailsSchema.optional(),
+    terrace: terraceDetailsSchema.optional(),
     timeZone: timeZoneSchema,
     rsvp: z.strictObject({ enabled: z.boolean() }).optional(),
     music: z.strictObject({ enabled: z.boolean() }).optional(),
@@ -213,6 +241,7 @@ export const invitationDraftSchema = z
   .superRefine((draft, ctx) => checkEventIds(draft.events ?? [], ctx));
 
 export type Invitation = z.infer<typeof invitationSchema>;
+export type TerraceDetails = z.infer<typeof terraceDetailsSchema>;
 export type InvitationDraft = z.infer<typeof invitationDraftSchema>;
 export type WeddingEvent = z.infer<typeof weddingEventSchema>;
 export type WeddingVenue = z.infer<typeof weddingVenueSchema>;

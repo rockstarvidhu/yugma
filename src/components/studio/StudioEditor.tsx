@@ -8,6 +8,12 @@ import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { InvitationRenderer } from "@/invitations/renderer/InvitationRenderer";
 import { templateRegistry } from "@/templates/registry";
 import {
+  TERRACE_DRAFT_PHOTO_SLOTS,
+  TERRACE_PHOTO_LABELS,
+  THE_TERRACE_ID,
+} from "@/templates/the-terrace/content";
+import { TerraceFields } from "@/templates/the-terrace/TerraceFields";
+import {
   MAX_EVENTS,
   scribbledPhotoSlots,
   timeZoneSchema,
@@ -105,6 +111,12 @@ export function StudioEditor({
   const [endDates, setEndDates] = useState<DateFields>({});
   const [pins, setPins] = useState<DateFields>({});
   const scrapbook = saved.templateKey === "scribbled-with-love";
+  const terrace = saved.templateKey === THE_TERRACE_ID;
+  const photoSlots = scrapbook
+    ? scribbledPhotoSlots
+    : terrace
+      ? TERRACE_DRAFT_PHOTO_SLOTS
+      : [];
   const soundtrack = templateRegistry.get(saved.templateKey)?.defaultSoundtrack;
   const [hosts, setHosts] = useState(initialDraft.data.hosts?.join("\n") ?? "");
   const [busy, setBusy] = useState<"save" | "reload">();
@@ -599,12 +611,22 @@ export function StudioEditor({
               />
               <StudioField
                 path="welcomeNote"
-                label="Welcome message"
+                label={
+                  terrace
+                    ? "With Love & Best Wishes · Couple’s message"
+                    : "Welcome message"
+                }
                 multiline
                 value={draft.welcomeNote}
                 onChange={(welcomeNote) => update({ welcomeNote })}
                 issues={fieldErrors}
               />
+              {terrace && (
+                <TerraceFields
+                  details={draft.terrace}
+                  onChange={(details) => update({ terrace: details })}
+                />
+              )}
               {scrapbook && (
                 <ScribbledFields
                   details={draft.scribbled}
@@ -655,7 +677,11 @@ export function StudioEditor({
               )}
               <StudioField
                 path="closingNote"
-                label="Closing message"
+                label={
+                  terrace
+                    ? "Family wishes and acknowledgements"
+                    : "Closing message"
+                }
                 multiline
                 value={draft.closingNote}
                 onChange={(closingNote) => update({ closingNote })}
@@ -692,37 +718,38 @@ export function StudioEditor({
                 onChange={(coverImage) => update({ coverImage })}
                 onBusy={trackPhotoUpload}
               />
-              {scrapbook &&
-                scribbledPhotoSlots.map((slot, index) => (
-                  <StudioPhoto
-                    key={slot}
-                    field={"scribbled.photos." + slot}
-                    label={
-                      index < 2
+              {photoSlots.map((slot, index) => (
+                <StudioPhoto
+                  key={slot}
+                  field={"scribbled.photos." + slot}
+                  label={
+                    terrace && slot !== "storyDetail"
+                      ? TERRACE_PHOTO_LABELS[slot]
+                      : index < 2
                         ? "Story photo " + (index + 1)
                         : "Gallery photo " + (index - 1)
-                    }
-                    draftId={saved.id}
-                    photo={draft.scribbled?.photos?.[slot]}
-                    available={mediaAvailable}
-                    disabled={Boolean(busy)}
-                    issues={fieldErrors}
-                    onBusy={trackPhotoUpload}
-                    onChange={(photo) => {
-                      setDraft((current) => ({
-                        ...current,
-                        scribbled: {
-                          ...current.scribbled,
-                          photos: {
-                            ...current.scribbled?.photos,
-                            [slot]: photo,
-                          },
+                  }
+                  draftId={saved.id}
+                  photo={draft.scribbled?.photos?.[slot]}
+                  available={mediaAvailable}
+                  disabled={Boolean(busy)}
+                  issues={fieldErrors}
+                  onBusy={trackPhotoUpload}
+                  onChange={(photo) => {
+                    setDraft((current) => ({
+                      ...current,
+                      scribbled: {
+                        ...current.scribbled,
+                        photos: {
+                          ...current.scribbled?.photos,
+                          [slot]: photo,
                         },
-                      }));
-                      markEdited();
-                    }}
-                  />
-                ))}
+                      },
+                    }));
+                    markEdited();
+                  }}
+                />
+              ))}
             </div>
             <section
               className="studio-events"
@@ -734,17 +761,19 @@ export function StudioEditor({
                 ref={eventHeading}
                 tabIndex={-1}
               >
-                Wedding ceremonies
+                {terrace ? "Wedding events" : "Wedding ceremonies"}
               </h2>
               <p className="text-sm">
-                Set the wedding date and time on the main ceremony. A date and
-                time you enter is interpreted in the wedding timezone.
+                {terrace
+                  ? `Add up to ${MAX_EVENTS} events. Each event has its own venue and time in the wedding timezone. The main ceremony sets the cover date and countdown.`
+                  : "Set the wedding date and time on the main ceremony. A date and time you enter is interpreted in the wedding timezone."}
               </p>
               {draft.events?.map((event, index) => (
                 <StudioEventFields
                   key={event.id}
                   event={event}
                   index={index}
+                  eventLabel={terrace ? "Event" : "Ceremony"}
                   issues={fieldErrors}
                   disabled={Boolean(busy)}
                   localDate={
@@ -808,7 +837,7 @@ export function StudioEditor({
                   }
                   onClick={addEvent}
                 >
-                  Add ceremony
+                  {terrace ? "Add event" : "Add ceremony"}
                 </Button>
               </div>
             </section>
@@ -816,7 +845,14 @@ export function StudioEditor({
         </div>
         <aside className="studio-live" aria-label="Live cover preview">
           <h2>Cover preview</h2>
-          {cover && scrapbook ? (
+          {cover && terrace ? (
+            <InvitationRenderer
+              templateId={THE_TERRACE_ID}
+              invitation={cover}
+              privateDraftId={saved.id}
+              embedded
+            />
+          ) : cover && scrapbook ? (
             <p>
               Open the private preview to see your illustrated cover, ceremony
               timeline and scrapbook.

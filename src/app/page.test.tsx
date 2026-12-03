@@ -109,7 +109,23 @@ describe("YUGMA brand foundations", () => {
       }),
     ).toBeVisible();
     const cards = screen.getAllByRole("article");
-    expect(cards).toHaveLength(3);
+    expect(cards).toHaveLength(4);
+    expect(
+      within(cards[3]).getByRole("link", { name: "The Olive Letter" }),
+    ).toHaveAttribute("href", "/templates/the-terrace");
+    expect(
+      within(cards[3]).getByRole("link", { name: "Open Invitation" }),
+    ).toHaveAttribute("href", "/demo/the-terrace");
+    const oliveCover = within(cards[3]).getByRole("img", {
+      name: /Save the Date cover/,
+    });
+    const optimizedCoverUrl = new URL(
+      oliveCover.getAttribute("src")!,
+      "http://localhost",
+    );
+    expect(optimizedCoverUrl.searchParams.get("url")).toBe(
+      "/templates/the-terrace/olive-letter-save-the-date.webp",
+    );
     expect(
       within(cards[2]).getByRole("link", { name: "Vow in Velvet" }),
     ).toHaveAttribute("href", "/templates/vow-in-velvet");
