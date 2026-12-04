@@ -118,6 +118,7 @@ export function StudioEditor({
   const scrapbook = saved.templateKey === "scribbled-with-love";
   const terrace = saved.templateKey === THE_TERRACE_ID;
   const mazha = saved.templateKey === MAZHA_ID;
+  const mazhaMusicPosition = useRef(0);
   const photoSlots = scrapbook
     ? scribbledPhotoSlots
     : terrace
@@ -433,6 +434,7 @@ export function StudioEditor({
           templateId={saved.templateKey}
           invitation={preview.invitation}
           embedded={mazha}
+          musicPosition={mazha ? mazhaMusicPosition : undefined}
           privateDraftId={saved.id}
           localSoundtrack={localSoundtrack}
         />

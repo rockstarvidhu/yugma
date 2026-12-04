@@ -1,3 +1,5 @@
+import type { TemplateSoundtrack } from "@/templates/types";
+
 export const MAZHA_ID = "mazha";
 export const MAZHA_NAME = "Mazha";
 export const MAZHA_STUDIO_GALLERY_LIMIT = 5;
@@ -9,3 +11,9 @@ export const mazhaMotifLabels = {
   "wedding-rings": "Nilavilakku and kasavu",
   reception: "Antique brass lanterns",
 } as const;
+
+export const mazhaReviewSoundtrack = {
+  src: "/dev/mazha-audio",
+  localReview: true,
+  startOn: "open",
+} as const satisfies TemplateSoundtrack;

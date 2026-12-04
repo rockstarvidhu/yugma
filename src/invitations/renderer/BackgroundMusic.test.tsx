@@ -186,3 +186,46 @@ it("requires local authorisation for the private review track and rejects draft 
     }).success,
   ).toBe(false);
 });
+
+it("arms playback only for the invitation opening and keeps a single player through the reveal", async () => {
+  const activationRef = { current: null as (() => void) | null };
+  const props = { src: "/dev/mazha-audio", activationRef };
+  const { container, rerender } = render(
+    <BackgroundMusic {...props} showControls={false} />,
+  );
+  const media = container.querySelector("audio");
+  expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+  expect(screen.queryByRole("button")).toBeNull();
+
+  await act(async () => activationRef.current?.());
+  expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
+  rerender(<BackgroundMusic {...props} showControls />);
+  expect(container.querySelector("audio")).toBe(media);
+  expect(
+    screen.getByRole("button", { name: "Pause background music" }),
+  ).toBeVisible();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Pause background music" }),
+  );
+  act(() => activationRef.current?.());
+  expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
+});
+
+it("leaves a blocked opening silent until the guest explicitly retries", async () => {
+  const add = vi.spyOn(document, "addEventListener");
+  const activationRef = { current: null as (() => void) | null };
+  vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValueOnce(
+    new DOMException("Blocked", "NotAllowedError"),
+  );
+  render(
+    <BackgroundMusic src="/dev/mazha-audio" activationRef={activationRef} />,
+  );
+  await act(async () => activationRef.current?.());
+  expect(add.mock.calls.some(([type]) => type === "touchend")).toBe(false);
+  fireEvent.click(
+    screen.getByRole("button", { name: "Play background music" }),
+  );
+  expect(
+    screen.getByRole("button", { name: "Pause background music" }),
+  ).toBeVisible();
+});

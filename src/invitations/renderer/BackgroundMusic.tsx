@@ -1,13 +1,23 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import "./background-music.css";
 
 const volume = 0.32;
 const startingVolume = 0.015;
 const fadeMs = 1500;
 
-export function BackgroundMusic({ src }: { src: string }) {
+export function BackgroundMusic({
+  src,
+  activationRef,
+  showControls = true,
+  positionRef,
+}: {
+  src: string;
+  activationRef?: RefObject<(() => void) | null>;
+  showControls?: boolean;
+  positionRef?: RefObject<number>;
+}) {
   const media = useRef<HTMLAudioElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const manualToggle = useRef<() => void>(null);
@@ -76,6 +86,7 @@ export function BackgroundMusic({ src }: { src: string }) {
           if (
             error instanceof DOMException &&
             error.name === "NotAllowedError" &&
+            !activationRef &&
             !intentionalPause &&
             !failed
           ) {
@@ -152,17 +163,28 @@ export function BackgroundMusic({ src }: { src: string }) {
       play();
     };
 
+    function restorePosition() {
+      if (positionRef?.current && positionRef.current < audio.duration)
+        audio.currentTime = positionRef.current;
+    }
+
+    audio.addEventListener("loadedmetadata", restorePosition);
     audio.addEventListener("playing", started);
     audio.addEventListener("pause", stopped);
     audio.addEventListener("ended", stopped);
     audio.addEventListener("error", unavailable);
     // play() starts loading when needed, even with preload="none".
-    play();
+    if (activationRef) activationRef.current = play;
+    else play();
 
     return () => {
+      if (activationRef) activationRef.current = null;
+      if (positionRef && audio.readyState > 0)
+        positionRef.current = audio.currentTime;
       active = false;
       manualToggle.current = null;
       stopFade();
+      audio.removeEventListener("loadedmetadata", restorePosition);
       audio.removeEventListener("playing", started);
       audio.removeEventListener("pause", stopped);
       audio.removeEventListener("ended", stopped);
@@ -170,30 +192,32 @@ export function BackgroundMusic({ src }: { src: string }) {
       stopListeningForActivation();
       if (!audio.paused) audio.pause();
     };
-  }, [src]);
+  }, [src, activationRef, positionRef]);
 
   return (
     <div className="yugma-background-music">
       <audio ref={media} src={src} preload="none" loop />
-      <button
-        ref={toggle}
-        type="button"
-        className="yugma-background-music__toggle"
-        aria-label={
-          playing ? "Pause background music" : "Play background music"
-        }
-        onClick={() => manualToggle.current?.()}
-      >
-        <span>
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            {playing ? (
-              <path d="M4 3h2.5v10H4zm5.5 0H12v10H9.5z" />
-            ) : (
-              <path d="M5 3v10l8-5z" />
-            )}
-          </svg>
-        </span>
-      </button>
+      {showControls && (
+        <button
+          ref={toggle}
+          type="button"
+          className="yugma-background-music__toggle"
+          aria-label={
+            playing ? "Pause background music" : "Play background music"
+          }
+          onClick={() => manualToggle.current?.()}
+        >
+          <span>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              {playing ? (
+                <path d="M4 3h2.5v10H4zm5.5 0H12v10H9.5z" />
+              ) : (
+                <path d="M5 3v10l8-5z" />
+              )}
+            </svg>
+          </span>
+        </button>
+      )}
     </div>
   );
 }

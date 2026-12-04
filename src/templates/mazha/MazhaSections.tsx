@@ -18,6 +18,7 @@ import {
   weddingDate,
   weddingTime,
 } from "./dates";
+import { useChapterMotion } from "./chapter-motion";
 import { MazhaRsvp } from "./MazhaRsvp";
 
 type Photo = CoverPhotoSource & { caption?: string };
@@ -145,12 +146,11 @@ function Countdown({ event, names }: { event: WeddingEvent; names: string }) {
       aria-labelledby="mazha-count-title"
       data-mazha-motion
     >
-      <div className="mazha-water-effects" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </div>
-      <div className="mazha-chapter-inner mazha-count-inner" data-mazha-ink>
+      <Water rain />
+      <div
+        className="mazha-chapter-inner mazha-count-inner"
+        data-mazha-reveal="countdown"
+      >
         <h2 id="mazha-count-title">Until we say I do</h2>
         {expired ? (
           <p className="mazha-arrived">The wedding day has arrived.</p>
@@ -183,61 +183,29 @@ function Countdown({ event, names }: { event: WeddingEvent; names: string }) {
   );
 }
 
-function useSectionMotion(
-  open: boolean,
-  root: React.RefObject<HTMLDivElement | null>,
-) {
-  useEffect(() => {
-    if (!open || !root.current || !("IntersectionObserver" in window)) return;
-    const parent = root.current;
-    let frame = 0;
-    const layered = new Set<HTMLElement>();
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    function paint() {
-      frame = 0;
-      if (!reduce.matches)
-        for (const section of layered) {
-          const offset = section.getBoundingClientRect().top;
-          section.style.setProperty(
-            "--mazha-drift",
-            `${Math.max(-24, Math.min(24, offset * 0.05))}px`,
-          );
-        }
-    }
-    function request() {
-      if (!frame && layered.size) frame = requestAnimationFrame(paint);
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const section = entry.target as HTMLElement;
-          section.toggleAttribute("data-visible", entry.isIntersecting);
-          if (entry.isIntersecting) {
-            section.setAttribute("data-entered", "");
-            layered.add(section);
-          } else layered.delete(section);
-        }
-        request();
-      },
-      { threshold: 0.04 },
-    );
-    parent
-      .querySelectorAll("[data-mazha-motion]")
-      .forEach((section) => observer.observe(section));
-    const onVisibility = () =>
-      parent.toggleAttribute("data-paused", document.hidden);
-    document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("scroll", request, { passive: true });
-    window.addEventListener("resize", request);
-    onVisibility();
-    return () => {
-      observer.disconnect();
-      cancelAnimationFrame(frame);
-      document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("scroll", request);
-      window.removeEventListener("resize", request);
-    };
-  }, [open, root]);
+function Water({ rain = false }: { rain?: boolean }) {
+  return (
+    <div
+      className="mazha-water-effects"
+      data-rain={rain || undefined}
+      aria-hidden="true"
+    >
+      {rain && <div className="mazha-water-rain" />}
+      <i />
+      <i />
+      <i />
+      <i />
+    </div>
+  );
+}
+
+function Vessel({ src }: { src: string }) {
+  return (
+    <div className="mazha-vessel" aria-hidden="true">
+      <Art className="mazha-canoe" src={src} />
+      <Art className="mazha-reflection" src={src} />
+    </div>
+  );
 }
 
 export function MazhaSections({
@@ -258,7 +226,7 @@ export function MazhaSections({
   rehearsal: boolean;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  useSectionMotion(open, root);
+  useChapterMotion(open, root);
   const { events, mainEvent } = mazhaEvents(invitation);
   const { timeZone, couple, welcomeNote, hosts, closingNote, mazha } =
     invitation;
@@ -283,38 +251,32 @@ export function MazhaSections({
         className="mazha-stationery mazha-chapter"
         aria-labelledby="mazha-formal"
         data-mazha-motion
+        data-mazha-layered
       >
         <div className="mazha-torn" aria-hidden="true" />
         <Art src={mazhaAssets.jasmine} className="mazha-formal-sprig" />
-        <div className="mazha-chapter-inner">
+        <div
+          className="mazha-chapter-inner mazha-formal-lines"
+          data-mazha-reveal="stationery"
+        >
           {mazha?.blessing && (
-            <p className="mazha-blessing" data-mazha-ink>
-              {mazha.blessing}
-            </p>
+            <p className="mazha-blessing">{mazha.blessing}</p>
           )}
-          <p data-mazha-ink>
+          <p>
             {mazha?.heading ??
               "You are warmly invited to celebrate the wedding of"}
           </p>
-          <h2 id="mazha-formal" data-mazha-ink>
-            {names}
-          </h2>
-          <p className="mazha-when" data-mazha-ink>
+          <h2 id="mazha-formal">{names}</h2>
+          <p className="mazha-when">
             <time dateTime={mainEvent.startsAt}>
               {weddingDate(mainEvent.startsAt, timeZone)}
             </time>
             <span>{venue.name}</span>
           </p>
           {hosts?.length ? (
-            <p className="mazha-hosts" data-mazha-ink>
-              {hosts.join(" · ")}
-            </p>
+            <p className="mazha-hosts">{hosts.join(" · ")}</p>
           ) : null}
-          {welcomeNote && (
-            <p className="mazha-formal-copy" data-mazha-ink>
-              {welcomeNote}
-            </p>
-          )}
+          {welcomeNote && <p className="mazha-formal-copy">{welcomeNote}</p>}
         </div>
       </section>
 
@@ -324,7 +286,7 @@ export function MazhaSections({
         data-mazha-motion
       >
         <div className="mazha-chapter-inner mazha-itinerary">
-          <div data-mazha-ink>
+          <div className="mazha-itinerary-heading">
             <h2 id="mazha-festivities">The Festivities</h2>
             <p className="mazha-timezone">All times in {timeZone}</p>
           </div>
@@ -332,7 +294,7 @@ export function MazhaSections({
             {events.map((event) => {
               const motif = event.motif && motifs[event.motif];
               return (
-                <li key={event.id} data-mazha-ink>
+                <li key={event.id} data-mazha-reveal="ceremony">
                   <div className="mazha-event-art">
                     {motif ? (
                       <Art
@@ -345,7 +307,7 @@ export function MazhaSections({
                       <span aria-hidden="true" />
                     )}
                   </div>
-                  <div>
+                  <div className="mazha-event-details">
                     <h3>{event.title}</h3>
                     <time dateTime={event.startsAt}>
                       {weddingDate(event.startsAt, timeZone)}
@@ -383,9 +345,10 @@ export function MazhaSections({
         className="mazha-venue mazha-chapter"
         aria-labelledby="mazha-venue"
         data-mazha-motion
+        data-mazha-layered
       >
         <Art src={mazhaAssets.sprig} className="mazha-venue-sprig" />
-        <div className="mazha-chapter-inner mazha-venue-content" data-mazha-ink>
+        <div className="mazha-chapter-inner mazha-venue-content">
           <div>
             <h2 id="mazha-venue">Venue</h2>
             <h3>{venue.name}</h3>
@@ -403,12 +366,8 @@ export function MazhaSections({
         </div>
         <div className="mazha-backwater" aria-hidden="true">
           <Art src={mazhaAssets.hills} className="mazha-bank" />
-          <div className="mazha-water-effects">
-            <i />
-            <i />
-            <i />
-          </div>
-          <Art src={mazhaAssets.canoe} className="mazha-canoe" />
+          <Water />
+          <Vessel src={mazhaAssets.canoe} />
         </div>
       </section>
 
@@ -417,11 +376,10 @@ export function MazhaSections({
           className="mazha-gallery mazha-chapter"
           aria-labelledby="mazha-moments"
           data-mazha-motion
+          data-mazha-layered
         >
           <div className="mazha-chapter-inner">
-            <h2 id="mazha-moments" data-mazha-ink>
-              Our Moments
-            </h2>
+            <h2 id="mazha-moments">Our Moments</h2>
             <div
               className="mazha-photos"
               data-count={Math.min(photos.length, 4)}
@@ -430,7 +388,7 @@ export function MazhaSections({
                 <div
                   className="mazha-photo-frame"
                   key={`${photo.src}-${index}`}
-                  data-mazha-ink
+                  data-mazha-reveal="print"
                 >
                   <Photograph photo={photo} />
                 </div>
@@ -456,7 +414,7 @@ export function MazhaSections({
         aria-labelledby="mazha-closing"
         data-mazha-motion
       >
-        <div className="mazha-chapter-inner" data-mazha-ink>
+        <div className="mazha-chapter-inner">
           <h2 id="mazha-closing">
             {invitation.rsvp?.enabled ? "Will you join us?" : "With love"}
           </h2>
@@ -467,12 +425,8 @@ export function MazhaSections({
         </div>
         <div aria-hidden="true" className="mazha-closing-art">
           <Art src={mazhaAssets.jasmine} className="mazha-closing-sprig" />
-          <div className="mazha-water-effects">
-            <i />
-            <i />
-            <i />
-          </div>
-          <Art src={mazhaAssets.closingCanoe} className="mazha-canoe" />
+          <Water />
+          <Vessel src={mazhaAssets.closingCanoe} />
         </div>
         <footer className="mazha-footer">
           <Link href="/" prefetch={false}>

@@ -11,3 +11,15 @@ export function mazhaPreviewEnabled() {
 export function studioTemplateVisible(template: { draftOnlyName?: string }) {
   return !template.draftOnlyName || mazhaPreviewEnabled();
 }
+
+export function mazhaAudioRequestAllowed(headers: Pick<Headers, "get">) {
+  if (!mazhaPreviewEnabled()) return false;
+  const host = headers.get("host");
+  const forwarded = headers.get("x-forwarded-host");
+  return Boolean(
+    host &&
+    /^(127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/.test(host) &&
+    (!forwarded || forwarded === host) &&
+    headers.get("sec-fetch-site") !== "cross-site",
+  );
+}

@@ -96,7 +96,7 @@ export function paintUmbrella(
   ctx.save();
   ctx.translate(
     width * mix(0.5, 0.49, approach),
-    altitude - scroll * 0.21 * approach,
+    altitude - scroll * 0.33 * approach,
   );
   ctx.rotate(rotation);
   ctx.scale(length * zoom, length * zoom * curvature);

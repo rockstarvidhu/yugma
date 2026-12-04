@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { MAZHA_ID } from "@/templates/mazha/content";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { StudioEditor } from "@/components/studio/StudioEditor";
@@ -14,7 +16,10 @@ import { loadOwnerPublication } from "@/lib/publish/store";
 import { stagingRsvpEnabled } from "@/lib/rsvp/store";
 import { localInvitationAudioEnabled } from "@/lib/local-invitation-audio";
 import { templateRegistry } from "@/templates/registry";
-import { studioTemplateVisible } from "@/lib/mazha-preview";
+import {
+  mazhaAudioRequestAllowed,
+  studioTemplateVisible,
+} from "@/lib/mazha-preview";
 
 export const metadata: Metadata = {
   title: "Edit private invitation",
@@ -65,7 +70,11 @@ export default async function DraftStudioPage({
       templateName={templateName}
       mediaAvailable={privateMediaConfigured() && canCreatePrivateDraft()}
       rsvpAvailable={stagingRsvpEnabled()}
-      localSoundtrack={await localInvitationAudioEnabled()}
+      localSoundtrack={
+        draft.templateKey === MAZHA_ID
+          ? mazhaAudioRequestAllowed(await headers())
+          : await localInvitationAudioEnabled()
+      }
       checkoutUrl={
         draft.templateKey === "afterglow" ? `/checkout/${id}` : undefined
       }

@@ -87,45 +87,53 @@ export function MazhaRsvp({ liveSlug }: { liveSlug?: string }) {
       </p>
       <fieldset>
         <legend>Your response</legend>
-        <label className="mazha-rsvp-choice">
-          <input
-            type="radio"
-            required
-            name={group}
-            checked={attending === true}
-            onChange={() => setAttending(true)}
-          />
-          <span>Yes, I’ll be there</span>
-        </label>
-        <label className="mazha-rsvp-choice">
-          <input
-            type="radio"
-            required
-            name={group}
-            checked={attending === false}
-            onChange={() => setAttending(false)}
-          />
-          <span>Regretfully, I can’t make it</span>
-        </label>
+        <div className="mazha-rsvp-options">
+          <label className="mazha-rsvp-choice">
+            <input
+              type="radio"
+              required
+              name={group}
+              checked={attending === true}
+              onChange={() => setAttending(true)}
+            />
+            <span>Yes, I’ll be there</span>
+          </label>
+          <label className="mazha-rsvp-choice">
+            <input
+              type="radio"
+              required
+              name={group}
+              checked={attending === false}
+              onChange={() => setAttending(false)}
+            />
+            <span>Regretfully, I can’t make it</span>
+          </label>
+        </div>
       </fieldset>
-      <label>
-        Your name <input ref={name} name="name" required maxLength={100} />
-      </label>
-      {attending && (
+      <div className="mazha-rsvp-fields">
         <label>
-          Guests, including you
-          <select name="guests">
-            {[1, 2, 3, 4].map((number) => (
-              <option key={number}>{number}</option>
-            ))}
-          </select>
+          Your name <input ref={name} name="name" required maxLength={100} />
         </label>
+        {attending && (
+          <label>
+            Guests, including you
+            <select name="guests">
+              {[1, 2, 3, 4].map((number) => (
+                <option key={number}>{number}</option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label className="mazha-rsvp-message">
+          A note for the couple (optional)
+          <textarea name="message" maxLength={300} rows={2} />
+        </label>
+      </div>
+      {error && (
+        <p className="mazha-rsvp-error" role="alert">
+          {error}
+        </p>
       )}
-      <label>
-        A note for the couple (optional)
-        <textarea name="message" maxLength={300} rows={2} />
-      </label>
-      {error && <p role="alert">{error}</p>}
       <button type="submit" className="mazha-rsvp-send" disabled={sending}>
         {sending ? "Sending…" : liveSlug ? "Send RSVP" : "Try RSVP"}
       </button>

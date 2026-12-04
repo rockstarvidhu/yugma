@@ -14,6 +14,15 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: Mazha Cormorant;
+  src: url("/invitations/mazha/cormorant-garamond-roman-latin.woff2")
+    format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
 .mazha-invitation {
   background: #263b30;
   color: #fff7e2;
@@ -76,7 +85,7 @@
       transparent 85%
     ),
     url("/invitations/mazha/hero-backwater-landscape.webp") center 56% / cover;
-  transform: translateY(calc(var(--mazha-scroll) * 0.08));
+  transform: translateY(calc(var(--mazha-scroll) * 0.285));
 }
 
 .mazha-hills {
@@ -90,7 +99,7 @@
   width: clamp(235px, 109vw, 525px);
   max-width: none;
   height: auto;
-  transform: translate(-50%, calc(var(--mazha-scroll) * 0.09));
+  transform: translate(-50%, calc(var(--mazha-scroll) * 0.153));
 }
 
 .mazha-leaf-left,
@@ -99,7 +108,7 @@
   pointer-events: none;
   transform-origin: 40% 100%;
   animation: mazha-leaves 7.5s ease-in-out infinite alternate paused;
-  translate: 0 calc(var(--mazha-scroll) * -0.14);
+  translate: 0 calc(var(--mazha-scroll) * -0.26);
 }
 
 .mazha-leaf-left {
@@ -122,7 +131,7 @@
   transform-origin: 75% 100%;
   animation-delay: -3.5s;
   opacity: 0.58;
-  translate: 0 calc(var(--mazha-scroll) * -0.22);
+  translate: 0 calc(var(--mazha-scroll) * -0.38);
 }
 
 .mazha-rain {
@@ -286,7 +295,6 @@
   position: relative;
   min-height: 57svh;
   padding: clamp(5rem, 14vw, 10rem) 1.25rem clamp(5rem, 12vw, 10rem);
-  font-style: italic;
   color: #333a2a;
   text-align: center;
 }
@@ -299,7 +307,7 @@
   position: absolute;
   top: 1px;
   inset-inline: 0;
-  height: clamp(25px, 6.8vw, 82px);
+  height: calc(clamp(25px, 6.8vw, 82px) + var(--mazha-seam-lift, 0px));
   transform: translateY(-100%);
   background: var(--mazha-paper);
   mask: url("/invitations/mazha/torn-paper-transition.webp") center top / 100%
@@ -311,7 +319,7 @@
   max-width: 18em;
   margin: 0 auto 1.1em;
   font-size: clamp(1.25rem, 4vw, 1.8rem);
-  line-height: 1.2;
+  line-height: 1.32;
   text-wrap: balance;
 }
 
@@ -488,7 +496,7 @@
 }
 
 .mazha-stationery {
-  padding-block: clamp(5rem, 15vw, 11rem);
+  padding-block: clamp(4.3rem, 11vw, 8.6rem);
   min-height: auto;
 }
 
@@ -498,8 +506,16 @@
 }
 
 .mazha-stationery .mazha-when {
-  margin-block: 1.15em 1em;
-  max-width: 28ch;
+  margin-block: 1.5em 1.35em;
+  max-width: 30ch;
+  font-size: clamp(1.3rem, 4.3vw, 2rem);
+  line-height: 1.19;
+}
+
+.mazha-when time {
+  display: block;
+  letter-spacing: 0.014em;
+  color: #243b2d;
 }
 
 .mazha-when span {
@@ -580,15 +596,15 @@
   grid-template-columns: minmax(40px, 0.62fr) minmax(0, 1fr);
   gap: clamp(1rem, 4.3vw, 4rem);
   align-items: center;
-  padding-block: clamp(1.25rem, 4.3vw, 3rem);
+  padding-block: clamp(0.9rem, 3.1vw, 2.65rem);
 }
 
 .mazha-itinerary li + li {
-  border-top: 1px solid rgb(57 72 49 / 22%);
+  margin-top: clamp(0.8rem, 2vw, 1.9rem);
 }
 
 .mazha-itinerary li :is(time, p) {
-  line-height: 1.18;
+  line-height: 1.3;
   margin: 0.35rem 0;
   font-size: clamp(1.12rem, 3.6vw, 1.45rem);
 }
@@ -666,13 +682,14 @@
 .mazha-backwater {
   position: relative;
   isolation: isolate;
-  height: clamp(140px, 24vw, 390px);
+  height: clamp(155px, 22vw, 345px);
   margin-top: clamp(1.5rem, 4vw, 4.25rem);
   margin-inline: calc(-1 * clamp(1.35rem, 6vw, 7rem));
   background: linear-gradient(
-    transparent 33%,
-    rgb(86 116 90 / 16%) 57%,
-    rgb(110 131 106 / 38%)
+    transparent 32%,
+    rgb(86 116 90 / 12%) 54%,
+    rgb(98 121 99 / 26%) 80%,
+    transparent
   );
 }
 
@@ -687,14 +704,42 @@
   mask-image: linear-gradient(#000 67%, transparent 100%);
 }
 
-.mazha-canoe {
+.mazha-vessel {
   position: absolute;
-  width: clamp(172px, 39vw, 555px);
-  right: 8%;
-  bottom: 13%;
+  width: clamp(172px, 38vw, 520px);
+  right: 11%;
+  bottom: 23%;
   z-index: 1;
-  translate: var(--mazha-drift) 0;
-  animation: mazha-canoe-drift 8s ease-in-out infinite alternate paused;
+  transform-origin: 51% 78%;
+  animation: mazha-boat-float 16s ease-in-out infinite alternate paused;
+}
+
+.mazha-canoe {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.mazha-reflection {
+  position: absolute;
+  top: calc(100% - 7px);
+  width: 100%;
+  opacity: 0.24;
+  transform: scaleY(-0.61);
+  filter: saturate(0.58) blur(0.55px);
+  mask-image: linear-gradient(to top, #000, #000 13%, transparent 68%);
+}
+
+.mazha-vessel::before {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 12%;
+  width: 77%;
+  height: 12%;
+  background: radial-gradient(ellipse, rgb(41 61 44 / 46%), transparent 74%);
 }
 
 .mazha-gallery {
@@ -760,6 +805,7 @@
   background: #fcf2d9;
   padding: clamp(5px, 1.2vw, 13px);
   margin: 0;
+  box-shadow: 0 3px 14px rgb(63 52 32 / 14%);
 }
 
 .mazha-photograph img {
@@ -842,8 +888,10 @@
 }
 
 .mazha-clock dt {
-  margin-top: 0.7rem;
-  font-size: clamp(0.95rem, 3.5vw, 1.32rem);
+  margin-top: 0.86rem;
+  font-size: clamp(0.73rem, 2.5vw, 1rem);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
 }
 
 .mazha-countdown .mazha-arrived {
@@ -852,8 +900,10 @@
 
 .mazha-calendar {
   background: transparent;
-  border: 0;
-  padding: 0 0.8rem;
+  border: 1px solid rgb(255 248 219 / 55%);
+  border-radius: 100vmax;
+  padding: 0 1.1rem;
+  text-decoration: none;
 }
 
 .mazha-water-effects {
@@ -865,45 +915,70 @@
 
 .mazha-water-effects i {
   position: absolute;
-  left: 20%;
-  bottom: 12%;
-  width: clamp(72px, 17vw, 220px);
-  height: clamp(14px, 3vw, 32px);
+  width: clamp(63px, 17vw, 225px);
+  height: clamp(12px, 2.65vw, 26px);
   border-radius: 50%;
-  border: 1px solid rgb(252 240 194 / 55%);
-  animation: mazha-ripple 5.5s ease-out infinite paused;
+  border: 1px solid rgb(248 242 203 / 61%);
+  box-shadow: inset 0 1px rgb(50 75 59 / 20%);
+  animation: mazha-water-ring 6.9s ease-out infinite paused;
 }
 
-.mazha-water-effects i:nth-child(2) {
-  left: 60%;
-  bottom: 23%;
-  animation-delay: -2.2s;
+.mazha-water-effects i:nth-of-type(1) {
+  left: 22%;
+  bottom: 24%;
+  animation-delay: -0.9s;
+}
+.mazha-water-effects i:nth-of-type(2) {
+  left: 63%;
+  bottom: 14%;
+  animation-delay: -2.1s;
+  animation-duration: 8.3s;
+}
+.mazha-water-effects i:nth-of-type(3) {
+  left: 46%;
+  bottom: 37%;
+  animation-delay: -4.7s;
+  animation-duration: 7.4s;
+}
+.mazha-water-effects i:nth-of-type(4) {
+  left: 75%;
+  bottom: 26%;
+  animation-delay: -6.2s;
+  animation-duration: 9.1s;
 }
 
-.mazha-water-effects i:nth-child(3) {
-  left: 38%;
-  bottom: 38%;
-  animation-delay: -3.7s;
+.mazha-water-rain {
+  position: absolute;
+  inset: -35% -8% 0;
+  pointer-events: none;
 }
 
-.mazha-countdown .mazha-water-effects::before {
+.mazha-water-rain::before,
+.mazha-water-rain::after {
   content: "";
   position: absolute;
-  inset: -40% 0 0;
+  inset: 0;
   background: repeating-linear-gradient(
-    108deg,
-    transparent 0 55px,
-    rgb(255 248 207 / 21%) 56px,
-    transparent 57px 118px
+    109deg,
+    transparent 0 61px,
+    rgb(241 241 206 / 33%) 62px,
+    transparent 63px 117px
   );
   mask-image: repeating-linear-gradient(
-    12deg,
-    transparent 0 8px,
-    #000 8px 25px,
-    transparent 25px 49px
+    5deg,
+    transparent 0 16px,
+    #000 16px 32px,
+    transparent 32px 79px
   );
-  animation: mazha-drizzle 1.65s linear infinite paused;
-  opacity: 0.45;
+  animation: mazha-count-rain 1.85s linear infinite paused;
+  opacity: 0.38;
+}
+
+.mazha-water-rain::after {
+  inset: -9% 0 0 12%;
+  opacity: 0.28;
+  animation-duration: 2.6s;
+  animation-delay: -0.7s;
 }
 
 .mazha-floating-leaf {
@@ -912,7 +987,7 @@
   bottom: 10%;
   right: 13%;
   width: clamp(61px, 15vw, 155px);
-  animation: mazha-canoe-drift 11s ease-in-out infinite alternate paused;
+  animation: mazha-leaf-drift 14s ease-in-out infinite alternate paused;
 }
 
 .mazha-closing {
@@ -933,69 +1008,150 @@
 }
 
 .mazha-rsvp {
-  width: min(100%, 34rem);
+  width: min(100%, 38rem);
+  margin: 1.6rem auto 0;
   display: grid;
-  gap: 0.65rem;
-  margin: 1.5rem auto 0;
+  gap: 1.05rem;
+  color: #2b3d2d;
   text-align: left;
-  font-size: 1.18rem;
+  font-size: 1.22rem;
 }
 
 .mazha-rsvp .mazha-rsvp-privacy {
-  margin: 0 0 0.3rem;
-  font-size: 1.04rem;
+  margin: 0;
+  font-size: 1.08rem;
+  color: #455341;
 }
 
 .mazha-rsvp :is(fieldset, legend) {
   margin: 0;
   padding: 0;
   border: 0;
+  min-width: 0;
 }
 
 .mazha-rsvp legend {
-  padding-bottom: 0.4rem;
+  margin-bottom: 0.55rem;
+  font-size: 1.35rem;
 }
 
-.mazha-rsvp input:not([type="radio"]),
-.mazha-rsvp select,
-.mazha-rsvp textarea {
-  display: block;
+.mazha-rsvp-options,
+.mazha-rsvp-fields {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.mazha-rsvp-fields {
+  gap: 0.9rem 1.15rem;
+}
+
+.mazha-rsvp-fields label {
+  min-width: 0;
+  display: grid;
+  gap: 0.18rem;
+}
+
+.mazha-rsvp-fields :is(input, select, textarea) {
   width: 100%;
-  padding: 0.55rem 0.72rem;
-  min-height: 44px;
-  border: 1px solid #65735b;
-  background: rgb(255 252 238 / 63%);
-  border-radius: 2px;
+  min-height: 48px;
+  padding: 0.45rem 0.7rem;
+  border: 0;
+  border-bottom: 1px solid #677259;
+  border-radius: 0.22rem 0.22rem 0 0;
+  background: rgb(255 252 236 / 40%);
 }
 
 .mazha-rsvp-choice {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.63em;
-  min-height: 44px;
+  border: 1px solid #879176;
+  border-radius: 100vmax;
+  padding: 0.6rem 1rem;
+  min-height: 48px;
   cursor: pointer;
+  line-height: 1.1;
 }
 
 .mazha-rsvp-choice input {
-  appearance: auto;
-  width: 16px;
-  height: 16px;
-  accent-color: #2a412f;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.mazha-rsvp-choice span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+}
+
+.mazha-rsvp-choice span::before {
+  content: "";
+  flex: 0 0 0.73em;
+  width: 0.73em;
+  height: 0.73em;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.mazha-rsvp-choice:has(input:checked) {
+  background: #304634;
+  color: #fff8e7;
+  border-color: #304634;
+}
+
+.mazha-rsvp-choice:has(input:checked) span::before {
+  background: radial-gradient(circle, currentColor 0 39%, transparent 45%);
+}
+
+.mazha-rsvp-choice:has(input:focus-visible) {
+  outline: 2px solid #344b38;
+  outline-offset: 3px;
 }
 
 .mazha-rsvp-send {
   justify-self: start;
-  background: #304434;
+  background: #304634;
   color: #fff9e9;
-  border: 1px solid #304434;
-  min-height: 44px;
-  padding: 0.55rem 1.3rem;
+  border: 1px solid #304634;
+  border-radius: 100vmax;
+  min-height: 48px;
+  padding: 0.55rem 1.75rem;
   cursor: pointer;
-  margin-top: 0.48rem;
+  margin-top: 0.15rem;
+  font-size: 1.24rem;
+}
+
+.mazha-rsvp-send:disabled {
+  cursor: wait;
+  opacity: 0.68;
 }
 
 .mazha-rsvp-send:focus-visible {
-  outline-color: #304434 !important;
+  outline-color: #304634;
+}
+
+.mazha-rsvp .mazha-rsvp-error {
+  color: #783c2e;
+  margin: 0;
+}
+
+.mazha-rsvp-success {
+  max-width: 26em;
+  margin: 1.5rem auto;
+}
+
+@media (min-width: 620px) {
+  .mazha-rsvp-options,
+  .mazha-rsvp-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mazha-rsvp-message,
+  .mazha-rsvp-fields label:only-of-type {
+    grid-column: 1 / -1;
+  }
 }
 
 .mazha-closing-art {
@@ -1010,9 +1166,11 @@
   bottom: 0;
 }
 
-.mazha-closing-art .mazha-canoe {
+.mazha-closing-art .mazha-vessel {
   right: 50%;
-  margin-right: calc(clamp(172px, 39vw, 555px) * -0.5);
+  margin-right: calc(clamp(172px, 38vw, 520px) * -0.5);
+  animation-duration: 19s;
+  animation-delay: -4s;
 }
 
 .mazha-footer {
@@ -1030,70 +1188,214 @@
 [data-mazha-motion][data-visible]
   :is(
     .mazha-lantern,
-    .mazha-canoe,
+    .mazha-vessel,
     .mazha-floating-leaf,
     .mazha-water-effects i,
-    .mazha-water-effects::before
-  ) {
+    .mazha-formal-sprig,
+    .mazha-closing-sprig
+  ),
+[data-mazha-motion][data-visible] .mazha-water-rain::before,
+[data-mazha-motion][data-visible] .mazha-water-rain::after {
   animation-play-state: running;
 }
 
 .mazha-chapters[data-paused] *,
-.mazha-chapters[data-paused] *::before {
+.mazha-chapters[data-paused] *::before,
+.mazha-chapters[data-paused] *::after {
   animation-play-state: paused !important;
 }
 
-[data-mazha-motion][data-entered] [data-mazha-ink] {
-  animation: mazha-ink-in 0.78s ease-out both;
+.mazha-formal-sprig,
+.mazha-closing-sprig {
+  transform-origin: 18% 23%;
+  animation: mazha-paper-foliage 11s ease-in-out infinite alternate paused;
 }
 
-[data-mazha-motion][data-entered] [data-mazha-ink]:nth-child(2) {
-  animation-delay: 90ms;
+.mazha-bank {
+  transform: translateY(calc(var(--mazha-drift) * -0.5));
 }
-[data-mazha-motion][data-entered] [data-mazha-ink]:nth-child(3) {
+
+.mazha-venue-sprig {
+  translate: 0 calc(var(--mazha-drift) * 0.28);
+}
+
+[data-revealed][data-mazha-reveal="stationery"] > * {
+  animation: mazha-ink-dry 780ms ease-out both;
+  animation-delay: calc(110ms * var(--line, 0));
+}
+
+.mazha-formal-lines > :nth-child(2) {
+  --line: 1;
+}
+.mazha-formal-lines > :nth-child(3) {
+  --line: 2;
+}
+.mazha-formal-lines > :nth-child(4) {
+  --line: 3;
+}
+.mazha-formal-lines > :nth-child(5) {
+  --line: 4;
+}
+.mazha-formal-lines > :nth-child(6) {
+  --line: 5;
+}
+
+[data-revealed][data-mazha-reveal="ceremony"] .mazha-event-art {
+  animation: mazha-motif-in 850ms cubic-bezier(0.2, 0.69, 0.19, 1) both;
+}
+
+[data-revealed][data-mazha-reveal="ceremony"] .mazha-event-details > :not(a) {
+  animation: mazha-ink-dry 660ms ease-out both;
+  animation-delay: calc(135ms + 68ms * var(--event-line, 0));
+}
+
+.mazha-event-details > :nth-child(2) {
+  --event-line: 1;
+}
+.mazha-event-details > :nth-child(3) {
+  --event-line: 2;
+}
+.mazha-event-details > :nth-child(n + 4) {
+  --event-line: 3;
+}
+
+.mazha-photo-frame:first-child {
+  translate: 0 calc(var(--mazha-drift) * 0.34);
+}
+
+.mazha-photo-frame:nth-child(3n + 2) {
+  --print-x: 18px;
+  --print-rotate: 4deg;
+  --print-delay: 105ms;
+}
+
+.mazha-photo-frame:nth-child(3n + 3) {
+  --print-x: -6px;
+  --print-rotate: 2deg;
+  --print-delay: 175ms;
+}
+
+[data-revealed][data-mazha-reveal="print"] .mazha-photograph {
+  animation: mazha-print-place 920ms cubic-bezier(0.18, 0.72, 0.25, 1) both;
+  animation-delay: var(--print-delay, 0ms);
+}
+
+[data-revealed][data-mazha-reveal="countdown"] :is(h2, .mazha-clock) {
+  animation: mazha-ink-dry 930ms ease-out both;
+}
+
+[data-revealed][data-mazha-reveal="countdown"] .mazha-clock {
   animation-delay: 165ms;
 }
-[data-mazha-motion][data-entered] [data-mazha-ink]:nth-child(4) {
-  animation-delay: 235ms;
+
+.mazha-invitation .yugma-background-music__toggle {
+  color: #304634;
+  right: calc(0.65rem + env(safe-area-inset-right, 0px));
+  bottom: calc(0.65rem + env(safe-area-inset-bottom, 0px));
 }
 
-@keyframes mazha-ink-in {
+.mazha-invitation .yugma-background-music__toggle > span {
+  background: #f4edda;
+}
+
+@keyframes mazha-ink-dry {
   from {
-    opacity: 0.19;
+    opacity: 0.32;
   }
   to {
     opacity: 1;
   }
 }
+
+@keyframes mazha-motif-in {
+  from {
+    opacity: 0.24;
+    clip-path: inset(8% 19% 8% 0 round 12%);
+    transform: translateX(-13px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+    transform: translateX(0);
+  }
+}
+
+@keyframes mazha-print-place {
+  from {
+    opacity: 0.35;
+    transform: translate(var(--print-x, -19px), 13px)
+      rotate(var(--print-rotate, -3.5deg));
+    clip-path: inset(0 7% 5% 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0);
+  }
+}
+
+@keyframes mazha-paper-foliage {
+  from {
+    rotate: -1.1deg;
+  }
+  to {
+    rotate: 1.5deg;
+  }
+}
+
 @keyframes mazha-lantern-sway {
   from {
-    rotate: -2deg;
+    rotate: -1.45deg;
   }
   to {
-    rotate: 1.6deg;
+    rotate: 1.75deg;
   }
 }
-@keyframes mazha-canoe-drift {
+
+@keyframes mazha-boat-float {
   from {
-    transform: translate(0, 0) rotate(-0.9deg);
+    transform: translateX(-12px) translateY(1px) rotate(-0.48deg);
   }
   to {
-    transform: translate(9px, 4px) rotate(0.9deg);
+    transform: translateX(17px) translateY(-1px) rotate(0.56deg);
   }
 }
-@keyframes mazha-ripple {
+
+@keyframes mazha-leaf-drift {
   from {
-    opacity: 0.48;
-    scale: 0.2;
+    transform: translate(-14px, 1px) rotate(-3deg);
   }
   to {
+    transform: translate(19px, -5px) rotate(2deg);
+  }
+}
+
+@keyframes mazha-water-ring {
+  0% {
     opacity: 0;
-    scale: 1.65;
+    scale: 0.35 0.6;
+  }
+  20% {
+    opacity: 0.54;
+  }
+  82%,
+  100% {
+    opacity: 0;
+    scale: 1.45 1.06;
   }
 }
-@keyframes mazha-drizzle {
+
+@keyframes mazha-count-rain {
   to {
-    transform: translate(-39px, 117px);
+    translate: -33px 95px;
+  }
+}
+
+@media (min-width: 850px) and (min-height: 640px) {
+  .mazha-itinerary-heading {
+    position: sticky;
+    top: max(3.65rem, env(safe-area-inset-top));
+    align-self: start;
   }
 }
 
