@@ -300,21 +300,25 @@ export function MazhaSections({
           </div>
           <ol>
             {events.map((event) => {
-              const motif = event.motif && motifs[event.motif];
+              const illustration =
+                event.motif !== "none" &&
+                (motifs[event.motif ?? "celebration"] ?? mazhaAssets.sprig);
               return (
-                <li key={event.id} data-mazha-reveal="ceremony">
-                  <div className="mazha-event-art">
-                    {motif ? (
+                <li
+                  key={event.id}
+                  data-mazha-reveal="ceremony"
+                  data-without-art={illustration ? undefined : ""}
+                >
+                  {illustration && (
+                    <div className="mazha-event-art">
                       <Art
-                        src={motif}
+                        src={illustration}
                         className={
                           event.motif === "reception" ? "mazha-lantern" : ""
                         }
                       />
-                    ) : (
-                      <span aria-hidden="true" />
-                    )}
-                  </div>
+                    </div>
+                  )}
                   <div className="mazha-event-details">
                     <h3>{event.title}</h3>
                     <time dateTime={event.startsAt}>

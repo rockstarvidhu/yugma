@@ -30,3 +30,32 @@ available. Studio continues to use the canonical music-enabled preference
 and an editor-session playhead. Studio and guest preferences are independent.
 Production soundtrack delivery, checkout, publishing and persisted RSVP
 remain subject to the existing release gates.
+
+## Private soundtrack review
+
+For an owner-authorized review, supply an absolute path to a local AAC M4A
+through the server-only variable `YUGMA_MAZHA_REVIEW_AUDIO`. Start the
+preview bound to `127.0.0.1`; a local production build also requires
+`YUGMA_MAZHA_PREVIEW=1`. Keep the conversion and any recordings containing
+it outside the repository and hosted asset storage. The route remains
+disabled on Vercel, rejects non-loopback hosts and serves the original
+Monsoon Study fixture when no override is configured.
+
+The supplied _Onakka Munthiri_ file is a 29.64-second stereo MP3 excerpt.
+It is private review material pending rights clearance for browser delivery
+and looping on customer invitation pages. The local preview conversion
+uses AAC-LC, 5 dB attenuation and short edge fades to soften the loop.
+The shared player adds its existing 1.5-second fade-in on supported
+browsers. The clip is edited for a soft musical restart, with no claim of
+a beat-matched or production-ready loop.
+
+## Ceremony editing
+
+Mazha renders ceremonies in the order saved in Studio. A selected main
+ceremony drives the formal date, venue and countdown. If it is removed,
+the wedding motif is preferred, then the earliest start instant. Each
+event retains its own motif, date, venue and directions when moved.
+Custom ceremonies default to the existing botanical sprig and can opt
+out of artwork. An empty itinerary can be saved in an incomplete draft.
+The canonical invitation schema requires at least one complete ceremony
+to render a guest preview.

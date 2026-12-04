@@ -5,6 +5,7 @@ export const MAZHA_NAME = "Mazha";
 export const MAZHA_STUDIO_GALLERY_LIMIT = 5;
 
 export const mazhaMotifLabels = {
+  celebration: "Botanical sprig",
   none: "No illustration",
   haldi: "Brass bowl of turmeric",
   mehendi: "Terracotta henna cones",

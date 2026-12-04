@@ -232,7 +232,9 @@ export function StudioEditor({
       return {
         ...current,
         events,
-        scribbled: { ...current.scribbled, customEventOrder: true },
+        ...(scrapbook && {
+          scribbled: { ...current.scribbled, customEventOrder: true },
+        }),
       };
     });
     markEdited();
@@ -915,18 +917,19 @@ export function StudioEditor({
                             markEdited();
                           },
                           motifLabels: mazha ? mazhaMotifLabels : undefined,
-                          order: scrapbook
-                            ? {
-                                moveUp:
-                                  index > 0
-                                    ? () => moveEvent(index, -1)
-                                    : undefined,
-                                moveDown:
-                                  index + 1 < (draft.events?.length ?? 0)
-                                    ? () => moveEvent(index, 1)
-                                    : undefined,
-                              }
-                            : undefined,
+                          order:
+                            scrapbook || mazha
+                              ? {
+                                  moveUp:
+                                    index > 0
+                                      ? () => moveEvent(index, -1)
+                                      : undefined,
+                                  moveDown:
+                                    index + 1 < (draft.events?.length ?? 0)
+                                      ? () => moveEvent(index, 1)
+                                      : undefined,
+                                }
+                              : undefined,
                         }
                       : undefined
                   }

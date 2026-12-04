@@ -1,13 +1,15 @@
 import type { Invitation, WeddingEvent } from "@/lib/invitation-schema";
 
 export function mazhaEvents(invitation: Invitation) {
-  const events = [...invitation.events].sort(
-    (first, second) => Date.parse(first.startsAt) - Date.parse(second.startsAt),
-  );
+  const { events } = invitation;
   const mainEvent =
     events.find(({ id }) => id === invitation.mazha?.mainEventId) ??
     events.find(({ motif }) => motif === "wedding-rings") ??
-    events[0];
+    events.reduce((earliest, event) =>
+      Date.parse(event.startsAt) < Date.parse(earliest.startsAt)
+        ? event
+        : earliest,
+    );
   return { events, mainEvent };
 }
 

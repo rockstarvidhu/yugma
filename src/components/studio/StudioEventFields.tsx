@@ -84,9 +84,7 @@ export function StudioEventFields({
             <label className="studio-field">
               Illustration
               <select
-                value={
-                  event.motif ?? (details.motifLabels ? "none" : "celebration")
-                }
+                value={event.motif ?? "celebration"}
                 onChange={(e) =>
                   update({
                     motif: eventMotifs.find(

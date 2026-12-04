@@ -11,7 +11,7 @@ import {
 import { mazhaSample } from "./sample";
 
 describe("Mazha wedding details", () => {
-  it("uses the chosen wedding event and sorts an immutable schedule by instant", () => {
+  it("uses the chosen wedding event and preserves the Studio order", () => {
     const events = [...mazhaSample.events].reverse();
     Object.freeze(events);
     const invitation = {
@@ -22,16 +22,21 @@ describe("Mazha wedding details", () => {
     const result = mazhaEvents(invitation);
     expect(result.mainEvent.id).toBe("reception");
     expect(result.events.map(({ id }) => id)).toEqual([
-      "haldi",
-      "mehendi",
-      "wedding",
       "reception",
+      "wedding",
+      "mehendi",
+      "haldi",
     ]);
     expect(invitation.events[0].id).toBe("reception");
     expect(
       mazhaEvents({ ...invitation, mazha: { mainEventId: "removed" } })
         .mainEvent.id,
     ).toBe("wedding");
+    const custom = events.filter((event) => event.id !== "wedding");
+    expect(
+      mazhaEvents({ ...invitation, events: custom, mazha: undefined }).mainEvent
+        .id,
+    ).toBe("haldi");
   });
 
   it("formats the event using the invitation timezone, including date boundaries", () => {

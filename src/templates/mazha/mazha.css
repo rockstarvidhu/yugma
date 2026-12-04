@@ -651,11 +651,8 @@
   transform-origin: 50% 12%;
 }
 
-.mazha-event-art span {
-  width: 1.8rem;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.6;
+.mazha-itinerary li[data-without-art] {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .mazha-lantern {
