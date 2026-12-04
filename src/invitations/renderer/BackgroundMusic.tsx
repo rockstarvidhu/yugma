@@ -12,11 +12,13 @@ export function BackgroundMusic({
   activationRef,
   showControls = true,
   positionRef,
+  preferenceKey,
 }: {
   src: string;
   activationRef?: RefObject<(() => void) | null>;
   showControls?: boolean;
   positionRef?: RefObject<number>;
+  preferenceKey?: string;
 }) {
   const media = useRef<HTMLAudioElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -28,12 +30,37 @@ export function BackgroundMusic({
     if (!element) return;
     const audio: HTMLAudioElement = element;
 
+    const storageKey =
+      preferenceKey && `yugma:invitation-music:${preferenceKey}`;
     let intentionalPause = false;
+    let muted = audio.muted;
+    if (storageKey) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) ?? "null");
+        intentionalPause = saved?.paused === true;
+        if (typeof saved?.muted === "boolean") muted = saved.muted;
+      } catch {
+        // Playback is still available if this browser blocks local storage.
+      }
+    }
+    if (audio.muted !== muted) audio.muted = muted;
     let listeningForActivation = false;
     let attempt = 0;
     let failed = false;
     let active = true;
     let fadeFrame = 0;
+
+    function savePreference() {
+      if (!storageKey) return;
+      try {
+        localStorage.setItem(
+          storageKey,
+          JSON.stringify({ paused: intentionalPause, muted }),
+        );
+      } catch {
+        // Keep the preference for the current invitation when storage is unavailable.
+      }
+    }
 
     function stopFade() {
       cancelAnimationFrame(fadeFrame);
@@ -55,7 +82,7 @@ export function BackgroundMusic({
     function started() {
       if (audio.paused) return;
       stopListeningForActivation();
-      setPlaying(true);
+      setPlaying(!audio.muted);
       fadeIn();
     }
 
@@ -71,14 +98,14 @@ export function BackgroundMusic({
     }
 
     function play() {
-      if (!audio.paused || intentionalPause) return;
+      if (!audio.paused || audio.muted || intentionalPause) return;
       const currentAttempt = ++attempt;
       audio.volume = startingVolume;
       void audio.play().then(
         () => {
           if (!active || currentAttempt !== attempt) return;
           stopListeningForActivation();
-          if (!audio.paused && !audio.ended) setPlaying(true);
+          if (!audio.paused && !audio.ended) setPlaying(!audio.muted);
         },
         (error: unknown) => {
           if (!active || currentAttempt !== attempt) return;
@@ -147,15 +174,30 @@ export function BackgroundMusic({
       document.removeEventListener("keydown", onKey, true);
     }
 
+    function onVolumeChange() {
+      if (muted === audio.muted) return;
+      muted = audio.muted;
+      savePreference();
+      setPlaying(!audio.paused && !audio.ended && !muted);
+    }
+
     manualToggle.current = () => {
-      if (!audio.paused) {
+      if (!audio.paused && !audio.muted) {
         intentionalPause = true;
+        savePreference();
         ++attempt;
         stopListeningForActivation();
         audio.pause();
         return;
       }
       intentionalPause = false;
+      muted = false;
+      audio.muted = false;
+      savePreference();
+      if (!audio.paused) {
+        setPlaying(true);
+        return;
+      }
       if (failed) {
         failed = false;
         audio.load();
@@ -170,6 +212,7 @@ export function BackgroundMusic({
 
     audio.addEventListener("loadedmetadata", restorePosition);
     audio.addEventListener("playing", started);
+    audio.addEventListener("volumechange", onVolumeChange);
     audio.addEventListener("pause", stopped);
     audio.addEventListener("ended", stopped);
     audio.addEventListener("error", unavailable);
@@ -186,13 +229,14 @@ export function BackgroundMusic({
       stopFade();
       audio.removeEventListener("loadedmetadata", restorePosition);
       audio.removeEventListener("playing", started);
+      audio.removeEventListener("volumechange", onVolumeChange);
       audio.removeEventListener("pause", stopped);
       audio.removeEventListener("ended", stopped);
       audio.removeEventListener("error", unavailable);
       stopListeningForActivation();
       if (!audio.paused) audio.pause();
     };
-  }, [src, activationRef, positionRef]);
+  }, [src, activationRef, positionRef, preferenceKey]);
 
   return (
     <div className="yugma-background-music">

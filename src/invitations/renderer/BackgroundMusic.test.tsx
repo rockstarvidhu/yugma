@@ -229,3 +229,65 @@ it("leaves a blocked opening silent until the guest explicitly retries", async (
     screen.getByRole("button", { name: "Pause background music" }),
   ).toBeVisible();
 });
+
+it("keeps an intentional pause across Mazha remounts until the guest chooses play", async () => {
+  const activationRef = { current: null as (() => void) | null };
+  const key = "yugma:invitation-music:pause-test";
+  const props = {
+    src: "/dev/mazha-audio",
+    activationRef,
+    preferenceKey: "pause-test",
+  };
+  try {
+    const first = render(<BackgroundMusic {...props} />);
+    await act(async () => activationRef.current?.());
+    fireEvent.click(
+      screen.getByRole("button", { name: "Pause background music" }),
+    );
+    first.unmount();
+
+    render(<BackgroundMusic {...props} />);
+    await act(async () => activationRef.current?.());
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
+    expect(JSON.parse(localStorage.getItem(key)!)).toEqual({
+      paused: true,
+      muted: false,
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Play background music" }),
+    );
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2);
+  } finally {
+    localStorage.removeItem(key);
+  }
+});
+
+it("honors a saved mute preference without loading audio and clears it on explicit play", async () => {
+  const activationRef = { current: null as (() => void) | null };
+  const key = "yugma:invitation-music:mute-test";
+  localStorage.setItem(key, JSON.stringify({ paused: false, muted: true }));
+  try {
+    const { container } = render(
+      <BackgroundMusic
+        src="/dev/mazha-audio"
+        activationRef={activationRef}
+        preferenceKey="mute-test"
+      />,
+    );
+    await act(async () => activationRef.current?.());
+    const audio = container.querySelector("audio");
+    expect(audio?.muted).toBe(true);
+    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Play background music" }),
+    );
+    expect(audio?.muted).toBe(false);
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
+    expect(JSON.parse(localStorage.getItem(key)!)).toEqual({
+      paused: false,
+      muted: false,
+    });
+  } finally {
+    localStorage.removeItem(key);
+  }
+});

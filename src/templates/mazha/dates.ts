@@ -11,14 +11,31 @@ export function mazhaEvents(invitation: Invitation) {
   return { events, mainEvent };
 }
 
-export function weddingDate(timestamp: string, timeZone: string) {
+function weddingDateFormatter(timeZone: string) {
   return new Intl.DateTimeFormat("en-IN", {
     weekday: "long",
     year: "numeric",
     month: "long",
     day: "numeric",
     timeZone,
-  }).format(new Date(timestamp));
+  });
+}
+
+export function weddingDate(timestamp: string, timeZone: string) {
+  return weddingDateFormatter(timeZone).format(new Date(timestamp));
+}
+
+export function formalWeddingDate(timestamp: string, timeZone: string) {
+  const date = new Date(timestamp);
+  const formatter = weddingDateFormatter(timeZone);
+  const parts = formatter.formatToParts(date);
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value;
+  return {
+    weekday: get("weekday"),
+    date: [get("day"), get("month"), get("year")].join(" "),
+    label: formatter.format(date),
+  };
 }
 
 export function weddingTime(timestamp: string, timeZone: string) {

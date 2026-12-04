@@ -739,7 +739,14 @@ export function StudioEditor({
                 label={
                   terrace
                     ? "Family wishes and acknowledgements"
-                    : "Closing message"
+                    : mazha
+                      ? "Farewell message"
+                      : "Closing message"
+                }
+                hint={
+                  mazha
+                    ? "Appears by the jasmine canoe at the end of the invitation."
+                    : undefined
                 }
                 multiline
                 value={draft.closingNote}

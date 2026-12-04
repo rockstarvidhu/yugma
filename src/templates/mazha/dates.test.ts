@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { invitationSchema } from "@/lib/invitation-schema";
 import {
   mazhaEvents,
+  formalWeddingDate,
   mazhaCalendar,
   remainingWeddingTime,
   weddingDate,
@@ -36,6 +37,11 @@ describe("Mazha wedding details", () => {
   it("formats the event using the invitation timezone, including date boundaries", () => {
     const timestamp = "2027-06-20T21:00:00Z";
     expect(weddingDate(timestamp, "Asia/Kolkata")).toContain("21 June 2027");
+    expect(formalWeddingDate(timestamp, "Asia/Kolkata")).toEqual({
+      weekday: "Monday",
+      date: "21 June 2027",
+      label: "Monday, 21 June 2027",
+    });
     expect(weddingTime(timestamp, "Asia/Kolkata")).toBe("2:30 am");
     expect(weddingTime("2027-06-21T09:00:00Z", "Asia/Kolkata")).toBe("2:30 pm");
   });

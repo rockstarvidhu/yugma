@@ -12,6 +12,7 @@ import { venueDirections } from "@/lib/venue-directions";
 import type { CoverPhotoSource } from "@/lib/cover-photo";
 import { mazhaAssets } from "./assets";
 import {
+  formalWeddingDate,
   mazhaCalendar,
   mazhaEvents,
   remainingWeddingTime,
@@ -204,6 +205,7 @@ function Vessel({ src }: { src: string }) {
     <div className="mazha-vessel" aria-hidden="true">
       <Art className="mazha-canoe" src={src} />
       <Art className="mazha-reflection" src={src} />
+      <span className="mazha-wake" />
     </div>
   );
 }
@@ -232,6 +234,7 @@ export function MazhaSections({
     invitation;
   const names = `${couple.partnerOne} & ${couple.partnerTwo}`;
   const venue = mainEvent.venue;
+  const date = formalWeddingDate(mainEvent.startsAt, timeZone);
   const venuePhoto =
     publishedCover ?? privateSource(invitation.coverImage, privateDraftId);
   const photos =
@@ -267,12 +270,17 @@ export function MazhaSections({
               "You are warmly invited to celebrate the wedding of"}
           </p>
           <h2 id="mazha-formal">{names}</h2>
-          <p className="mazha-when">
-            <time dateTime={mainEvent.startsAt}>
-              {weddingDate(mainEvent.startsAt, timeZone)}
+          <div className="mazha-when">
+            <time
+              className="mazha-wedding-date"
+              dateTime={mainEvent.startsAt}
+              aria-label={date.label}
+            >
+              <span className="mazha-wedding-day">{date.weekday}</span>
+              <span>{date.date}</span>
             </time>
-            <span>{venue.name}</span>
-          </p>
+            <p className="mazha-formal-venue">{venue.name}</p>
+          </div>
           {hosts?.length ? (
             <p className="mazha-hosts">{hosts.join(" · ")}</p>
           ) : null}
@@ -418,15 +426,22 @@ export function MazhaSections({
           <h2 id="mazha-closing">
             {invitation.rsvp?.enabled ? "Will you join us?" : "With love"}
           </h2>
-          {closingNote && <p className="mazha-closing-note">{closingNote}</p>}
           {invitation.rsvp?.enabled && (rehearsal || liveRsvpSlug) && (
             <MazhaRsvp liveSlug={liveRsvpSlug} />
           )}
         </div>
-        <div aria-hidden="true" className="mazha-closing-art">
-          <Art src={mazhaAssets.jasmine} className="mazha-closing-sprig" />
-          <Water />
-          <Vessel src={mazhaAssets.closingCanoe} />
+        <div className="mazha-farewell">
+          {closingNote && (
+            <div className="mazha-farewell-words" data-mazha-reveal="farewell">
+              <p className="mazha-closing-note">{closingNote}</p>
+              <p className="mazha-farewell-signature">{names}</p>
+            </div>
+          )}
+          <div aria-hidden="true" className="mazha-closing-art">
+            <Art src={mazhaAssets.jasmine} className="mazha-closing-sprig" />
+            <Water />
+            <Vessel src={mazhaAssets.closingCanoe} />
+          </div>
         </div>
         <footer className="mazha-footer">
           <Link href="/" prefetch={false}>

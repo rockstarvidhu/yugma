@@ -234,6 +234,7 @@ export function MazhaInvitation({
           activationRef={musicActivation}
           showControls={view === "open"}
           positionRef={musicPosition}
+          preferenceKey={embedded || privateDraftId ? undefined : "mazha"}
         />
       )}
       {view !== "open" && (
