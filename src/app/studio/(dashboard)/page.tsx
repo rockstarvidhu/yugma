@@ -10,7 +10,8 @@ import { draftIdSchema } from "@/lib/drafts/contract";
 import { listDrafts } from "@/lib/drafts/store";
 import { publishPath } from "@/lib/publish/contract";
 import { listOwnerPublications } from "@/lib/publish/store";
-import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
+import { templateRegistry } from "@/templates/registry";
+import { studioTemplateVisible } from "@/lib/mazha-preview";
 import { signOut } from "../actions";
 
 export const metadata: Metadata = {
@@ -48,11 +49,16 @@ export default async function StudioPage({
           publications.map(({ id }) => id),
         ).catch(() => new Set<string>())
       : new Set<string>();
-  const catalogue = getStorefrontCatalogue();
+  const designs = templateRegistry.list().filter(studioTemplateVisible);
   const eligible = await readDraftTemplateKeys().catch((): string[] => []);
-  const availableDesigns = catalogue.filter(({ templateId }) =>
-    eligible.includes(templateId),
+  const availableDesigns = designs.filter(
+    ({ id, draftOnlyName, listing }) =>
+      eligible.includes(id) && (draftOnlyName || listing),
   );
+  const visibleDrafts = result?.drafts.filter((draft) => {
+    const design = templateRegistry.get(draft.templateKey);
+    return !design || studioTemplateVisible(design);
+  });
 
   return (
     <StudioShell
@@ -69,13 +75,13 @@ export default async function StudioPage({
         <p>Create a private invitation or pick up where you left off.</p>
         {availableDesigns.map((design) => (
           <Link
-            key={design.templateId}
-            href={`/create/${design.templateId}`}
+            key={design.id}
+            href={`/create/${design.id}`}
             className="studio-primary-link"
           >
             {availableDesigns.length === 1
               ? "Start a new invitation"
-              : `Create ${design.name}`}
+              : `Create ${design.draftOnlyName ?? design.listing?.name}`}
           </Link>
         ))}
       </div>
@@ -99,7 +105,7 @@ export default async function StudioPage({
           </div>
         ) : (
           <>
-            {result.drafts.length === 0 ? (
+            {!visibleDrafts?.length ? (
               <p className="studio-panel">
                 {cursor.success
                   ? "There are no more drafts on this page."
@@ -107,11 +113,12 @@ export default async function StudioPage({
               </p>
             ) : (
               <ul className="studio-draft-list" role="list">
-                {result.drafts.map((draft) => {
+                {visibleDrafts.map((draft) => {
+                  const design = templateRegistry.get(draft.templateKey);
                   const template =
-                    catalogue.find(
-                      ({ templateId }) => templateId === draft.templateKey,
-                    )?.name ?? "Invitation";
+                    design?.draftOnlyName ??
+                    design?.listing?.name ??
+                    "Invitation";
                   const names = [
                     draft.data.couple?.partnerOne,
                     draft.data.couple?.partnerTwo,

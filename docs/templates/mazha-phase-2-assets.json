@@ -1,0 +1,66 @@
+[
+  {
+    "source": "04-ceremony-illustrations/haldi.png",
+    "sourceSha256": "bfd97f7da36a3e914272a665e04ca509a53aa647828e01b0dfb067d4aca0dce6",
+    "runtime": "public/invitations/mazha/haldi.webp",
+    "width": 460,
+    "height": 290,
+    "bytes": 48354
+  },
+  {
+    "source": "04-ceremony-illustrations/mehendi.png",
+    "sourceSha256": "cab627ddc9ea80dd2e5ad14058255afd8e0afc9e2ac649d7dc7d2353cca7e32e",
+    "runtime": "public/invitations/mazha/mehendi.webp",
+    "width": 460,
+    "height": 341,
+    "bytes": 66178
+  },
+  {
+    "source": "04-ceremony-illustrations/wedding-nilavilakku-kasavu.png",
+    "sourceSha256": "60284c35c21d3bec8fab68c08f98d63df3162e90aa9f8a3420ce78be43cabdf2",
+    "runtime": "public/invitations/mazha/wedding-nilavilakku-kasavu.webp",
+    "width": 460,
+    "height": 335,
+    "bytes": 57440
+  },
+  {
+    "source": "04-ceremony-illustrations/reception-lanterns.png",
+    "sourceSha256": "2ff02ed1fd8a119750f234aae86cb2f99858f10c0c6b3fad2ddc8cfb4b9347d8",
+    "runtime": "public/invitations/mazha/reception-lanterns.webp",
+    "width": 460,
+    "height": 369,
+    "bytes": 73700
+  },
+  {
+    "source": "05-botanicals/jasmine-branch.png",
+    "sourceSha256": "f17c8dc3b3ef1f517db94fb56f61fff2b5ba6ad76419f2d3bbdbcc923ccad1d6",
+    "runtime": "public/invitations/mazha/jasmine-branch.webp",
+    "width": 460,
+    "height": 418,
+    "bytes": 56110
+  },
+  {
+    "source": "05-botanicals/floating-leaf.png",
+    "sourceSha256": "5a46f24fe2c9767915986efa50d8f1c96043e9b3da611b98cbb2853c308f39d6",
+    "runtime": "public/invitations/mazha/floating-leaf.webp",
+    "width": 210,
+    "height": 177,
+    "bytes": 11454
+  },
+  {
+    "source": "06-landscapes/canoe-plain.png",
+    "sourceSha256": "0c8d0cdcce101d381f63c842b0919e6fbe70bae3671c6c6b96b7bf255d96a33f",
+    "runtime": "public/invitations/mazha/canoe-plain.webp",
+    "width": 850,
+    "height": 177,
+    "bytes": 42548
+  },
+  {
+    "source": "06-landscapes/canoe-jasmine.png",
+    "sourceSha256": "60c7f35cf09ecfc8bf5d467f6f35f2514b30ba4dccfb9d6750920c416534bf89",
+    "runtime": "public/invitations/mazha/canoe-jasmine.webp",
+    "width": 850,
+    "height": 178,
+    "bytes": 48880
+  }
+]

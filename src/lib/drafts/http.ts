@@ -6,6 +6,7 @@ import {
   type InvitationDraft,
 } from "@/lib/invitation-schema";
 import { templateRegistry } from "@/templates/registry";
+import { studioTemplateVisible } from "@/lib/mazha-preview";
 import {
   MAX_DRAFT_BYTES,
   createDraftSchema,
@@ -192,6 +193,7 @@ async function withDraftSession(
       "message" in error &&
       [
         "Invalid private cover reference",
+        "Invalid Mazha gallery reference",
         "Invalid private scrapbook photo reference",
         "Use named Scribbled photo slots",
       ].includes(String(error.message))
@@ -204,7 +206,9 @@ async function withDraftSession(
             path:
               error.message === "Invalid private cover reference"
                 ? "data.coverImage.src"
-                : "data.scribbled.photos",
+                : error.message === "Invalid Mazha gallery reference"
+                  ? "data.gallery"
+                  : "data.scribbled.photos",
             message:
               "Choose a photo uploaded to this draft and attach it to its photo slot.",
           },
@@ -239,9 +243,11 @@ export function createDraft(request: Request) {
     const result = await requestBody(request, createDraftSchema, 422);
     if (result.response) return result.response;
     const { templateKey, data } = result.data;
-    const draft = templateRegistry.get(templateKey)
-      ? await store.createDraft(ownerId, templateKey, data)
-      : null;
+    const design = templateRegistry.get(templateKey);
+    const draft =
+      design && studioTemplateVisible(design)
+        ? await store.createDraft(ownerId, templateKey, data)
+        : null;
     if (!draft)
       return failure(422, {
         code: "INVALID_DRAFT",

@@ -186,3 +186,108 @@ it("requires local authorisation for the private review track and rejects draft 
     }).success,
   ).toBe(false);
 });
+
+it("arms playback only for the invitation opening and keeps a single player through the reveal", async () => {
+  const activationRef = { current: null as (() => void) | null };
+  const props = { src: "/dev/mazha-audio", activationRef };
+  const { container, rerender } = render(
+    <BackgroundMusic {...props} showControls={false} />,
+  );
+  const media = container.querySelector("audio");
+  expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+  expect(screen.queryByRole("button")).toBeNull();
+
+  await act(async () => activationRef.current?.());
+  expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
+  rerender(<BackgroundMusic {...props} showControls />);
+  expect(container.querySelector("audio")).toBe(media);
+  expect(
+    screen.getByRole("button", { name: "Pause background music" }),
+  ).toBeVisible();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Pause background music" }),
+  );
+  act(() => activationRef.current?.());
+  expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
+});
+
+it("leaves a blocked opening silent until the guest explicitly retries", async () => {
+  const add = vi.spyOn(document, "addEventListener");
+  const activationRef = { current: null as (() => void) | null };
+  vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValueOnce(
+    new DOMException("Blocked", "NotAllowedError"),
+  );
+  render(
+    <BackgroundMusic src="/dev/mazha-audio" activationRef={activationRef} />,
+  );
+  await act(async () => activationRef.current?.());
+  expect(add.mock.calls.some(([type]) => type === "touchend")).toBe(false);
+  fireEvent.click(
+    screen.getByRole("button", { name: "Play background music" }),
+  );
+  expect(
+    screen.getByRole("button", { name: "Pause background music" }),
+  ).toBeVisible();
+});
+
+it("keeps an intentional pause across Mazha remounts until the guest chooses play", async () => {
+  const activationRef = { current: null as (() => void) | null };
+  const key = "yugma:invitation-music:pause-test";
+  const props = {
+    src: "/dev/mazha-audio",
+    activationRef,
+    preferenceKey: "pause-test",
+  };
+  try {
+    const first = render(<BackgroundMusic {...props} />);
+    await act(async () => activationRef.current?.());
+    fireEvent.click(
+      screen.getByRole("button", { name: "Pause background music" }),
+    );
+    first.unmount();
+
+    render(<BackgroundMusic {...props} />);
+    await act(async () => activationRef.current?.());
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
+    expect(JSON.parse(localStorage.getItem(key)!)).toEqual({
+      paused: true,
+      muted: false,
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Play background music" }),
+    );
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2);
+  } finally {
+    localStorage.removeItem(key);
+  }
+});
+
+it("honors a saved mute preference without loading audio and clears it on explicit play", async () => {
+  const activationRef = { current: null as (() => void) | null };
+  const key = "yugma:invitation-music:mute-test";
+  localStorage.setItem(key, JSON.stringify({ paused: false, muted: true }));
+  try {
+    const { container } = render(
+      <BackgroundMusic
+        src="/dev/mazha-audio"
+        activationRef={activationRef}
+        preferenceKey="mute-test"
+      />,
+    );
+    await act(async () => activationRef.current?.());
+    const audio = container.querySelector("audio");
+    expect(audio?.muted).toBe(true);
+    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Play background music" }),
+    );
+    expect(audio?.muted).toBe(false);
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
+    expect(JSON.parse(localStorage.getItem(key)!)).toEqual({
+      paused: false,
+      muted: false,
+    });
+  } finally {
+    localStorage.removeItem(key);
+  }
+});

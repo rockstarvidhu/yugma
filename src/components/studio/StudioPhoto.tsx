@@ -51,7 +51,8 @@ export function StudioPhoto({
       ? "studio-photo"
       : `studio-${field.replaceAll(".", "-")}`;
   const lowerLabel = label.toLowerCase();
-  const description = field === "coverImage" ? defaultAlt : label;
+  const description =
+    field === "coverImage" && label === "Cover photo" ? defaultAlt : label;
   const input = useRef<HTMLInputElement>(null);
   const restoreFocus = useRef(false);
   const running = useRef<AbortController | null>(null);
@@ -265,7 +266,7 @@ export function StudioPhoto({
             {current && (
               <Button
                 variant="ghost"
-                disabled={uploading}
+                disabled={disabled || uploading}
                 onClick={() => {
                   setFailure("");
                   setRetry(undefined);

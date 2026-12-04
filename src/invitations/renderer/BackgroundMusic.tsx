@@ -1,13 +1,25 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import "./background-music.css";
 
 const volume = 0.32;
 const startingVolume = 0.015;
 const fadeMs = 1500;
 
-export function BackgroundMusic({ src }: { src: string }) {
+export function BackgroundMusic({
+  src,
+  activationRef,
+  showControls = true,
+  positionRef,
+  preferenceKey,
+}: {
+  src: string;
+  activationRef?: RefObject<(() => void) | null>;
+  showControls?: boolean;
+  positionRef?: RefObject<number>;
+  preferenceKey?: string;
+}) {
   const media = useRef<HTMLAudioElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const manualToggle = useRef<() => void>(null);
@@ -18,12 +30,37 @@ export function BackgroundMusic({ src }: { src: string }) {
     if (!element) return;
     const audio: HTMLAudioElement = element;
 
+    const storageKey =
+      preferenceKey && `yugma:invitation-music:${preferenceKey}`;
     let intentionalPause = false;
+    let muted = audio.muted;
+    if (storageKey) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) ?? "null");
+        intentionalPause = saved?.paused === true;
+        if (typeof saved?.muted === "boolean") muted = saved.muted;
+      } catch {
+        // Playback is still available if this browser blocks local storage.
+      }
+    }
+    if (audio.muted !== muted) audio.muted = muted;
     let listeningForActivation = false;
     let attempt = 0;
     let failed = false;
     let active = true;
     let fadeFrame = 0;
+
+    function savePreference() {
+      if (!storageKey) return;
+      try {
+        localStorage.setItem(
+          storageKey,
+          JSON.stringify({ paused: intentionalPause, muted }),
+        );
+      } catch {
+        // Keep the preference for the current invitation when storage is unavailable.
+      }
+    }
 
     function stopFade() {
       cancelAnimationFrame(fadeFrame);
@@ -45,7 +82,7 @@ export function BackgroundMusic({ src }: { src: string }) {
     function started() {
       if (audio.paused) return;
       stopListeningForActivation();
-      setPlaying(true);
+      setPlaying(!audio.muted);
       fadeIn();
     }
 
@@ -61,14 +98,14 @@ export function BackgroundMusic({ src }: { src: string }) {
     }
 
     function play() {
-      if (!audio.paused || intentionalPause) return;
+      if (!audio.paused || audio.muted || intentionalPause) return;
       const currentAttempt = ++attempt;
       audio.volume = startingVolume;
       void audio.play().then(
         () => {
           if (!active || currentAttempt !== attempt) return;
           stopListeningForActivation();
-          if (!audio.paused && !audio.ended) setPlaying(true);
+          if (!audio.paused && !audio.ended) setPlaying(!audio.muted);
         },
         (error: unknown) => {
           if (!active || currentAttempt !== attempt) return;
@@ -76,6 +113,7 @@ export function BackgroundMusic({ src }: { src: string }) {
           if (
             error instanceof DOMException &&
             error.name === "NotAllowedError" &&
+            !activationRef &&
             !intentionalPause &&
             !failed
           ) {
@@ -136,15 +174,30 @@ export function BackgroundMusic({ src }: { src: string }) {
       document.removeEventListener("keydown", onKey, true);
     }
 
+    function onVolumeChange() {
+      if (muted === audio.muted) return;
+      muted = audio.muted;
+      savePreference();
+      setPlaying(!audio.paused && !audio.ended && !muted);
+    }
+
     manualToggle.current = () => {
-      if (!audio.paused) {
+      if (!audio.paused && !audio.muted) {
         intentionalPause = true;
+        savePreference();
         ++attempt;
         stopListeningForActivation();
         audio.pause();
         return;
       }
       intentionalPause = false;
+      muted = false;
+      audio.muted = false;
+      savePreference();
+      if (!audio.paused) {
+        setPlaying(true);
+        return;
+      }
       if (failed) {
         failed = false;
         audio.load();
@@ -152,48 +205,63 @@ export function BackgroundMusic({ src }: { src: string }) {
       play();
     };
 
+    function restorePosition() {
+      if (positionRef?.current && positionRef.current < audio.duration)
+        audio.currentTime = positionRef.current;
+    }
+
+    audio.addEventListener("loadedmetadata", restorePosition);
     audio.addEventListener("playing", started);
+    audio.addEventListener("volumechange", onVolumeChange);
     audio.addEventListener("pause", stopped);
     audio.addEventListener("ended", stopped);
     audio.addEventListener("error", unavailable);
     // play() starts loading when needed, even with preload="none".
-    play();
+    if (activationRef) activationRef.current = play;
+    else play();
 
     return () => {
+      if (activationRef) activationRef.current = null;
+      if (positionRef && audio.readyState > 0)
+        positionRef.current = audio.currentTime;
       active = false;
       manualToggle.current = null;
       stopFade();
+      audio.removeEventListener("loadedmetadata", restorePosition);
       audio.removeEventListener("playing", started);
+      audio.removeEventListener("volumechange", onVolumeChange);
       audio.removeEventListener("pause", stopped);
       audio.removeEventListener("ended", stopped);
       audio.removeEventListener("error", unavailable);
       stopListeningForActivation();
       if (!audio.paused) audio.pause();
     };
-  }, [src]);
+  }, [src, activationRef, positionRef, preferenceKey]);
 
   return (
     <div className="yugma-background-music">
       <audio ref={media} src={src} preload="none" loop />
-      <button
-        ref={toggle}
-        type="button"
-        className="yugma-background-music__toggle"
-        aria-label={
-          playing ? "Pause background music" : "Play background music"
-        }
-        onClick={() => manualToggle.current?.()}
-      >
-        <span>
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            {playing ? (
-              <path d="M4 3h2.5v10H4zm5.5 0H12v10H9.5z" />
-            ) : (
-              <path d="M5 3v10l8-5z" />
-            )}
-          </svg>
-        </span>
-      </button>
+      {showControls && (
+        <button
+          ref={toggle}
+          type="button"
+          className="yugma-background-music__toggle"
+          aria-label={
+            playing ? "Pause background music" : "Play background music"
+          }
+          onClick={() => manualToggle.current?.()}
+        >
+          <span>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              {playing ? (
+                <path d="M4 3h2.5v10H4zm5.5 0H12v10H9.5z" />
+              ) : (
+                <path d="M5 3v10l8-5z" />
+              )}
+            </svg>
+          </span>
+        </button>
+      )}
     </div>
   );
 }

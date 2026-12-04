@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { MAZHA_ID } from "@/templates/mazha/content";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { StudioEditor } from "@/components/studio/StudioEditor";
@@ -13,7 +15,11 @@ import { publishPath } from "@/lib/publish/contract";
 import { loadOwnerPublication } from "@/lib/publish/store";
 import { stagingRsvpEnabled } from "@/lib/rsvp/store";
 import { localInvitationAudioEnabled } from "@/lib/local-invitation-audio";
-import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
+import { templateRegistry } from "@/templates/registry";
+import {
+  mazhaAudioRequestAllowed,
+  studioTemplateVisible,
+} from "@/lib/mazha-preview";
 
 export const metadata: Metadata = {
   title: "Edit private invitation",
@@ -52,10 +58,10 @@ export default async function DraftStudioPage({
   }
   const draft = result.draft;
 
+  const design = templateRegistry.get(draft.templateKey);
+  if (design && !studioTemplateVisible(design)) notFound();
   const templateName =
-    getStorefrontCatalogue().find(
-      ({ templateId }) => templateId === draft.templateKey,
-    )?.name ?? "invitation";
+    design?.draftOnlyName ?? design?.listing?.name ?? "invitation";
 
   return (
     <StudioEditor
@@ -64,7 +70,11 @@ export default async function DraftStudioPage({
       templateName={templateName}
       mediaAvailable={privateMediaConfigured() && canCreatePrivateDraft()}
       rsvpAvailable={stagingRsvpEnabled()}
-      localSoundtrack={await localInvitationAudioEnabled()}
+      localSoundtrack={
+        draft.templateKey === MAZHA_ID
+          ? mazhaAudioRequestAllowed(await headers())
+          : await localInvitationAudioEnabled()
+      }
       checkoutUrl={
         draft.templateKey === "afterglow" ? `/checkout/${id}` : undefined
       }

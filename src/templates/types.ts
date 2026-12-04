@@ -1,5 +1,5 @@
 import type { StorefrontTemplate } from "./storefront-listing";
-import type { ComponentType } from "react";
+import type { ComponentType, RefObject } from "react";
 import type { CoverPhotoSource } from "@/lib/cover-photo";
 import type { scribbledPhotoSlots } from "@/lib/invitation-schema";
 import type { Invitation } from "@/types/invitation";
@@ -19,18 +19,24 @@ export type InvitationTemplateProps = {
   publishedPhotos?: PublishedScrapbookPhotos;
   embedded?: boolean;
   liveRsvpSlug?: string;
+  gestureSoundtrack?: TemplateSoundtrack["src"];
+  musicPosition?: RefObject<number>;
 };
 export type TemplateSoundtrack = (
   | {
       readonly src: `/media/soundtracks/${string}`;
       readonly localReview?: false;
     }
-  | { readonly src: "/dev/invitation-audio"; readonly localReview: true }
+  | {
+      readonly src: "/dev/invitation-audio" | "/dev/mazha-audio";
+      readonly localReview: true;
+    }
 ) & { readonly startOn?: "open" };
 
 export type TemplateDefinition = {
   readonly id: string;
   readonly listing?: StorefrontTemplate;
+  readonly draftOnlyName?: string;
   readonly defaultSoundtrack?: TemplateSoundtrack;
   readonly Component: ComponentType<InvitationTemplateProps>;
 };

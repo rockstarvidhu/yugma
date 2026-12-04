@@ -1,5 +1,6 @@
 import { invitationSchema } from "@/lib/invitation-schema";
-import { art, type LocalPhotos } from "./art";
+import type { LocalPhotos } from "./art";
+import { art } from "./art-path";
 
 export const scribbledSample = invitationSchema.parse({
   couple: { partnerOne: "Aarav", partnerTwo: "Meera" },

@@ -1,0 +1,1673 @@
+@font-face {
+  font-family: Mazha Chilanka;
+  src: url("/invitations/mazha/chilanka-malayalam.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Mazha Cormorant;
+  src: url("/invitations/scribbled-with-love/fonts/cormorant-garamond-latin.woff2")
+    format("woff2");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Mazha Cormorant;
+  src: url("/invitations/mazha/cormorant-garamond-roman-latin.woff2")
+    format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+.mazha-invitation {
+  background: #263b30;
+  color: #fff7e2;
+  font-family: "Mazha Cormorant", Georgia, serif;
+  font-weight: 500;
+}
+
+.mazha-stage {
+  --mazha-landscape: -11%;
+  --mazha-scroll: 0px;
+  --mazha-cue: 1;
+  --mazha-title: 0;
+  --mazha-names: 0;
+
+  position: relative;
+  isolation: isolate;
+  height: 100vh;
+  height: 100svh;
+  overflow: clip;
+}
+
+.mazha-night,
+.mazha-landscape,
+.mazha-scenery,
+.mazha-rain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mazha-night {
+  background:
+    radial-gradient(
+      ellipse at 50% 47%,
+      rgb(29 48 38 / 27%),
+      rgb(17 34 25 / 69%)
+    ),
+    url("/invitations/mazha/monsoon-opening-background.webp") center 54% / cover,
+    #253c30;
+}
+
+.mazha-landscape {
+  overflow: hidden;
+  background: #849585;
+  mask-image: linear-gradient(
+    to bottom,
+    #000 var(--mazha-landscape),
+    transparent calc(var(--mazha-landscape) + 11%)
+  );
+  pointer-events: none;
+}
+
+.mazha-scenery {
+  background:
+    linear-gradient(
+      to bottom,
+      rgb(34 51 37 / 10%) 28%,
+      rgb(32 51 39 / 37%) 49%,
+      transparent 85%
+    ),
+    url("/invitations/mazha/hero-backwater-landscape.webp") center 56% / cover;
+  transform: translateY(calc(var(--mazha-scroll) * 0.285));
+}
+
+.mazha-hills {
+  display: none;
+}
+
+.mazha-couple {
+  position: absolute;
+  bottom: -1px;
+  left: 50%;
+  width: clamp(235px, 109vw, 525px);
+  max-width: none;
+  height: auto;
+  transform: translate(-50%, calc(var(--mazha-scroll) * 0.153));
+}
+
+.mazha-leaf-left,
+.mazha-leaf-right {
+  position: absolute;
+  pointer-events: none;
+  transform-origin: 40% 100%;
+  animation: mazha-leaves 7.5s ease-in-out infinite alternate paused;
+  translate: 0 calc(var(--mazha-scroll) * -0.26);
+}
+
+.mazha-leaf-left {
+  bottom: -29px;
+  left: -17px;
+  width: clamp(72px, 18vw, 200px);
+  aspect-ratio: 519 / 757;
+  background: url("/invitations/mazha/leafy-sprig.webp") center / contain
+    no-repeat;
+  opacity: 0.63;
+}
+
+.mazha-leaf-right {
+  right: -24px;
+  bottom: -55px;
+  width: clamp(78px, 18vw, 218px);
+  aspect-ratio: 434 / 851;
+  background: url("/invitations/mazha/banana-leaf-large.webp") center / contain
+    no-repeat;
+  transform-origin: 75% 100%;
+  animation-delay: -3.5s;
+  opacity: 0.58;
+  translate: 0 calc(var(--mazha-scroll) * -0.38);
+}
+
+.mazha-rain {
+  pointer-events: none;
+}
+
+.mazha-folded {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  width: auto;
+  height: min(43.1vh, 445px);
+  height: min(43.1svh, 445px);
+  transform: translate(-53%, -50%) rotate(180deg);
+  pointer-events: none;
+}
+
+.mazha-fallback-canopy {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 29%;
+  background: url("/invitations/mazha/umbrella-canopy-fallback.webp") center
+    bottom / 127% auto no-repeat;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.mazha-stage[data-rig="ready"] .mazha-folded,
+.mazha-invitation[data-mazha-stage="open"] .mazha-folded {
+  visibility: hidden;
+}
+
+.mazha-invitation[data-mazha-stage="open"]
+  .mazha-stage:not([data-rig="ready"])
+  .mazha-fallback-canopy {
+  visibility: visible;
+}
+
+.mazha-hero-text {
+  position: absolute;
+  top: 31%;
+  inset-inline: 5%;
+  color: #fff9e9;
+  text-align: center;
+  text-shadow:
+    0 2px 11px #17291d,
+    0 1px 2px #17291d;
+}
+
+.mazha-title {
+  width: fit-content;
+  margin: 0 auto;
+  font-family:
+    "Mazha Chilanka",
+    Malayalam Sangam MN,
+    sans-serif;
+  font-size: clamp(7.75rem, 29vw, 12.5rem);
+  color: #fff;
+  text-shadow: none;
+  line-height: 0.88;
+  font-weight: 400;
+  opacity: var(--mazha-title);
+}
+
+.mazha-title:focus-visible {
+  outline: 1px solid #fff7da;
+  outline-offset: 5px;
+  border-radius: 4px;
+}
+
+.mazha-names {
+  font-style: italic;
+  margin: 0.18em auto 0;
+  font-size: clamp(2.1rem, 8.7vw, 3.5rem);
+  line-height: 0.99;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  opacity: var(--mazha-names);
+}
+
+.mazha-open {
+  position: absolute;
+  top: 20.5%;
+  left: 50%;
+  width: clamp(124px, 34%, 192px);
+  height: 62%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding: 0 4px 14px;
+  transform: translateX(-50%);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  opacity: var(--mazha-cue);
+}
+
+.mazha-open:focus-visible,
+.mazha-skip:focus-visible {
+  outline: 1px solid #fbebc7;
+  outline-offset: 4px;
+  border-radius: 5px;
+}
+
+.mazha-cue {
+  font-size: clamp(1.3rem, 5.5vw, 1.65rem);
+  line-height: 1.3;
+  font-style: italic;
+  text-shadow:
+    0 1px 5px #0c2016,
+    0 0 2px #0c2016;
+  animation: mazha-breathe 3.8s ease-in-out infinite alternate;
+}
+
+.mazha-skip {
+  position: absolute;
+  right: max(13px, env(safe-area-inset-right));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: #fff4da;
+  font: inherit;
+  font-size: 0.94rem;
+  text-shadow:
+    0 1px 5px #14231c,
+    0 1px 2px #14231c;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+}
+
+.mazha-invitation[data-mazha-stage="open"]
+  .mazha-stage[data-visible]:not([data-paused])
+  .mazha-leaf-left,
+.mazha-invitation[data-mazha-stage="open"]
+  .mazha-stage[data-visible]:not([data-paused])
+  .mazha-leaf-right {
+  animation-play-state: running;
+}
+
+.mazha-invitation[data-mazha-stage="open"] .mazha-landscape {
+  mask-image: none;
+}
+
+.mazha-invitation[data-mazha-stage="open"] .mazha-title,
+.mazha-invitation[data-mazha-stage="open"] .mazha-names {
+  opacity: 1;
+}
+
+.mazha-chapters {
+  --mazha-paper:
+    linear-gradient(rgb(250 242 218 / 63%), rgb(250 242 218 / 63%)),
+    url("/invitations/mazha/ivory-paper.webp") center / 370px auto, #f1e4c5;
+}
+
+.mazha-stationery {
+  position: relative;
+  min-height: 57svh;
+  padding: clamp(5rem, 14vw, 10rem) 1.25rem clamp(5rem, 12vw, 10rem);
+  color: #333a2a;
+  text-align: center;
+}
+
+.mazha-chapters:not([data-open]) {
+  display: none;
+}
+
+.mazha-torn {
+  position: absolute;
+  top: 1px;
+  inset-inline: 0;
+  height: calc(clamp(25px, 6.8vw, 82px) + var(--mazha-seam-lift, 0px));
+  transform: translateY(-100%);
+  background: var(--mazha-paper);
+  mask: url("/invitations/mazha/torn-paper-transition.webp") center top / 100%
+    auto no-repeat;
+  pointer-events: none;
+}
+
+.mazha-stationery p {
+  max-width: 18em;
+  margin: 0 auto 1.1em;
+  font-size: clamp(1.25rem, 4vw, 1.8rem);
+  line-height: 1.32;
+  text-wrap: balance;
+}
+
+.mazha-stationery h2 {
+  margin: 0;
+  font-size: clamp(3rem, 13vw, 6.5rem);
+  font-weight: 500;
+  line-height: 1;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+@keyframes mazha-breathe {
+  from {
+    opacity: 0.82;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mazha-leaves {
+  from {
+    rotate: -2deg;
+  }
+  to {
+    rotate: 2deg;
+  }
+}
+
+@media (min-width: 650px) and (min-aspect-ratio: 6/5) {
+  .mazha-night {
+    background-position:
+      center,
+      center 56%;
+  }
+
+  .mazha-scenery {
+    background:
+      linear-gradient(
+        to bottom,
+        rgb(30 47 34 / 10%) 30%,
+        rgb(41 57 38 / 31%) 65%,
+        rgb(32 51 39 / 5%)
+      ),
+      url("/invitations/mazha/hero-backwater-landscape.webp") center 47% / cover;
+  }
+
+  .mazha-hills {
+    display: block;
+    position: absolute;
+    inset: 39% 0 auto;
+    height: 22%;
+    background: url("/invitations/mazha/distant-hills-and-palms.webp") center
+      bottom / 100% auto no-repeat;
+    opacity: 0.54;
+    mask-image: linear-gradient(
+      transparent,
+      #000 27%,
+      #000 49%,
+      transparent 97%
+    );
+    transform: translateY(calc(var(--mazha-scroll) * 0.12));
+  }
+
+  .mazha-hero-text {
+    top: 30%;
+    inset-inline: 6% 50%;
+  }
+
+  .mazha-title {
+    font-size: clamp(10rem, 18vw, min(31svh, 17.5rem));
+  }
+
+  .mazha-names {
+    font-size: clamp(2.65rem, 5vw, min(9svh, 5.5rem));
+  }
+
+  .mazha-couple {
+    left: 68%;
+    width: clamp(330px, 47vw, min(89svh, 745px));
+  }
+}
+
+@media (max-height: 535px) {
+  .mazha-title {
+    font-size: min(24svh, 7.5rem);
+  }
+
+  .mazha-names {
+    font-size: min(8svh, 2.1rem);
+  }
+
+  .mazha-couple {
+    width: min(54vw, 57svh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mazha-cue,
+  .mazha-leaf-left,
+  .mazha-leaf-right {
+    animation: none;
+  }
+}
+
+/* The opening and the stationery share a single native scrolling surface. */
+.mazha-invitation[data-mazha-stage="sealed"] .mazha-hero-text {
+  visibility: hidden;
+}
+
+@media (min-width: 850px) {
+  .mazha-folded {
+    height: min(54.5svh, 540px);
+  }
+}
+
+.mazha-open:disabled {
+  cursor: default;
+}
+
+.mazha-chapters {
+  --mazha-ink: #293a2b;
+  --mazha-deep: #22372b;
+  background: var(--mazha-paper);
+  color: var(--mazha-ink);
+}
+
+.mazha-chapter {
+  --mazha-drift: 0px;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-inline: clamp(1.35rem, 6vw, 7rem);
+  padding-block: clamp(4rem, 10vw, 8.75rem);
+}
+
+.mazha-stationery {
+  overflow: visible;
+}
+
+.mazha-chapter-inner {
+  position: relative;
+  max-width: 74rem;
+  margin-inline: auto;
+}
+
+.mazha-chapter h2 {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(3.15rem, 9.5vw, 7.25rem);
+  line-height: 0.94;
+  font-weight: 500;
+  font-style: italic;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+.mazha-chapter h3 {
+  font-size: clamp(1.85rem, 5.3vw, 3.15rem);
+  line-height: 0.98;
+  font-weight: 500;
+  font-style: italic;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+.mazha-chapter p,
+.mazha-chapter address {
+  overflow-wrap: anywhere;
+  font-size: clamp(1.22rem, 3.6vw, 1.55rem);
+  line-height: 1.34;
+}
+
+.mazha-stationery {
+  padding-block: clamp(4.15rem, 9.5vw, 7.75rem);
+  min-height: auto;
+}
+
+.mazha-stationery .mazha-blessing {
+  font-size: clamp(1.05rem, 3.5vw, 1.35rem);
+  letter-spacing: 0.03em;
+}
+
+.mazha-when {
+  margin: 1.8rem auto;
+  max-width: 35ch;
+  color: #243b2d;
+}
+
+.mazha-wedding-date {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  line-height: 1.04;
+  font-size: clamp(1.9rem, 6vw, 3.4rem);
+}
+
+.mazha-wedding-day {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: clamp(0.88rem, 2.6vw, 1.03rem);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.mazha-wedding-day::before,
+.mazha-wedding-day::after {
+  content: "";
+  width: 1.25rem;
+  height: 1px;
+  background: #8e9676;
+}
+
+.mazha-stationery .mazha-formal-venue {
+  margin: 0.55rem auto 0;
+  color: #465744;
+  font-size: clamp(1.18rem, 4.1vw, 1.48rem);
+}
+
+.mazha-stationery .mazha-hosts,
+.mazha-stationery .mazha-formal-copy {
+  max-width: 32ch;
+  white-space: pre-line;
+}
+
+.mazha-formal-sprig,
+.mazha-venue-sprig,
+.mazha-gallery-jasmine,
+.mazha-closing-sprig {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.7;
+  width: clamp(92px, 23vw, 280px);
+  height: auto;
+  transform: translateY(var(--mazha-drift))
+    rotate(var(--mazha-sprig-angle, 0deg));
+}
+
+.mazha-formal-sprig {
+  top: 0;
+  left: 0;
+  width: clamp(72px, 20vw, 245px);
+  --mazha-sprig-angle: 155deg;
+}
+
+.mazha-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  min-height: 44px;
+  font-style: normal;
+  line-height: 1.2;
+  font-size: clamp(1.1rem, 3.5vw, 1.45rem);
+  text-underline-offset: 0.23em;
+  text-decoration-line: underline;
+  cursor: pointer;
+}
+
+.mazha-link:focus-visible,
+.mazha-rsvp :is(input, select, textarea, button):focus-visible,
+.mazha-footer a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.mazha-festivities {
+  background: radial-gradient(
+    ellipse at 8% 25%,
+    rgb(137 150 107 / 12%),
+    transparent 62%
+  );
+}
+
+.mazha-itinerary > div:first-child {
+  margin-bottom: clamp(2.8rem, 5vw, 5.5rem);
+}
+
+.mazha-timezone {
+  margin: 1rem 0 0;
+}
+
+.mazha-itinerary ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.mazha-itinerary li {
+  display: grid;
+  grid-template-columns: minmax(40px, 0.62fr) minmax(0, 1fr);
+  gap: clamp(1rem, 4.3vw, 4rem);
+  align-items: center;
+  padding-block: clamp(0.9rem, 3.1vw, 2.65rem);
+}
+
+.mazha-itinerary li + li {
+  margin-top: clamp(0.8rem, 2vw, 1.9rem);
+}
+
+.mazha-itinerary li :is(time, p) {
+  line-height: 1.3;
+  margin: 0.35rem 0;
+  font-size: clamp(1.12rem, 3.6vw, 1.45rem);
+}
+
+.mazha-itinerary li h3 + time {
+  display: block;
+  margin-top: 0.65rem;
+}
+
+.mazha-itinerary .mazha-event-venue {
+  color: #435442;
+}
+
+.mazha-event-art {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  min-height: 5.3rem;
+}
+
+.mazha-event-art img {
+  width: min(100%, 14rem);
+  height: auto;
+  transform-origin: 50% 12%;
+}
+
+.mazha-itinerary li[data-without-art] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.mazha-lantern {
+  animation: mazha-lantern-sway 7s ease-in-out infinite alternate paused;
+}
+
+.mazha-venue {
+  padding-bottom: 0;
+  background: linear-gradient(
+    transparent 46%,
+    rgb(154 167 145 / 13%) 68%,
+    #abb59a 100%
+  );
+}
+
+.mazha-venue-sprig {
+  right: -1.9rem;
+  top: 0.5rem;
+  --mazha-sprig-angle: -30deg;
+}
+
+.mazha-venue-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.5rem, 7vw, 8rem);
+  text-align: center;
+}
+
+.mazha-venue-content > div {
+  min-width: 0;
+}
+
+.mazha-venue-content h3 {
+  margin-top: 0.72em;
+  font-style: normal;
+}
+
+.mazha-venue-content address {
+  margin: 0.45em 0 0.35em;
+  font-style: normal;
+  white-space: pre-line;
+}
+
+.mazha-backwater {
+  position: relative;
+  isolation: isolate;
+  height: clamp(174px, 23vw, 350px);
+  margin-top: clamp(1.5rem, 4vw, 4.25rem);
+  margin-inline: calc(-1 * clamp(1.35rem, 6vw, 7rem));
+  background: linear-gradient(
+    transparent 32%,
+    rgb(86 116 90 / 12%) 54%,
+    rgb(98 121 99 / 26%) 80%,
+    transparent
+  );
+}
+
+.mazha-backwater::before,
+.mazha-closing-art::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: 33% 0 0;
+  background:
+    linear-gradient(rgb(156 173 145 / 23%), rgb(156 173 145 / 38%)),
+    url("/invitations/mazha/backwater-surface.webp") center 62% / cover;
+  opacity: 0.66;
+  mask-image: linear-gradient(transparent, #000 35%, #000 70%, transparent);
+}
+
+.mazha-bank {
+  position: absolute;
+  width: 100%;
+  height: 65%;
+  object-fit: cover;
+  object-position: center bottom;
+  bottom: 35%;
+  opacity: 0.82;
+  mask-image: linear-gradient(#000 67%, transparent 100%);
+}
+
+.mazha-vessel {
+  position: absolute;
+  width: clamp(172px, 38vw, 520px);
+  right: 11%;
+  bottom: 24%;
+  z-index: 1;
+  transform-origin: 51% 78%;
+  animation: mazha-boat-float 16s ease-in-out infinite alternate paused;
+}
+
+.mazha-canoe {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.mazha-reflection {
+  position: absolute;
+  top: calc(100% - clamp(9px, 1.52vw, 22px));
+  width: 100%;
+  opacity: 0.28;
+  transform: scaleY(-0.49);
+  filter: saturate(0.48) blur(0.85px);
+  mask-image:
+    repeating-linear-gradient(
+      to top,
+      #000 0 1px,
+      #0008 1px 2.4px,
+      #000 2.4px 5px
+    ),
+    linear-gradient(to top, #000, #000 9%, transparent 65%);
+  mask-composite: intersect;
+}
+
+.mazha-vessel::before {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 12%;
+  width: 77%;
+  height: 12%;
+  background: radial-gradient(ellipse, rgb(41 61 44 / 46%), transparent 74%);
+}
+
+.mazha-wake {
+  position: absolute;
+  z-index: 2;
+  bottom: -3%;
+  left: 6%;
+  width: 88%;
+  height: 13%;
+  border-radius: 50%;
+  border-bottom: 1px solid rgb(240 236 201 / 56%);
+  box-shadow: 0 2px rgb(48 73 54 / 17%);
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 18%,
+    #000 82%,
+    transparent
+  );
+  animation: mazha-hull-wake 5.8s ease-out infinite paused;
+}
+
+.mazha-gallery {
+  background: linear-gradient(#abb59a, transparent 8rem);
+}
+
+.mazha-gallery h2 {
+  text-align: center;
+}
+
+.mazha-photos {
+  position: relative;
+  display: grid;
+  max-width: 54rem;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  align-items: start;
+  gap: 0.75rem 0;
+  margin: clamp(2.5rem, 7vw, 5.5rem) auto 1.5rem;
+}
+
+.mazha-photo-frame {
+  grid-column: span 6;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.mazha-photo-frame:nth-child(1) {
+  grid-column: 1 / 8;
+  grid-row: 1;
+  rotate: -3deg;
+}
+
+.mazha-photo-frame:nth-child(2) {
+  grid-column: 7 / 13;
+  grid-row: 1;
+  translate: 0 calc(19% - var(--mazha-drift));
+  rotate: 2.6deg;
+}
+
+.mazha-photo-frame:nth-child(3) {
+  grid-column: 3 / 11;
+  translate: 0 calc(-4% + var(--mazha-drift));
+  rotate: -1.8deg;
+}
+
+.mazha-photos[data-count="1"] .mazha-photo-frame:first-child {
+  grid-column: 3 / 11;
+}
+
+.mazha-photos[data-count="2"] {
+  margin-bottom: clamp(3.5rem, 11vw, 7rem);
+}
+
+.mazha-photo-frame:empty {
+  display: none;
+}
+
+.mazha-photograph {
+  display: grid;
+  align-content: start;
+  background: #fcf2d9;
+  padding: clamp(5px, 1.2vw, 13px);
+  margin: 0;
+  box-shadow: 0 3px 14px rgb(63 52 32 / 14%);
+}
+
+.mazha-photograph img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 4.5;
+  height: auto;
+  object-fit: cover;
+  background: #c7c8a9;
+}
+
+.mazha-photo-frame:nth-child(2) img {
+  aspect-ratio: 4 / 5;
+}
+
+.mazha-photo-frame:nth-child(3) img,
+.mazha-venue-photo img {
+  aspect-ratio: 4 / 2.75;
+}
+
+.mazha-venue-photo {
+  width: min(100%, 26rem);
+}
+
+.mazha-photograph figcaption {
+  font-style: italic;
+  color: var(--mazha-ink);
+  margin-top: 0.35rem;
+  overflow-wrap: anywhere;
+}
+
+.mazha-gallery-jasmine {
+  z-index: 2;
+  bottom: 4%;
+  right: -3%;
+  --mazha-sprig-angle: -24deg;
+}
+
+.mazha-gallery .mazha-photo-caption {
+  margin: 0;
+  text-align: center;
+  font-size: 1.08rem;
+}
+
+.mazha-countdown {
+  background:
+    linear-gradient(rgb(21 40 29 / 62%), rgb(21 40 29 / 76%)),
+    url("/invitations/mazha/monsoon-opening-background.webp") center 73% / cover,
+    var(--mazha-deep);
+  color: #fff9e9;
+  padding-block: clamp(7rem, 17vw, 16rem);
+  text-align: center;
+}
+
+.mazha-countdown h2 {
+  font-size: clamp(2.8rem, 8.9vw, 6.5rem);
+}
+
+.mazha-clock {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.25rem, 2vw, 2.5rem);
+  width: min(100%, 42rem);
+  margin: clamp(1.5rem, 5vw, 3.5rem) auto;
+}
+
+.mazha-clock div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.mazha-clock dd {
+  font-size: clamp(2.65rem, 11vw, 7.5rem);
+  line-height: 0.93;
+  margin: 0;
+  font-family: Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 400;
+  letter-spacing: -0.06em;
+}
+
+.mazha-clock dt {
+  margin-top: 0.86rem;
+  font-size: clamp(0.73rem, 2.5vw, 1rem);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.mazha-countdown .mazha-arrived {
+  margin: 1.9em auto 1em;
+}
+
+.mazha-calendar {
+  background: transparent;
+  border: 1px solid rgb(255 248 219 / 55%);
+  border-radius: 100vmax;
+  padding: 0 1.1rem;
+  text-decoration: none;
+}
+
+.mazha-water-effects {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.mazha-water-effects i {
+  position: absolute;
+  width: clamp(63px, 17vw, 225px);
+  height: clamp(12px, 2.65vw, 26px);
+  border-radius: 50%;
+  border: 1px solid rgb(248 242 203 / 61%);
+  box-shadow: inset 0 1px rgb(50 75 59 / 20%);
+  animation: mazha-water-ring 6.9s ease-out infinite paused;
+}
+
+.mazha-water-effects i:nth-of-type(1) {
+  left: 22%;
+  bottom: 24%;
+  animation-delay: -0.9s;
+}
+.mazha-water-effects i:nth-of-type(2) {
+  left: 63%;
+  bottom: 14%;
+  animation-delay: -2.1s;
+  animation-duration: 8.3s;
+}
+.mazha-water-effects i:nth-of-type(3) {
+  left: 46%;
+  bottom: 37%;
+  animation-delay: -4.7s;
+  animation-duration: 7.4s;
+}
+.mazha-water-effects i:nth-of-type(4) {
+  left: 75%;
+  bottom: 26%;
+  animation-delay: -6.2s;
+  animation-duration: 9.1s;
+}
+
+.mazha-water-rain {
+  position: absolute;
+  inset: -35% -8% 0;
+  pointer-events: none;
+}
+
+.mazha-water-rain::before,
+.mazha-water-rain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    109deg,
+    transparent 0 61px,
+    rgb(241 241 206 / 33%) 62px,
+    transparent 63px 117px
+  );
+  mask-image: repeating-linear-gradient(
+    5deg,
+    transparent 0 16px,
+    #000 16px 32px,
+    transparent 32px 79px
+  );
+  animation: mazha-count-rain 1.85s linear infinite paused;
+  opacity: 0.38;
+}
+
+.mazha-water-rain::after {
+  inset: -9% 0 0 12%;
+  opacity: 0.28;
+  animation-duration: 2.6s;
+  animation-delay: -0.7s;
+}
+
+.mazha-floating-leaf {
+  position: absolute;
+  z-index: -1;
+  bottom: 10%;
+  right: 13%;
+  width: clamp(61px, 15vw, 155px);
+  animation: mazha-leaf-drift 14s ease-in-out infinite alternate paused;
+}
+
+.mazha-closing {
+  padding-bottom: 1.6rem;
+  text-align: center;
+  background: linear-gradient(
+    rgb(204 208 171 / 45%),
+    transparent 15%,
+    transparent 78%,
+    rgb(115 140 114 / 26%)
+  );
+}
+
+.mazha-farewell {
+  position: relative;
+  isolation: isolate;
+  margin: clamp(2.4rem, 6.5vw, 5rem) auto 0;
+}
+
+.mazha-farewell-words {
+  position: relative;
+  z-index: 1;
+  max-width: 39rem;
+  margin: 0 auto;
+}
+
+.mazha-closing .mazha-closing-note {
+  max-width: 30ch;
+  margin: 0 auto;
+  font-size: clamp(1.55rem, 4.8vw, 2.55rem);
+  line-height: 1.15;
+  text-wrap: balance;
+  white-space: pre-line;
+}
+
+.mazha-closing .mazha-farewell-signature {
+  margin: 0.7rem auto 0;
+  font-size: clamp(1.23rem, 3.8vw, 1.85rem);
+  font-style: italic;
+  color: #3d503e;
+}
+
+[data-revealed][data-mazha-reveal="farewell"] > * {
+  animation: mazha-farewell-ink 950ms ease-out both;
+}
+
+[data-revealed][data-mazha-reveal="farewell"] > :last-child {
+  animation-delay: 180ms;
+}
+
+@keyframes mazha-farewell-ink {
+  from {
+    opacity: 0.28;
+    clip-path: inset(0 0 10%);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+}
+
+.mazha-rsvp {
+  width: min(100%, 42rem);
+  margin: 1.6rem auto 0;
+  display: grid;
+  gap: 1.05rem;
+  color: #2b3d2d;
+  text-align: left;
+  font-size: 1.22rem;
+}
+
+.mazha-rsvp .mazha-rsvp-privacy {
+  margin: 0;
+  font-size: 1.08rem;
+  color: #455341;
+}
+
+.mazha-rsvp :is(fieldset, legend) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.mazha-rsvp legend {
+  margin-bottom: 0.55rem;
+  font-size: 1.35rem;
+}
+
+.mazha-rsvp-options,
+.mazha-rsvp-fields {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.mazha-rsvp-fields {
+  gap: 0.9rem 1.15rem;
+}
+
+.mazha-rsvp-fields label {
+  min-width: 0;
+  display: grid;
+  gap: 0.18rem;
+}
+
+.mazha-rsvp-fields :is(input, select, textarea) {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.45rem 0.7rem;
+  border: 0;
+  border-bottom: 1px solid #677259;
+  border-radius: 0.22rem 0.22rem 0 0;
+  background: rgb(255 252 236 / 40%);
+}
+
+.mazha-rsvp-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border: 1px solid #879176;
+  border-radius: 100vmax;
+  padding: 0.6rem 1rem;
+  min-height: 48px;
+  cursor: pointer;
+  line-height: 1.1;
+}
+
+.mazha-rsvp-choice input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.mazha-rsvp-choice span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+}
+
+.mazha-rsvp-choice span::before {
+  content: "";
+  flex: 0 0 0.73em;
+  width: 0.73em;
+  height: 0.73em;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.mazha-rsvp-choice:has(input:checked) {
+  background: #304634;
+  color: #fff8e7;
+  border-color: #304634;
+}
+
+.mazha-rsvp-choice:has(input:checked) span::before {
+  background: radial-gradient(circle, currentColor 0 39%, transparent 45%);
+}
+
+.mazha-rsvp-choice:has(input:focus-visible) {
+  outline: 2px solid #344b38;
+  outline-offset: 3px;
+}
+
+.mazha-rsvp-send {
+  justify-self: start;
+  background: #304634;
+  color: #fff9e9;
+  border: 1px solid #304634;
+  border-radius: 100vmax;
+  min-height: 48px;
+  padding: 0.55rem 1.75rem;
+  cursor: pointer;
+  margin-top: 0.15rem;
+  font-size: 1.24rem;
+}
+
+.mazha-rsvp-send:disabled {
+  cursor: wait;
+  opacity: 0.68;
+}
+
+.mazha-rsvp-send:focus-visible {
+  outline-color: #304634;
+}
+
+.mazha-rsvp .mazha-rsvp-error {
+  color: #783c2e;
+  margin: 0;
+}
+
+.mazha-rsvp-success {
+  max-width: 26em;
+  margin: 1.5rem auto;
+}
+
+@media (min-width: 620px) {
+  .mazha-rsvp-options,
+  .mazha-rsvp-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mazha-rsvp-message,
+  .mazha-rsvp-fields label:only-of-type {
+    grid-column: 1 / -1;
+  }
+}
+
+.mazha-closing-art {
+  position: relative;
+  isolation: isolate;
+  height: clamp(160px, 20.5vw, 270px);
+  margin: 0.65rem calc(-1 * clamp(1.35rem, 6vw, 7rem)) 0;
+}
+
+.mazha-closing-art::before {
+  inset: 6% 0 0;
+  opacity: 0.39;
+  mask-image: radial-gradient(
+    ellipse 62% 51% at 50% 61%,
+    #000 10%,
+    transparent 100%
+  );
+}
+
+.mazha-closing-sprig {
+  left: 0;
+  bottom: 0;
+}
+
+.mazha-closing-art .mazha-vessel {
+  right: 50%;
+  margin-right: calc(clamp(172px, 38vw, 520px) * -0.5);
+  animation-duration: 19s;
+  animation-delay: -4s;
+}
+
+.mazha-footer {
+  font-size: 1.05rem;
+}
+
+.mazha-footer a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  text-underline-offset: 0.24em;
+  text-decoration: underline;
+}
+
+[data-mazha-motion][data-visible]
+  :is(
+    .mazha-lantern,
+    .mazha-vessel,
+    .mazha-wake,
+    .mazha-floating-leaf,
+    .mazha-water-effects i,
+    .mazha-formal-sprig,
+    .mazha-closing-sprig
+  ),
+[data-mazha-motion][data-visible] .mazha-water-rain::before,
+[data-mazha-motion][data-visible] .mazha-water-rain::after {
+  animation-play-state: running;
+}
+
+.mazha-chapters[data-paused] *,
+.mazha-chapters[data-paused] *::before,
+.mazha-chapters[data-paused] *::after {
+  animation-play-state: paused !important;
+}
+
+.mazha-formal-sprig,
+.mazha-closing-sprig {
+  transform-origin: 18% 23%;
+  animation: mazha-paper-foliage 11s ease-in-out infinite alternate paused;
+}
+
+.mazha-bank {
+  transform: translateY(calc(var(--mazha-drift) * -0.5));
+}
+
+.mazha-venue-sprig {
+  translate: 0 calc(var(--mazha-drift) * 0.28);
+}
+
+[data-revealed][data-mazha-reveal="stationery"] > * {
+  animation: mazha-ink-dry 780ms ease-out both;
+  animation-delay: calc(110ms * var(--line, 0));
+}
+
+.mazha-formal-lines > :nth-child(2) {
+  --line: 1;
+}
+.mazha-formal-lines > :nth-child(3) {
+  --line: 2;
+}
+.mazha-formal-lines > :nth-child(4) {
+  --line: 3;
+}
+.mazha-formal-lines > :nth-child(5) {
+  --line: 4;
+}
+.mazha-formal-lines > :nth-child(6) {
+  --line: 5;
+}
+
+[data-revealed][data-mazha-reveal="ceremony"] .mazha-event-art {
+  animation: mazha-motif-in 850ms cubic-bezier(0.2, 0.69, 0.19, 1) both;
+}
+
+[data-revealed][data-mazha-reveal="ceremony"] .mazha-event-details > :not(a) {
+  animation: mazha-ink-dry 660ms ease-out both;
+  animation-delay: calc(135ms + 68ms * var(--event-line, 0));
+}
+
+.mazha-event-details > :nth-child(2) {
+  --event-line: 1;
+}
+.mazha-event-details > :nth-child(3) {
+  --event-line: 2;
+}
+.mazha-event-details > :nth-child(n + 4) {
+  --event-line: 3;
+}
+
+.mazha-photo-frame:first-child {
+  translate: 0 calc(var(--mazha-drift) * 0.34);
+}
+
+.mazha-photo-frame:nth-child(3n + 2) {
+  --print-x: 18px;
+  --print-rotate: 4deg;
+  --print-delay: 105ms;
+}
+
+.mazha-photo-frame:nth-child(3n + 3) {
+  --print-x: -6px;
+  --print-rotate: 2deg;
+  --print-delay: 175ms;
+}
+
+[data-revealed][data-mazha-reveal="print"] .mazha-photograph {
+  animation: mazha-print-place 920ms cubic-bezier(0.18, 0.72, 0.25, 1) both;
+  animation-delay: var(--print-delay, 0ms);
+}
+
+[data-revealed][data-mazha-reveal="countdown"] :is(h2, .mazha-clock) {
+  animation: mazha-ink-dry 930ms ease-out both;
+}
+
+[data-revealed][data-mazha-reveal="countdown"] .mazha-clock {
+  animation-delay: 165ms;
+}
+
+.mazha-invitation .yugma-background-music__toggle {
+  color: #304634;
+  right: calc(0.65rem + env(safe-area-inset-right, 0px));
+  bottom: calc(0.65rem + env(safe-area-inset-bottom, 0px));
+}
+
+.mazha-invitation .yugma-background-music__toggle > span {
+  background: #f4edda;
+}
+
+@keyframes mazha-ink-dry {
+  from {
+    opacity: 0.32;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mazha-motif-in {
+  from {
+    opacity: 0.24;
+    clip-path: inset(8% 19% 8% 0 round 12%);
+    transform: translateX(-13px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+    transform: translateX(0);
+  }
+}
+
+@keyframes mazha-print-place {
+  from {
+    opacity: 0.35;
+    transform: translate(var(--print-x, -19px), 13px)
+      rotate(var(--print-rotate, -3.5deg));
+    clip-path: inset(0 7% 5% 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0);
+  }
+}
+
+@keyframes mazha-paper-foliage {
+  from {
+    rotate: -1.1deg;
+  }
+  to {
+    rotate: 1.5deg;
+  }
+}
+
+@keyframes mazha-lantern-sway {
+  from {
+    rotate: -1.45deg;
+  }
+  to {
+    rotate: 1.75deg;
+  }
+}
+
+@keyframes mazha-boat-float {
+  from {
+    transform: translateX(-12px) translateY(1px) rotate(-0.48deg);
+  }
+  to {
+    transform: translateX(17px) translateY(-1px) rotate(0.56deg);
+  }
+}
+
+@keyframes mazha-leaf-drift {
+  from {
+    transform: translate(-14px, 1px) rotate(-3deg);
+  }
+  to {
+    transform: translate(19px, -5px) rotate(2deg);
+  }
+}
+
+@keyframes mazha-hull-wake {
+  0% {
+    opacity: 0;
+    scale: 0.9 0.75;
+  }
+  25% {
+    opacity: 0.62;
+  }
+  90%,
+  100% {
+    opacity: 0;
+    scale: 1.17 1.7;
+  }
+}
+
+@keyframes mazha-water-ring {
+  0% {
+    opacity: 0;
+    scale: 0.35 0.6;
+  }
+  20% {
+    opacity: 0.54;
+  }
+  82%,
+  100% {
+    opacity: 0;
+    scale: 1.45 1.06;
+  }
+}
+
+@keyframes mazha-count-rain {
+  to {
+    translate: -33px 95px;
+  }
+}
+
+@media (min-width: 850px) and (min-height: 640px) {
+  .mazha-itinerary-heading {
+    position: sticky;
+    top: max(3.65rem, env(safe-area-inset-top));
+    align-self: start;
+  }
+}
+
+@media (min-width: 850px) {
+  .mazha-itinerary {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr);
+    gap: clamp(2.5rem, 5.7vw, 6.75rem);
+  }
+
+  .mazha-itinerary > div:first-child {
+    padding-top: 2rem;
+    margin: 0;
+  }
+
+  .mazha-itinerary h2 {
+    font-size: clamp(3rem, 6.15vw, 5.75rem);
+    overflow-wrap: normal;
+  }
+
+  .mazha-stationery .mazha-formal-copy {
+    max-width: 37ch;
+    font-size: 1.62rem;
+  }
+
+  .mazha-festivities {
+    padding-block: clamp(5.2rem, 8vw, 7.2rem);
+  }
+
+  .mazha-itinerary li {
+    grid-template-columns: minmax(5rem, 0.65fr) minmax(0, 1.15fr);
+    gap: clamp(1.8rem, 3.3vw, 3.25rem);
+    padding-block: clamp(0.65rem, 2vw, 1.8rem);
+  }
+
+  .mazha-itinerary li :is(time, p) {
+    font-size: clamp(1.28rem, 1.55vw, 1.56rem);
+  }
+
+  .mazha-itinerary li + li {
+    margin-top: clamp(0.7rem, 1.4vw, 1.25rem);
+  }
+
+  .mazha-closing {
+    padding-top: clamp(4.5rem, 7vw, 6.3rem);
+  }
+
+  .mazha-rsvp {
+    margin-top: 1.8rem;
+    font-size: 1.3rem;
+  }
+
+  .mazha-photos[data-count="3"] .mazha-photo-frame:nth-child(1) {
+    grid-column: 1 / 7;
+  }
+
+  .mazha-photos[data-count="3"] .mazha-photo-frame:nth-child(2) {
+    grid-column: 8 / 13;
+    translate: 0 calc(13% - var(--mazha-drift));
+  }
+
+  .mazha-photos[data-count="3"] .mazha-photo-frame:nth-child(3) {
+    grid-row: 2;
+    grid-column: 4 / 10;
+    margin-top: -5rem;
+    translate: 0 var(--mazha-drift);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mazha-chapters *,
+  .mazha-chapters *::before,
+  .mazha-chapters *::after {
+    animation: none !important;
+    --mazha-drift: 0px;
+  }
+}
+
+.mazha-countdown::before,
+.mazha-countdown::after {
+  position: absolute;
+  z-index: 1;
+  content: "";
+  inset-inline: 0;
+  height: clamp(20px, 4.8vw, 70px);
+  background: var(--mazha-paper);
+  mask: url("/invitations/mazha/torn-paper-transition.webp") center top / 100%
+    auto no-repeat;
+  pointer-events: none;
+}
+
+.mazha-countdown::before {
+  top: -1px;
+  rotate: 180deg;
+}
+
+.mazha-countdown::after {
+  bottom: -1px;
+}
+
+.mazha-venue + .mazha-countdown::before {
+  background: #abb59a;
+}
+
+.mazha-scenery::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 48% 19% at 50% 40%,
+    rgb(28 49 36 / 23%),
+    transparent
+  );
+}
+
+.mazha-closing {
+  background: linear-gradient(transparent 64%, rgb(115 140 114 / 26%));
+}
+
+@media (min-width: 650px) and (min-aspect-ratio: 6/5) {
+  .mazha-scenery::after {
+    background: radial-gradient(
+      ellipse 30% 24% at 28% 40%,
+      rgb(28 49 36 / 27%),
+      transparent
+    );
+  }
+}
+
+.mazha-clock dd[data-long-days] {
+  font-size: clamp(1.1rem, 5vw, 3.8rem);
+}
+
+.mazha-demo-surface {
+  position: relative;
+}
+
+.mazha-demo-surface > .yugma-demo-watermark {
+  position: absolute;
+  inset: 0 0 auto;
+  background: linear-gradient(rgb(21 36 27 / 85%), rgb(21 36 27 / 35%));
+}
+
+.mazha-gallery:not(:has(.mazha-photograph)) {
+  display: none;
+}

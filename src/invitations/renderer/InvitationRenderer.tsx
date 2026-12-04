@@ -13,6 +13,7 @@ export function InvitationRenderer({
   liveRsvpSlug,
   localSoundtrack = false,
   presentationKey,
+  musicPosition,
   registry = templateRegistry,
 }: InvitationTemplateProps & {
   templateId: string;
@@ -25,15 +26,17 @@ export function InvitationRenderer({
     return <p role="status">This invitation template is unavailable.</p>;
   const Template = template.Component;
   const track = template.defaultSoundtrack;
+  const permittedTrack =
+    track &&
+    invitation.music?.enabled !== false &&
+    (!track.localReview || localSoundtrack)
+      ? track
+      : undefined;
   return (
     <>
-      {track &&
-        track.startOn !== "open" &&
-        !embedded &&
-        invitation.music?.enabled !== false &&
-        (!track.localReview || localSoundtrack) && (
-          <BackgroundMusic key={track.src} src={track.src} />
-        )}
+      {permittedTrack && permittedTrack.startOn !== "open" && !embedded && (
+        <BackgroundMusic key={permittedTrack.src} src={permittedTrack.src} />
+      )}
       <Template
         key={presentationKey}
         invitation={invitation}
@@ -43,6 +46,10 @@ export function InvitationRenderer({
         publishedPhotos={publishedPhotos}
         embedded={embedded}
         liveRsvpSlug={liveRsvpSlug}
+        gestureSoundtrack={
+          permittedTrack?.startOn === "open" ? permittedTrack.src : undefined
+        }
+        musicPosition={musicPosition}
       />
     </>
   );

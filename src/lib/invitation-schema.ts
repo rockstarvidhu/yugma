@@ -141,6 +141,12 @@ const terraceDetailsSchema = z.strictObject({
     .optional(),
 });
 
+const mazhaDetailsSchema = z.strictObject({
+  heading: optionalText("Invitation heading", 160),
+  blessing: optionalText("Family blessing", 500),
+  mainEventId: optionalText("Main event ID", 100),
+});
+
 export const weddingVenueSchema = z.object({
   name: text("Venue name", 120),
   address: text("Venue address", 240),
@@ -201,6 +207,7 @@ export const invitationSchema = z
     couple: coupleSchema,
     scribbled: scribbledDetailsSchema.optional(),
     terrace: terraceDetailsSchema.optional(),
+    mazha: mazhaDetailsSchema.optional(),
     timeZone: timeZoneSchema,
     rsvp: z.strictObject({ enabled: z.boolean() }).optional(),
     music: z.strictObject({ enabled: z.boolean() }).optional(),
