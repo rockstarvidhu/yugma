@@ -41,18 +41,19 @@ it("keeps custom ceremonies, story and the selected wedding date together when t
   const nav = within(
     screen.getByRole("navigation", { name: "Invitation pages" }),
   );
-  fireEvent.click(nav.getByRole("button", { name: "Event flow" }));
+  expect(nav.getByRole("link", { name: "Event flow" })).toHaveAttribute(
+    "href",
+    "#event-flow",
+  );
   const programme = within(screen.getByRole("list"));
   expect(programme.getAllByRole("heading").map((h) => h.textContent)).toEqual([
     "Vratham",
     "Oonjal",
     "Kalyana sapadu",
   ]);
-  fireEvent.click(nav.getByRole("button", { name: "Save the date" }));
-  const leaf = within(screen.getByRole("article"));
+  const leaf = within(screen.getByRole("region", { name: "Save the date" }));
   expect(leaf.getByText(/15 February 2027/)).toBeVisible();
   expect(leaf.getByText("Jasmine Courtyard")).toBeVisible();
-  fireEvent.click(nav.getByRole("button", { name: "Our story" }));
   expect(screen.getByText("We met at a concert.")).toBeVisible();
   vi.restoreAllMocks();
 });
