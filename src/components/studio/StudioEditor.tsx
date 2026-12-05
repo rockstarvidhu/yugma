@@ -17,6 +17,8 @@ import {
   MAZHA_STUDIO_GALLERY_LIMIT,
   mazhaMotifLabels,
 } from "@/templates/mazha/content";
+import { TEMPLE_ID } from "@/templates/temple-vows/content";
+import { TempleFields } from "@/templates/temple-vows/TempleFields";
 import { TerraceFields } from "@/templates/the-terrace/TerraceFields";
 import {
   MAX_EVENTS,
@@ -117,6 +119,7 @@ export function StudioEditor({
   const [pins, setPins] = useState<DateFields>({});
   const scrapbook = saved.templateKey === "scribbled-with-love";
   const terrace = saved.templateKey === THE_TERRACE_ID;
+  const temple = saved.templateKey === TEMPLE_ID;
   const mazha = saved.templateKey === MAZHA_ID;
   const mazhaMusicPosition = useRef(0);
   const photoSlots = scrapbook
@@ -680,6 +683,13 @@ export function StudioEditor({
                   </label>
                 </>
               )}
+              {temple && (
+                <TempleFields
+                  draft={draft}
+                  issues={fieldErrors}
+                  onChange={(temple) => update({ temple })}
+                />
+              )}
               {terrace && (
                 <TerraceFields
                   details={draft.terrace}
@@ -887,6 +897,18 @@ export function StudioEditor({
                         ? localEventTime(event.startsAt, displayZone)
                         : ""
                   }
+                  order={
+                    scrapbook || mazha || temple
+                      ? {
+                          moveUp:
+                            index > 0 ? () => moveEvent(index, -1) : undefined,
+                          moveDown:
+                            index + 1 < (draft.events?.length ?? 0)
+                              ? () => moveEvent(index, 1)
+                              : undefined,
+                        }
+                      : undefined
+                  }
                   details={
                     scrapbook || mazha
                       ? {
@@ -917,19 +939,6 @@ export function StudioEditor({
                             markEdited();
                           },
                           motifLabels: mazha ? mazhaMotifLabels : undefined,
-                          order:
-                            scrapbook || mazha
-                              ? {
-                                  moveUp:
-                                    index > 0
-                                      ? () => moveEvent(index, -1)
-                                      : undefined,
-                                  moveDown:
-                                    index + 1 < (draft.events?.length ?? 0)
-                                      ? () => moveEvent(index, 1)
-                                      : undefined,
-                                }
-                              : undefined,
                         }
                       : undefined
                   }
@@ -957,9 +966,9 @@ export function StudioEditor({
         </div>
         <aside className="studio-live" aria-label="Live cover preview">
           <h2>Cover preview</h2>
-          {cover && terrace ? (
+          {cover && (terrace || temple) ? (
             <InvitationRenderer
-              templateId={THE_TERRACE_ID}
+              templateId={saved.templateKey}
               invitation={cover}
               privateDraftId={saved.id}
               embedded

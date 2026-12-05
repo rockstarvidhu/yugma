@@ -1,0 +1,12 @@
+import type { Metadata } from "next";
+import { TempleDemo } from "@/templates/temple-vows/TempleDemo";
+export const metadata: Metadata = {
+  title: "Temple Vows wedding invitation",
+  description: "An illustrated South Indian temple wedding invitation.",
+  robots: { index: false, follow: false },
+};
+export default async function TempleDemoPage({
+  searchParams,
+}: PageProps<"/demo/temple-vows">) {
+  return <TempleDemo startEditing={(await searchParams).personalize === "1"} />;
+}

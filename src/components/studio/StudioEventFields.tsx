@@ -14,6 +14,7 @@ export function StudioEventFields({
   updateDate,
   remove,
   details,
+  order,
 }: {
   event: DraftEvent;
   index: number;
@@ -24,13 +25,13 @@ export function StudioEventFields({
   update: (patch: Partial<DraftEvent>) => void;
   updateDate: (value: string) => void;
   remove: () => void;
+  order?: { moveUp?: () => void; moveDown?: () => void };
   details?: {
     localEnd: string;
     updateEnd: (value: string) => void;
     coordinateInput: string;
     updateCoordinates: (value: string) => void;
     motifLabels?: Partial<Record<(typeof eventMotifs)[number], string>>;
-    order?: { moveUp?: () => void; moveDown?: () => void };
   };
 }) {
   const n = index + 1;
@@ -192,20 +193,20 @@ export function StudioEventFields({
         issues={issues}
       />
       <div className="flex flex-wrap gap-2">
-        {details?.order && (
+        {order && (
           <>
             <Button
               variant="ghost"
-              disabled={!details.order.moveUp}
-              onClick={details.order.moveUp}
+              disabled={!order.moveUp}
+              onClick={order.moveUp}
               aria-label={"Move ceremony " + n + " up"}
             >
               Move up
             </Button>
             <Button
               variant="ghost"
-              disabled={!details.order.moveDown}
-              onClick={details.order.moveDown}
+              disabled={!order.moveDown}
+              onClick={order.moveDown}
               aria-label={"Move ceremony " + n + " down"}
             >
               Move down

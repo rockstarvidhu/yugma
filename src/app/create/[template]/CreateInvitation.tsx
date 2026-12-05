@@ -4,6 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
+import {
+  TEMPLE_ID,
+  templeDraftDefaults,
+} from "@/templates/temple-vows/content";
 import { MAZHA_ID } from "@/templates/mazha/content";
 import { createStudioDraft } from "@/lib/studio/draft-client";
 import {
@@ -28,9 +32,11 @@ export function CreateInvitation({ templateKey }: { templateKey: string }) {
       templateKey,
       templateKey === THE_TERRACE_ID
         ? terraceDraftDefaults
-        : templateKey === MAZHA_ID
-          ? { timeZone: "Asia/Kolkata" }
-          : undefined,
+        : templateKey === TEMPLE_ID
+          ? templeDraftDefaults
+          : templateKey === MAZHA_ID
+            ? { timeZone: "Asia/Kolkata" }
+            : undefined,
     );
     if ("draft" in result && result.draft.templateKey === templateKey) {
       router.replace(`/studio/${result.draft.id}`);

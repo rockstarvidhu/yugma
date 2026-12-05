@@ -109,7 +109,10 @@ describe("YUGMA brand foundations", () => {
       }),
     ).toBeVisible();
     const cards = screen.getAllByRole("article");
-    expect(cards).toHaveLength(4);
+    expect(cards).toHaveLength(5);
+    expect(
+      within(cards[4]).getByRole("link", { name: "Temple Vows" }),
+    ).toHaveAttribute("href", "/templates/temple-vows");
     expect(
       within(cards[3]).getByRole("link", { name: "The Olive Letter" }),
     ).toHaveAttribute("href", "/templates/the-terrace");

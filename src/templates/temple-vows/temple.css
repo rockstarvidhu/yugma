@@ -1,0 +1,681 @@
+.tv-suite,
+.tv-editor {
+  --tv-gold: #eacb8c;
+  --tv-ink: #512419;
+  color: #f8edce;
+  font-family: Georgia, "Times New Roman", serif;
+  background-color: #321017;
+  background-image:
+    radial-gradient(ellipse at 50% 42%, #632b2ac7, #270d15ed 76%),
+    url("/templates/temple-vows/silk.png");
+  background-size:
+    cover,
+    34rem 5rem;
+}
+.tv-suite {
+  --tv-width: clamp(286px, min(34vw, 42svh), 440px);
+  min-height: 100svh;
+  padding: 0 clamp(15px, 4vw, 72px) 20px;
+  text-align: center;
+  isolation: isolate;
+}
+.tv-suite button,
+.tv-editor button {
+  cursor: pointer;
+  font: inherit;
+}
+.tv-mast {
+  min-height: 64px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 1px solid #d6b37950;
+  max-width: 1600px;
+  margin: auto;
+}
+.tv-edition {
+  font-size: clamp(22px, 2.2vw, 34px);
+  font-style: italic;
+  letter-spacing: -0.04em;
+}
+.tv-mast-date,
+.tv-demo-tools,
+.tv-reader span,
+.tv-index,
+.tv-replay,
+.tv-editor label,
+.tv-editor legend {
+  font-family: Arial, sans-serif;
+}
+.tv-mast-date,
+.tv-demo-tools {
+  font-size: 12px;
+}
+.tv-demo-tools {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.tv-demo-tools button {
+  border: 1px solid #d6b37980;
+  padding: 8px 15px;
+  border-radius: 30px;
+  color: inherit;
+  background: #411a20;
+}
+.tv-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 3.4vw, 60px);
+  padding: clamp(18px, 3.6vh, 40px) 0 16px;
+  perspective: 1800px;
+}
+.tv-card,
+.tv-wing {
+  position: relative;
+  flex: none;
+  aspect-ratio: 0.6;
+  overflow: hidden;
+  border-radius: 5px;
+  border: 1px solid #c29a5e;
+  outline: 1px solid #2c1911;
+  box-shadow:
+    0 18px 32px #19050975,
+    0 0 0 3px #512c24,
+    0 0 0 4px #c29a5e80;
+}
+.tv-card {
+  width: var(--tv-width);
+  z-index: 1;
+  container-type: inline-size;
+  background: #e7b89b;
+  color: var(--tv-ink);
+}
+.tv-card:focus {
+  outline: none;
+}
+.tv-suite :focus-visible,
+.tv-editor :focus-visible {
+  outline: 3px solid #d4a646;
+  outline-offset: 3px;
+}
+.tv-gateway {
+  --tv-paper: url("/templates/temple-vows/gateway.png");
+}
+.tv-garden {
+  --tv-paper: url("/templates/temple-vows/garden.png");
+}
+.tv-shrine {
+  --tv-paper: url("/templates/temple-vows/shrine.png");
+}
+.tv-wing,
+.tv-paint,
+.tv-crown {
+  background-image: var(--tv-paper);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+.tv-wing {
+  width: calc(var(--tv-width) * 0.74);
+  color: #53241b;
+  transition:
+    transform 0.35s ease,
+    filter 0.35s ease;
+  container-type: inline-size;
+  filter: brightness(0.91);
+}
+.tv-left {
+  transform: rotateY(9deg) rotate(-2.5deg);
+}
+.tv-right {
+  transform: rotateY(-9deg) rotate(2.5deg);
+}
+.tv-wing:hover {
+  transform: translateY(-5px);
+  filter: brightness(1);
+}
+.tv-wing > span {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: 0.6em;
+  left: 13%;
+  right: 13%;
+  top: 32%;
+}
+.tv-wing em {
+  font-size: clamp(23px, 10cqw, 43px);
+  line-height: 1.05;
+}
+.tv-wing > span > span:last-child {
+  font-style: italic;
+  font-size: clamp(12px, 5.5cqw, 20px);
+}
+.tv-leaf,
+.tv-paint,
+.tv-crown,
+.tv-sparkles {
+  position: absolute;
+  inset: 0;
+}
+.tv-paint {
+  transform-origin: 50% 79%;
+  animation: tv-turn-in 0.55s ease-out both;
+}
+.tv-script {
+  position: absolute;
+  inset: 17% 10% 27%;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #9d653c55 transparent;
+  overscroll-behavior: contain;
+  align-content: safe center;
+  padding: 2px 2% 8px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  animation: tv-ink-in 0.6s ease-out both;
+}
+.tv-page-0 {
+  inset: 21.5% 8% 46%;
+  padding: 0 2%;
+}
+.tv-page-2,
+.tv-page-5 {
+  inset: 26% 10% 39%;
+}
+.tv-card h1,
+.tv-card h2,
+.tv-card h3,
+.tv-card h4,
+.tv-card p {
+  margin: 0;
+  color: inherit;
+}
+.tv-card h1,
+.tv-card h2,
+.tv-card h3,
+.tv-edition,
+.tv-wing em {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+}
+.tv-card h1 {
+  font-style: italic;
+  font-size: clamp(30px, 11.4cqw, 62px);
+  letter-spacing: -0.065em;
+  line-height: 0.99;
+}
+.tv-card h1 span,
+.tv-card h1 i {
+  display: block;
+}
+.tv-card h1 i {
+  font-size: 0.5em;
+  color: #895326;
+  line-height: 1.05;
+}
+.tv-card h2 {
+  font-style: italic;
+  font-size: clamp(26px, 9.2cqw, 42px);
+  line-height: 1.04;
+  letter-spacing: -0.05em;
+}
+.tv-card h3 {
+  font-size: clamp(19px, 6.6cqw, 30px);
+  line-height: 1.15;
+}
+.tv-card h4 {
+  font-size: 1em;
+  font-weight: 600;
+  margin-top: 0.5em;
+}
+.tv-card p,
+.tv-card li a {
+  font-size: clamp(14px, 4.4cqw, 18px);
+}
+.tv-suite small,
+.tv-cover-date {
+  font-family: Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-weight: 600;
+}
+.tv-suite small {
+  font-size: clamp(9px, 2.8cqw, 13px);
+}
+.tv-card .tv-cover-date {
+  font-size: clamp(9px, 3cqw, 14px);
+  margin-top: 0.85em;
+  letter-spacing: 0.1em;
+}
+.tv-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #965825;
+  font-size: 16px;
+  line-height: 1;
+  margin: 0.4em auto;
+}
+.tv-ornament::before,
+.tv-ornament::after {
+  content: "";
+  width: 26px;
+  border-top: 1px solid #a56e33;
+}
+.tv-wing .tv-ornament {
+  margin: 0;
+}
+.tv-prose,
+.tv-person p,
+.tv-page-5 p {
+  white-space: pre-line;
+}
+.tv-person + .tv-person {
+  margin-top: 0.7em;
+}
+.tv-person h3,
+.tv-signature {
+  font-style: italic;
+}
+.tv-card .tv-signature,
+.tv-formal-date {
+  margin-top: 0.55em;
+}
+.tv-portrait {
+  margin: 0 auto 0.6rem;
+  object-fit: cover;
+  border-radius: 50%;
+  width: 26%;
+  aspect-ratio: 1;
+}
+.tv-events {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.tv-events li {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid #875d3850;
+}
+.tv-events li:last-child {
+  border: 0;
+}
+.tv-events a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tv-suite .tv-ink-button {
+  margin: 0.8em auto 0.1em;
+  background: #612429;
+  color: #fff1d8;
+  border: 1px solid #ad7b48;
+  border-radius: 25px;
+  padding: 0.45em 1em;
+  font-size: 14px;
+}
+.tv-reader,
+.tv-index {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+}
+.tv-reader {
+  color: #ffefd3;
+}
+.tv-reader span {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+.tv-reader b {
+  margin: 0 4px;
+  color: var(--tv-gold);
+}
+.tv-reader button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #d1b17f88;
+  border-radius: 50%;
+  font-size: 19px;
+  line-height: 1;
+}
+.tv-index {
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin: 12px auto 0;
+  color: #ecdcc3;
+}
+.tv-index button,
+.tv-replay {
+  font-size: 12px !important;
+  min-height: 34px;
+}
+.tv-index button[aria-current] {
+  color: #fff3cc;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.tv-suite .tv-replay {
+  display: block;
+  margin: 3px auto 0;
+  color: #e1c39b;
+  font-style: italic;
+}
+.tv-sparkles {
+  pointer-events: none;
+}
+.tv-sparkles i {
+  position: absolute;
+  background: #fff7d5;
+  clip-path: polygon(
+    50% 0,
+    60% 40%,
+    100% 50%,
+    60% 58%,
+    50% 100%,
+    40% 60%,
+    0 50%,
+    40% 40%
+  );
+  width: 2.6%;
+  aspect-ratio: 1;
+  left: 18%;
+  top: 25%;
+  animation: tv-glimmer 3s ease-in-out 2 both;
+}
+.tv-sparkles i:nth-child(2) {
+  left: 77%;
+  top: 17%;
+  animation-delay: 0.6s;
+}
+.tv-sparkles i:nth-child(3) {
+  left: 32%;
+  top: 64%;
+  animation-delay: 1s;
+}
+.tv-sparkles i:nth-child(4) {
+  left: 71%;
+  top: 75%;
+  animation-delay: 0.3s;
+}
+.tv-sparkles i:nth-child(5) {
+  left: 10%;
+  top: 51%;
+  animation-delay: 0.9s;
+}
+.tv-gateway:not(.tv-intro) .tv-paint,
+.tv-page-0 {
+  animation: none;
+}
+.tv-page-0 .tv-ornament {
+  margin: 3px auto;
+}
+.tv-intro .tv-paint {
+  background-image: url("/templates/temple-vows/opening.png");
+  animation: tv-pullback 6.8s cubic-bezier(0.18, 0.7, 0.22, 1) both;
+}
+.tv-intro .tv-script {
+  animation: tv-opening-names 13s linear both;
+}
+.tv-crown {
+  clip-path: inset(0);
+  animation: tv-frame-in 2s 6.5s ease-out both;
+  pointer-events: none;
+}
+.tv-seal {
+  position: absolute;
+  top: 31%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--tv-ink);
+  text-align: center;
+  pointer-events: none;
+  animation: tv-seal-in 13s linear both;
+}
+.tv-seal::before {
+  content: "";
+  display: block;
+  margin: 0 auto 0.65em;
+  width: 15cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #ad8552;
+  background: center/cover url("/templates/temple-vows/lotus.png");
+}
+.tv-seal small {
+  display: block;
+}
+@keyframes tv-seal-in {
+  0%,
+  70%,
+  100% {
+    opacity: 0;
+  }
+  78%,
+  90% {
+    opacity: 1;
+  }
+}
+@keyframes tv-opening-names {
+  0%,
+  24% {
+    opacity: 0;
+    transform: translateY(-10px) scale(1.08);
+  }
+  43%,
+  66% {
+    opacity: 1;
+    transform: none;
+  }
+  75%,
+  88% {
+    opacity: 0;
+    transform: none;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tv-pullback {
+  0% {
+    transform: scale(3.6);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes tv-frame-in {
+  from {
+    clip-path: inset(0 0 100%);
+    opacity: 0;
+  }
+  to {
+    clip-path: inset(0);
+    opacity: 1;
+  }
+}
+@keyframes tv-turn-in {
+  from {
+    opacity: 0.4;
+    transform: scale(1.03);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes tv-ink-in {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes tv-glimmer {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  55% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+}
+.tv-embedded {
+  min-height: 0;
+  --tv-width: min(100%, 360px);
+  padding: 10px;
+}
+.tv-embedded .tv-wing,
+.tv-embedded .tv-mast,
+.tv-embedded .tv-index {
+  display: none;
+}
+@media (max-width: 780px) {
+  .tv-suite {
+    --tv-width: clamp(270px, min(82vw, 43svh), 400px);
+  }
+  .tv-wing {
+    display: none;
+  }
+  .tv-mast {
+    min-height: 52px;
+  }
+  .tv-index {
+    max-width: 34rem;
+  }
+  .tv-stage {
+    padding-top: 18px;
+  }
+}
+@media (max-width: 460px) {
+  .tv-suite {
+    --tv-width: min(94%, 400px);
+    padding-inline: 10px;
+  }
+  .tv-stage {
+    padding: 16px 0;
+  }
+  .tv-mast {
+    padding: 0 5px;
+  }
+  .tv-demo-tools {
+    gap: 10px;
+  }
+  .tv-index {
+    gap: 0 14px;
+  }
+  .tv-card {
+    aspect-ratio: 0.56;
+  }
+  .tv-mast-date {
+    max-width: 45%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tv-suite *,
+  .tv-suite *::before,
+  .tv-suite *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+  }
+  .tv-sparkles {
+    display: none;
+  }
+}
+.tv-editor {
+  min-height: 100vh;
+  padding: clamp(16px, 4vw, 50px);
+}
+.tv-form {
+  max-width: 780px;
+  margin: 0 auto;
+  background: #fbefd8;
+  color: #4d241b;
+  padding: clamp(20px, 5vw, 60px);
+  border: 3px double #bc915c;
+}
+.tv-form h1 {
+  font-size: clamp(32px, 5vw, 58px);
+  font-weight: 400;
+  font-style: italic;
+}
+.tv-form h2,
+.tv-form legend {
+  font:
+    italic 24px Georgia,
+    serif;
+  margin: 1.6rem 0 0.65rem;
+}
+.tv-form p {
+  margin-bottom: 0.7rem;
+}
+.temple-fields,
+.tv-form fieldset {
+  display: grid;
+  gap: 0.75rem;
+}
+.tv-form label,
+.temple-fields label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 14px;
+}
+.tv-form :is(input, textarea, select),
+.temple-fields select {
+  display: block;
+  width: 100%;
+  border: 1px solid #bfa88b;
+  border-radius: 4px;
+  background: #fffaf0;
+  color: #432721;
+  padding: 0.55rem;
+  font:
+    16px Georgia,
+    serif;
+}
+.tv-form > label {
+  margin-top: 0.65em;
+}
+.tv-form .studio-grid {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+}
+.tv-form button {
+  border: 1px solid #865c42;
+  border-radius: 4px;
+  padding: 0.45rem 1rem;
+}
+.tv-form button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.tv-form footer {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 1.3rem;
+}
+.tv-form button[type="submit"] {
+  background: #57252b;
+  color: #fff3d8;
+}
+.tv-form [role="alert"] {
+  color: #87221f;
+}
+.tv-form .studio-events {
+  border-bottom: 1px solid #cbb899;
+  padding-bottom: 1rem;
+}

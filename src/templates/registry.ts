@@ -10,6 +10,8 @@ import { VowInVelvet } from "./vow-in-velvet/VowInVelvet";
 import { THE_TERRACE_ID, terraceSoundtrack } from "./the-terrace/content";
 import { terraceListing } from "./the-terrace/listing";
 import { TerraceInvitation } from "./the-terrace/TerraceInvitation";
+import { TEMPLE_ID, templeListing } from "./temple-vows/content";
+import { TempleInvitation } from "./temple-vows/TempleInvitation";
 import type { TemplateDefinition } from "./types";
 
 export function createTemplateRegistry(
@@ -54,4 +56,5 @@ export const templateRegistry = createTemplateRegistry([
     listing: terraceListing,
     defaultSoundtrack: terraceSoundtrack,
   },
+  { id: TEMPLE_ID, Component: TempleInvitation, listing: templeListing },
 ]);

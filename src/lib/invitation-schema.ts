@@ -208,6 +208,14 @@ export const invitationSchema = z
     scribbled: scribbledDetailsSchema.optional(),
     terrace: terraceDetailsSchema.optional(),
     mazha: mazhaDetailsSchema.optional(),
+    temple: z
+      .strictObject({
+        partnerOneBio: optionalText("First partner introduction", 500),
+        partnerTwoBio: optionalText("Second partner introduction", 500),
+        story: optionalText("Our story", 2400),
+        mainEventId: optionalText("Save the date ceremony", 100),
+      })
+      .optional(),
     timeZone: timeZoneSchema,
     rsvp: z.strictObject({ enabled: z.boolean() }).optional(),
     music: z.strictObject({ enabled: z.boolean() }).optional(),

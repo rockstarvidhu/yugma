@@ -86,12 +86,17 @@ function foldCalendarLine(line: string) {
 const calendarDate = (value: string) =>
   new Date(value).toISOString().replace(/[-:]|\.\d{3}/g, "");
 
-export function mazhaCalendar(event: WeddingEvent, names: string, now: Date) {
+export function mazhaCalendar(
+  event: WeddingEvent,
+  names: string,
+  now: Date,
+  design = "Mazha",
+) {
   const uid = encodeURIComponent(event.id) + "-" + calendarDate(event.startsAt);
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//YUGMA//Mazha//EN",
+    "PRODID:-//YUGMA//" + calendarText(design) + "//EN",
     "CALSCALE:GREGORIAN",
     "BEGIN:VEVENT",
     `UID:${uid}@yugma`,
