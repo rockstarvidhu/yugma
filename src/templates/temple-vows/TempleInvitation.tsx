@@ -152,10 +152,32 @@ export function TempleInvitation({
 
   return (
     <section className="tv-suite" aria-label="Temple Vows wedding invitation">
-      <header className="tv-mast">
-        <span className="tv-edition">Temple Vows</span>
-        {actions ?? <span className="tv-mast-date">{date}</span>}
-      </header>
+      <section className="tv-opening" id="invitation" aria-label="Invitation">
+        {cover}
+        <button
+          type="button"
+          className="tv-replay"
+          onClick={() => {
+            if (!intro) setTake((value) => value + 1);
+            setIntro(!intro);
+          }}
+        >
+          {intro ? "Skip opening" : "Replay opening"}
+        </button>
+        <a
+          className="tv-continue"
+          href="#meet-the-couple"
+          aria-label="Scroll to Meet the couple"
+        >
+          <span aria-hidden="true">↓</span>
+        </a>
+      </section>
+      {actions && (
+        <header className="tv-mast">
+          <span className="tv-edition">Temple Vows</span>
+          {actions}
+        </header>
+      )}
       <nav className="tv-index" aria-label="Invitation pages">
         {chapters.map(([id, title]) => (
           <a key={id} href={"#" + id}>
@@ -164,30 +186,10 @@ export function TempleInvitation({
         ))}
       </nav>
       <div className="tv-chapters">
-        <section className="tv-opening" id="invitation" aria-label="Invitation">
-          {cover}
-          <div className="tv-opening-note">
-            <Ornament />
-            <p>
-              {invitation.welcomeNote || "Join us to celebrate our wedding."}
-            </p>
-            <a className="tv-continue" href="#meet-the-couple">
-              Meet the couple <span aria-hidden="true">↓</span>
-            </a>
-            <button
-              type="button"
-              className="tv-replay"
-              onClick={() => {
-                if (!intro) setTake((value) => value + 1);
-                setIntro(!intro);
-              }}
-            >
-              {intro ? "Skip opening" : "Replay opening"}
-            </button>
-          </div>
-        </section>
-
         <Chapter index={1} art="garden">
+          {invitation.welcomeNote && (
+            <p className="tv-prose">{invitation.welcomeNote}</p>
+          )}
           {portrait && (
             <Image
               className="tv-portrait"
