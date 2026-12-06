@@ -111,7 +111,7 @@ describe("YUGMA brand foundations", () => {
     const cards = screen.getAllByRole("article");
     expect(cards).toHaveLength(5);
     expect(
-      within(cards[4]).getByRole("link", { name: "Temple Vows" }),
+      within(cards[4]).getByRole("link", { name: "Mayura Mangalam" }),
     ).toHaveAttribute("href", "/templates/temple-vows");
     expect(
       within(cards[3]).getByRole("link", { name: "The Olive Letter" }),

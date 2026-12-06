@@ -1,53 +1,44 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import Image from "next/image";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { preload } from "react-dom";
+import { BackgroundMusic } from "@/invitations/renderer/BackgroundMusic";
+import type { InvitationImage, WeddingEvent } from "@/types/invitation";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
 import { venueDirections } from "@/lib/venue-directions";
-import { weddingDate, weddingTime, mazhaCalendar } from "../mazha/dates";
+import { weddingDate, weddingTime } from "../mazha/dates";
 import type { InvitationTemplateProps } from "../types";
-import { mainCeremony } from "./content";
+import { mainCeremony, TEMPLE_NAME } from "./content";
+import { TempleCoverCard, TempleOpening } from "./TempleOpening";
 import "./temple.css";
 
-const chapters = [
-  ["invitation", "Invitation"],
-  ["meet-the-couple", "Meet the couple"],
-  ["our-story", "Our story"],
-  ["save-the-date", "Save the date"],
-  ["event-flow", "Event flow"],
-  ["blessings", "Blessings"],
-] as const;
-
-function Chapter({
-  index,
+function Scene({
+  id,
   art,
+  title,
   children,
 }: {
-  index: 1 | 2 | 3 | 4 | 5;
-  art: "garden" | "shrine";
+  id?: string;
+  art: "garden" | "album" | "shrine";
+  title: string;
   children: ReactNode;
 }) {
-  const [id, title] = chapters[index];
+  const titleId = useId();
   return (
     <section
-      className="tv-chapter"
-      data-art={art}
       id={id}
-      aria-labelledby={id + "-title"}
+      className="tv-scene tv-chapter"
+      data-art={art}
+      aria-labelledby={titleId}
     >
+      <div className="tv-scene-art" aria-hidden="true" />
       <div className="tv-chapter-copy">
-        <h2 id={id + "-title"}>{title}</h2>
-        <Ornament />
+        <header data-tv-reveal>
+          <h2 id={titleId}>{title}</h2>
+          <Ornament />
+        </header>
         {children}
       </div>
-      <Image
-        className="tv-chapter-art"
-        src={`/templates/temple-vows/${art}.png`}
-        alt=""
-        width={art === "garden" ? 508 : 512}
-        height={1024}
-        unoptimized
-      />
     </section>
   );
 }
@@ -59,13 +50,88 @@ function Ornament() {
     </span>
   );
 }
-function Sparkles() {
+function EventProgramme({
+  events,
+  featured = events[0],
+  heading = "Event flow",
+  timeZone,
+  actions,
+}: {
+  events: WeddingEvent[];
+  featured?: WeddingEvent;
+  heading?: string;
+  timeZone: string;
+  actions?: ReactNode;
+}) {
+  if (!featured) return actions;
+  const ceremony = featured;
+  const date = weddingDate(ceremony.startsAt, timeZone);
+  const directions = venueDirections(ceremony.venue).link;
   return (
-    <div className="tv-sparkles" aria-hidden="true">
-      {[0, 1, 2, 3, 4].map((i) => (
-        <i key={i} />
-      ))}
-    </div>
+    <>
+      <div className="tv-wedding-details" data-tv-reveal>
+        <p className="tv-formal-date">
+          <time dateTime={ceremony.startsAt}>{date}</time>
+        </p>
+        <p className="tv-venue">
+          <a href={directions} target="_blank" rel="noreferrer">
+            {ceremony.venue.name}
+          </a>
+          <br />
+          {ceremony.venue.address}
+        </p>
+      </div>
+      <div className="tv-programme">
+        <h3 data-tv-reveal>{heading}</h3>
+        <ol className="tv-events" role="list">
+          {events.map((event) => {
+            const eventDate = weddingDate(event.startsAt, timeZone);
+            const eventDirections = venueDirections(event.venue).link;
+            const differentVenue =
+              event.venue.name !== ceremony.venue.name ||
+              event.venue.address !== ceremony.venue.address ||
+              eventDirections !== directions;
+            return (
+              <li key={event.id} data-tv-reveal>
+                <h4>{event.title}</h4>
+                <p className="tv-event-time">
+                  <time dateTime={event.startsAt}>
+                    {eventDate !== date && eventDate + " · "}
+                    {weddingTime(event.startsAt, timeZone)}
+                  </time>
+                  {event.endsAt && (
+                    <>
+                      {" "}
+                      –{" "}
+                      <time dateTime={event.endsAt}>
+                        {weddingTime(event.endsAt, timeZone)}
+                      </time>
+                    </>
+                  )}
+                </p>
+                {event.description && <p>{event.description}</p>}
+                {differentVenue && (
+                  <p>
+                    <a href={eventDirections} target="_blank" rel="noreferrer">
+                      {event.venue.name}
+                    </a>
+                    {event.venue.address !== ceremony.venue.address && (
+                      <>
+                        <br />
+                        {event.venue.address}
+                      </>
+                    )}
+                  </p>
+                )}
+                {event.location && <p>{event.location}</p>}
+                {event.dressCode && <p>Dress code · {event.dressCode}</p>}
+              </li>
+            );
+          })}
+        </ol>
+        {actions}
+      </div>
+    </>
   );
 }
 
@@ -73,215 +139,254 @@ export function TempleInvitation({
   invitation,
   embedded,
   privateDraftId,
-  publishedCover,
-  actions,
-}: InvitationTemplateProps & { actions?: ReactNode }) {
-  const [take, setTake] = useState(0);
-  const [intro, setIntro] = useState(!embedded);
+  gestureSoundtrack,
+  musicPosition,
+  album,
+  eventFlowAction,
+  eventPageAction,
+  albumAction,
+  playIntro = true,
+}: InvitationTemplateProps & {
+  album?: readonly InvitationImage[];
+  eventFlowAction?: (pageId?: string) => ReactNode;
+  eventPageAction?: ReactNode;
+  albumAction?: ReactNode;
+  playIntro?: boolean;
+}) {
+  const [entered, setEntered] = useState(!playIntro);
+  const openedByGuest = useRef(false);
+  const startMusic = useRef<(() => void) | null>(null);
+  const suite = useRef<HTMLElement>(null);
+  const detailsId = useId();
+  if (!embedded && playIntro) {
+    preload("/templates/temple-vows/gateway.png", {
+      as: "image",
+      fetchPriority: "high",
+    });
+    preload("/templates/temple-vows/opening.png", {
+      as: "image",
+      media: "(prefers-reduced-motion: no-preference)",
+    });
+  }
   useEffect(() => {
-    if (!intro) return;
-    // CSS can finish before hydration on a slow device.
-    const delay = window.matchMedia?.("(prefers-reduced-motion: reduce)")
-      .matches
-      ? 0
-      : 13200;
-    const timer = window.setTimeout(() => setIntro(false), delay);
-    return () => window.clearTimeout(timer);
-  }, [intro, take]);
+    const content = suite.current;
+    if (!entered || !content) return;
+    if (openedByGuest.current) {
+      openedByGuest.current = false;
+      content.focus({ preventScroll: true });
+    }
+    if (typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting) continue;
+          target.setAttribute("data-tv-visible", "");
+          observer.unobserve(target);
+        }
+      },
+      { rootMargin: "0px 0px 24px 0px" },
+    );
+
+    content.querySelectorAll("[data-tv-reveal]").forEach((item) => {
+      // Leave content already on screen alone when the browser restores scroll.
+      if (item.getBoundingClientRect().top >= window.innerHeight)
+        observer.observe(item);
+    });
+    return () => observer.disconnect();
+  }, [embedded, entered]);
+
   const { couple, temple, timeZone } = invitation;
   const ceremony = mainCeremony(invitation);
-  const date = weddingDate(ceremony.startsAt, timeZone);
   const names = couple.partnerOne + " & " + couple.partnerTwo;
-  const coverId = privatePhotoId(invitation.coverImage?.src);
-  const portrait =
-    publishedCover ??
-    (coverId && privateDraftId && invitation.coverImage
-      ? {
-          ...invitation.coverImage,
-          src: draftMediaPath(privateDraftId, coverId),
-        }
-      : undefined);
-  function saveDate() {
-    const file = new Blob(
-      [mazhaCalendar(ceremony, names, new Date(), "Temple Vows")],
-      { type: "text/calendar;charset=utf-8" },
-    );
-    const url = URL.createObjectURL(file);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "wedding-date.ics";
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
   const cover = (
-    <div className="tv-cover">
-      <div
-        key={take}
-        className={"tv-leaf" + (intro ? " tv-intro" : "")}
-        onAnimationEnd={(event) => {
-          if (event.animationName === "tv-seal-in") setIntro(false);
-        }}
-      >
-        <div className="tv-paint" aria-hidden="true" />
-        {intro && (
-          <>
-            <div className="tv-crown" aria-hidden="true" />
-            <Sparkles />
-            <div className="tv-seal" aria-hidden="true">
-              <small>With our families’ blessings</small>
-            </div>
-          </>
-        )}
-        <div className="tv-cover-copy">
-          <small>The wedding of</small>
-          <Ornament />
-          <h1>
-            <span>{couple.partnerOne}</span>
-            <i>&amp;</i>
-            <span>{couple.partnerTwo}</span>
-          </h1>
-          <time className="tv-cover-date" dateTime={ceremony.startsAt}>
-            {new Intl.DateTimeFormat("en-GB", {
-              day: "2-digit",
-              month: "long",
-              year: "numeric",
-              timeZone,
-            }).format(new Date(ceremony.startsAt))}
-          </time>
-        </div>
-      </div>
-    </div>
+    <TempleOpening
+      couple={couple}
+      startsAt={ceremony.startsAt}
+      timeZone={timeZone}
+      detailsId={embedded ? undefined : detailsId}
+      playIntro={playIntro && entered}
+    />
   );
 
   if (embedded) return <div className="tv-suite tv-embedded">{cover}</div>;
 
-  return (
-    <section className="tv-suite" aria-label="Temple Vows wedding invitation">
-      <section className="tv-opening" id="invitation" aria-label="Invitation">
+  const photos =
+    album ??
+    (invitation.gallery ?? []).flatMap((photo) => {
+      const asset = privatePhotoId(photo.src);
+      return privateDraftId && asset
+        ? [{ ...photo, src: draftMediaPath(privateDraftId, asset) }]
+        : [];
+    });
+
+  const programme = (
+    <section
+      ref={suite}
+      className="tv-suite tv-invitation"
+      data-awaiting-entry={!entered || undefined}
+      aria-label={`${TEMPLE_NAME} wedding invitation`}
+      tabIndex={-1}
+    >
+      <section className="tv-scene tv-opening" aria-label="Invitation">
         {cover}
-        <button
-          type="button"
-          className="tv-replay"
-          onClick={() => {
-            if (!intro) setTake((value) => value + 1);
-            setIntro(!intro);
-          }}
-        >
-          {intro ? "Skip opening" : "Replay opening"}
-        </button>
-        <a
-          className="tv-continue"
-          href="#meet-the-couple"
-          aria-label="Scroll to Meet the couple"
-        >
-          <span aria-hidden="true">↓</span>
-        </a>
       </section>
-      <nav className="tv-index" aria-label="Invitation pages">
-        {chapters.map(([id, title]) => (
-          <a key={id} href={"#" + id}>
-            {title}
-          </a>
-        ))}
-      </nav>
-      <div className="tv-chapters">
-        <Chapter index={1} art="garden">
-          {invitation.welcomeNote && (
-            <p className="tv-prose">{invitation.welcomeNote}</p>
-          )}
-          {portrait && (
-            <Image
-              className="tv-portrait"
-              width={140}
-              height={140}
-              src={portrait.src}
-              alt={portrait.alt}
-              unoptimized
+
+      <Scene id={detailsId} art="garden" title="Wedding celebrations">
+        {invitation.welcomeNote && (
+          <p className="tv-prose" data-tv-reveal>
+            {invitation.welcomeNote}
+          </p>
+        )}
+        <EventProgramme
+          events={invitation.events.filter((event) => !event.templePageId)}
+          featured={ceremony}
+          heading="Ceremony details"
+          timeZone={timeZone}
+          actions={
+            (eventFlowAction || eventPageAction) && (
+              <div className="tv-event-actions">
+                {eventFlowAction?.()}
+                {eventPageAction}
+              </div>
+            )
+          }
+        />
+      </Scene>
+
+      {temple?.eventPages?.map((page) => {
+        const events = invitation.events.filter(
+          (event) => event.templePageId === page.id,
+        );
+        const title = page.title || events[0]?.title;
+        if (!title) return null;
+        return (
+          <Scene key={page.id} art="garden" title={title}>
+            <EventProgramme
+              events={events}
+              timeZone={timeZone}
+              actions={eventFlowAction?.(page.id)}
             />
+          </Scene>
+        );
+      })}
+
+      {(temple?.story || temple?.partnerOneBio || temple?.partnerTwoBio) && (
+        <Scene art="garden" title="Our story">
+          {temple.story && (
+            <p className="tv-story tv-prose" data-tv-reveal>
+              {temple.story}
+            </p>
           )}
-          {(
-            [
-              ["partnerOne", "partnerOneBio"],
-              ["partnerTwo", "partnerTwoBio"],
-            ] as const
-          ).map(([name, bio]) => (
-            <div className="tv-person" key={name}>
-              <h3>{couple[name]}</h3>
-              {temple?.[bio] && <p>{temple[bio]}</p>}
-            </div>
-          ))}
-        </Chapter>
+          {(temple.partnerOneBio || temple.partnerTwoBio) && (
+            <dl className="tv-partners" data-tv-reveal>
+              {temple.partnerOneBio && (
+                <div>
+                  <dt>{couple.partnerOne}</dt>
+                  <dd>{temple.partnerOneBio}</dd>
+                </div>
+              )}
+              {temple.partnerTwoBio && (
+                <div>
+                  <dt>{couple.partnerTwo}</dt>
+                  <dd>{temple.partnerTwoBio}</dd>
+                </div>
+              )}
+            </dl>
+          )}
+        </Scene>
+      )}
 
-        <Chapter index={2} art="shrine">
-          <p className="tv-prose">
-            {temple?.story || invitation.welcomeNote || names}
-          </p>
-        </Chapter>
-
-        <Chapter index={3} art="garden">
-          <p className="tv-formal-date">
-            <time dateTime={ceremony.startsAt}>{date}</time>
-          </p>
-          <p>
-            {ceremony.title} · {weddingTime(ceremony.startsAt, timeZone)}
-          </p>
-          <h3>{ceremony.venue.name}</h3>
-          <p>{ceremony.venue.address}</p>
-          <button type="button" className="tv-ink-button" onClick={saveDate}>
-            Add to calendar
-          </button>
-        </Chapter>
-
-        <Chapter index={4} art="garden">
-          <ol className="tv-events" role="list">
-            {invitation.events.map((event) => (
-              <li key={event.id}>
-                <time dateTime={event.startsAt}>
-                  {new Intl.DateTimeFormat("en-GB", {
-                    day: "numeric",
-                    month: "short",
-                    timeZone,
-                  }).format(new Date(event.startsAt))}
-                  {" · "}
-                  {weddingTime(event.startsAt, timeZone)}
-                </time>
-                <h3>{event.title}</h3>
-                {event.description && <p>{event.description}</p>}
+      {photos.length > 0 && (
+        <Scene art="album" title="Our moments">
+          <div className="tv-album">
+            {photos.map(({ src, alt, focalPosition }, index) => (
+              <figure key={`${src}-${index}`} data-tv-reveal>
                 <a
-                  href={venueDirections(event.venue).link}
+                  href={src}
                   target="_blank"
                   rel="noreferrer"
+                  aria-label={`Open photo: ${alt}`}
                 >
-                  {event.venue.name} ↗
+                  {/* Private and local preview images bypass the remote image optimizer. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={src}
+                    alt={alt}
+                    loading="lazy"
+                    decoding="async"
+                    style={
+                      focalPosition && {
+                        objectPosition: `${focalPosition.x * 100}% ${focalPosition.y * 100}%`,
+                      }
+                    }
+                  />
                 </a>
-                <p>{event.venue.address}</p>
-                {event.location && <p>{event.location}</p>}
-                {event.dressCode && <p>Dress code · {event.dressCode}</p>}
-              </li>
+              </figure>
             ))}
-          </ol>
-        </Chapter>
+          </div>
+          {albumAction}
+        </Scene>
+      )}
 
-        <Chapter index={5} art="shrine">
-          <p className="tv-prose">
-            {invitation.closingNote ||
-              "Your presence and blessings would mean the world to us."}
-          </p>
+      <Scene art="shrine" title="Blessings">
+        <p className="tv-prose" data-tv-reveal>
+          {invitation.closingNote ||
+            "Your presence and blessings would mean the world to us."}
+        </p>
+        <div data-tv-reveal>
           <p className="tv-signature">{names}</p>
           {invitation.hosts?.length ? (
             <p>{invitation.hosts.join(" · ")}</p>
           ) : null}
-          <a className="tv-top" href="#invitation">
-            Back to the invitation ↑
-          </a>
-        </Chapter>
-      </div>
-      {actions && (
-        <footer className="tv-mast">
-          <span className="tv-edition">Temple Vows</span>
-          {actions}
-        </footer>
-      )}
+        </div>
+      </Scene>
     </section>
+  );
+
+  return (
+    <div className="tv-experience">
+      {gestureSoundtrack && invitation.music?.enabled !== false && (
+        <BackgroundMusic
+          src={gestureSoundtrack}
+          activationRef={playIntro ? startMusic : undefined}
+          positionRef={musicPosition}
+          showControls={entered}
+          preload="auto"
+        />
+      )}
+      {!entered && (
+        <>
+          <section
+            className="tv-suite tv-entry-screen"
+            aria-label="Invitation cover"
+          >
+            <div className="tv-scene tv-entry-art">
+              <TempleCoverCard names={names}>
+                <button
+                  className="tv-preview-action"
+                  type="button"
+                  onClick={() => {
+                    startMusic.current?.();
+                    openedByGuest.current = true;
+                    setEntered(true);
+                  }}
+                >
+                  Open invitation <span aria-hidden="true">→</span>
+                </button>
+              </TempleCoverCard>
+            </div>
+          </section>
+          <noscript>
+            <style>
+              {
+                ".tv-entry-screen{display:none}.tv-invitation[data-awaiting-entry]{display:grid}"
+              }
+            </style>
+          </noscript>
+        </>
+      )}
+      {programme}
+    </div>
   );
 }

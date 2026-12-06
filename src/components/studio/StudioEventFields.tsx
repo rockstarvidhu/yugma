@@ -18,7 +18,7 @@ export function StudioEventFields({
 }: {
   event: DraftEvent;
   index: number;
-  eventLabel?: "Ceremony" | "Event";
+  eventLabel?: "Ceremony" | "Event" | "Event flow";
   localDate: string;
   issues: Record<string, string>;
   disabled: boolean;
@@ -36,6 +36,7 @@ export function StudioEventFields({
 }) {
   const n = index + 1;
   const prefix = `events.${index}`;
+  const orderLabel = eventLabel === "Event flow" ? "event flow" : "ceremony";
   const venue = event.venue ?? {};
 
   function changeVenue(key: "name" | "address", value: string) {
@@ -199,7 +200,7 @@ export function StudioEventFields({
               variant="ghost"
               disabled={!order.moveUp}
               onClick={order.moveUp}
-              aria-label={"Move ceremony " + n + " up"}
+              aria-label={`Move ${orderLabel} ${n} up`}
             >
               Move up
             </Button>
@@ -207,7 +208,7 @@ export function StudioEventFields({
               variant="ghost"
               disabled={!order.moveDown}
               onClick={order.moveDown}
-              aria-label={"Move ceremony " + n + " down"}
+              aria-label={`Move ${orderLabel} ${n} down`}
             >
               Move down
             </Button>

@@ -194,6 +194,7 @@ async function withDraftSession(
       [
         "Invalid private cover reference",
         "Invalid Mazha gallery reference",
+        "Invalid Temple Vows gallery reference",
         "Invalid private scrapbook photo reference",
         "Use named Scribbled photo slots",
       ].includes(String(error.message))
@@ -206,7 +207,8 @@ async function withDraftSession(
             path:
               error.message === "Invalid private cover reference"
                 ? "data.coverImage.src"
-                : error.message === "Invalid Mazha gallery reference"
+                : error.message === "Invalid Mazha gallery reference" ||
+                    error.message === "Invalid Temple Vows gallery reference"
                   ? "data.gallery"
                   : "data.scribbled.photos",
             message:

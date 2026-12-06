@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { TempleDemo } from "@/templates/temple-vows/TempleDemo";
+import { TEMPLE_NAME } from "@/templates/temple-vows/content";
 export const metadata: Metadata = {
-  title: "Temple Vows wedding invitation",
+  title: `${TEMPLE_NAME} wedding invitation`,
   description: "An illustrated South Indian temple wedding invitation.",
   robots: { index: false, follow: false },
 };

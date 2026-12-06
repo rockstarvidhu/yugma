@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 export const MAX_EVENTS = 5;
+export const MAX_TEMPLE_EVENT_FLOWS = 20;
+export const MAX_TEMPLE_EVENT_PAGES = 8;
 export const MAX_GALLERY_IMAGES = 20;
 
 const text = (label: string, maxLength: number) =>
@@ -166,6 +168,7 @@ export const weddingVenueSchema = z.object({
 });
 export const weddingEventSchema = z.object({
   id: text("Event ID", 100),
+  templePageId: text("Event page ID", 100).optional(),
   title: text("Event name", 100),
   startsAt: eventDateTime,
   endsAt: eventDateTime.optional(),
@@ -175,6 +178,66 @@ export const weddingEventSchema = z.object({
   description: optionalText("Ceremony description", 500),
   dressCode: optionalText("Dress code", 100),
 });
+
+const templeDetailsSchema = z.strictObject({
+  partnerOneBio: optionalText("First partner introduction", 500),
+  partnerTwoBio: optionalText("Second partner introduction", 500),
+  story: optionalText("Our story", 2400),
+  mainEventId: optionalText("Save the date ceremony", 100),
+  eventPages: z
+    .array(
+      z.strictObject({
+        id: text("Event page ID", 100),
+        title: optionalText("Event page title", 100),
+      }),
+    )
+    .max(MAX_TEMPLE_EVENT_PAGES)
+    .optional(),
+});
+
+function checkProgramme(
+  data: {
+    events?: readonly {
+      id: string;
+      templePageId?: string;
+      startsAt?: string;
+      endsAt?: string;
+    }[];
+    temple?: z.infer<typeof templeDetailsSchema>;
+  },
+  ctx: z.RefinementCtx,
+) {
+  const events = data.events ?? [];
+  checkEventIds(events, ctx);
+  if (!data.temple && events.length > MAX_EVENTS) {
+    ctx.addIssue({
+      code: "too_big",
+      origin: "array",
+      maximum: MAX_EVENTS,
+      inclusive: true,
+      path: ["events"],
+      message: `An invitation can include at most ${MAX_EVENTS} wedding functions.`,
+    });
+  }
+  const ids = new Set<string>();
+  data.temple?.eventPages?.forEach(({ id }, index) => {
+    if (ids.has(id))
+      ctx.addIssue({
+        code: "custom",
+        path: ["temple", "eventPages", index, "id"],
+        message: "Event pages must have unique IDs.",
+      });
+    ids.add(id);
+  });
+  events.forEach(({ templePageId }, index) => {
+    if (templePageId && !ids.has(templePageId))
+      ctx.addIssue({
+        code: "custom",
+        path: ["events", index, "templePageId"],
+        message: "Choose an existing page for this event flow.",
+      });
+  });
+}
 
 function checkEventIds(
   events: readonly { id: string; startsAt?: string; endsAt?: string }[],
@@ -208,14 +271,7 @@ export const invitationSchema = z
     scribbled: scribbledDetailsSchema.optional(),
     terrace: terraceDetailsSchema.optional(),
     mazha: mazhaDetailsSchema.optional(),
-    temple: z
-      .strictObject({
-        partnerOneBio: optionalText("First partner introduction", 500),
-        partnerTwoBio: optionalText("Second partner introduction", 500),
-        story: optionalText("Our story", 2400),
-        mainEventId: optionalText("Save the date ceremony", 100),
-      })
-      .optional(),
+    temple: templeDetailsSchema.optional(),
     timeZone: timeZoneSchema,
     rsvp: z.strictObject({ enabled: z.boolean() }).optional(),
     music: z.strictObject({ enabled: z.boolean() }).optional(),
@@ -227,12 +283,21 @@ export const invitationSchema = z
     events: z
       .array(weddingEventSchema)
       .min(1, "Add at least one wedding function.")
-      .max(
-        MAX_EVENTS,
-        `An invitation can include at most ${MAX_EVENTS} wedding functions.`,
-      ),
+      .max(MAX_TEMPLE_EVENT_FLOWS),
   })
-  .superRefine((invitation, ctx) => checkEventIds(invitation.events, ctx));
+  .superRefine((invitation, ctx) => {
+    checkProgramme(invitation, ctx);
+    if (
+      invitation.temple &&
+      invitation.events.every((event) => event.templePageId)
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["events"],
+        message: "Add at least one event flow to Wedding celebrations.",
+      });
+    }
+  });
 
 const draftEventSchema = weddingEventSchema
   .extend({ venue: weddingVenueSchema.partial().strict() })
@@ -250,10 +315,10 @@ export const invitationDraftSchema = z
     couple: coupleSchema.partial().strict(),
     coverImage: draftImageSchema,
     gallery: z.array(draftImageSchema).max(MAX_GALLERY_IMAGES),
-    events: z.array(draftEventSchema).max(MAX_EVENTS),
+    events: z.array(draftEventSchema).max(MAX_TEMPLE_EVENT_FLOWS),
   })
   .partial()
-  .superRefine((draft, ctx) => checkEventIds(draft.events ?? [], ctx));
+  .superRefine(checkProgramme);
 
 export type Invitation = z.infer<typeof invitationSchema>;
 export type TerraceDetails = z.infer<typeof terraceDetailsSchema>;

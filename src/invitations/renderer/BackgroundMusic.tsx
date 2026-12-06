@@ -13,12 +13,14 @@ export function BackgroundMusic({
   showControls = true,
   positionRef,
   preferenceKey,
+  preload = "none",
 }: {
   src: string;
   activationRef?: RefObject<(() => void) | null>;
   showControls?: boolean;
   positionRef?: RefObject<number>;
   preferenceKey?: string;
+  preload?: "none" | "auto";
 }) {
   const media = useRef<HTMLAudioElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -240,7 +242,7 @@ export function BackgroundMusic({
 
   return (
     <div className="yugma-background-music">
-      <audio ref={media} src={src} preload="none" loop />
+      <audio ref={media} src={src} preload={preload} loop />
       {showControls && (
         <button
           ref={toggle}

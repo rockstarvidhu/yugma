@@ -11,6 +11,7 @@ export function TempleFields({
   issues?: Record<string, string>;
 }) {
   const details = draft.temple ?? {};
+  const weddingFlows = draft.events?.filter((event) => !event.templePageId);
   return (
     <fieldset className="temple-fields">
       <legend>Couple and story</legend>
@@ -35,7 +36,7 @@ export function TempleFields({
         Save the date ceremony
         <select
           value={
-            draft.events?.some((e) => e.id === details.mainEventId)
+            weddingFlows?.some((e) => e.id === details.mainEventId)
               ? details.mainEventId
               : ""
           }
@@ -44,7 +45,7 @@ export function TempleFields({
           }
         >
           <option value="">First ceremony in the programme</option>
-          {draft.events?.map((e, i) => (
+          {weddingFlows?.map((e, i) => (
             <option key={e.id} value={e.id}>
               {e.title || "Ceremony " + (i + 1)}
             </option>

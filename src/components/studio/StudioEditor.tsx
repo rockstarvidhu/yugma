@@ -17,8 +17,9 @@ import {
   MAZHA_STUDIO_GALLERY_LIMIT,
   mazhaMotifLabels,
 } from "@/templates/mazha/content";
-import { TEMPLE_ID } from "@/templates/temple-vows/content";
+import { TEMPLE_ALBUM_LIMIT, TEMPLE_ID } from "@/templates/temple-vows/content";
 import { TempleFields } from "@/templates/temple-vows/TempleFields";
+import { TempleProgrammeEditor } from "@/templates/temple-vows/TempleProgrammeEditor";
 import { TerraceFields } from "@/templates/the-terrace/TerraceFields";
 import {
   MAX_EVENTS,
@@ -797,14 +798,16 @@ export function StudioEditor({
                 onChange={(coverImage) => update({ coverImage })}
                 onBusy={trackPhotoUpload}
               />
-              {mazha && (
+              {(mazha || temple) && (
                 <section aria-label="Gallery photographs">
                   <h2 className="font-editorial text-2xl">Our Moments</h2>
                   {Array.from(
                     {
                       length: Math.min(
                         (draft.gallery?.length ?? 0) + 1,
-                        MAZHA_STUDIO_GALLERY_LIMIT,
+                        temple
+                          ? TEMPLE_ALBUM_LIMIT
+                          : MAZHA_STUDIO_GALLERY_LIMIT,
                       ),
                     },
                     (_, index) => (
@@ -882,85 +885,111 @@ export function StudioEditor({
                   ? `Add up to ${MAX_EVENTS} events. Each event has its own venue and time in the wedding timezone. The main ceremony sets the cover date and countdown.`
                   : "Set the wedding date and time on the main ceremony. A date and time you enter is interpreted in the wedding timezone."}
               </p>
-              {draft.events?.map((event, index) => (
-                <StudioEventFields
-                  key={event.id}
-                  event={event}
-                  index={index}
-                  eventLabel={terrace ? "Event" : "Ceremony"}
-                  issues={fieldErrors}
-                  disabled={Boolean(busy)}
-                  localDate={
-                    Object.hasOwn(dates, event.id)
-                      ? dates[event.id]
-                      : event.startsAt
-                        ? localEventTime(event.startsAt, displayZone)
-                        : ""
-                  }
-                  order={
-                    scrapbook || mazha || temple
-                      ? {
-                          moveUp:
-                            index > 0 ? () => moveEvent(index, -1) : undefined,
-                          moveDown:
-                            index + 1 < (draft.events?.length ?? 0)
-                              ? () => moveEvent(index, 1)
-                              : undefined,
-                        }
-                      : undefined
-                  }
-                  details={
-                    scrapbook || mazha
-                      ? {
-                          localEnd:
-                            endDates[event.id] ??
-                            (event.endsAt
-                              ? localEventTime(event.endsAt, displayZone)
-                              : ""),
-                          updateEnd: (value) => {
-                            setEndDates((current) => ({
-                              ...current,
-                              [event.id]: value,
-                            }));
-                            markEdited();
-                          },
-                          coordinateInput:
-                            pins[event.id] ??
-                            (event.venue?.coordinates
-                              ? event.venue.coordinates.latitude +
-                                ", " +
-                                event.venue.coordinates.longitude
-                              : ""),
-                          updateCoordinates: (value) => {
-                            setPins((current) => ({
-                              ...current,
-                              [event.id]: value,
-                            }));
-                            markEdited();
-                          },
-                          motifLabels: mazha ? mazhaMotifLabels : undefined,
-                        }
-                      : undefined
-                  }
-                  update={(patch) => updateEvent(event.id, patch)}
-                  remove={() => removeEvent(event.id)}
-                  updateDate={(value) => {
-                    setDates((current) => ({ ...current, [event.id]: value }));
+              {temple ? (
+                <TempleProgrammeEditor
+                  draft={draft}
+                  change={(change) => {
+                    setDraft(change);
                     markEdited();
                   }}
+                  dates={dates}
+                  updateDate={(id, value) => {
+                    setDates((current) => ({ ...current, [id]: value }));
+                    markEdited();
+                  }}
+                  zone={displayZone}
+                  issues={fieldErrors}
+                  disabled={Boolean(busy)}
                 />
-              ))}
-              <div>
-                <Button
-                  variant="secondary"
-                  disabled={
-                    Boolean(busy) || (draft.events?.length ?? 0) >= MAX_EVENTS
-                  }
-                  onClick={addEvent}
-                >
-                  {terrace ? "Add event" : "Add ceremony"}
-                </Button>
-              </div>
+              ) : (
+                <>
+                  {draft.events?.map((event, index) => (
+                    <StudioEventFields
+                      key={event.id}
+                      event={event}
+                      index={index}
+                      eventLabel={terrace ? "Event" : "Ceremony"}
+                      issues={fieldErrors}
+                      disabled={Boolean(busy)}
+                      localDate={
+                        Object.hasOwn(dates, event.id)
+                          ? dates[event.id]
+                          : event.startsAt
+                            ? localEventTime(event.startsAt, displayZone)
+                            : ""
+                      }
+                      order={
+                        scrapbook || mazha
+                          ? {
+                              moveUp:
+                                index > 0
+                                  ? () => moveEvent(index, -1)
+                                  : undefined,
+                              moveDown:
+                                index + 1 < (draft.events?.length ?? 0)
+                                  ? () => moveEvent(index, 1)
+                                  : undefined,
+                            }
+                          : undefined
+                      }
+                      details={
+                        scrapbook || mazha
+                          ? {
+                              localEnd:
+                                endDates[event.id] ??
+                                (event.endsAt
+                                  ? localEventTime(event.endsAt, displayZone)
+                                  : ""),
+                              updateEnd: (value) => {
+                                setEndDates((current) => ({
+                                  ...current,
+                                  [event.id]: value,
+                                }));
+                                markEdited();
+                              },
+                              coordinateInput:
+                                pins[event.id] ??
+                                (event.venue?.coordinates
+                                  ? event.venue.coordinates.latitude +
+                                    ", " +
+                                    event.venue.coordinates.longitude
+                                  : ""),
+                              updateCoordinates: (value) => {
+                                setPins((current) => ({
+                                  ...current,
+                                  [event.id]: value,
+                                }));
+                                markEdited();
+                              },
+                              motifLabels: mazha ? mazhaMotifLabels : undefined,
+                            }
+                          : undefined
+                      }
+                      update={(patch) => updateEvent(event.id, patch)}
+                      remove={() => removeEvent(event.id)}
+                      updateDate={(value) => {
+                        setDates((current) => ({
+                          ...current,
+                          [event.id]: value,
+                        }));
+                        markEdited();
+                      }}
+                    />
+                  ))}
+                  <div>
+                    <Button
+                      variant="secondary"
+                      disabled={
+                        Boolean(busy) ||
+                        (draft.events?.length ?? 0) >= MAX_EVENTS
+                      }
+                      onClick={addEvent}
+                    >
+                      {terrace ? "Add event" : "Add ceremony"}
+                    </Button>
+                  </div>
+                </>
+              )}
             </section>
           </form>
         </div>

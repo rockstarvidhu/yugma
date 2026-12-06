@@ -1,10 +1,17 @@
-import type { Invitation, InvitationDraft } from "@/lib/invitation-schema";
+import type {
+  Invitation,
+  InvitationDraft,
+  InvitationImage,
+} from "@/lib/invitation-schema";
 import type { StorefrontTemplate } from "../storefront-listing";
 
 export const TEMPLE_ID = "temple-vows";
+export const TEMPLE_NAME = "Mayura Mangalam";
+export const TEMPLE_SOUNDTRACK = "/media/soundtracks/temple-vows-reference.m4a";
+export const TEMPLE_ALBUM_LIMIT = 5;
 export const templeListing: StorefrontTemplate = {
   templateId: TEMPLE_ID,
-  name: "Temple Vows",
+  name: TEMPLE_NAME,
   description:
     "An illustrated South Indian wedding invitation framed by peacocks, jasmine and brass lamps.",
   paletteLabel: "Vermilion, palm green & antique gold",
@@ -18,10 +25,13 @@ export const templeListing: StorefrontTemplate = {
   },
   features: [
     ["A temple opening", "The temple gateway draws back to reveal your names."],
-    ["Your story", "Introduce each partner and tell the story of how you met."],
     [
       "Your ceremonies",
       "Choose the wedding date and build a programme for your guests.",
+    ],
+    [
+      "Your story and photos",
+      "Share how you met and a few favourite memories.",
     ],
   ],
   availability: "demo-available",
@@ -36,6 +46,20 @@ export const templeDraftDefaults: InvitationDraft = {
   events: ceremonies,
   temple: { mainEventId: "muhurtham" },
 };
+export const templeSampleAlbum: readonly InvitationImage[] = [
+  {
+    src: "/templates/temple-vows/moments-courtyard.webp",
+    alt: "A fictional couple laughing under carved temple pillars",
+  },
+  {
+    src: "/templates/temple-vows/moments-rain.webp",
+    alt: "A couple sharing an umbrella on the wet steps of a music hall",
+  },
+  {
+    src: "/templates/temple-vows/moments-jasmine.webp",
+    alt: "A brass lamp glowing beside fresh jasmine and rose silk",
+  },
+];
 export const templeSample: Invitation = {
   couple: { partnerOne: "Aravind", partnerTwo: "Meenakshi" },
   welcomeNote:
@@ -59,14 +83,12 @@ export const templeSample: Invitation = {
       name: i === 2 ? "The Dining Courtyard" : "Sri Kamala Mandapam",
       address: "Temple Street, Kumbakonam",
     },
-    description: [
-      "Our families gather for the morning prayers.",
-      "Join us beneath the mandapam as we exchange our vows.",
-      "A banana-leaf feast with family and friends.",
-    ][i],
   })),
 };
 export const mainCeremony = (invitation: Invitation) =>
   invitation.events.find(
-    (event) => event.id === invitation.temple?.mainEventId,
-  ) ?? invitation.events[0];
+    (event) =>
+      !event.templePageId && event.id === invitation.temple?.mainEventId,
+  ) ??
+  invitation.events.find((event) => !event.templePageId) ??
+  invitation.events[0];
