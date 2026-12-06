@@ -402,7 +402,9 @@
   content: "";
   flex: 0 0 max(0px, calc(100% - var(--last-tile, var(--tile)) - var(--gap)));
 }
-.collection-rail:has(.collection-slide:last-child > #design-vow-in-velvet) {
+.collection-rail:has(
+  .collection-slide:last-child > :is(#design-vow-in-velvet, #design-temple-vows)
+) {
   --last-tile: calc(var(--tile) * 0.84);
 }
 .collection-slide {
@@ -432,13 +434,13 @@
   height: 100%;
   object-fit: cover;
 }
-.collection-slide:has(> #design-vow-in-velvet) {
+.collection-slide:has(> :is(#design-vow-in-velvet, #design-temple-vows)) {
   flex-basis: calc(var(--tile) * 0.84);
 }
-.collection-art#design-vow-in-velvet {
+.collection-art:is(#design-vow-in-velvet, #design-temple-vows) {
   aspect-ratio: auto;
 }
-.collection-art#design-vow-in-velvet img {
+.collection-art:is(#design-vow-in-velvet, #design-temple-vows) img {
   height: auto;
 }
 .concept > div {

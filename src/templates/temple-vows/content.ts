@@ -18,10 +18,10 @@ export const templeListing: StorefrontTemplate = {
   demoUrl: "/demo/temple-vows",
   personalizeUrl: "/demo/temple-vows?personalize=1#preview-editor",
   preview: {
-    src: "/templates/temple-vows/gateway.png",
-    alt: "Peacock arch above a South Indian temple and lotus pond",
-    width: 516,
-    height: 1024,
+    src: "/templates/temple-vows/cover.webp",
+    alt: "Aravind and Meenakshi, 14 February 2027, framed by a peacock arch above a South Indian temple",
+    width: 1074,
+    height: 1830,
   },
   features: [
     ["A temple opening", "The temple gateway draws back to reveal your names."],
