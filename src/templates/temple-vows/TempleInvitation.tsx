@@ -29,7 +29,12 @@ function Chapter({
 }) {
   const [id, title] = chapters[index];
   return (
-    <section className="tv-chapter" id={id} aria-labelledby={id + "-title"}>
+    <section
+      className="tv-chapter"
+      data-art={art}
+      id={id}
+      aria-labelledby={id + "-title"}
+    >
       <div className="tv-chapter-copy">
         <h2 id={id + "-title"}>{title}</h2>
         <Ornament />
@@ -172,12 +177,6 @@ export function TempleInvitation({
           <span aria-hidden="true">↓</span>
         </a>
       </section>
-      {actions && (
-        <header className="tv-mast">
-          <span className="tv-edition">Temple Vows</span>
-          {actions}
-        </header>
-      )}
       <nav className="tv-index" aria-label="Invitation pages">
         {chapters.map(([id, title]) => (
           <a key={id} href={"#" + id}>
@@ -277,6 +276,12 @@ export function TempleInvitation({
           </a>
         </Chapter>
       </div>
+      {actions && (
+        <footer className="tv-mast">
+          <span className="tv-edition">Temple Vows</span>
+          {actions}
+        </footer>
+      )}
     </section>
   );
 }

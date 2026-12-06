@@ -372,24 +372,105 @@
   max-width: 360px;
 }
 @media (max-width: 640px) {
+  .tv-index,
+  .tv-chapter-art {
+    display: none;
+  }
+
+  .tv-chapters {
+    width: 100%;
+    padding: 0;
+  }
   .tv-chapters > section {
-    scroll-margin-block-start: 98px;
+    scroll-margin-block-start: 0;
   }
   .tv-chapter,
   .tv-chapter:nth-of-type(odd) {
-    grid-template-columns: 1fr;
-    min-height: 0;
+    --tv-panel-top: clamp(110px, 18svh, 180px);
+    --tv-panel-bottom: clamp(154px, 25svh, 260px);
+    position: relative;
+    isolation: isolate;
+    grid-template-columns: minmax(0, 1fr);
+    min-block-size: 100svh;
+    padding-block: var(--tv-panel-top) var(--tv-panel-bottom);
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+    text-align: center;
   }
-  .tv-chapter:nth-of-type(odd) .tv-chapter-art {
-    grid-row: auto;
+  .tv-chapter[data-art="garden"]::before {
+    border-image-source: url("/templates/temple-vows/garden.png");
+    border-image-slice: 205 17 335 17 fill;
   }
-  .tv-chapter-art {
-    height: clamp(125px, 43vw, 235px);
-    min-height: 0;
-    object-position: center 86%;
+  .tv-chapter#event-flow {
+    --tv-panel-top: clamp(88px, 13svh, 146px);
+    --tv-panel-bottom: clamp(138px, 21svh, 228px);
   }
-  .tv-index {
-    column-gap: 17px;
+  .tv-chapter[data-art="shrine"] {
+    --tv-panel-top: clamp(134px, 24svh, 210px);
+    --tv-panel-bottom: clamp(177px, 30svh, 290px);
+  }
+  .tv-chapter[data-art="shrine"]::before {
+    border-image-source: url("/templates/temple-vows/shrine.png");
+    border-image-slice: 255 17 413 17 fill;
+  }
+  .tv-chapter::before {
+    /* Stretch the paper around the copy while keeping the illustrated ends whole. */
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border: 1px solid transparent;
+    border-image-width: var(--tv-panel-top) 12px var(--tv-panel-bottom);
+    pointer-events: none;
+  }
+  .tv-chapter-copy {
+    padding: 12px clamp(33px, 13%, 78px);
+    line-height: 1.45;
+  }
+  .tv-chapter h2 {
+    font-size: clamp(20px, 5.8vw, 32px);
+    font-style: normal;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+  .tv-chapter h3 {
+    font-size: clamp(19px, 5vw, 24px);
+  }
+  .tv-chapter p,
+  .tv-events a {
+    font-size: clamp(15px, 4.15vw, 20px);
+    margin-inline: auto;
+  }
+  .tv-chapter .tv-ornament {
+    justify-content: center;
+    margin: 0.45em 0 0.65em;
+  }
+  .tv-chapter .tv-formal-date,
+  .tv-chapter .tv-signature {
+    font-size: clamp(22px, 5.8vw, 32px);
+  }
+  .tv-portrait {
+    margin: 0.7rem auto;
+    width: min(84px, 24vw);
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .tv-events {
+    max-width: 32ch;
+    margin-inline: auto;
+    text-align: left;
+  }
+  .tv-events time {
+    font-size: 11px;
+  }
+  .tv-events li {
+    padding-inline-start: 0.9rem;
+    padding-block-end: 0.8rem;
+  }
+  .tv-events li p,
+  .tv-events li a {
+    font-size: clamp(14px, 3.8vw, 18px);
   }
 }
 @media (max-width: 640px) and (orientation: portrait) {
