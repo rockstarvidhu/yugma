@@ -18,3 +18,8 @@ export const mazhaReviewSoundtrack = {
   localReview: true,
   startOn: "open",
 } as const satisfies TemplateSoundtrack;
+
+export const mazhaDemoSoundtrack = {
+  src: "/media/soundtracks/mazha-monsoon-study.m4a",
+  startOn: "open",
+} as const satisfies TemplateSoundtrack;

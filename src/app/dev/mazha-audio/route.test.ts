@@ -40,7 +40,7 @@ describe("Mazha audio preview route", () => {
       GET(request);
       expect(invitationAudioResponse).toHaveBeenCalledWith(
         request,
-        join(process.cwd(), "assets/mazha/monsoon-study.m4a"),
+        join(process.cwd(), "public/media/soundtracks/mazha-monsoon-study.m4a"),
       );
     },
   );
