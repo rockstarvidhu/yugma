@@ -12,6 +12,7 @@ import { MazhaRsvp } from "@/templates/mazha/MazhaRsvp";
 import { NoorGallery, NoorPhoto } from "./NoorGallery";
 import { NoorCountdown } from "./NoorCountdown";
 import "./noor.css";
+import { GlassStage, NoorLight } from "./NoorLight";
 
 function Rule() {
   return (
@@ -36,7 +37,11 @@ export function NoorInvitation({
   privateDraftId,
   publishedCover,
   demoPhotos,
-}: InvitationTemplateProps & { demoPhotos?: InvitationImage[] }) {
+  lightweightMotion,
+}: InvitationTemplateProps & {
+  demoPhotos?: InvitationImage[];
+  lightweightMotion?: boolean;
+}) {
   const hydrated = useSyncExternalStore(
     subscribeToHydration,
     () => true,
@@ -109,11 +114,13 @@ export function NoorInvitation({
       dir="ltr"
       aria-label="Noor wedding invitation"
     >
+      <NoorLight root={root} lightweight={lightweightMotion} />
       <header className="nr-scene nr-hero nr-dark">
         <picture className="nr-hero-art">
           <source
             media="(max-aspect-ratio: 4/5)"
-            srcSet="/templates/noor/hero-portrait.webp"
+            srcSet="/templates/noor/hero-compact.webp 780w, /templates/noor/hero-portrait.webp 941w"
+            sizes="100vw"
           />
           <img
             alt=""
@@ -124,6 +131,7 @@ export function NoorInvitation({
           />
         </picture>
         <div className="nr-edge" aria-hidden="true" />
+        <GlassStage />
         <div className="nr-hero-copy">
           {settings.bismillah && (
             <p className="nr-bismillah" lang="ar" dir="rtl">
@@ -362,6 +370,7 @@ export function NoorInvitation({
         </section>
       )}
       <footer className="nr-scene nr-dark nr-farewell">
+        <GlassStage />
         <div className="nr-crossing" aria-hidden="true" />
         <div className="nr-blessing">
           <Rule />

@@ -1,0 +1,390 @@
+.noor {
+  position: relative;
+}
+.nr-environment {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.nr-world {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--nr-world, #21150e);
+}
+.nr-world::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at var(--nr-direction, 70%) 45%,
+    rgb(238 188 118 / var(--nr-light, 0.2)),
+    transparent 69%
+  );
+}
+.nr-world i {
+  position: absolute;
+  inset: -8%;
+  transform: translate(var(--nr-pointer-x, 0px), var(--nr-pointer-y, 0px));
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.nr-world i:nth-child(1) {
+  opacity: var(--nr-lattice, 0.2);
+  background-position: 92% 12%;
+  background-size: clamp(240px, 52vw, 820px) auto;
+}
+.nr-world i:nth-child(2) {
+  opacity: var(--nr-prism, 0.1);
+  background-position: var(--nr-direction, 70%) 69%;
+  background-size: 92% 67%;
+}
+.nr-world i:nth-child(3) {
+  opacity: var(--nr-light, 0.2);
+  background-position: 20% 93%;
+  background-size: 94% 72%;
+}
+.nr-ribbon-stage {
+  display: none;
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  isolation: isolate;
+  overflow: clip;
+}
+.nr-ribbon-stage canvas,
+.nr-ribbon-stage i {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.nr-ribbon-stage i {
+  background: center/100% 100% no-repeat;
+}
+.nr-ribbon-stage[data-geometry] i {
+  visibility: hidden;
+}
+.nr-motion-control:not([hidden]) {
+  position: fixed;
+  z-index: 24;
+  inset: auto auto max(12px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 44px;
+  border: 1px solid #a6845c;
+  background: #21150e;
+  color: #fae7cc;
+  cursor: pointer;
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+.nr-motion-control:not([hidden])[aria-pressed="true"] {
+  background: #f4e8d4;
+  color: #382214;
+}
+.nr-ribbon-stage,
+.nr-world i {
+  will-change: transform, opacity;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    .nr-environment {
+    display: block;
+  }
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    .nr-scene:not(.nr-hero) {
+    background: linear-gradient(
+      transparent 1%,
+      color-mix(in srgb, var(--field) 93%, transparent) 19% 77%,
+      transparent 99%
+    );
+  }
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    .nr-scene:not(.nr-hero)::after {
+    display: none;
+  }
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    .nr-event::before {
+    mask-image: linear-gradient(transparent, #000 24% 77%, transparent);
+  }
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"]) .nr-dawn {
+    margin-bottom: 0;
+    height: clamp(170px, 30svh, 325px);
+    background: color-mix(
+      in srgb,
+      #c1976b calc((1 - var(--nr-dawn-progress, 0)) * 100%),
+      var(--ivory)
+    );
+  }
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    .nr-dawn
+    i {
+    animation: none;
+    transform: translateY(calc(14px - var(--nr-dawn-progress, 0) * 25px))
+      scale(calc(1 + var(--nr-dawn-progress, 0) * 0.09));
+    opacity: calc(0.42 + var(--nr-dawn-progress, 0) * 0.38);
+  }
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    .nr-hero-art {
+    animation: none;
+    transform: scale(calc(1 + var(--nr-dawn-progress, 0) * 0.072));
+    transform-origin: 50% 68%;
+  }
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    .nr-hero[data-visible="true"]
+    .nr-edge {
+    animation: nr-light 23s ease-in-out infinite alternate;
+  }
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    .nr-event-title,
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    .nr-event-meta,
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    .nr-families,
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    .nr-gallery-heading {
+    animation: none;
+  }
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    .nr-gallery
+    .nr-sweep {
+    animation: none;
+    transform: translateY(var(--nr-depth, 0px));
+    z-index: 0;
+  }
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    .nr-gallery
+    .nr-sweep:nth-child(even) {
+    transform: translateY(calc(-0.65 * var(--nr-depth, 0px)));
+  }
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    .nr-gallery
+    .nr-sweep:first-child
+    img,
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    .nr-gallery
+    .nr-sweep:first-child::after {
+    clip-path: ellipse(
+      calc(65% + 40% * var(--nr-reveal, 1))
+        calc(39% + 53% * var(--nr-reveal, 1)) at 75% 62%
+    );
+  }
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    .nr-gallery
+    .nr-sweep:first-child:focus-visible
+    :is(img),
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    .nr-gallery
+    .nr-sweep:first-child:focus-visible::after {
+    clip-path: none;
+  }
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    :is(.nr-event-art, .nr-venue-photo) {
+    animation: none;
+    transform: translateY(var(--nr-depth, 0px));
+  }
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    .nr-event.nr-emerald
+    .nr-event-art {
+    transform: translate(0, var(--nr-depth, 0px))
+      scale(calc(0.98 + var(--nr-reveal, 1) * 0.06));
+  }
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    .nr-event.nr-ivory
+    .nr-event-art {
+    transform: translate(0, var(--nr-depth, 0px))
+      rotate(calc(-3deg + var(--nr-reveal, 1) * 5deg));
+  }
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    .nr-event.nr-dark
+    .nr-event-art {
+    filter: brightness(calc(0.88 + var(--nr-reveal, 1) * 0.18));
+  }
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    .nr-venue-photo {
+    clip-path: ellipse(
+      calc(60% + 43% * var(--nr-reveal, 1))
+        calc(55% + 36% * var(--nr-reveal, 1)) at 72% 56%
+    );
+  }
+  .noor:is(
+      [data-lighting="enhanced"],
+      [data-lighting="lightweight"]
+    )[data-optical-assets]
+    .nr-world
+    i:nth-child(1) {
+    background-image: url("/templates/noor/lattice-light.webp");
+    animation: nr-project 31s ease-in-out infinite alternate;
+  }
+  .noor:is(
+      [data-lighting="enhanced"],
+      [data-lighting="lightweight"]
+    )[data-optical-assets]
+    .nr-world
+    i:nth-child(2) {
+    background-image: url("/templates/noor/prismatic-sweep.webp");
+    animation: nr-breathe 19s ease-in-out infinite alternate;
+  }
+  .noor:is(
+      [data-lighting="enhanced"],
+      [data-lighting="lightweight"]
+    )[data-optical-assets]
+    .nr-world
+    i:nth-child(3) {
+    background-image: url("/templates/noor/caustic-ripples.webp");
+    animation: nr-ripple 27s ease-in-out infinite alternate;
+  }
+  .noor:is(
+      [data-lighting="enhanced"],
+      [data-lighting="lightweight"]
+    )[data-optical-assets]
+    .nr-ribbon-stage {
+    display: block;
+  }
+  .noor[data-optical-assets] .nr-ribbon-stage i:first-child {
+    background-image: url("/templates/noor/ribbon-a.webp");
+    transform: translate(
+        calc(-16% * (1 - var(--nr-approach, 0))),
+        calc(-15% * (1 - var(--nr-approach, 0)))
+      )
+      rotate(calc(-12deg * (1 - var(--nr-approach, 0))));
+    animation: nr-ribbon-breathe 21s ease-in-out infinite alternate;
+  }
+  .noor[data-optical-assets] .nr-ribbon-stage i:nth-child(2) {
+    background-image: url("/templates/noor/ribbon-b.webp");
+    transform: translate(
+        calc(14% * (1 - var(--nr-approach, 0))),
+        calc(13% * (1 - var(--nr-approach, 0)))
+      )
+      rotate(calc(12deg * (1 - var(--nr-approach, 0))));
+    animation: nr-ribbon-breathe 29s -8s ease-in-out infinite alternate-reverse;
+  }
+  .noor[data-optical-assets] .nr-hero .nr-ribbon-stage {
+    inset: 32% -8% 0;
+    mix-blend-mode: screen;
+    opacity: calc(0.24 + 0.22 * var(--nr-dawn-progress, 0));
+    mask-image: radial-gradient(ellipse at 61% 86%, black, transparent 68%);
+  }
+  .noor[data-optical-assets] .nr-farewell .nr-ribbon-stage {
+    inset: 19% -2% 18%;
+    opacity: calc(0.97 - 0.16 * var(--nr-converge, 0));
+    mask-image: linear-gradient(transparent, black 30% 72%, transparent);
+  }
+  .noor:is(
+      [data-lighting="enhanced"],
+      [data-lighting="lightweight"]
+    )[data-optical-assets]
+    .nr-farewell::before {
+    opacity: calc(
+      0.28 + 0.72 * var(--nr-converge, 0) * var(--nr-converge, 0) *
+        var(--nr-converge, 0)
+    );
+  }
+  .noor[data-optical-assets] .nr-farewell .nr-ribbon-stage {
+    opacity: calc(
+      1 - 0.92 * var(--nr-converge, 0) * var(--nr-converge, 0) *
+        var(--nr-converge, 0)
+    );
+  }
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    .nr-crossing {
+    animation: none;
+    opacity: calc(0.06 + 0.39 * var(--nr-converge, 0));
+    transform: scale(calc(0.8 + 0.28 * var(--nr-converge, 0)));
+  }
+}
+.noor[data-lighting="static"] :is(*, *::before, *::after) {
+  animation: none !important;
+  transition: none !important;
+}
+.noor[data-dormant] :is(.nr-world i, .nr-ribbon-stage i, .nr-edge),
+.noor:has(.nr-rsvp :focus-within) .nr-world i {
+  animation-play-state: paused !important;
+}
+@keyframes nr-project {
+  from {
+    translate: -12px 5px;
+  }
+  to {
+    translate: 22px 17px;
+  }
+}
+@keyframes nr-ripple {
+  from {
+    translate: -20px -6px;
+    scale: 1;
+  }
+  to {
+    translate: 18px 13px;
+    scale: 1.1;
+  }
+}
+@keyframes nr-breathe {
+  from {
+    translate: -20px -8px;
+    scale: 0.99;
+  }
+  to {
+    translate: 23px 9px;
+    scale: 1.07;
+  }
+}
+@keyframes nr-ribbon-breathe {
+  from {
+    translate: -0.7% -0.8%;
+    scale: 1;
+  }
+  to {
+    translate: 0.9% 0.6%;
+    scale: 1.018;
+  }
+}
+@media (max-width: 650px) {
+  .noor[data-optical-assets] .nr-hero .nr-ribbon-stage {
+    inset: 38% -12% 0;
+  }
+  .noor[data-optical-assets] .nr-farewell .nr-ribbon-stage {
+    inset: 26% -25% 22%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nr-motion-control {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The opening wash hands off to the same ivory field at its lower edge. */
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    .nr-scene:is(.nr-verse, .nr-dawn + .nr-formal) {
+    background: linear-gradient(
+      var(--ivory) 5%,
+      color-mix(in srgb, var(--ivory) 93%, transparent) 22% 77%,
+      transparent 99%
+    );
+  }
+  .noor:not([data-settled]):not([data-lighting="static"]) .nr-hero em {
+    animation: nr-inscription 1.12s 0.49s both;
+  }
+}
+@keyframes nr-inscription {
+  from {
+    opacity: 0.1;
+    clip-path: inset(0 0 36%);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(-18% -8% -35%);
+  }
+}

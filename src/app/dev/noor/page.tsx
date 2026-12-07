@@ -9,13 +9,20 @@ export const metadata: Metadata = {
   title: "Noor · YUGMA private design preview",
   robots: { index: false, follow: false },
 };
-export default function NoorPreview() {
+export default async function NoorPreview({
+  searchParams,
+}: PageProps<"/dev/noor">) {
   if (!noorPreviewEnabled()) notFound();
+  const mode = (await searchParams).motion;
   return (
     <div className="noor-preview">
       <DemoWatermark />
       <main>
-        <NoorInvitation invitation={noorSample} demoPhotos={noorDemoPhotos} />
+        <NoorInvitation
+          invitation={noorSample}
+          demoPhotos={noorDemoPhotos}
+          lightweightMotion={mode === "lightweight"}
+        />
       </main>
     </div>
   );
