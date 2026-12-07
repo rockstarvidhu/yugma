@@ -252,7 +252,10 @@
   pointer-events: none;
   overflow: clip;
   background: var(--ivory);
-  mask-image: linear-gradient(177deg, transparent 7%, #000 52%);
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 22%),
+    linear-gradient(177deg, transparent 7%, #000 52%);
+  mask-composite: intersect;
 }
 .nr-dawn i {
   position: absolute;
