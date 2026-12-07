@@ -9,6 +9,10 @@ import {
   templeDraftDefaults,
 } from "@/templates/temple-vows/content";
 import { MAZHA_ID } from "@/templates/mazha/content";
+import {
+  NAYANAKAVYA_ID,
+  entreNousDraftDefaults,
+} from "@/templates/entre-nous/content";
 import { createStudioDraft } from "@/lib/studio/draft-client";
 import {
   THE_TERRACE_ID,
@@ -36,7 +40,9 @@ export function CreateInvitation({ templateKey }: { templateKey: string }) {
           ? templeDraftDefaults
           : templateKey === MAZHA_ID
             ? { timeZone: "Asia/Kolkata" }
-            : undefined,
+            : templateKey === NAYANAKAVYA_ID
+              ? entreNousDraftDefaults
+              : undefined,
     );
     if ("draft" in result && result.draft.templateKey === templateKey) {
       router.replace(`/studio/${result.draft.id}`);

@@ -109,7 +109,26 @@ describe("YUGMA brand foundations", () => {
       }),
     ).toBeVisible();
     const cards = screen.getAllByRole("article");
-    expect(cards).toHaveLength(5);
+    expect(cards).toHaveLength(6);
+    const nayanakavya = within(cards[5]);
+    expect(
+      nayanakavya.getByRole("link", { name: "Nayanakavya" }),
+    ).toHaveAttribute("href", "/templates/nayanakavya");
+    expect(
+      nayanakavya.getByRole("link", { name: "Open Invitation" }),
+    ).toHaveAttribute("href", "/demo/nayanakavya");
+    expect(nayanakavya.queryByText(/Test Mode|₹/)).toBeNull();
+    const nayanakavyaCover = nayanakavya.getByRole("img", {
+      name: /Nayanakavya’s mobile cover/,
+    });
+    expect(nayanakavyaCover).toHaveAttribute("width", "430");
+    expect(nayanakavyaCover).toHaveAttribute("height", "760");
+    expect(
+      new URL(
+        nayanakavyaCover.getAttribute("src")!,
+        "http://localhost",
+      ).searchParams.get("url"),
+    ).toBe("/templates/entre-nous/mobile-hero.webp");
     expect(
       within(cards[4]).getByRole("link", { name: "Mayura Mangalam" }),
     ).toHaveAttribute("href", "/templates/temple-vows");

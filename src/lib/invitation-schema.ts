@@ -143,6 +143,25 @@ const terraceDetailsSchema = z.strictObject({
     .optional(),
 });
 
+export const entreNousPhotoSlots = [
+  "partnerOneEyes",
+  "partnerTwoEyes",
+  "partnerOnePortrait",
+  "partnerTwoPortrait",
+  "gallerySea",
+  "galleryTogether",
+  "galleryFlowers",
+] as const;
+
+const entreNousDetailsSchema = z.strictObject({
+  story: optionalText("Our story", 2400),
+  partnerOneBio: optionalText("First partner introduction", 500),
+  partnerTwoBio: optionalText("Second partner introduction", 500),
+  photos: z
+    .partialRecord(z.enum(entreNousPhotoSlots), invitationImageSchema.strict())
+    .optional(),
+});
+
 const mazhaDetailsSchema = z.strictObject({
   heading: optionalText("Invitation heading", 160),
   blessing: optionalText("Family blessing", 500),
@@ -270,6 +289,7 @@ export const invitationSchema = z
     couple: coupleSchema,
     scribbled: scribbledDetailsSchema.optional(),
     terrace: terraceDetailsSchema.optional(),
+    entreNous: entreNousDetailsSchema.optional(),
     mazha: mazhaDetailsSchema.optional(),
     temple: templeDetailsSchema.optional(),
     timeZone: timeZoneSchema,

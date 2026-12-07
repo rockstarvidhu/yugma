@@ -196,6 +196,7 @@ async function withDraftSession(
         "Invalid Mazha gallery reference",
         "Invalid Temple Vows gallery reference",
         "Invalid private scrapbook photo reference",
+        "Invalid private Entre Nous photo reference",
         "Use named Scribbled photo slots",
       ].includes(String(error.message))
     ) {
@@ -207,10 +208,12 @@ async function withDraftSession(
             path:
               error.message === "Invalid private cover reference"
                 ? "data.coverImage.src"
-                : error.message === "Invalid Mazha gallery reference" ||
-                    error.message === "Invalid Temple Vows gallery reference"
-                  ? "data.gallery"
-                  : "data.scribbled.photos",
+                : error.message === "Invalid private Entre Nous photo reference"
+                  ? "data.entreNous.photos"
+                  : error.message === "Invalid Mazha gallery reference" ||
+                      error.message === "Invalid Temple Vows gallery reference"
+                    ? "data.gallery"
+                    : "data.scribbled.photos",
             message:
               "Choose a photo uploaded to this draft and attach it to its photo slot.",
           },

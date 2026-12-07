@@ -1,0 +1,1176 @@
+@font-face {
+  font-family: "Entre Cormorant";
+  src: url("/invitations/mazha/cormorant-garamond-roman-latin.woff2")
+    format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Entre Cormorant";
+  src: url("/invitations/scribbled-with-love/fonts/cormorant-garamond-latin.woff2")
+    format("woff2");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+.entre-invitation {
+  --entre-ink: #35291e;
+  --entre-ivory: #efdfcc;
+  --entre-espresso: #40311f;
+  --entre-serif: "Entre Cormorant", Georgia, serif;
+  position: relative;
+  isolation: isolate;
+  color: var(--entre-ink);
+  font: 500 1.125rem/1.4 var(--entre-serif);
+}
+
+.entre-invitation :is(h1, h2, h3, p, figure, ol) {
+  margin: 0;
+}
+
+.entre-invitation :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.entre-header {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 4.6rem;
+  margin-bottom: -4.6rem;
+  padding-inline: clamp(1.25rem, 7.5vw, 7rem);
+  color: var(--entre-ink);
+  background: linear-gradient(180deg, #efdfccb8, #efdfcc00);
+  transition:
+    color 180ms ease,
+    background-color 180ms ease;
+}
+
+.entre-header[data-light] {
+  color: #fff8ed;
+  background: linear-gradient(180deg, #22180fb5, #30251a42 70%, #30251a00);
+  text-shadow: 0 1px 4px #21170e;
+}
+
+.entre-header[data-home] {
+  background: linear-gradient(180deg, #25170f3d, transparent);
+}
+
+.entre-header nav {
+  display: flex;
+  gap: clamp(0.65rem, 2.05vw, 2rem);
+  align-items: center;
+}
+
+.entre-header a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.entre-header nav a {
+  display: grid;
+  align-items: center;
+  position: relative;
+  min-height: 44px;
+  font-size: clamp(0.9375rem, 1.24vw, 1.12rem);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.entre-header nav a::after {
+  position: absolute;
+  right: 0;
+  bottom: 0.49rem;
+  left: 0;
+  height: 1px;
+  content: "";
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform 220ms ease;
+}
+
+.entre-header nav a:is(:hover, [aria-current])::after {
+  transform: scaleX(1);
+}
+
+.entre-monogram {
+  flex: none;
+  font-size: clamp(1.4rem, 2.4vw, 2.05rem);
+  font-weight: 500;
+  letter-spacing: -0.08em;
+}
+
+.entre-panel {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: clamp(5.5rem, 11svh, 7rem) clamp(1.4rem, 7.5vw, 6rem)
+    clamp(3rem, 7svh, 5.5rem);
+  overflow: clip;
+  background-color: #d9c3a9;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.entre-panel h2 {
+  font-size: clamp(3rem, 6.7vw, 5.6rem);
+  letter-spacing: 0.05em;
+  font-weight: 500;
+  line-height: 0.98;
+}
+
+.entre-panel .entre-kicker {
+  margin-bottom: 0.75rem;
+  font-size: clamp(0.86rem, 1.35vw, 1.05rem);
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+}
+
+.entre-rule {
+  display: block;
+  width: 4.1rem;
+  height: 1px;
+  margin: clamp(1.6rem, 4.1vh, 3.3rem) 0;
+  background: currentColor;
+  opacity: 0.58;
+}
+
+.entre-center {
+  position: relative;
+  width: 100%;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.entre-center .entre-rule {
+  margin-inline: auto;
+}
+
+.entre-hero {
+  --hero-wall: url("/templates/entre-nous/backgrounds/hero-sunlit-plaster.webp");
+  align-items: end;
+  justify-items: center;
+  padding-inline: clamp(1rem, 10.8vw, 7rem);
+  padding-bottom: clamp(1rem, 5.4svh, 2.85rem);
+  background-color: #b49575;
+  background-image: var(--hero-wall);
+  background-size: 100% 100%;
+  background-position: left top;
+}
+
+.entre-hero::after {
+  position: absolute;
+  z-index: 2;
+  bottom: -0.25rem;
+  left: 0;
+  width: clamp(11rem, 46vw, 31rem);
+  height: min(54%, 35rem);
+  content: "";
+  pointer-events: none;
+  background: url("/templates/entre-nous/decor/hero-bougainvillea.webp") left
+    bottom / 100% 100% no-repeat;
+}
+
+.entre-hero.entre-opening {
+  align-items: center;
+  padding: clamp(2.5rem, 8svh, 6.5rem) clamp(1rem, 9vw, 7rem);
+}
+
+.entre-opening-card {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 42rem);
+  padding: clamp(3.5rem, 9svh, 6rem) clamp(1.4rem, 6vw, 4.8rem);
+  border: 1px solid #a68662;
+  color: #39281b;
+  background:
+    linear-gradient(150deg, #fbefdccd, #efdbc0db),
+    url("/templates/entre-nous/backgrounds/neutral-plaster.webp") center / cover;
+  box-shadow:
+    0 18px 50px #2e1b1455,
+    0 3px 9px #2e1b1439;
+  text-align: center;
+}
+
+.entre-opening-card::before {
+  position: absolute;
+  inset: 0.65rem;
+  border: 1px solid #a6866266;
+  content: "";
+  pointer-events: none;
+}
+
+.entre-opening-card h1 {
+  display: block;
+  max-width: 100%;
+  margin: 0;
+  color: inherit;
+  font-size: clamp(2.65rem, 8.5vw, 5.8rem);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.entre-opening-card .entre-opening-subtitle {
+  margin-top: 1rem;
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.entre-opening-card button {
+  min-height: 48px;
+  margin-top: clamp(2rem, 6svh, 2.8rem);
+  padding: 0.6rem 2rem;
+  border: 1px solid #5e412b;
+  color: #fbefdc;
+  background: #483120;
+  font-family: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+
+.entre-opening-card button:hover {
+  background: #68472d;
+}
+
+.entre-opening-card button:focus-visible {
+  outline-color: #483120;
+}
+
+.entre-hero-content {
+  position: relative;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  width: min(100%, 50rem, 87svh);
+}
+
+.entre-eye-stack {
+  display: grid;
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(0.9rem, 4.2svh, 2.15rem);
+  width: 100%;
+}
+
+.entre-eye-strip {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 3.34;
+  background: #493528;
+  box-shadow: 0 16px 27px -17px #2d1c0eb5;
+}
+
+.entre-eye-strip img {
+  object-fit: cover;
+  filter: brightness(0.92) saturate(1.04) contrast(1.06);
+}
+
+.entre-eye-strip[data-sample-eyes] img {
+  object-fit: fill;
+  transform-origin: left top;
+}
+
+.entre-eye-strip[data-sample-eyes="first"] img {
+  transform: translate(-3.5%, -17%) scale(1.04, 1.17);
+}
+
+.entre-eye-strip[data-sample-eyes="second"] img {
+  transform: translate(-20%, -15.7%) scale(1.23, 1.16);
+}
+
+.entre-eye-strip::before,
+.entre-eye-strip::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.entre-eye-strip::before {
+  background:
+    linear-gradient(
+      105deg,
+      #190d076e,
+      transparent 31%,
+      transparent 64%,
+      #180f0969
+    ),
+    linear-gradient(180deg, #170d0836, transparent 49%);
+}
+
+.entre-eye-strip::after {
+  background:
+    radial-gradient(
+      ellipse 23% 105% at 51% 81%,
+      #f3a2546b,
+      #de90422c 52%,
+      transparent 95%
+    ),
+    linear-gradient(124deg, #ec984a21 18%, transparent 54%);
+  mix-blend-mode: screen;
+}
+
+.entre-ampersand {
+  z-index: 1;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 47%;
+  height: auto;
+  pointer-events: none;
+  /* Center the painted flourish, allowing for the transparent space below it. */
+  transform: translate(-50%, -44%);
+  filter: drop-shadow(0 1px 2px #583e275e);
+}
+
+.entre-hero-content h1 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.1em clamp(0.75rem, 3.8vw, 2.75rem);
+  max-width: 100%;
+  margin-top: clamp(1.4rem, 5.6svh, 2.9rem);
+  color: #21170f;
+  font-size: clamp(1.02rem, 2.4vw, 1.55rem);
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.entre-hero-content h1 span {
+  max-width: 100%;
+}
+
+.entre-scroll-cue {
+  position: relative;
+  display: block;
+  height: clamp(3.4rem, 10svh, 5.5rem);
+  width: 44px;
+  margin-top: 0.65rem;
+}
+
+.entre-scroll-cue::before,
+.entre-scroll-cue::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+}
+
+.entre-scroll-cue::before {
+  top: 0;
+  width: 1px;
+  height: 46%;
+  background: currentColor;
+}
+
+.entre-scroll-cue::after {
+  bottom: 0.65rem;
+  width: 0.64rem;
+  height: 0.64rem;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.entre-story {
+  background-image:
+    linear-gradient(90deg, transparent 28%, #dac5ad00 45%, #e7d5be24 80%),
+    url("/templates/entre-nous/backgrounds/story-bougainvillea.webp");
+  background-position:
+    center,
+    left center;
+}
+
+.entre-story-content {
+  width: min(46%, 34rem);
+  margin-left: 54%;
+  padding-block: 2.25rem;
+}
+
+.entre-story h2,
+.entre-rsvp h2 {
+  text-transform: uppercase;
+}
+
+.entre-panel .entre-story-text,
+.entre-rsvp p {
+  font-size: clamp(1.35rem, 2.75vw, 2.05rem);
+  line-height: 1.42;
+  font-style: italic;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.entre-couple {
+  background-image:
+    linear-gradient(123deg, #3e3024ad, transparent 35%),
+    url("/templates/entre-nous/backgrounds/neutral-plaster.webp");
+  background-size: cover;
+}
+
+.entre-lettering {
+  display: block;
+  height: auto;
+  margin-inline: auto;
+}
+
+.entre-couple-lettering {
+  width: clamp(12rem, 35vw, 23rem);
+}
+
+.entre-portraits,
+.entre-album {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: clamp(1.65rem, 6svh, 3rem) auto clamp(1.4rem, 4svh, 2.55rem);
+}
+
+.entre-paper {
+  display: block;
+  position: relative;
+  background: #e8dcca;
+  padding: clamp(0.22rem, 0.65vw, 0.48rem);
+  border: 0;
+  border-radius: 0;
+  box-shadow:
+    0 3px 1px #3a2a2066,
+    0 10px 18px #3b291b28;
+}
+
+.entre-paper-image {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #a99076;
+}
+
+.entre-paper img {
+  object-fit: cover;
+  filter: saturate(0.91) sepia(0.08);
+}
+
+.entre-portraits .entre-portrait {
+  width: min(45%, 19rem, 39svh);
+  margin: 0;
+  aspect-ratio: 0.8;
+  transform: rotate(-5deg);
+}
+
+.entre-portraits .entre-portrait + .entre-portrait {
+  z-index: 1;
+  margin: 1.8rem 0 -1.3rem -0.25rem;
+  transform: rotate(7deg);
+}
+
+.entre-portraits .entre-shared-portrait {
+  width: min(94%, 41rem, 74svh);
+  margin: 0;
+  aspect-ratio: 1.5;
+  transform: rotate(-2.5deg);
+}
+
+.entre-portraits .entre-paper:first-child::before,
+.entre-album[data-count="3"] .entre-paper:nth-child(2)::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  width: 40%;
+  top: -0.55rem;
+  left: 29%;
+  height: clamp(0.8rem, 2.4vw, 1.55rem);
+  background: #ad885e62;
+  clip-path: polygon(
+    2% 0,
+    99% 4%,
+    97% 36%,
+    100% 62%,
+    97% 100%,
+    2% 97%,
+    4% 68%,
+    0 38%
+  );
+}
+
+.entre-portraits .entre-shared-portrait::before {
+  width: 19%;
+  left: 41%;
+}
+
+.entre-portrait-names {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) min(13vw, 6rem) minmax(0, 1fr);
+  gap: clamp(0.55rem, 2vw, 1.5rem);
+  max-width: 35rem;
+  margin: 2.6rem auto 0;
+  font-size: clamp(0.93rem, 2.05vw, 1.25rem);
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.entre-portrait-names span:nth-child(2) {
+  height: 1px;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+.entre-bios {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
+  max-width: 35rem;
+  margin: 0.75rem auto 0;
+  overflow-wrap: anywhere;
+}
+
+.entre-events {
+  background-image: url("/templates/entre-nous/backgrounds/events-shadow.webp");
+  background-position: center right;
+}
+
+.entre-panel .entre-event-heading {
+  font-size: clamp(2.65rem, 6.3vw, 4.7rem);
+  font-style: italic;
+  letter-spacing: 0;
+}
+
+.entre-events .entre-rule {
+  width: 1.25rem;
+  opacity: 0.34;
+}
+
+.entre-invitation .entre-timeline {
+  list-style: none;
+  width: min(100%, 39rem);
+  margin: 0 auto;
+  padding: 0;
+  border-left: 1px solid #49342088;
+  text-align: start;
+}
+
+.entre-timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(5rem, 24%) minmax(0, 1fr);
+  gap: clamp(0.6rem, 3vw, 2rem);
+  align-items: start;
+  padding: clamp(0.75rem, 2svh, 1.25rem) 0 clamp(0.75rem, 2.8svh, 1.6rem)
+    clamp(0.9rem, 3vw, 2.2rem);
+}
+
+.entre-timeline li::before {
+  position: absolute;
+  top: calc(clamp(0.75rem, 2svh, 1.25rem) + 0.69rem);
+  left: 0;
+  width: 0.48rem;
+  height: 0.48rem;
+  content: "";
+  border-radius: 50%;
+  background: var(--entre-ink);
+  transform: translateX(calc(-50% - 0.5px));
+}
+
+.entre-event-date,
+.entre-event-content h3 {
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.entre-event-date {
+  font-size: clamp(1rem, 1.8vw, 1.24rem);
+  letter-spacing: 0.1em;
+}
+
+.entre-event-when {
+  display: grid;
+  gap: 0.18em;
+  line-height: 1.16;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.entre-event-time {
+  font-size: clamp(1.1rem, 2.05vw, 1.55rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.entre-event-content h3 {
+  font-size: clamp(1.25rem, 2.3vw, 1.75rem);
+  line-height: 1.12;
+  letter-spacing: 0.1em;
+}
+
+.entre-event-content {
+  overflow-wrap: anywhere;
+}
+
+.entre-panel .entre-event-description {
+  margin-top: 0.24em;
+  font-size: clamp(1.07rem, 1.8vw, 1.3rem);
+  font-style: italic;
+  line-height: 1.22;
+}
+
+.entre-event-location {
+  margin-block: 0.34rem 0.26rem;
+}
+
+.entre-panel .entre-event-venue {
+  font-size: clamp(1.24rem, 2.2vw, 1.65rem);
+  font-weight: 700;
+  line-height: 1.13;
+}
+
+.entre-panel .entre-event-address {
+  font-size: clamp(1.1rem, 1.85vw, 1.38rem);
+  font-weight: 600;
+  line-height: 1.22;
+}
+
+.entre-directions {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  min-height: 44px;
+  color: #572e28;
+  font-weight: 700;
+  text-underline-offset: 0.19em;
+}
+
+.entre-directions::before {
+  width: 0.85em;
+  height: 0.85em;
+  content: "";
+  background: currentColor;
+  mask: url("/templates/entre-nous/decor/location.svg") center / contain
+    no-repeat;
+}
+
+.entre-gallery {
+  background-image:
+    linear-gradient(110deg, #37271fac, transparent 46%),
+    url("/templates/entre-nous/backgrounds/hero-plaster.webp");
+  background-position:
+    center,
+    center 30%;
+}
+
+.entre-gallery-lettering {
+  width: clamp(10.25rem, 30vw, 20.5rem);
+}
+
+.entre-album {
+  width: min(100%, 48rem);
+  margin-top: clamp(2rem, 7svh, 4.25rem);
+}
+
+.entre-album .entre-paper {
+  flex: 0 1 min(35%, 37svh);
+  aspect-ratio: 0.89;
+  cursor: pointer;
+  transform: rotate(-11deg);
+  transition: scale 240ms ease;
+}
+
+.entre-album .entre-paper:hover,
+.entre-album .entre-paper:focus-visible {
+  scale: 1.045;
+}
+
+.entre-album .entre-paper:nth-child(2) {
+  transform: translateY(-1rem) rotate(-2deg);
+}
+
+.entre-album .entre-paper:nth-child(3) {
+  transform: rotate(13deg);
+}
+
+.entre-album[data-count="3"] .entre-paper:nth-child(2) {
+  z-index: 1;
+  flex-basis: min(38%, 40svh);
+  margin-inline: -0.8rem;
+}
+
+.entre-album[data-count="1"] .entre-paper {
+  transform: rotate(-3deg);
+}
+
+.entre-rsvp {
+  background-image:
+    linear-gradient(147deg, #38271b6b, transparent 53%),
+    url("/templates/entre-nous/backgrounds/rsvp-linen.webp");
+  background-position:
+    center,
+    right bottom;
+}
+
+.entre-rsvp-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1rem, 3vw, 2rem);
+  min-height: 3.15rem;
+  margin-top: clamp(1.75rem, 5svh, 3rem);
+  padding: 0.45rem 1.4rem;
+  border-radius: 2px;
+  color: #fff1de;
+  background: #3d2e1e;
+  font: 600 clamp(1.15rem, 2.1vw, 1.45rem)/1.2 var(--entre-serif);
+  cursor: pointer;
+}
+
+.entre-rsvp-trigger:hover {
+  background: #5a422d;
+}
+
+.entre-rsvp-trigger span {
+  font-weight: 400;
+}
+
+.entre-dialog {
+  position: fixed;
+  margin: auto;
+  width: min(90vw, 34rem);
+  max-height: 90svh;
+  padding: 0;
+  color: var(--entre-ink);
+  background: #f3e7d7;
+  border: 1px solid #aa8c6d;
+  border-radius: 3px;
+}
+
+.entre-dialog::backdrop {
+  background: #241810c4;
+}
+
+.entre-dialog-content {
+  padding: clamp(1.2rem, 4vw, 2.1rem);
+}
+
+.entre-dialog h3 {
+  padding-right: 2rem;
+  font-size: 2.25rem;
+  line-height: 1;
+}
+
+.entre-close {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.entre-full-photo {
+  position: relative;
+  height: min(62svh, 31rem);
+  margin-top: 1rem;
+  background: #d7c4ad;
+  touch-action: pan-y;
+}
+
+.entre-full-photo img {
+  object-fit: contain;
+}
+
+.entre-album-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.entre-album-controls button {
+  min-height: 44px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.entre-rsvp-dialog form {
+  display: grid;
+  gap: 0.9rem;
+  padding: 0;
+  margin: 1.1rem 0 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  font: 600 1rem/1.4 var(--font-inter, sans-serif);
+}
+
+.entre-rsvp-dialog :is(.mazha-rsvp-options, .mazha-rsvp-fields) {
+  display: grid;
+  grid-template-columns: auto;
+  gap: 0.55rem;
+}
+
+.entre-rsvp-dialog :is(.mazha-rsvp-options label, .mazha-rsvp-fields label) {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  color: inherit;
+}
+
+.entre-rsvp-dialog .mazha-rsvp-fields label {
+  display: grid;
+}
+
+.entre-rsvp-dialog .mazha-rsvp-fields :is(input, select, textarea) {
+  padding: 0.4rem;
+  border: 1px solid #8a725c;
+  color: var(--entre-ink);
+  background: #fff8eb;
+}
+
+.entre-rsvp-dialog .mazha-rsvp-send {
+  color: #fff1de;
+  background: var(--entre-espresso);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.entre-demo-editor,
+.entre-demo-footer {
+  padding: 1rem max(1.2rem, calc((100vw - 47rem) / 2));
+  color: #35291e;
+  background: #f3e7d7;
+}
+
+.entre-demo-editor {
+  min-height: 100svh;
+}
+
+.entre-demo-editor nav,
+.entre-demo-footer,
+.entre-demo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.entre-demo-editor nav :is(button, a),
+.entre-demo-footer :is(button, a),
+.entre-demo-controls button {
+  min-height: 44px;
+  display: inline-grid;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.entre-demo-editor form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.2rem;
+}
+
+.entre-demo-editor h1,
+.entre-demo-editor h2 {
+  font:
+    600 clamp(1.85rem, 6vw, 3.4rem)/1.08 "Entre Cormorant",
+    Georgia,
+    serif;
+}
+
+.entre-demo-controls button[type="submit"] {
+  background: #40311f;
+  color: #fff1de;
+  padding-inline: 1rem;
+  border-radius: 2px;
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .entre-opening-card {
+    animation: entre-rise 700ms cubic-bezier(0.22, 0.72, 0.26, 1) both;
+  }
+
+  .entre-eye-strip {
+    animation: entre-eye-reveal 900ms cubic-bezier(0.2, 0.65, 0.25, 1) both;
+  }
+
+  .entre-eye-strip:last-child {
+    animation-delay: 130ms;
+  }
+
+  .entre-ampersand-stroke {
+    stroke-dasharray: 1 1;
+    animation: entre-ampersand-write 640ms 270ms
+      cubic-bezier(0.38, 0.04, 0.65, 0.95) both;
+  }
+
+  .entre-ampersand-stroke:nth-child(2) {
+    animation-delay: 880ms;
+    animation-duration: 1060ms;
+  }
+
+  .entre-ampersand-stroke:nth-child(3) {
+    animation-delay: 1870ms;
+    animation-duration: 1080ms;
+  }
+
+  .entre-ampersand-complete {
+    animation: entre-ampersand-finish 180ms 2950ms linear both;
+  }
+
+  .entre-hero-content :is(h1, .entre-scroll-cue) {
+    animation: entre-rise 750ms 270ms both;
+  }
+
+  .entre-invitation [data-entre-reveal][data-entered] {
+    animation: var(--entre-reveal-animation, entre-rise) 720ms
+      cubic-bezier(0.22, 0.72, 0.26, 1) var(--entre-reveal-delay, 0ms) both;
+  }
+
+  .entre-invitation [data-entre-reveal="photo"] {
+    --entre-reveal-animation: entre-photo-arrive;
+  }
+
+  .entre-album .entre-paper:nth-child(2),
+  .entre-portraits .entre-portrait:nth-child(2),
+  .entre-rsvp p[data-entre-reveal] {
+    --entre-reveal-delay: 100ms;
+  }
+
+  .entre-album .entre-paper:nth-child(3),
+  .entre-rsvp-trigger {
+    --entre-reveal-delay: 180ms;
+  }
+
+  .entre-invitation [data-entre-reveal="event"] {
+    --entre-reveal-animation: entre-event-arrive;
+  }
+
+  .entre-timeline li:nth-child(even) {
+    --entre-reveal-delay: 65ms;
+  }
+
+  .entre-invitation [data-entre-reveal][data-entered]:focus-within {
+    animation: none;
+  }
+
+  @supports (animation-timeline: view()) {
+    .entre-hero {
+      view-timeline: --entre-hero block;
+    }
+
+    .entre-hero::after {
+      animation: entre-foreground-drift linear both;
+      animation-timeline: --entre-hero;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+
+  .entre-scroll-cue::after {
+    animation: entre-chevron 1.3s 850ms ease-in-out 3 alternate;
+  }
+}
+
+@keyframes entre-ampersand-write {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes entre-ampersand-finish {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes entre-eye-reveal {
+  from {
+    opacity: 0.3;
+    clip-path: inset(0 6% 0 6%);
+    transform: translateY(0.65rem);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+    transform: translateY(0);
+  }
+}
+
+@keyframes entre-rise {
+  from {
+    opacity: 0;
+    translate: 0 1.15rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes entre-photo-arrive {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+    rotate: -3deg;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+
+@keyframes entre-event-arrive {
+  from {
+    opacity: 0;
+    translate: 0.7rem 0.5rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes entre-foreground-drift {
+  to {
+    translate: 0 3rem;
+  }
+}
+
+@keyframes entre-chevron {
+  to {
+    transform: translate(-50%, 0.35rem) rotate(45deg);
+  }
+}
+
+@media (max-width: 650px) {
+  .entre-header {
+    min-height: 3.65rem;
+    margin-bottom: -3.65rem;
+    padding-inline: clamp(0.7rem, 4.2vw, 1.5rem);
+  }
+
+  .entre-header nav {
+    gap: clamp(0.55rem, 2.55vw, 1.1rem);
+  }
+
+  .entre-hero-content h1 {
+    letter-spacing: 0.29em;
+  }
+
+  .entre-story {
+    background-image:
+      linear-gradient(180deg, #d9c3a910 30%, #e2cdb3 77%),
+      url("/templates/entre-nous/backgrounds/story-bougainvillea.webp");
+    background-position:
+      center,
+      left top;
+    background-size:
+      cover,
+      auto 83%;
+    align-items: end;
+  }
+
+  .entre-story-content {
+    width: min(100%, 27rem);
+    margin-left: auto;
+    padding: 2rem 0 1rem 21%;
+  }
+
+  .entre-story-content .entre-rule {
+    margin-block: 1.45rem;
+  }
+
+  .entre-portraits .entre-portrait {
+    width: 48%;
+  }
+
+  .entre-events {
+    background-position: 75% center;
+  }
+
+  .entre-album[data-count="3"] .entre-paper:nth-child(2) {
+    margin-inline: -0.35rem;
+  }
+}
+
+@media (min-aspect-ratio: 5/4) {
+  .entre-hero {
+    --hero-wall: url("/templates/entre-nous/backgrounds/hero-sunlit-plaster-wide.webp");
+  }
+}
+
+@media (500px <= width <= 650px) and (min-aspect-ratio: 4/5) {
+  .entre-header[data-home] {
+    min-height: 2.85rem;
+    margin-bottom: -2.85rem;
+    padding-inline: 7.9vw;
+  }
+
+  .entre-hero-content {
+    inset-inline-start: 1.55vw;
+  }
+
+  .entre-hero-content h1 {
+    letter-spacing: 0.42em;
+  }
+}
+
+@media (max-aspect-ratio: 4/5) {
+  .entre-hero {
+    align-items: center;
+    padding-top: 15svh;
+    padding-bottom: 3svh;
+  }
+
+  .entre-hero::after {
+    width: min(52vw, 19rem);
+    height: min(47%, 105vw);
+  }
+
+  .entre-eye-stack {
+    gap: clamp(0.9rem, 4.9vw, 1.4rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entre-invitation *,
+  .entre-invitation *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
