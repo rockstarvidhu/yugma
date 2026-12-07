@@ -162,6 +162,21 @@ const entreNousDetailsSchema = z.strictObject({
     .optional(),
 });
 
+const noorDetailsSchema = z.strictObject({
+  partnerOneArabic: optionalText("First Arabic name", 80),
+  partnerTwoArabic: optionalText("Second Arabic name", 80),
+  mainEventId: optionalText("Wedding event", 100),
+  bismillah: optionalText("Invocation", 240),
+  formal: optionalText("Arabic invitation", 500),
+  verse: optionalText("Verse", 800),
+  translation: optionalText("Verse translation", 800),
+  citation: optionalText("Verse citation", 160),
+  blessing: optionalText("Blessing", 800),
+  blessingEnglish: optionalText("Translated blessing", 800),
+  gratitude: optionalText("Closing Arabic phrase", 200),
+  showVerse: z.boolean().optional(),
+  showBlessing: z.boolean().optional(),
+});
 const mazhaDetailsSchema = z.strictObject({
   heading: optionalText("Invitation heading", 160),
   blessing: optionalText("Family blessing", 500),
@@ -189,6 +204,7 @@ export const weddingEventSchema = z.object({
   id: text("Event ID", 100),
   templePageId: text("Event page ID", 100).optional(),
   title: text("Event name", 100),
+  arabicTitle: optionalText("Arabic ceremony name", 100),
   startsAt: eventDateTime,
   endsAt: eventDateTime.optional(),
   motif: z.enum(eventMotifs).optional(),
@@ -291,6 +307,7 @@ export const invitationSchema = z
     terrace: terraceDetailsSchema.optional(),
     entreNous: entreNousDetailsSchema.optional(),
     mazha: mazhaDetailsSchema.optional(),
+    noor: noorDetailsSchema.optional(),
     temple: templeDetailsSchema.optional(),
     timeZone: timeZoneSchema,
     rsvp: z.strictObject({ enabled: z.boolean() }).optional(),
