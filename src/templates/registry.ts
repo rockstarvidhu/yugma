@@ -1,5 +1,6 @@
 import { MAZHA_ID, MAZHA_NAME, mazhaReviewSoundtrack } from "./mazha/content";
 import { MazhaInvitation } from "./mazha/MazhaInvitation";
+import { mazhaListing } from "./mazha/listing";
 import { scribbledListing } from "./scribbled-with-love/listing";
 import { ScribbledWithLove } from "./scribbled-with-love/ScribbledWithLove";
 import { afterglowListing } from "./afterglow/listing";
@@ -44,12 +45,6 @@ export function createTemplateRegistry(
 export const templateRegistry = createTemplateRegistry([
   { id: "afterglow", Component: Afterglow, listing: afterglowListing },
   {
-    id: MAZHA_ID,
-    Component: MazhaInvitation,
-    draftOnlyName: MAZHA_NAME,
-    defaultSoundtrack: mazhaReviewSoundtrack,
-  },
-  {
     id: "scribbled-with-love",
     Component: ScribbledWithLove,
     listing: scribbledListing,
@@ -77,5 +72,12 @@ export const templateRegistry = createTemplateRegistry([
     Component: EntreNousInvitation,
     listing: entreNousListing,
     defaultSoundtrack: entreNousSoundtrack,
+  },
+  {
+    id: MAZHA_ID,
+    Component: MazhaInvitation,
+    draftOnlyName: MAZHA_NAME,
+    listing: mazhaListing,
+    defaultSoundtrack: mazhaReviewSoundtrack,
   },
 ]);

@@ -4,7 +4,12 @@ The complete fictional invitation is available at `/dev/mazha` in local developm
 For production-mode review, build and start on loopback with
 `YUGMA_MAZHA_PREVIEW=1 npm run start -- --hostname 127.0.0.1 --port 3520`.
 The private Studio renderer uses the same canonical `Invitation` as the demo and
-starts with the umbrella open. Mazha has no storefront listing or price.
+starts with the umbrella open. The storefront now links to the watermarked
+`/demo/mazha` sample, which is silent and has no price or editing action.
+Private Studio, checkout, public customer invitations and persisted RSVP
+retain their existing eligibility rules. The storefront cover is a still
+from the revealed mobile hero with the approved illustration and live
+Chilanka title. The full interactive demo retains the YUGMA watermark.
 
 ## Studio data
 

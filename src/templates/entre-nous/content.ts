@@ -132,7 +132,7 @@ export const entreNousSample: Invitation = {
   rsvp: { enabled: true },
 };
 
-export const entreNousListing: StorefrontTemplate = {
+export const entreNousListing = {
   templateId: NAYANAKAVYA_ID,
   name: NAYANAKAVYA_NAME,
   description:
@@ -162,4 +162,4 @@ export const entreNousListing: StorefrontTemplate = {
     ],
   ],
   availability: "demo-available",
-};
+} satisfies StorefrontTemplate;

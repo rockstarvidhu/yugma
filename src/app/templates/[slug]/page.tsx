@@ -160,16 +160,18 @@ export default async function TemplatePage({
             <Link className="home-button forest" href={item.demoUrl}>
               {item.demoLabel ?? "View Demo"}
             </Link>
-            <Link
-              className="home-button outline"
-              href={
-                studioAvailable
-                  ? "/create/" + item.templateId
-                  : item.personalizeUrl
-              }
-            >
-              {studioAvailable ? "Edit Invitation" : "Try Your Details"}
-            </Link>
+            {item.personalizeUrl && (
+              <Link
+                className="home-button outline"
+                href={
+                  studioAvailable
+                    ? "/create/" + item.templateId
+                    : item.personalizeUrl
+                }
+              >
+                {studioAvailable ? "Edit Invitation" : "Try Your Details"}
+              </Link>
+            )}
           </div>
         </section>
       </main>
