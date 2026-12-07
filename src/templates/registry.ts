@@ -17,6 +17,12 @@ import {
   templeListing,
 } from "./temple-vows/content";
 import { TempleInvitation } from "./temple-vows/TempleInvitation";
+import {
+  NAYANAKAVYA_ID,
+  entreNousListing,
+  entreNousSoundtrack,
+} from "./entre-nous/content";
+import { EntreNousInvitation } from "./entre-nous/EntreNousInvitation";
 import type { TemplateDefinition } from "./types";
 
 export function createTemplateRegistry(
@@ -60,6 +66,12 @@ export const templateRegistry = createTemplateRegistry([
     Component: TempleInvitation,
     listing: templeListing,
     defaultSoundtrack: { src: TEMPLE_SOUNDTRACK, startOn: "open" },
+  },
+  {
+    id: NAYANAKAVYA_ID,
+    Component: EntreNousInvitation,
+    listing: entreNousListing,
+    defaultSoundtrack: entreNousSoundtrack,
   },
   {
     id: MAZHA_ID,

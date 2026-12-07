@@ -19,10 +19,15 @@ import {
 } from "@/templates/mazha/content";
 import { TEMPLE_ALBUM_LIMIT, TEMPLE_ID } from "@/templates/temple-vows/content";
 import { TempleFields } from "@/templates/temple-vows/TempleFields";
+import {
+  NAYANAKAVYA_ID,
+  entreNousPhotoLabels,
+} from "@/templates/entre-nous/content";
 import { TempleProgrammeEditor } from "@/templates/temple-vows/TempleProgrammeEditor";
 import { TerraceFields } from "@/templates/the-terrace/TerraceFields";
 import {
   MAX_EVENTS,
+  entreNousPhotoSlots,
   scribbledPhotoSlots,
   timeZoneSchema,
   type Invitation,
@@ -120,6 +125,7 @@ export function StudioEditor({
   const [pins, setPins] = useState<DateFields>({});
   const scrapbook = saved.templateKey === "scribbled-with-love";
   const terrace = saved.templateKey === THE_TERRACE_ID;
+  const entreNous = saved.templateKey === NAYANAKAVYA_ID;
   const temple = saved.templateKey === TEMPLE_ID;
   const mazha = saved.templateKey === MAZHA_ID;
   const mazhaMusicPosition = useRef(0);
@@ -624,20 +630,22 @@ export function StudioEditor({
                 hint="Use a timezone such as Asia/Kolkata or Europe/London. Dates and times below use this timezone."
                 issues={fieldErrors}
               />
-              <StudioField
-                path="welcomeNote"
-                label={
-                  terrace
-                    ? "With Love & Best Wishes · Couple’s message"
-                    : mazha
-                      ? "Formal invitation copy"
-                      : "Welcome message"
-                }
-                multiline
-                value={draft.welcomeNote}
-                onChange={(welcomeNote) => update({ welcomeNote })}
-                issues={fieldErrors}
-              />
+              {!entreNous && (
+                <StudioField
+                  path="welcomeNote"
+                  label={
+                    terrace
+                      ? "With Love & Best Wishes · Couple’s message"
+                      : mazha
+                        ? "Formal invitation copy"
+                        : "Welcome message"
+                  }
+                  multiline
+                  value={draft.welcomeNote}
+                  onChange={(welcomeNote) => update({ welcomeNote })}
+                  issues={fieldErrors}
+                />
+              )}
               {mazha && (
                 <>
                   <StudioField
@@ -691,6 +699,31 @@ export function StudioEditor({
                   onChange={(temple) => update({ temple })}
                 />
               )}
+              {entreNous && (
+                <>
+                  {(
+                    [
+                      ["story", "Our story"],
+                      ["partnerOneBio", "First partner introduction"],
+                      ["partnerTwoBio", "Second partner introduction"],
+                    ] as const
+                  ).map(([field, label]) => (
+                    <StudioField
+                      key={field}
+                      path={"entreNous." + field}
+                      label={label}
+                      multiline
+                      value={draft.entreNous?.[field]}
+                      onChange={(value) =>
+                        update({
+                          entreNous: { ...draft.entreNous, [field]: value },
+                        })
+                      }
+                      issues={fieldErrors}
+                    />
+                  ))}
+                </>
+              )}
               {terrace && (
                 <TerraceFields
                   details={draft.terrace}
@@ -733,7 +766,7 @@ export function StudioEditor({
                   )}
                 </div>
               )}
-              {((scrapbook && rsvpAvailable) || mazha) && (
+              {((scrapbook && rsvpAvailable) || mazha || entreNous) && (
                 <label className="flex items-center gap-2">
                   <input
                     type="checkbox"
@@ -742,7 +775,7 @@ export function StudioEditor({
                       update({ rsvp: { enabled: event.currentTarget.checked } })
                     }
                   />
-                  {mazha
+                  {mazha || entreNous
                     ? "Include the RSVP rehearsal in private preview"
                     : "Accept RSVP responses on eligible test invitations"}
                 </label>
@@ -750,11 +783,13 @@ export function StudioEditor({
               <StudioField
                 path="closingNote"
                 label={
-                  terrace
-                    ? "Family wishes and acknowledgements"
-                    : mazha
-                      ? "Farewell message"
-                      : "Closing message"
+                  entreNous
+                    ? "RSVP message"
+                    : terrace
+                      ? "Family wishes and acknowledgements"
+                      : mazha
+                        ? "Farewell message"
+                        : "Closing message"
                 }
                 hint={
                   mazha
@@ -788,16 +823,18 @@ export function StudioEditor({
               />
             </fieldset>
             <div id="studio-photos">
-              <StudioPhoto
-                draftId={saved.id}
-                label={mazha ? "Venue photo" : undefined}
-                photo={draft.coverImage}
-                available={mediaAvailable}
-                disabled={Boolean(busy)}
-                issues={fieldErrors}
-                onChange={(coverImage) => update({ coverImage })}
-                onBusy={trackPhotoUpload}
-              />
+              {!entreNous && (
+                <StudioPhoto
+                  draftId={saved.id}
+                  label={mazha ? "Venue photo" : undefined}
+                  photo={draft.coverImage}
+                  available={mediaAvailable}
+                  disabled={Boolean(busy)}
+                  issues={fieldErrors}
+                  onChange={(coverImage) => update({ coverImage })}
+                  onBusy={trackPhotoUpload}
+                />
+              )}
               {(mazha || temple) && (
                 <section aria-label="Gallery photographs">
                   <h2 className="font-editorial text-2xl">Our Moments</h2>
@@ -835,6 +872,32 @@ export function StudioEditor({
                   )}
                 </section>
               )}
+              {entreNous &&
+                entreNousPhotoSlots.map((slot) => (
+                  <StudioPhoto
+                    key={slot}
+                    field={"entreNous.photos." + slot}
+                    label={entreNousPhotoLabels[slot]}
+                    draftId={saved.id}
+                    photo={draft.entreNous?.photos?.[slot]}
+                    available={mediaAvailable}
+                    disabled={Boolean(busy)}
+                    issues={fieldErrors}
+                    onBusy={trackPhotoUpload}
+                    onChange={(photo) => {
+                      setDraft((current) => {
+                        const photos = { ...current.entreNous?.photos };
+                        if (photo) photos[slot] = photo;
+                        else delete photos[slot];
+                        return {
+                          ...current,
+                          entreNous: { ...current.entreNous, photos },
+                        };
+                      });
+                      markEdited();
+                    }}
+                  />
+                ))}
               {photoSlots.map((slot, index) => (
                 <StudioPhoto
                   key={slot}
@@ -878,12 +941,14 @@ export function StudioEditor({
                 ref={eventHeading}
                 tabIndex={-1}
               >
-                {terrace ? "Wedding events" : "Wedding ceremonies"}
+                {terrace || entreNous ? "Wedding events" : "Wedding ceremonies"}
               </h2>
               <p className="text-sm">
-                {terrace
-                  ? `Add up to ${MAX_EVENTS} events. Each event has its own venue and time in the wedding timezone. The main ceremony sets the cover date and countdown.`
-                  : "Set the wedding date and time on the main ceremony. A date and time you enter is interpreted in the wedding timezone."}
+                {entreNous
+                  ? `Add up to ${MAX_EVENTS} events. Each event can have its own map link.`
+                  : terrace
+                    ? `Add up to ${MAX_EVENTS} events. Each event has its own venue and time in the wedding timezone. The main ceremony sets the cover date and countdown.`
+                    : "Set the wedding date and time on the main ceremony. A date and time you enter is interpreted in the wedding timezone."}
               </p>
               {temple ? (
                 <TempleProgrammeEditor
@@ -908,7 +973,7 @@ export function StudioEditor({
                       key={event.id}
                       event={event}
                       index={index}
-                      eventLabel={terrace ? "Event" : "Ceremony"}
+                      eventLabel={terrace || entreNous ? "Event" : "Ceremony"}
                       issues={fieldErrors}
                       disabled={Boolean(busy)}
                       localDate={
@@ -919,7 +984,7 @@ export function StudioEditor({
                             : ""
                       }
                       order={
-                        scrapbook || mazha
+                        scrapbook || mazha || entreNous
                           ? {
                               moveUp:
                                 index > 0
@@ -985,7 +1050,7 @@ export function StudioEditor({
                       }
                       onClick={addEvent}
                     >
-                      {terrace ? "Add event" : "Add ceremony"}
+                      {terrace || entreNous ? "Add event" : "Add ceremony"}
                     </Button>
                   </div>
                 </>
@@ -1002,6 +1067,11 @@ export function StudioEditor({
               privateDraftId={saved.id}
               embedded
             />
+          ) : cover && entreNous ? (
+            <p>
+              Open the private preview to see the cover, story, wedding events,
+              and gallery.
+            </p>
           ) : cover && mazha ? (
             <p>
               Open the private preview to see the revealed Mazha cover and all

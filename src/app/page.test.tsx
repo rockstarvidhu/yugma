@@ -111,8 +111,27 @@ describe("YUGMA brand foundations", () => {
       }),
     ).toBeVisible();
     const cards = screen.getAllByRole("article");
-    expect(cards).toHaveLength(6);
-    const mazha = within(cards[5]);
+    expect(cards).toHaveLength(7);
+    const nayanakavya = within(cards[5]);
+    expect(
+      nayanakavya.getByRole("link", { name: "Nayanakavya" }),
+    ).toHaveAttribute("href", "/templates/nayanakavya");
+    expect(
+      nayanakavya.getByRole("link", { name: "Open Invitation" }),
+    ).toHaveAttribute("href", "/demo/nayanakavya");
+    expect(nayanakavya.queryByText(/Test Mode|₹/)).toBeNull();
+    const nayanakavyaCover = nayanakavya.getByRole("img", {
+      name: /Nayanakavya’s mobile cover/,
+    });
+    expect(nayanakavyaCover).toHaveAttribute("width", "430");
+    expect(nayanakavyaCover).toHaveAttribute("height", "760");
+    expect(
+      new URL(
+        nayanakavyaCover.getAttribute("src")!,
+        "http://localhost",
+      ).searchParams.get("url"),
+    ).toBe("/templates/entre-nous/mobile-hero.webp");
+    const mazha = within(cards[6]);
     expect(mazha.getByRole("link", { name: "Mazha" })).toHaveAttribute(
       "href",
       "/templates/mazha",
@@ -123,6 +142,14 @@ describe("YUGMA brand foundations", () => {
     ).toHaveAttribute("href", "/demo/mazha");
     expect(mazha.queryByRole("link", { name: "Edit Invitation" })).toBeNull();
     expect(mazha.queryByText(/Test Mode|₹/)).toBeNull();
+    const mazhaCover = mazha.getByRole("img", { name: /Malayalam title/ });
+    expect(
+      new URL(
+        mazhaCover.getAttribute("src")!,
+        "http://localhost",
+      ).searchParams.get("url"),
+    ).toBe("/templates/mazha/revealed-hero.webp");
+
     expect(templateRegistry.get("mazha")?.draftOnlyName).toBe("Mazha");
     expect(
       within(cards[4]).getByRole("link", { name: "Mayura Mangalam" }),
