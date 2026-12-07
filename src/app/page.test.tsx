@@ -7,6 +7,7 @@ import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Button } from "@/components/ui/Button";
 import { canCreatePrivateDraft } from "@/lib/auth/service";
 import { readCheckoutPrices } from "@/lib/checkout/catalogue";
+import { templateRegistry } from "@/templates/registry";
 import { getRazorpayTestConfig } from "@/lib/checkout/gateway";
 
 vi.mock("@/lib/auth/client", () => ({ getSupabaseConfig: vi.fn(() => null) }));
@@ -100,6 +101,7 @@ describe("YUGMA brand foundations", () => {
     vi.mocked(readCheckoutPrices).mockResolvedValue({
       afterglow: 91200,
       "scribbled-with-love": 123400,
+      mazha: 99900,
     });
     render(await TemplatesPage());
     expect(
@@ -109,7 +111,19 @@ describe("YUGMA brand foundations", () => {
       }),
     ).toBeVisible();
     const cards = screen.getAllByRole("article");
-    expect(cards).toHaveLength(5);
+    expect(cards).toHaveLength(6);
+    const mazha = within(cards[5]);
+    expect(mazha.getByRole("link", { name: "Mazha" })).toHaveAttribute(
+      "href",
+      "/templates/mazha",
+    );
+    expect(mazha.getByText("Demo available")).toBeVisible();
+    expect(
+      mazha.getByRole("link", { name: "Open Invitation" }),
+    ).toHaveAttribute("href", "/demo/mazha");
+    expect(mazha.queryByRole("link", { name: "Edit Invitation" })).toBeNull();
+    expect(mazha.queryByText(/Test Mode|₹/)).toBeNull();
+    expect(templateRegistry.get("mazha")?.draftOnlyName).toBe("Mazha");
     expect(
       within(cards[4]).getByRole("link", { name: "Mayura Mangalam" }),
     ).toHaveAttribute("href", "/templates/temple-vows");

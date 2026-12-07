@@ -116,12 +116,14 @@ export default async function TemplatesPage() {
                         >
                           {template.demoLabel ?? "Try Demo"}
                         </Link>
-                        <Link
-                          href={template.personalizeUrl}
-                          className="catalogue-secondary"
-                        >
-                          Edit Invitation
-                        </Link>
+                        {template.personalizeUrl && (
+                          <Link
+                            href={template.personalizeUrl}
+                            className="catalogue-secondary"
+                          >
+                            Edit Invitation
+                          </Link>
+                        )}
                         {template.heirloomSampleUrl && (
                           <Link
                             href={template.heirloomSampleUrl}

@@ -7,7 +7,7 @@ export type StorefrontTemplate = {
   paletteLabel: string;
   demoUrl: `/demo/${string}`;
   demoLabel?: string;
-  personalizeUrl: `/demo/${string}?personalize=1#preview-editor`;
+  personalizeUrl?: `/demo/${string}?personalize=1#preview-editor`;
   heirloomSampleUrl?: "/demo/heirloom";
   preview: {
     src: string;
