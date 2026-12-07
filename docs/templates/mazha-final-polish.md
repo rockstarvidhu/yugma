@@ -16,9 +16,11 @@ type reveal runs once as the section comes into view.
 
 ## Soundtrack status
 
-The original 24-second **Monsoon Study** cue remains a local test fixture.
-There is no approved production master. Release approval must cover looping
-and hosting the track on customer invitation pages. A Kerala-themed
+The public demo uses the original 24-second **Monsoon Study** cue. Its AAC
+was reproduced byte-for-byte from the original sine-tone and filtered-noise
+synthesis script with no imported recordings or third-party samples. The
+public soundtrack is scoped to the fictional sample. Customer invitation
+soundtrack delivery remains subject to separate release approval. A Kerala-themed
 commercial library was screened, and its public terms exclude redistribution
 of raw audio. Its documentation did not establish licensing for YUGMA’s
 browser-delivered customer templates. [iReelz license terms](https://ireelz.com/music-license)

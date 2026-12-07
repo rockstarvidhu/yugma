@@ -5,7 +5,8 @@ For production-mode review, build and start on loopback with
 `YUGMA_MAZHA_PREVIEW=1 npm run start -- --hostname 127.0.0.1 --port 3520`.
 The private Studio renderer uses the same canonical `Invitation` as the demo and
 starts with the umbrella open. The storefront now links to the watermarked
-`/demo/mazha` sample, which is silent and has no price or editing action.
+`/demo/mazha` sample, which plays the original Monsoon Study cue after the umbrella
+opens and has no price or editing action.
 Private Studio, checkout, public customer invitations and persisted RSVP
 retain their existing eligibility rules. The storefront cover is a still
 from the revealed mobile hero with the approved illustration and live
@@ -25,8 +26,8 @@ Chilanka title. The full interactive demo retains the YUGMA watermark.
   The shared media reservation ceiling is twelve verified assets per draft.
 - The fictional photography is reused from the existing Scribbled sample. It
   lives in the local demo fixture and is excluded from draft and publication
-  data. Mazha has no approved soundtrack. The shared optional music preference
-  remains in the schema for a future approved template track.
+  data. The shared music preference remains in the schema for a future
+  approved customer invitation track.
 
 ## Private draft provisioning
 

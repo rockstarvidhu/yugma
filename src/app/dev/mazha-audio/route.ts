@@ -1,6 +1,7 @@
 import { isAbsolute, join } from "node:path";
 import { invitationAudioResponse } from "@/lib/invitation-audio-response";
 import { mazhaAudioRequestAllowed } from "@/lib/mazha-preview";
+import { mazhaDemoSoundtrack } from "@/templates/mazha/content";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,6 @@ export function GET(request: Request) {
   const file =
     reviewFile && isAbsolute(reviewFile) && reviewFile.endsWith(".m4a")
       ? reviewFile
-      : join(process.cwd(), "assets/mazha/monsoon-study.m4a");
+      : join(process.cwd(), "public", mazhaDemoSoundtrack.src);
   return invitationAudioResponse(request, file);
 }

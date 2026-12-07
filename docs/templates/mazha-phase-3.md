@@ -26,14 +26,14 @@ The selected upright webfont is **Cormorant Garamond Roman**, Latin subset,
 weight 500. It is covered by the existing [SIL Open Font License](../../public/invitations/scribbled-with-love/fonts/Cormorant-Garamond-OFL.txt).
 [Google Fonts source](https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&display=swap).
 
-## Local music
+## Preview music
 
-`assets/mazha/monsoon-study.m4a` is an original 24-second synthetic preview
+`public/media/soundtracks/mazha-monsoon-study.m4a` is an original 24-second synthetic preview
 cue. It uses plucked sine-based tones and filtered noise with no recordings,
 samples, or third-party compositions. The file is mono AAC at 44.1 kHz, 246,256
 bytes, and has SHA-256
 `ec34a2bcf1c69a162d107c266885cb3dbc52ef390e7684dd065e8e1f9f7e71bc`.
-The release soundtrack is still a product decision.
+This original cue is approved for public demo use only.
 
 The shared invitation player holds one looping audio element. A trusted
 umbrella activation invokes playback in the same event. The visible button
@@ -44,7 +44,8 @@ navigation within the invitation. Studio saves the existing music-enabled
 preference and keeps the playhead in the current editor session when a
 private preview is closed and reopened.
 
-The cue is served by the local-gated audio route with byte-range support.
-It is unavailable in normal production or on Vercel. Mazha remains
+The public sample serves this cue as a static audio asset. The local-gated
+audio route supports byte ranges and may override the cue with a private
+review file, which is unavailable on Vercel. Mazha remains
 draft-only, and the native RSVP endpoint still requires an authorized Test
 Mode publication. Demo and private previews offer a rehearsal.
