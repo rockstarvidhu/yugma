@@ -16,4 +16,5 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Never commit secrets, real customer data, or `.env` files. `.env*` files are ignored; use `.env.example` only for documented, non-secret variable names.
 - Keep preview data fictional and client-side. Do not treat a client-side flag or demo watermark as purchase authorization.
 - Before opening a pull request, run `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run format:check`, and `npm run build`.
-- Work on short-lived branches from the latest `main`; do not push directly to `main`. Have the other teammate review each pull request before merge.
+- Work on short-lived branches from the latest `main`; do not push directly to `main`.
+- Human teammate review is optional. Codex may independently review and merge pull requests into main when explicitly authorised by the repository owner, provided all required CI checks pass, no unresolved merge conflicts remain, and all applicable security, testing and release safeguards are satisfied.
