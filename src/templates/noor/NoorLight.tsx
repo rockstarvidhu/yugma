@@ -69,6 +69,8 @@ export function NoorLight({
     const stages = Array.from(
       host.querySelectorAll<HTMLElement>(".nr-ribbon-stage"),
     );
+    const material = host.querySelector<HTMLElement>(".nr-awake-material");
+    const hero = host.querySelector<HTMLImageElement>(".nr-hero-art img");
     const gallery = host.querySelector<HTMLElement>(".nr-gallery");
     const venue = host.querySelector<HTMLElement>(".nr-venue");
     const events = Array.from(host.querySelectorAll<HTMLElement>(".nr-event"));
@@ -79,8 +81,12 @@ export function NoorLight({
     let previousDraw = 0;
     let lastScroll = NaN;
     let drawnStage: HTMLElement | undefined;
+    const lastApproach = new WeakMap<HTMLElement, number>();
     let stopped = false;
-    let started = 0;
+    const started = performance.now();
+    let dormantAt: number | undefined;
+    let pausedTime = 0;
+    let heroSource = "";
     let needsMeasure = true;
     let mobile = false;
     const memory = (navigator as Navigator & { deviceMemory?: number })
@@ -114,7 +120,10 @@ export function NoorLight({
       });
       [openingStage, farewellStage] = stages;
       sizes = new Map(
-        stages.map((node) => [node, [node.offsetWidth, node.offsetHeight]]),
+        [...stages, ...(material ? [material] : [])].map((node) => [
+          node,
+          [node.offsetWidth, node.offsetHeight],
+        ]),
       );
       needsMeasure = false;
     }
@@ -132,7 +141,7 @@ export function NoorLight({
       const layoutChanged = needsMeasure;
       if (needsMeasure) measure();
       if (!scenes.length) return;
-      started ||= now;
+      const elapsed = Math.max(0, now - started - pausedTime);
       const scroll = window.scrollY - origin;
       const position = scroll + height * 0.56;
       const data = sampleLight(scenes, position, height);
@@ -192,25 +201,39 @@ export function NoorLight({
         : farewell
           ? farewellStage
           : undefined;
-      const rim = easedRange(now - started, 80, 2450);
+      const heroReady = opening && Boolean(renderer && heroSource && material);
+      const rim = easedRange(elapsed, 150, 1500);
       const openingProgress = Math.min(0.76, 0.22 + rim * 0.37 + bridge * 0.22);
       const alive = opening ? openingProgress : converge;
       if (stage && allowArt) {
-        stage.style.setProperty("--nr-approach", alive.toFixed(3));
+        if (lastApproach.get(stage) !== alive) {
+          stage.style.setProperty("--nr-approach", alive.toFixed(3));
+          lastApproach.set(stage, alive);
+        }
+        const target = heroReady ? material! : stage;
         if (
           renderer &&
-          atlas &&
-          now - previousDraw >= 32 &&
+          (heroReady || atlas) &&
+          now - previousDraw >= (heroReady && mobile ? 47 : 32) &&
           (opening || alive < 0.995 || activeStage !== stage || layoutChanged)
         ) {
-          if (activeStage !== stage) {
+          if (activeStage !== target) {
             activeStage?.removeAttribute("data-geometry");
-            stage.append(canvas);
-            activeStage = stage;
+            target.append(canvas);
+            activeStage = target;
           }
-          const [w, h] = sizes.get(stage) ?? [0, 0];
-          renderer.draw((now - started) / 1000, alive, !opening, x, y, w, h);
-          stage.setAttribute("data-geometry", "");
+          const [w, h] = sizes.get(target) ?? [0, 0];
+          renderer.draw(
+            elapsed / 1000,
+            heroReady ? bridge : alive,
+            !opening,
+            x,
+            y,
+            w,
+            h,
+            heroReady,
+          );
+          if (w && h) target.setAttribute("data-geometry", "");
           drawnStage = stage;
           previousDraw = now;
         }
@@ -259,32 +282,54 @@ export function NoorLight({
       const staticView = motion.current || reduced.matches;
       host!.dataset.lighting = staticView
         ? "static"
-        : renderer && atlas
+        : renderer && (heroSource || atlas)
           ? "enhanced"
           : "lightweight";
-      host!.toggleAttribute(
-        "data-dormant",
-        document.hidden || !inView || staticView,
-      );
+      const dormant = document.hidden || !inView || staticView;
+      const now = performance.now();
+      if (dormant) dormantAt ??= now;
+      else if (dormantAt !== undefined) {
+        pausedTime += now - dormantAt;
+        dormantAt = undefined;
+      }
+      host!.toggleAttribute("data-dormant", dormant);
       if (action.current) action.current.hidden = reduced.matches;
       if (!staticView) schedule();
     }
+    function syncHeroTexture() {
+      if (
+        !renderer ||
+        !hero?.complete ||
+        !hero.naturalWidth ||
+        heroSource === hero.currentSrc
+      )
+        return;
+      renderer.photographHero(hero);
+      heroSource = hero.currentSrc;
+      sync();
+    }
     function activate() {
       if (stopped || reduced.matches || motion.current || allowArt) return;
+      // The CSS atmosphere is already moving. Begin the optical pass as soon as
+      // the hero has decoded, so loading it never competes with the initial art.
+      if (!hero?.complete || !hero.naturalWidth) return;
       allowArt = true;
       host!.setAttribute("data-optical-assets", "");
       resize();
       if (preferLightweight) return;
       void import("./optics")
         .then(async ({ makeNoorGlass }) => {
-          if (stopped) return;
+          if (stopped || canvas.dataset.lost) return;
+          renderer = makeNoorGlass(canvas);
+          if (!renderer) return;
+          syncHeroTexture();
           const images = plates.map((src) => {
             const image = new Image();
             image.src = src;
             return image;
           });
           await Promise.all(images.map((image) => image.decode()));
-          if (stopped || canvas.dataset.lost) return;
+          if (stopped || !renderer) return;
           const strip = document.createElement("canvas");
           strip.width = images[0].width * 2;
           strip.height = images[0].height;
@@ -293,15 +338,15 @@ export function NoorLight({
           images.forEach((image, i) =>
             context.drawImage(image, i * image.width, 0),
           );
-          renderer = makeNoorGlass(canvas);
-          if (!renderer) return;
-          atlas = strip;
           renderer.photograph(strip, true);
+          atlas = strip;
           sync();
         })
-        .catch(() => {
-          sync();
-        });
+        .catch(() => sync());
+    }
+    function readyHero() {
+      syncHeroTexture();
+      activate();
     }
     function refresh() {
       sync();
@@ -314,6 +359,7 @@ export function NoorLight({
       activeStage = undefined;
       renderer?.dispose();
       renderer = undefined;
+      heroSource = "";
       drawnStage = undefined;
       canvas.remove();
       sync();
@@ -335,11 +381,12 @@ export function NoorLight({
     host.addEventListener("pointerleave", resetPointer);
     document.addEventListener("visibilitychange", sync);
     reduced.addEventListener("change", refresh);
-    const timer = window.setTimeout(activate, 2850);
+    hero?.addEventListener("load", readyHero);
     sync();
+    readyHero();
     return () => {
       stopped = true;
-      clearTimeout(timer);
+      hero?.removeEventListener("load", readyHero);
       cancelAnimationFrame(frame);
       observer.disconnect();
       visibility.disconnect();

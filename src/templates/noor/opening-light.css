@@ -1,0 +1,239 @@
+.nr-awake-air,
+.nr-awake-material,
+.nr-passage-surface {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .noor:not([data-lighting="static"]) :is(.nr-awake-air, .nr-awake-material) {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .nr-awake-material {
+    opacity: 0;
+    transition: opacity 850ms ease-out;
+    transform: scale(calc(1 + var(--nr-dawn-progress, 0) * 0.072));
+    transform-origin: 50% 68%;
+    mask-image: radial-gradient(
+      ellipse at 50% 46%,
+      rgb(0 0 0 / 65%) 8%,
+      #000 72%
+    );
+  }
+  .nr-awake-material[data-geometry] {
+    opacity: 0.62;
+  }
+  .nr-awake-material canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    mask-image: radial-gradient(ellipse at center, #000 52%, rgb(0 0 0 / 65%));
+  }
+  .nr-awake-air {
+    overflow: clip;
+  }
+  .nr-awake-air::before,
+  .nr-awake-air i {
+    position: absolute;
+    pointer-events: none;
+  }
+  .nr-awake-air::before {
+    content: "";
+    inset: -14%;
+    background: radial-gradient(
+      ellipse at 69% 32%,
+      #c9884894,
+      #6b391c3b 36%,
+      transparent 67%
+    );
+    opacity: 0.25;
+    mix-blend-mode: screen;
+    animation: nr-awaken-beam 19s ease-in-out alternate;
+  }
+  .nr-awake-projection {
+    inset: -11% -14% 30% 29%;
+    background: url("/templates/noor/lattice.webp") right top/auto 91% no-repeat;
+    mask-image: linear-gradient(228deg, #000 17%, #0009 43%, transparent 69%);
+    opacity: 0.5;
+    animation: nr-awaken-shadow 34s ease-in-out alternate;
+  }
+  .nr-awake-caustic {
+    inset: 32% -16% -19% -9%;
+    background: none center/100% 100% no-repeat;
+    opacity: 0.32;
+    mask-image: radial-gradient(
+      ellipse at 82% 86%,
+      #000 6%,
+      #0007 38%,
+      transparent 67%
+    );
+    mix-blend-mode: screen;
+    animation: nr-awaken-caustic 13s ease-in-out infinite alternate;
+  }
+  .noor[data-optical-assets] .nr-awake-caustic {
+    background-image: url("/templates/noor/caustic-ripples.webp");
+  }
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    .nr-awake-air
+    :is(.nr-awake-projection, .nr-awake-caustic),
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    .nr-awake-air::before {
+    animation-iteration-count: infinite;
+  }
+  .noor:not([data-lighting="static"]) .nr-hero-art img,
+  .noor:not([data-lighting="static"]) .nr-awake-material canvas {
+    animation: nr-awaken-atmosphere 24s ease-in-out infinite alternate;
+  }
+  .noor:not([data-settled]):not([data-lighting="static"])
+    .nr-hero
+    .nr-bismillah {
+    animation: nr-arabic-inscription 0.82s 0.72s both;
+  }
+  .noor:not([data-settled]):not([data-lighting="static"])
+    .nr-hero
+    .nr-names-ar {
+    animation: nr-arabic-inscription 1s 0.92s both;
+  }
+  .noor:not([data-settled]):not([data-lighting="static"]) .nr-hero em {
+    animation: nr-opening-letter 0.82s 1.49s both;
+  }
+  .noor:not([data-settled]):not([data-lighting="static"]) .nr-hero time {
+    animation: nr-opening-letter 0.82s 1.85s both;
+  }
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"]) .nr-dawn {
+    background: var(--ivory);
+    mask-image:
+      linear-gradient(to bottom, transparent, #000 27%),
+      radial-gradient(ellipse 113% 126% at 48% 108%, #000 61%, transparent 89%);
+    mask-composite: intersect;
+  }
+  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+    .nr-dawn
+    > i {
+    transform: translateY(calc(15px - 33px * var(--nr-dawn-progress, 0)))
+      scale(calc(1 + 0.15 * var(--nr-dawn-progress, 0)));
+    transform-origin: 61% 50%;
+    opacity: calc(0.49 + 0.38 * var(--nr-dawn-progress, 0));
+    mask-image: linear-gradient(173deg, #000 8% 44%, transparent 88%);
+  }
+  .noor[data-optical-assets]:not([data-lighting="static"]) .nr-passage-surface {
+    position: absolute;
+    inset: -78% -16% -53% -12%;
+    display: block;
+    pointer-events: none;
+    transform: translate(
+        calc(5% - 13% * var(--nr-dawn-progress, 0)),
+        calc(-6% + 10% * var(--nr-dawn-progress, 0))
+      )
+      rotate(calc(-8deg - 8deg * var(--nr-dawn-progress, 0)))
+      scale(calc(0.86 + 0.48 * var(--nr-dawn-progress, 0)));
+    opacity: calc(0.15 + 0.32 * var(--nr-dawn-progress, 0));
+    mask-image: radial-gradient(
+      ellipse 49% 36% at 53% 47%,
+      #000 53%,
+      transparent 98%
+    );
+    mix-blend-mode: screen;
+  }
+  .nr-passage-surface span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: url("/templates/noor/ribbon-a.webp") center/100% 100% no-repeat;
+    animation: nr-passage-breathe 12s ease-in-out infinite alternate;
+  }
+  .noor[data-dormant] :is(.nr-awake-air)::before,
+  .noor[data-dormant]
+    :is(
+      .nr-awake-air i,
+      .nr-awake-material canvas,
+      .nr-hero-art img,
+      .nr-passage-surface span
+    ),
+  .noor
+    .nr-hero[data-visible="false"]
+    :is(.nr-awake-air i, .nr-awake-material canvas, .nr-hero-art img),
+  .noor .nr-hero[data-visible="false"] .nr-awake-air::before,
+  .noor .nr-dawn[data-visible="false"] .nr-passage-surface span {
+    animation-play-state: paused !important;
+  }
+}
+@keyframes nr-awaken-beam {
+  0% {
+    transform: translate(-8%, 3%) rotate(-6deg) scale(1.04);
+    opacity: 0.26;
+  }
+  44% {
+    transform: translate(0, -2%) rotate(2deg) scale(1.16);
+    opacity: 0.4;
+  }
+  100% {
+    transform: translate(8%, 3%) rotate(6deg) scale(1.05);
+    opacity: 0.31;
+  }
+}
+@keyframes nr-awaken-shadow {
+  0% {
+    transform: translate(-3%, -5%) rotate(-3deg) scale(0.97);
+  }
+  55% {
+    transform: translate(2%, 1%) rotate(2deg) scale(1.04);
+  }
+  100% {
+    transform: translate(-1%, 5%) rotate(5deg) scale(1.1);
+  }
+}
+@keyframes nr-awaken-caustic {
+  0% {
+    transform: translate(-3%, 3%) rotate(-5deg) scale(1.05);
+  }
+  56% {
+    transform: translate(2%, -2%) rotate(2deg) scale(1.12);
+  }
+  100% {
+    transform: translate(6%, 0) rotate(4deg) scale(1.06);
+  }
+}
+@keyframes nr-awaken-atmosphere {
+  0% {
+    transform: translate(-0.35%, 0.2%) scale(1.018);
+  }
+  48% {
+    transform: translate(0.1%, -0.3%) scale(1.031);
+  }
+  100% {
+    transform: translate(0.35%, 0.05%) scale(1.02);
+  }
+}
+@keyframes nr-arabic-inscription {
+  from {
+    opacity: 0.53;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes nr-passage-breathe {
+  0% {
+    transform: translate(-2.6%, 2.1%) scaleX(0.96) rotate(-2deg);
+  }
+  52% {
+    transform: translate(1.4%, -1.8%) scaleX(1.04) rotate(1deg);
+  }
+  100% {
+    transform: translate(2.2%, 0.6%) scaleX(1.012) rotate(2.5deg);
+  }
+}
+
+@keyframes nr-opening-letter {
+  from {
+    opacity: 0.52;
+    clip-path: inset(0 -5% 12%);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(-18% -8% -35%);
+  }
+}

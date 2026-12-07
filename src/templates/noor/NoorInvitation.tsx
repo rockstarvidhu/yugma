@@ -13,6 +13,7 @@ import { NoorGallery, NoorPhoto } from "./NoorGallery";
 import { NoorCountdown } from "./NoorCountdown";
 import "./noor.css";
 import { GlassStage, NoorLight } from "./NoorLight";
+import "./opening-light.css";
 
 function Rule() {
   return (
@@ -95,7 +96,9 @@ export function NoorInvitation({
       },
       { threshold: 0.02 },
     );
-    node.querySelectorAll(".nr-scene").forEach((el) => observer.observe(el));
+    node
+      .querySelectorAll(".nr-scene, .nr-dawn")
+      .forEach((el) => observer.observe(el));
     window.addEventListener("scroll", settle, { passive: true, once: true });
     node.addEventListener("pointerdown", settle, { once: true });
     node.addEventListener("keydown", settle, { once: true });
@@ -130,6 +133,11 @@ export function NoorInvitation({
             src="/templates/noor/hero-wide.webp"
           />
         </picture>
+        <div className="nr-awake-material" aria-hidden="true" />
+        <div className="nr-awake-air" aria-hidden="true">
+          <i className="nr-awake-projection" />
+          <i className="nr-awake-caustic" />
+        </div>
         <div className="nr-edge" aria-hidden="true" />
         <GlassStage />
         <div className="nr-hero-copy">
@@ -168,6 +176,9 @@ export function NoorInvitation({
       </header>
       <div className="nr-dawn" aria-hidden="true">
         <i />
+        <span className="nr-passage-surface">
+          <span />
+        </span>
       </div>
       {verse && (
         <section

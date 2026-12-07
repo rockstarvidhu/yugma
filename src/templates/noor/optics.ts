@@ -15,6 +15,35 @@ varying vec2 uv;
 uniform float aspect, clock, approach, finale, matched;
 uniform vec2 pointer;
 uniform sampler2D environment;
+uniform sampler2D heroPlate;
+uniform float heroAspect;
+
+// Reproject the approved plate along two local optical normals while retaining
+// its crop, light direction and fine artwork in the original picture beneath.
+vec3 litPlate(vec2 at) {
+  vec2 fit = vec2(min(1., aspect/heroAspect),min(1.,heroAspect/aspect));
+  float phase = clock;
+  float bendA = sin(phase*.46+at.y*4.7) + .24*sin(phase*.23+at.x*9.);
+  float bendB = sin(phase*.52+at.x*5.1+1.8) + .19*sin(phase*.31+at.y*8.);
+  float leftRibbon = smoothstep(.11,.84,(1.-at.x)*.72+at.y*.51);
+  float rightRibbon = smoothstep(.14,.81,at.x*.76+(1.-at.y)*.51);
+  vec2 normal = vec2(bendA*leftRibbon-bendB*rightRibbon, .65*bendB*rightRibbon-.8*bendA*leftRibbon);
+  float depth = .0028 + .0046*approach;
+  vec2 sampleAt = clamp(.5+(at-.5)*fit+normal*depth,.004,.996);
+  vec2 prism = normal*.00053;
+  vec3 art = vec3(
+    texture2D(heroPlate,sampleAt+prism).r,
+    texture2D(heroPlate,sampleAt).g,
+    texture2D(heroPlate,sampleAt-prism).b
+  );
+  vec2 lamp = vec2(.66+.19*sin(phase*.33),.72+.11*sin(phase*.29+.85));
+  float broadBeam = exp(-dot((at-lamp)*vec2(2.1,3.3),(at-lamp)*vec2(2.1,3.3)));
+  float edgeGlow = smoothstep(.32,.79,max(art.r,max(art.g,art.b)));
+  float direction = sin(phase*.71 + at.x*4.7-at.y*5.9 + .45*normal.x);
+  art *= .95 + .16*broadBeam + .115*edgeGlow*direction;
+  art += vec3(.072,.045,.018)*broadBeam*(.36+.64*leftRibbon);
+  return art;
+}
 
 float shape(float s, float side, float settle) {
   float bend = mix(.21, .14, settle);
@@ -72,6 +101,10 @@ vec4 renderArtwork(float side) {
   return a;
 }
 void main() {
+  if(heroAspect>0.) {
+    gl_FragColor=vec4(litPlate(uv),1.);
+    return;
+  }
   vec2 p = (uv-.5) * vec2(2., 2./min(aspect,3.));
   float stretch = mix(1.14,1.,finale);
   p.y *= stretch;
@@ -110,14 +143,16 @@ export function makeNoorGlass(canvas: HTMLCanvasElement) {
   const program = gl.createProgram();
   const quad = gl.createBuffer();
   const texture = gl.createTexture();
+  const heroPlate = gl.createTexture();
   function dispose() {
     gl?.deleteShader(vs ?? null);
     gl?.deleteShader(fs ?? null);
     gl?.deleteProgram(program);
     gl?.deleteBuffer(quad);
     gl?.deleteTexture(texture);
+    gl?.deleteTexture(heroPlate);
   }
-  if (!vs || !fs || !program || !quad || !texture) {
+  if (!vs || !fs || !program || !quad || !texture || !heroPlate) {
     dispose();
     return;
   }
@@ -154,6 +189,26 @@ export function makeNoorGlass(canvas: HTMLCanvasElement) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  // Both samplers need a complete texture even when the other path is drawing.
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, heroPlate);
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.RGBA,
+    1,
+    1,
+    0,
+    gl.RGBA,
+    gl.UNSIGNED_BYTE,
+    new Uint8Array([33, 21, 14, 255]),
+  );
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.uniform1i(gl.getUniformLocation(program, "heroPlate"), 1);
+  gl.activeTexture(gl.TEXTURE0);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
   const uniforms = [
     "aspect",
@@ -163,6 +218,8 @@ export function makeNoorGlass(canvas: HTMLCanvasElement) {
     "pointer",
     "matched",
   ].map((name) => gl.getUniformLocation(program, name));
+  const heroAspectUniform = gl.getUniformLocation(program, "heroAspect");
+  let heroAspect = 0;
   return {
     dispose,
     photograph(image: TexImageSource, matched = false) {
@@ -178,6 +235,20 @@ export function makeNoorGlass(canvas: HTMLCanvasElement) {
         );
       }
     },
+    photographHero(image: HTMLImageElement) {
+      if (gl.isContextLost() || !image.naturalWidth) return;
+      gl.activeTexture(gl.TEXTURE1);
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.RGBA,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        image,
+      );
+      gl.activeTexture(gl.TEXTURE0);
+      heroAspect = image.naturalWidth / image.naturalHeight;
+    },
     draw(
       clock: number,
       approach: number,
@@ -186,6 +257,7 @@ export function makeNoorGlass(canvas: HTMLCanvasElement) {
       y: number,
       width: number,
       height: number,
+      useHeroPlate = false,
     ) {
       if (!width || !height || gl.isContextLost()) return;
       const resolution = Math.min(1.1, 720 / width, 420 / height);
@@ -196,6 +268,7 @@ export function makeNoorGlass(canvas: HTMLCanvasElement) {
         canvas.height = h;
         gl.viewport(0, 0, w, h);
       }
+      gl.uniform1f(heroAspectUniform, useHeroPlate ? heroAspect : 0);
       gl.uniform1f(uniforms[0], width / height);
       gl.uniform1f(uniforms[1], clock);
       gl.uniform1f(uniforms[2], approach);
