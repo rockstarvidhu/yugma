@@ -291,3 +291,43 @@ it("honors a saved mute preference without loading audio and clears it on explic
     localStorage.removeItem(key);
   }
 });
+
+it("loads optional manual music only on its own control and fades a pause", async () => {
+  vi.useFakeTimers({
+    toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance"],
+  });
+  const load = vi
+    .spyOn(HTMLMediaElement.prototype, "load")
+    .mockImplementation(() => {});
+  try {
+    const { container, unmount } = render(
+      <BackgroundMusic src="/dev/noor-audio" manual loop={false} />,
+    );
+    const audio = container.querySelector("audio")!;
+    expect(audio).not.toHaveAttribute("src");
+    expect(audio).not.toHaveAttribute("loop");
+    fireEvent.click(document.body);
+    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Play background music" }),
+    );
+    expect(audio).toHaveAttribute("src", "/dev/noor-audio");
+    await act(() => vi.advanceTimersByTimeAsync(1600));
+    expect(audio.volume).toBeCloseTo(0.32);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Pause background music" }),
+    );
+    await act(() => vi.advanceTimersByTimeAsync(160));
+    expect(audio.paused).toBe(false);
+    expect(audio.volume).toBeLessThan(0.3);
+    await act(() => vi.advanceTimersByTimeAsync(180));
+    expect(audio.paused).toBe(true);
+    fireEvent.click(document.body);
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
+    unmount();
+    expect(audio).not.toHaveAttribute("src");
+    expect(load).toHaveBeenCalledOnce();
+  } finally {
+    vi.useRealTimers();
+  }
+});

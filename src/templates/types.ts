@@ -28,10 +28,11 @@ export type TemplateSoundtrack = (
       readonly localReview?: false;
     }
   | {
-      readonly src: "/dev/invitation-audio" | "/dev/mazha-audio";
+      readonly src:
+        "/dev/invitation-audio" | "/dev/mazha-audio" | "/dev/noor-audio";
       readonly localReview: true;
     }
-) & { readonly startOn?: "open" };
+) & { readonly startOn?: "open" | "manual" };
 
 export type TemplateDefinition = {
   readonly id: string;

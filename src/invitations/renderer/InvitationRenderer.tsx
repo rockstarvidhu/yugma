@@ -34,7 +34,7 @@ export function InvitationRenderer({
       : undefined;
   return (
     <>
-      {permittedTrack && permittedTrack.startOn !== "open" && !embedded && (
+      {permittedTrack && !permittedTrack.startOn && !embedded && (
         <BackgroundMusic key={permittedTrack.src} src={permittedTrack.src} />
       )}
       <Template
@@ -47,7 +47,7 @@ export function InvitationRenderer({
         embedded={embedded}
         liveRsvpSlug={liveRsvpSlug}
         gestureSoundtrack={
-          permittedTrack?.startOn === "open" ? permittedTrack.src : undefined
+          permittedTrack?.startOn ? permittedTrack.src : undefined
         }
         musicPosition={musicPosition}
       />

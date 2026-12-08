@@ -14,6 +14,7 @@ import { privateMediaConfigured } from "@/lib/media/storage";
 import { publishPath } from "@/lib/publish/contract";
 import { loadOwnerPublication } from "@/lib/publish/store";
 import { stagingRsvpEnabled } from "@/lib/rsvp/store";
+import { noorReviewAudioFile } from "@/lib/noor-preview";
 import { localInvitationAudioEnabled } from "@/lib/local-invitation-audio";
 import { templateRegistry } from "@/templates/registry";
 import {
@@ -73,7 +74,9 @@ export default async function DraftStudioPage({
       localSoundtrack={
         draft.templateKey === MAZHA_ID
           ? mazhaAudioRequestAllowed(await headers())
-          : await localInvitationAudioEnabled()
+          : draft.templateKey === "noor"
+            ? Boolean(noorReviewAudioFile(await headers()))
+            : await localInvitationAudioEnabled()
       }
       checkoutUrl={
         draft.templateKey === "afterglow" ? `/checkout/${id}` : undefined

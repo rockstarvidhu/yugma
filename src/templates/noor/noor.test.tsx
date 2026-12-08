@@ -15,6 +15,7 @@ import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
 import { templateRegistry } from "@/templates/registry";
 import { prepareStudioPreview } from "@/lib/studio/draft-fields";
 import { NoorInvitation } from "./NoorInvitation";
+import { InvitationRenderer } from "@/invitations/renderer/InvitationRenderer";
 import { noorSample, noorDemoPhotos } from "./sample";
 
 beforeEach(() =>
@@ -31,15 +32,35 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 describe("Noor private invitation", () => {
-  it("registers without a public listing, soundtrack or checkout offer", () => {
+  it("keeps the invitation and its manual soundtrack available only for private review", () => {
     expect(templateRegistry.get("noor")).toMatchObject({
       draftOnlyName: "Noor",
       Component: NoorInvitation,
     });
-    expect(templateRegistry.get("noor")?.defaultSoundtrack).toBeUndefined();
+    expect(templateRegistry.get("noor")?.defaultSoundtrack).toEqual({
+      src: "/dev/noor-audio",
+      localReview: true,
+      startOn: "manual",
+    });
     expect(getStorefrontCatalogue().some((x) => x.templateId === "noor")).toBe(
       false,
     );
+  });
+  it("keeps the track out of ordinary rendering and respects the saved Studio music switch", () => {
+    const props = { templateId: "noor", invitation: noorSample };
+    const { container, rerender } = render(<InvitationRenderer {...props} />);
+    expect(container.querySelector("audio")).toBeNull();
+    rerender(<InvitationRenderer {...props} localSoundtrack />);
+    expect(container.querySelectorAll("audio")).toHaveLength(1);
+    expect(container.querySelector("audio")).not.toHaveAttribute("src");
+    rerender(
+      <InvitationRenderer
+        {...props}
+        localSoundtrack
+        invitation={{ ...props.invitation, music: { enabled: false } }}
+      />,
+    );
+    expect(container.querySelector("audio")).toBeNull();
   });
   it("round-trips edited bilingual and religious copy through the canonical draft and preview", () => {
     const changed = {

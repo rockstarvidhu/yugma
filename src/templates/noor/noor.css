@@ -942,3 +942,17 @@
 .noor-preview .yugma-demo-watermark {
   flex-wrap: wrap;
 }
+
+.noor .yugma-background-music__toggle {
+  z-index: 24;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+}
+.noor .yugma-background-music__toggle > span {
+  color: var(--gold);
+  background: var(--espresso);
+}
+.noor .yugma-background-music__toggle:focus-visible {
+  outline: 2px solid var(--gold);
+  box-shadow: 0 0 0 4px var(--espresso);
+}

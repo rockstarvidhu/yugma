@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { BackgroundMusic } from "@/invitations/renderer/BackgroundMusic";
 import { useEffect, useId, useRef, useSyncExternalStore } from "react";
 import type { InvitationImage, WeddingVenue } from "@/lib/invitation-schema";
 import type { InvitationTemplateProps } from "@/templates/types";
@@ -36,6 +37,7 @@ function privatePhoto(photo: InvitationImage | undefined, draftId?: string) {
 const subscribeToHydration = () => () => {};
 export function NoorInvitation({
   invitation,
+  gestureSoundtrack,
   privateDraftId,
   publishedCover,
   demoPhotos,
@@ -121,6 +123,9 @@ export function NoorInvitation({
       dir="ltr"
       aria-label="Noor wedding invitation"
     >
+      {gestureSoundtrack && invitation.music?.enabled !== false && (
+        <BackgroundMusic src={gestureSoundtrack} manual loop={false} />
+      )}
       <NoorLight
         root={root}
         lightweight={lightweightMotion}

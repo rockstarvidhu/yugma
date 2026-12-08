@@ -1,4 +1,11 @@
 import type { InvitationDraft } from "@/lib/invitation-schema";
+import type { TemplateSoundtrack } from "@/templates/types";
+
+export const noorReviewSoundtrack = {
+  src: "/dev/noor-audio",
+  localReview: true,
+  startOn: "manual",
+} as const satisfies TemplateSoundtrack;
 
 export const noorDefaults = {
   bismillah: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
