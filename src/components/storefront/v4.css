@@ -290,7 +290,8 @@
 }
 .yv4-hero-copy h1 {
   font: 400 clamp(40px, 4.86vw, 75px)/1.07 var(--yv4-display);
-  letter-spacing: -0.052em;
+  letter-spacing: -0.045em;
+  word-spacing: 0.035em;
   text-wrap: balance;
   margin: 18px 0;
 }

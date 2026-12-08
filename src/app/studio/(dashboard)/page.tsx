@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { StudioDraftLink } from "@/components/studio/StudioDraftLink";
+import { V4Icon } from "@/components/storefront/V4Icon";
 import { StudioShell } from "@/components/studio/StudioShell";
 import { getServerAuth, requireStudioUser } from "@/lib/auth/server";
 import { scrapbookPublicationIds, stagingRsvpEnabled } from "@/lib/rsvp/store";
@@ -84,17 +85,29 @@ export default async function StudioPage({
         <div className="studio-dashboard-main">
           <div className="studio-actions">
             <p>Create a private invitation or pick up where you left off.</p>
-            {availableDesigns.map((design) => (
+            {availableDesigns.length === 1 ? (
               <Link
-                key={design.id}
-                href={`/create/${design.id}`}
+                href={`/create/${availableDesigns[0].id}`}
                 className="studio-primary-link"
               >
-                {availableDesigns.length === 1
-                  ? "Start a new invitation"
-                  : `Create ${design.draftOnlyName ?? design.listing?.name}`}
+                Start a new invitation
               </Link>
-            ))}
+            ) : availableDesigns.length > 1 ? (
+              <details className="studio-create-menu">
+                <summary className="studio-primary-link">
+                  New invitation <V4Icon name="arrow" size={16} />
+                </summary>
+                <ul role="list">
+                  {availableDesigns.map((design) => (
+                    <li key={design.id}>
+                      <Link href={`/create/${design.id}`}>
+                        Create {design.draftOnlyName ?? design.listing?.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
           </div>
           {query.error === "sign-out" && (
             <p className="studio-error" role="alert">
