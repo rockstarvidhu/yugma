@@ -366,7 +366,10 @@
 
 @media (prefers-reduced-motion: no-preference) {
   /* The opening wash hands off to the same ivory field at its lower edge. */
-  .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
+  .noor:not([data-cinematic]):is(
+      [data-lighting="enhanced"],
+      [data-lighting="lightweight"]
+    )
     .nr-scene:is(.nr-verse, .nr-dawn + .nr-formal) {
     background: linear-gradient(
       var(--ivory) 5%,
