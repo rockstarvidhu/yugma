@@ -7,8 +7,7 @@ import {
   sampleLight,
   type Scene,
 } from "./light-score";
-import { farewellProgress, opticalOverlap } from "./continuity";
-import { createOpticalFilm, noorFilmAllowed } from "./optical-film";
+import { stabiliseNoorLight } from "./stable-light";
 import "./living-light.css";
 
 const sceneNames = [
@@ -65,6 +64,19 @@ export function NoorLight({
     const host = root.current;
     const environment = layer.current;
     if (!host || !environment || typeof ResizeObserver === "undefined") return;
+    if (cinematic) {
+      const stable = stabiliseNoorLight(
+        host,
+        environment,
+        lightweight,
+        () => motion.current,
+      );
+      update.current = stable.refresh;
+      return () => {
+        stable.dispose();
+        update.current = undefined;
+      };
+    }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
     let sections = Array.from(host.querySelectorAll<HTMLElement>(".nr-scene"));
@@ -77,14 +89,6 @@ export function NoorLight({
     let venue = host.querySelector<HTMLElement>(".nr-venue");
     let events = Array.from(host.querySelectorAll<HTMLElement>(".nr-event"));
     const canvas = document.createElement("canvas");
-    const film =
-      cinematic && !lightweight && noorFilmAllowed()
-        ? createOpticalFilm(host, schedule)
-        : undefined;
-    let filmZones: { node: HTMLElement; top: number; bottom: number }[] = [];
-    let currentFilm: HTMLElement | undefined;
-    let formFocused = false;
-    let ceremony = host.querySelector(".nr-rsvp");
     let renderer: ReturnType<typeof import("./optics").makeNoorGlass>;
     let atlas: HTMLCanvasElement | undefined;
     let frame = 0;
@@ -135,15 +139,6 @@ export function NoorLight({
           [node.offsetWidth, node.offsetHeight],
         ]),
       );
-      if (film) {
-        filmZones = Array.from(
-          host!.querySelectorAll<HTMLElement>("[data-optical-film]"),
-        ).map((node) => {
-          const area = node.parentElement!.getBoundingClientRect();
-          const top = area.top + window.scrollY - origin;
-          return { node, top, bottom: top + area.height };
-        });
-      }
       needsMeasure = false;
     }
     function paint(now: number) {
@@ -170,13 +165,11 @@ export function NoorLight({
         scenes[0].bottom - height * 0.38,
         scenes[0].bottom + height * 0.39,
       );
-      const previousConvergence = easedRange(
+      const converge = easedRange(
         position,
         end.top - height * 0.36,
         Math.min(end.bottom - height * 0.39, end.top + height * 0.75),
       );
-      const ending = farewellProgress(scroll, end.top, end.bottom, height);
-      const converge = cinematic ? ending.union : previousConvergence;
       if (layoutChanged || lastScroll !== scroll) {
         lastScroll = scroll;
         environment!.style.setProperty(
@@ -192,26 +185,6 @@ export function NoorLight({
         );
         host!.style.setProperty("--nr-dawn-progress", bridge.toFixed(3));
         host!.style.setProperty("--nr-converge", converge.toFixed(3));
-        if (cinematic) {
-          host!.style.setProperty("--nr-union", ending.settled.toFixed(3));
-          host!.style.setProperty("--nr-gold", ending.gold.toFixed(3));
-          for (const [i, section] of sections.entries()) {
-            const shape = scenes[i];
-            const next = scenes[i + 1];
-            const prev = scenes[i - 1];
-            const min = Math.min(shape.top, prev?.bottom ?? shape.top);
-            const max = Math.max(shape.bottom, next?.top ?? shape.bottom);
-            if (scroll + height < min || scroll > max) continue;
-            section.style.setProperty(
-              "--nr-arrive",
-              opticalOverlap(scroll, shape.top, height).toFixed(3),
-            );
-            section.style.setProperty(
-              "--nr-depart",
-              opticalOverlap(scroll, shape.bottom, height).toFixed(3),
-            );
-          }
-        }
         for (const node of [gallery, venue, ...events]) {
           if (!node) continue;
           const scene = scenes[sections.indexOf(node)];
@@ -235,30 +208,13 @@ export function NoorLight({
           );
         }
       }
-      if (film && allowArt && (layoutChanged || filmZones.length)) {
-        // Default to one slot at the reading line. At the farewell, the live
-        // animation owns the stage until the two forms finish converging.
-        const selection = filmZones.find(({ node, top, bottom }) =>
-          node.dataset.opticalFilm === "farewell"
-            ? ending.settled > 0.96 && scroll + height > top && scroll < bottom
-            : position >= top && position < bottom,
-        );
-        currentFilm = selection?.node;
-        film.set(currentFilm, !quietFilm(), elapsed / 1000);
-      }
       const opening = scroll < Math.min(scenes[0].bottom, height * 1.12);
       const farewell = scroll + height > end.top + height * 0.19;
-      const heroOnFilm =
-        opening &&
-        film?.playingIn(currentFilm) &&
-        currentFilm?.dataset.opticalFilm === "hero";
-      host!.toggleAttribute("data-hero-film", Boolean(heroOnFilm));
-      const stage =
-        opening && !heroOnFilm
-          ? openingStage
-          : farewell && (!cinematic || ending.settled < 0.99)
-            ? farewellStage
-            : undefined;
+      const stage = opening
+        ? openingStage
+        : farewell
+          ? farewellStage
+          : undefined;
       const heroReady = opening && Boolean(renderer && heroSource && material);
       const rim = easedRange(elapsed, 150, 1500);
       const openingProgress = Math.min(0.76, 0.22 + rim * 0.37 + bridge * 0.22);
@@ -290,7 +246,6 @@ export function NoorLight({
             w,
             h,
             heroReady,
-            cinematic && !opening,
           );
           if (w && h) target.setAttribute("data-geometry", "");
           drawnStage = stage;
@@ -352,7 +307,6 @@ export function NoorLight({
         dormantAt = undefined;
       }
       host!.toggleAttribute("data-dormant", dormant);
-      if (dormant) film?.set(currentFilm, false);
       if (action.current) action.current.hidden = reduced.matches;
       if (!staticView) schedule();
     }
@@ -408,17 +362,6 @@ export function NoorLight({
       syncHeroTexture();
       activate();
     }
-    function quietFilm() {
-      return (
-        formFocused &&
-        Boolean(ceremony && currentFilm?.parentElement?.contains(ceremony))
-      );
-    }
-    function formFocus() {
-      formFocused = Boolean(ceremony?.contains(document.activeElement));
-      if (quietFilm()) film?.set(currentFilm, false);
-      else schedule();
-    }
     function refresh() {
       sync();
       activate();
@@ -457,7 +400,6 @@ export function NoorLight({
       gallery = host.querySelector<HTMLElement>(".nr-gallery");
       venue = host.querySelector<HTMLElement>(".nr-venue");
       events = Array.from(host.querySelectorAll<HTMLElement>(".nr-event"));
-      ceremony = host.querySelector(".nr-rsvp");
       sections.forEach((section) => observer.observe(section));
       resize();
     });
@@ -474,16 +416,11 @@ export function NoorLight({
     document.addEventListener("visibilitychange", sync);
     reduced.addEventListener("change", refresh);
     hero?.addEventListener("load", readyHero);
-    host.addEventListener("focusin", formFocus);
-    host.addEventListener("focusout", formFocus);
     sync();
     readyHero();
     return () => {
       stopped = true;
       hero?.removeEventListener("load", readyHero);
-      host.removeEventListener("focusin", formFocus);
-      host.removeEventListener("focusout", formFocus);
-      film?.dispose();
       cancelAnimationFrame(frame);
       observer.disconnect();
       structure.disconnect();
@@ -508,8 +445,12 @@ export function NoorLight({
       <div className="nr-environment" aria-hidden="true">
         <div ref={layer} className="nr-world">
           <i />
-          <i />
-          <i />
+          {!cinematic && (
+            <>
+              <i />
+              <i />
+            </>
+          )}
         </div>
       </div>
       <button

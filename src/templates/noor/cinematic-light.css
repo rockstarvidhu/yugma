@@ -2,333 +2,191 @@
   display: none;
 }
 
+/* The field is laid out once per content change, across section boundaries.
+   No scroll-time backgrounds, filters or per-section full-screen playback. */
+.noor[data-stable-world] .nr-environment {
+  display: block;
+  overflow: clip;
+}
+.noor[data-cinematic][data-stable-world] .nr-scene {
+  background: transparent;
+}
+.noor[data-cinematic][data-stable-world] .nr-scene::after,
+.noor[data-cinematic][data-stable-world] .nr-scene:not(.nr-farewell)::before {
+  display: none;
+}
+.noor[data-stable-world] .nr-world {
+  background: none;
+  isolation: auto;
+}
+.noor[data-stable-world] .nr-world::before {
+  display: none;
+}
+.nr-world-plates,
+.nr-world-plates i {
+  position: absolute;
+  inset-inline: 0;
+  pointer-events: none;
+}
+.nr-world-plates {
+  inset-block: 0;
+  overflow: clip;
+}
+.nr-world-plates i {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  opacity: 0.46;
+  mask-image: radial-gradient(
+    ellipse 105% 49% at 60% 50%,
+    #000 38%,
+    transparent 100%
+  );
+}
+.nr-world-plates i[data-field="dark"] {
+  background-position: 88% 44%;
+  background-size: min(100%, 960px) auto;
+  opacity: 0.3;
+}
+.nr-world-plates i[data-field="emerald"] {
+  opacity: 0.5;
+}
+.noor[data-cinematic][data-stable-world] .nr-hero-art {
+  mask-image: radial-gradient(
+    ellipse 113% 94% at 48% 4%,
+    #000 65%,
+    transparent 99%
+  );
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .noor[data-cinematic]:is(
-      [data-lighting="enhanced"],
-      [data-lighting="lightweight"]
-    ) {
-    --nr-haze-mask: radial-gradient(
-      ellipse 105% 72% at 54% 48%,
-      #000 53%,
-      transparent 100%
-    );
-  }
-  .noor[data-cinematic]:not([data-lighting="static"]) .nr-ivory-band {
-    position: relative;
-    isolation: isolate;
-  }
-  .noor[data-cinematic]:not([data-lighting="static"]) .nr-film-slot {
-    position: absolute;
+  .noor[data-cinematic] .nr-film-slot {
     display: block;
+    position: absolute;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    overflow: clip;
     opacity: 0;
-    transition: opacity 540ms ease;
+    transition: opacity 380ms ease;
+    mask-image: radial-gradient(
+      ellipse 113% 94% at 48% 4%,
+      #000 65%,
+      transparent 99%
+    );
   }
   .nr-film-slot video {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    pointer-events: none;
   }
-  .noor[data-cinematic]:not([data-lighting="static"])
-    .nr-film-slot[data-film-ready] {
+  .noor[data-cinematic] .nr-film-slot[data-film-ready] {
     opacity: 1;
   }
-  .noor[data-cinematic] .nr-hero .nr-film-slot {
-    transform: scale(calc(1.025 + 0.08 * var(--nr-dawn-progress, 0)));
-    transform-origin: 50% 68%;
-    filter: saturate(0.89);
-  }
-  .noor[data-cinematic] .nr-hero .nr-film-slot::after {
+  .noor[data-cinematic] .nr-film-slot::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(
-      ellipse 46% 49% at 50% 56%,
-      #1a0e0966 18%,
-      transparent 100%
-    );
-  }
-  .noor[data-cinematic] .nr-dawn {
-    z-index: 1;
-    margin-bottom: -54px;
-    mask-image:
-      linear-gradient(transparent, #000 27% 84%, transparent),
-      radial-gradient(ellipse 113% 126% at 48% 108%, #000 61%, transparent 89%);
-  }
-  .noor[data-hero-film] .nr-hero :is(.nr-awake-material, .nr-ribbon-stage) {
-    opacity: 0;
-  }
-  .nr-film-slot:is(
-    [data-optical-film="champagne"],
-    [data-optical-film="emerald"]
-  ) {
-    mask-image:
-      linear-gradient(transparent, #000 17% 83%, transparent),
-      var(--nr-haze-mask);
-    mask-composite: intersect;
-  }
-  .nr-ivory-band > .nr-film-slot video {
-    position: sticky;
-    top: 0;
-    height: 100svh;
+    background: radial-gradient(ellipse at center, #160b0438, transparent 68%);
   }
   .noor[data-cinematic]
-    .nr-ivory-band:has(> .nr-film-slot[data-film-ready])
-    .nr-scene {
-    background: linear-gradient(
-      transparent 1%,
-      #f4e8d467 22% 71%,
-      transparent 100%
-    );
+    :is(
+      .nr-hero-art,
+      .nr-hero-art img,
+      .nr-bismillah,
+      .nr-families,
+      .nr-gallery-heading,
+      .nr-event-title,
+      .nr-event-meta
+    ) {
+    animation: none;
   }
-  .noor[data-cinematic]
-    .nr-ivory-band:has(> .nr-film-slot[data-film-ready])
-    .nr-scene::before,
-  .noor[data-cinematic] .nr-event:has(.nr-film-slot[data-film-ready])::before {
-    opacity: 0.3;
+  .noor[data-cinematic] .nr-awake-air {
+    display: none;
   }
-  .noor[data-cinematic] .nr-event:has(.nr-film-slot[data-film-ready]) {
-    background: linear-gradient(
-      transparent 1%,
-      color-mix(in srgb, var(--field) 37%, transparent) 21% 78%,
-      transparent
-    );
-  }
-  /* Different apertures expose the shared atmosphere around each portrait.
-     Content stays in its normal document flow, above these visual surfaces. */
-  .noor[data-cinematic] .nr-scene:not(.nr-hero, .nr-farewell)::before {
-    mask-image:
-      linear-gradient(180deg, transparent, #000 18% 78%, transparent),
-      radial-gradient(ellipse 105% 84% at 52% 48%, #000 65%, transparent 99%);
-    mask-composite: intersect;
-  }
-  .noor[data-cinematic] .nr-scene:not(.nr-hero, .nr-farewell)::before,
-  .noor[data-cinematic] .nr-event-art {
-    transition: opacity 520ms ease;
-  }
-  .noor[data-cinematic] .nr-scene:not(.nr-hero, .nr-farewell) .nr-inner {
-    z-index: 0;
-  }
-  .noor[data-cinematic] .nr-formal::before {
-    background-position: 34% center;
-  }
-  .noor[data-cinematic] .nr-formal[data-visible="true"] .nr-families {
-    animation: nr-cinema-announcement 720ms cubic-bezier(0.23, 0.85, 0.35, 1)
-      both;
-  }
-  .noor[data-cinematic] .nr-scene:not(.nr-hero)::after {
+  /* Use the existing warm beam while the film is still loading or unavailable. */
+  .noor[data-cinematic]:not([data-lighting="static"])
+    .nr-hero:not(:has([data-film-ready]))
+    .nr-awake-air {
     display: block;
-    inset: 0;
+  }
+  .noor[data-cinematic] .nr-awake-air i {
+    display: none;
+  }
+  .noor[data-cinematic][data-stable-world] .nr-world i:first-child {
+    inset: -4% -3% 38% 25%;
+    background: url("/templates/noor/lattice-light.webp") right 12% /
+      min(100%, 620px) auto no-repeat;
+    opacity: 0.26;
+    transform: none;
+    animation: nr-project 31s ease-in-out infinite alternate;
+  }
+  .noor[data-cinematic] :is(.nr-sweep, .nr-venue-photo, .nr-event-art) {
+    transform: none;
+    animation: none;
+  }
+  .noor[data-cinematic][data-lighting="lightweight"] .nr-farewell::before {
+    /* Suppress the already joined plate while the real two layers are visible. */
+    display: none;
+  }
+  .noor[data-cinematic][data-lighting="lightweight"] .nr-farewell::after {
+    display: block;
+    z-index: -2;
+    inset: 8% 0 0;
     height: auto;
-    z-index: -1;
-    background: none;
-    pointer-events: none;
-    opacity: 0.28;
-  }
-  .noor[data-cinematic] .nr-verse::after {
-    background: url("/templates/noor/lattice.webp") right -35px top -65px /
-      min(63%, 485px) auto no-repeat;
-    mask-image: radial-gradient(ellipse at 96% 5%, #000, transparent 57%);
-    animation: nr-cinema-shadow 31s ease-in-out infinite alternate;
-  }
-  .noor[data-cinematic] .nr-formal::after {
-    background: url("/templates/noor/lattice-light.webp") left bottom /
-      min(70%, 720px) auto no-repeat;
-    mask-image: radial-gradient(ellipse at 4% 85%, #000, transparent 68%);
-    animation: nr-cinema-beam 23s ease-in-out infinite alternate-reverse;
-  }
-  .noor[data-cinematic]
-    :is(.nr-gallery, .nr-event, .nr-venue, .nr-farewell)::after {
-    background: url("/templates/noor/prismatic-sweep.webp") right 40% / 103%
-      100% no-repeat;
+    background: url("/templates/noor/caustic-ripples.webp") center 77% / cover
+      no-repeat;
+    opacity: 0.24;
     mask-image: radial-gradient(
-      ellipse 83% 46% at 72% calc(22% + 58% * var(--nr-arrive, 0)),
+      ellipse 85% 48% at 68% 52%,
       #000,
-      transparent 95%
+      transparent 100%
     );
-    animation: nr-cinema-beam 16s ease-in-out infinite alternate;
   }
-  .noor[data-cinematic] .nr-event.nr-emerald::after {
-    background-image: url("/templates/noor/caustic-ripples.webp");
-    opacity: 0.42;
-    animation-duration: 19s;
-  }
-  .noor[data-cinematic] .nr-event.nr-ivory::after {
-    background-image: url("/templates/noor/lattice-light.webp");
-    background-size: min(64%, 700px) auto;
-    opacity: 0.36;
-    animation-duration: 25s;
-  }
-  .noor[data-cinematic] .nr-event.nr-dark::after {
-    background-image: url("/templates/noor/caustic-ripples.webp");
-    opacity: 0.37;
-    mask-image: radial-gradient(ellipse at 18% 71%, #000, transparent 58%);
-    animation-duration: 14s;
-  }
-  .noor[data-cinematic] :is(.nr-count, .nr-rsvp)::after {
-    background: url("/templates/noor/lattice-light.webp") right top /
-      min(60%, 620px) auto no-repeat;
-    mask-image: radial-gradient(ellipse at 97% 29%, #000, transparent 58%);
-    animation: nr-cinema-shadow 37s ease-in-out infinite alternate;
-    opacity: 0.23;
-  }
-  .noor[data-cinematic] .nr-rsvp::after {
-    opacity: 0.14;
-  }
-  .noor[data-cinematic] .nr-venue::after {
-    background-image: url("/templates/noor/caustic-ripples.webp");
-    animation-duration: 21s;
-    opacity: 0.34;
-  }
-  .nr-sweep::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-  .noor[data-cinematic] .nr-gallery .nr-sweep::before {
-    z-index: 2;
-    background: linear-gradient(
-      115deg,
-      transparent 21%,
-      #f3d6ac5e 44%,
-      transparent 58%
+  .noor[data-cinematic][data-lighting="lightweight"]
+    .nr-farewell
+    .nr-ribbon-stage {
+    display: block;
+    inset: 19% -7% 17%;
+    mask-image: radial-gradient(
+      ellipse 65% 49% at 50% 51%,
+      #000 46%,
+      transparent 100%
     );
-    background-size: 230% 100%;
-    mask: var(--mask) center / 100% 100%;
-    mix-blend-mode: screen;
-    animation: nr-photo-light 17s ease-in-out infinite alternate;
   }
-  .noor[data-cinematic] .nr-gallery .nr-sweep:nth-child(even)::before {
-    animation-duration: 23s;
+  .noor[data-cinematic] .nr-farewell .nr-ribbon-stage i {
+    animation: nr-ribbon-breathe 21s ease-in-out infinite alternate;
+  }
+  .noor[data-cinematic] .nr-farewell .nr-ribbon-stage i:first-child {
+    background-image: url("/templates/noor/ribbon-a.webp");
+    transform: translate(
+        calc(-20% * (1 - var(--nr-approach, 0))),
+        calc(-20% * (1 - var(--nr-approach, 0)))
+      )
+      rotate(calc(-12deg * (1 - var(--nr-approach, 0))));
+  }
+  .noor[data-cinematic] .nr-farewell .nr-ribbon-stage i:last-child {
+    background-image: url("/templates/noor/ribbon-b.webp");
+    animation-duration: 27s;
     animation-direction: alternate-reverse;
+    transform: translate(
+        calc(20% * (1 - var(--nr-approach, 0))),
+        calc(21% * (1 - var(--nr-approach, 0)))
+      )
+      rotate(calc(12deg * (1 - var(--nr-approach, 0))));
   }
-  .noor[data-cinematic] .nr-event.nr-ivory .nr-event-art img {
-    animation: nr-blossom-drift 18s ease-in-out infinite alternate;
-    transform-origin: 23% 79%;
-  }
-  .noor[data-cinematic] .nr-event.nr-emerald .nr-event-art img {
-    animation: nr-foreground-drift 23s ease-in-out infinite alternate;
-  }
-  .noor[data-cinematic] .nr-farewell .nr-film-slot {
-    z-index: -1;
-    mask-image: linear-gradient(transparent, #000 26% 89%, transparent);
-  }
-  .noor[data-cinematic] .nr-farewell .nr-ribbon-stage {
-    inset: 18% -3% 12%;
-    opacity: calc(1 - var(--nr-union, 0));
-    mask-image: linear-gradient(transparent, #000 16% 84%, transparent);
-  }
-  .noor[data-cinematic]:is(
-      [data-lighting="enhanced"],
-      [data-lighting="lightweight"]
-    )[data-optical-assets]
-    .nr-farewell::before {
-    opacity: calc(0.12 + 0.88 * var(--nr-union, 0));
-  }
-  .noor[data-cinematic]
-    .nr-farewell:has(.nr-film-slot[data-film-ready])::before {
-    opacity: 0 !important;
-  }
-  .noor[data-cinematic] .nr-farewell .nr-crossing {
-    opacity: calc(0.055 + 0.43 * var(--nr-gold, 0));
-    transform: scale(calc(0.63 + 0.42 * var(--nr-gold, 0)));
-    animation: nr-cinema-union 13s ease-in-out infinite alternate;
-  }
-  .noor[data-cinematic] .nr-farewell::after {
-    animation-duration: 20s;
-    opacity: 0.21;
-    mask-image: radial-gradient(ellipse at 69% 57%, #000, transparent 59%);
-  }
-  .noor[data-cinematic][data-dormant] :is(.nr-scene)::after,
-  .noor[data-cinematic] .nr-scene[data-visible="false"]::after,
-  .noor[data-cinematic]
-    .nr-scene[data-visible="false"]
-    :is(.nr-event-art img, .nr-crossing),
-  .noor[data-cinematic] .nr-gallery[data-visible="false"] .nr-sweep::before,
-  .noor[data-cinematic] .nr-rsvp:focus-within::after {
+  .noor[data-cinematic][data-stable-world]:not([data-hero-visible])
+    .nr-awake-air::before,
+  .noor[data-cinematic]:not([data-farewell-visible]) .nr-ribbon-stage i,
+  .noor[data-cinematic][data-dormant] .nr-awake-air::before {
     animation-play-state: paused;
   }
 }
-@keyframes nr-cinema-announcement {
-  from {
-    opacity: 0.66;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes nr-cinema-shadow {
-  0% {
-    transform: translate(-2%, -1%) rotate(-2deg);
-  }
-  46% {
-    transform: translate(1%, -1.5%) rotate(1deg) scale(1.04);
-  }
-  100% {
-    transform: translate(4%, 2%) rotate(3deg) scale(1.02);
-  }
-}
-@keyframes nr-cinema-beam {
-  0% {
-    transform: translate(-4%, 0) rotate(-3deg) scale(1.04);
-  }
-  55% {
-    transform: translate(2%, -3%) rotate(1deg) scale(1.1);
-  }
-  100% {
-    transform: translate(5%, 2%) rotate(4deg) scale(1.045);
-  }
-}
-@keyframes nr-photo-light {
-  from {
-    background-position: 115% 0;
-  }
-  to {
-    background-position: -15% 0;
-  }
-}
-@keyframes nr-blossom-drift {
-  from {
-    transform: rotate(-1.8deg) translateY(2px);
-  }
-  to {
-    transform: rotate(1.2deg) translateY(-5px);
-  }
-}
-@keyframes nr-foreground-drift {
-  from {
-    transform: scale(0.994) translateX(-2px);
-  }
-  to {
-    transform: scale(1.024) translateX(5px);
-  }
-}
-@keyframes nr-cinema-union {
-  from {
-    translate: -1.2% 0.5%;
-    scale: 0.99;
-  }
-  to {
-    translate: 1.5% -0.4%;
-    scale: 1.095;
-  }
-}
-@media (max-width: 650px) and (prefers-reduced-motion: no-preference) {
-  .noor[data-cinematic] .nr-farewell .nr-ribbon-stage {
-    inset: 26% -26% 22%;
-  }
-}
 
-@media (prefers-reduced-motion: no-preference) {
-  .noor[data-cinematic]
-    .nr-ivory-band:has(.nr-rsvp:focus-within)
-    > .nr-film-slot[data-film-ready] {
-    opacity: 0.46;
+@media (max-width: 650px) and (prefers-reduced-motion: no-preference) {
+  .noor[data-cinematic][data-lighting="lightweight"]
+    .nr-farewell
+    .nr-ribbon-stage {
+    inset: 25% -29% 24%;
   }
 }
