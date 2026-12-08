@@ -54,9 +54,10 @@
     );
   }
   .noor[data-cinematic] .nr-dawn {
+    z-index: 1;
     margin-bottom: -54px;
     mask-image:
-      linear-gradient(transparent, #000 27% 72%, transparent),
+      linear-gradient(transparent, #000 27% 84%, transparent),
       radial-gradient(ellipse 113% 126% at 48% 108%, #000 61%, transparent 89%);
   }
   .noor[data-hero-film] .nr-hero :is(.nr-awake-material, .nr-ribbon-stage) {
