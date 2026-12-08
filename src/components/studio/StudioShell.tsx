@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Container } from "@/components/ui/Container";
+import "@/components/storefront/v4.css";
 import "./studio.css";
 
 export function StudioShell({
@@ -14,10 +15,15 @@ export function StudioShell({
   back?: ReactNode;
 }) {
   return (
-    <main className="yugma-brand studio-shell">
+    <main className="yugma-brand yugma-v4 studio-shell">
       <Container className="studio-container">
         <header className="studio-header">
-          <BrandLogo tone="forest" className="w-28" />
+          <BrandLogo
+            tone="sand"
+            href="/"
+            label="YUGMA home"
+            className="studio-brand"
+          />
           {back}
         </header>
         <h1 className="font-editorial studio-heading">{title}</h1>

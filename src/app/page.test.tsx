@@ -10,6 +10,14 @@ import { readCheckoutPrices } from "@/lib/checkout/catalogue";
 import { templateRegistry } from "@/templates/registry";
 import { getRazorpayTestConfig } from "@/lib/checkout/gateway";
 
+vi.mock("@/lib/noor-preview", () => ({ noorPreviewEnabled: () => false }));
+vi.mock("@/lib/drafts/eligibility", () => ({
+  readDraftTemplateKeys: async () => [],
+}));
+vi.mock("@/lib/mazha-preview", () => ({
+  studioTemplateVisible: ({ draftOnlyName }: { draftOnlyName?: string }) =>
+    !draftOnlyName,
+}));
 vi.mock("@/lib/auth/client", () => ({ getSupabaseConfig: vi.fn(() => null) }));
 vi.mock("@/lib/auth/server", () => ({
   getStudioUser: vi.fn(async () => null),
@@ -46,21 +54,21 @@ describe("YUGMA brand foundations", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "Cinematic digital wedding invitations",
+        name: "Every love story deserves its own world.",
       }),
     ).toBeInTheDocument();
     const header = screen.getByRole("banner");
     const mark = within(header).getByRole("link", { name: "YUGMA home" });
     expect(
-      mark.querySelector('img[src="/brand/yugma-brandmark-ivory.svg"]'),
+      mark.querySelector('img[src="/brand/yugma-wordmark-ivory.svg"]'),
     ).toBeInTheDocument();
     expect(
-      document.querySelector(
-        '.home-hero img[src="/brand/yugma-wordmark-ivory.svg"]',
+      document.querySelector('.yv4-hero-stage img[fetchpriority="high"]'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Immersive wedding invitations that feel personal, cinematic and unmistakably yours.",
       ),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("An invitation worth experiencing."),
     ).toBeInTheDocument();
     expect(metadata.openGraph).toMatchObject({
       images: [{ url: "/brand/yugma-og-brand.png", width: 1200, height: 630 }],
@@ -107,7 +115,7 @@ describe("YUGMA brand foundations", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "Wedding invitation templates",
+        name: "Explore our invitation collection.",
       }),
     ).toBeVisible();
     const cards = screen.getAllByRole("article");

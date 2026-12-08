@@ -1,212 +1,222 @@
-import { ProductTransition } from "./ProductTransition";
 import Link from "next/link";
-import { BrandLogo } from "@/components/brand/BrandLogo";
-import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
-import {
-  storefrontArtBase,
-  storefrontPhotographyEnabled,
-} from "@/lib/home-hero-assets";
-import { HomepageHeroSequence } from "./HomepageHeroSequence";
-import { CrossingRibbons } from "./CrossingRibbons";
-import { KineticText } from "./KineticText";
-import { StorefrontExperience } from "./StorefrontExperience";
-import {
-  InvitationCollection,
-  type CollectionEntry,
-} from "./InvitationCollection";
 import { StorefrontHeader } from "./StorefrontHeader";
-import { PolicyLinks } from "./PolicyLinks";
-import "./storefront.css";
+import { ProductTransition } from "./ProductTransition";
+import { V4Card } from "./V4Card";
+import { V4Footer } from "./V4Footer";
+import { V4Hero, type HeroDesign } from "./V4Hero";
+import { V4Icon } from "./V4Icon";
+import { V4StudioRehearsal } from "./V4StudioRehearsal";
+import { catalogueItems } from "./v4-catalogue";
+import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
+import "./v4.css";
 
-const concepts = ["Heritage", "Serenity"].map((name) => ({
-  id: name.toLowerCase(),
-  name,
-  preview: {
-    src: storefrontArtBase + "/" + name.toLowerCase() + "-art.svg",
-    alt: "",
-    width: 360,
-    height: 510,
-  },
-}));
+const features = [
+  ["users", "Guest responses", "Rehearse RSVP on supported designs."],
+  ["calendar", "Multiple events", "Make room for every celebration."],
+  ["photo", "Photo galleries", "Share photographs on supported designs."],
+  ["pin", "Venue directions", "Help guests find their way."],
+  [
+    "share",
+    "Easy sharing",
+    "Send your invitation by link when publishing is available.",
+  ],
+] as const;
+
+const steps = [
+  [
+    "layers",
+    "Choose a template",
+    "Explore designs and open a real sample invitation.",
+  ],
+  [
+    "edit",
+    "Make it yours",
+    "Try your details in a demo or edit a private Studio draft where available.",
+  ],
+  [
+    "share",
+    "Share with your guests",
+    "Review your invitation before sharing. Publishing availability varies by design.",
+  ],
+] as const;
+
 export function Storefront({
-  photographic = storefrontPhotographyEnabled(),
   signedIn = false,
   supportEmail,
+  prices,
+  drafts,
+  test,
+  reviewNoor = false,
 }: {
-  photographic?: boolean;
   signedIn?: boolean;
   supportEmail?: string;
-} = {}) {
-  const designs = getStorefrontCatalogue();
-  const entries: CollectionEntry[] = designs.map((item) => ({
-    id: item.templateId,
+  prices?: Record<string, number>;
+  drafts?: string[];
+  test?: boolean;
+  reviewNoor?: boolean;
+}) {
+  const items = catalogueItems(getStorefrontCatalogue(), prices, drafts, test);
+  const featured = ["mazha", "scribbled-with-love", "afterglow"].flatMap((id) =>
+    items.filter((item) => item.templateId === id),
+  );
+  const designs: HeroDesign[] = featured.map((item) => ({
     name: item.name,
     preview: item.preview,
-    detail: "/templates/" + item.templateId,
+    href: "/templates/" + item.templateId,
   }));
-  if (photographic && entries.length)
-    entries.push(
-      ...concepts.filter(
-        (concept) => !entries.some((entry) => entry.id === concept.id),
-      ),
-    );
+  if (reviewNoor && designs.length === 3)
+    designs[2] = {
+      name: "Noor (local preview)",
+      href: "/dev/noor",
+      preview: {
+        src: "/templates/noor/films/hero-mobile.webp",
+        width: 720,
+        height: 1280,
+      },
+    };
+
   return (
-    <StorefrontExperience review={photographic}>
+    <div className="yugma-v4">
       <ProductTransition />
+      <noscript>
+        <style>{`
+        .yv4-hero .yv4-atmosphere::before, .yv4-hero .yv4-atmosphere::after, .yv4-hero .yv4-hero-word { animation: none; }
+        .yv4-hero-progress, .yv4-hero-controls, .yv4-rehearsal-editor label, .yv4-rehearsal-editor button { visibility: hidden; }
+      `}</style>
+      </noscript>
+      <a href="#main" className="yv4-skip">
+        Skip to content
+      </a>
       <StorefrontHeader signedIn={signedIn} />
-      <main>
-        <div className="chapter-sequence">
-          <div className="scene-landscape scene-hands" aria-hidden="true">
-            {" "}
-            {photographic && (
-              <picture className="home-hero-art">
-                <source
-                  media="(min-aspect-ratio: 1/1)"
-                  srcSet={storefrontArtBase + "/hero-wide.webp"}
-                  width={1672}
-                  height={941}
-                />
-                <img
-                  src={storefrontArtBase + "/hero-portrait.webp"}
-                  alt=""
-                  width={941}
-                  height={1672}
-                  loading="eager"
-                  fetchPriority="high"
-                />
-              </picture>
-            )}
-          </div>
-          <div
-            className="scene-landscape scene-architecture"
-            aria-hidden="true"
-          >
-            {" "}
-            {photographic && (
-              <picture className="purpose-art">
-                <source
-                  media="(max-width: 680px)"
-                  srcSet={storefrontArtBase + "/arch-portrait.webp"}
-                />
-                <img
-                  alt=""
-                  src={storefrontArtBase + "/story-right.webp"}
-                  width={1448}
-                  height={1086}
-                  loading="lazy"
-                />
-              </picture>
-            )}
-          </div>
-          <div className="scene-landscape scene-garden" aria-hidden="true">
-            <div className="collection-light" />
-            <div className="collection-flowers" />
-          </div>
-          <HomepageHeroSequence />
-          <section
-            className="home-purpose"
-            id="statement"
-            aria-labelledby="purpose-heading"
-            tabIndex={-1}
-          >
-            <div data-reveal>
-              <p className="eyebrow">Our purpose</p>
-              <h2 id="purpose-heading">
-                <KineticText
-                  text="Wedding invitations that feel personal, cinematic and yours."
-                  emphasis={["personal,", "yours."]}
-                />
-              </h2>
-              <span className="editorial-rule" />
-              <p className="purpose-description">
-                Thoughtfully designed digital invitations for modern
-                celebrations, rooted in timeless emotion.
-              </p>
-            </div>
-          </section>
-          <InvitationCollection entries={entries} />
-        </div>
-        <CrossingRibbons />
+      <main id="main">
+        <V4Hero designs={designs} />
         <section
-          className="journey-guide"
-          id="how-it-works"
-          aria-labelledby="guide-title"
+          className="yv4-wrap yv4-section yv4-home-catalogue"
+          id="templates"
+          aria-labelledby="explore-heading"
         >
-          <p className="eyebrow">How it works</p>
-          <h2 id="guide-title">
-            <KineticText text="From your story to their screens." />
-          </h2>
-          <ol>
-            {[
-              [
-                "Find your invitation.",
-                "Choose a design that feels like the two of you.",
-              ],
-              [
-                "Make it yours.",
-                "Add your names, photographs and the details of your celebration.",
-              ],
-              [
-                "Share your moment.",
-                "Publish your invitation after purchase and share it with the people you love.",
-              ],
-            ].map(([title, copy], index) => (
-              <li key={title}>
-                <span aria-hidden="true">0{index + 1}</span>
-                <h3>{title}</h3>
+          <div className="yv4-section-heading">
+            <div>
+              <p className="yv4-eyebrow">Explore Templates</p>
+              <h2 id="explore-heading">Find a world that feels like you.</h2>
+              <p>Find the perfect invitation for your celebration.</p>
+            </div>
+            <div className="yv4-discovery">
+              <form
+                action="/templates#catalogue-results"
+                className="yv4-search"
+              >
+                <V4Icon name="search" size={18} />
+                <label htmlFor="home-template-search" className="sr-only">
+                  Search templates
+                </label>
+                <input
+                  type="search"
+                  id="home-template-search"
+                  name="q"
+                  placeholder="Search templates…"
+                  maxLength={120}
+                />
+                <button aria-label="Search" type="submit">
+                  <V4Icon name="arrow" size={18} />
+                </button>
+              </form>
+              <div className="yv4-pills">
+                <Link href="/templates" aria-current="true">
+                  All
+                </Link>
+                <Link href="/templates?style=Illustrated#catalogue-results">
+                  Illustrated
+                </Link>
+                <Link href="/templates?style=Photographic#catalogue-results">
+                  Photographic
+                </Link>
+              </div>
+            </div>
+          </div>
+          <ul className="yv4-featured-grid" role="list">
+            {featured.map((item) => (
+              <li key={item.templateId}>
+                <V4Card item={item} variant="featured" />
+              </li>
+            ))}
+          </ul>
+          <Link
+            className="yv4-button yv4-button--outline yv4-all-templates"
+            href="/templates"
+          >
+            View All Templates <V4Icon name="arrow" size={18} />
+          </Link>
+        </section>
+        <section
+          className="yv4-studio-feature"
+          id="about"
+          aria-labelledby="studio-feature-heading"
+        >
+          <div className="yv4-wrap yv4-section yv4-studio-grid">
+            <div>
+              <p className="yv4-eyebrow">YUGMA Studio</p>
+              <h2 id="studio-feature-heading">Make it yours.</h2>
+              <p>
+                Bring your names, photographs and wedding details together. See
+                how your invitation looks as you work.
+              </p>
+              <Link href="/studio" className="yv4-button yv4-button--solid">
+                Open Studio <V4Icon name="external" size={16} />
+              </Link>
+            </div>
+            <V4StudioRehearsal />
+          </div>
+        </section>
+        <section
+          className="yv4-wrap yv4-features"
+          id="statement"
+          aria-labelledby="features-heading"
+        >
+          <div>
+            <p className="yv4-eyebrow">More than an invitation</p>
+            <h2 id="features-heading">
+              Everything you need for your celebration.
+            </h2>
+          </div>
+          <ul role="list">
+            {features.map(([icon, name, copy]) => (
+              <li key={name}>
+                <V4Icon name={icon} size={26} />
+                <h3>{name}</h3>
                 <p>{copy}</p>
               </li>
             ))}
-          </ol>
-          <small>
-            Public purchases haven’t opened yet. You can explore the demo today.
-          </small>
+          </ul>
+        </section>
+        <section
+          className="yv4-how"
+          id="how-it-works"
+          aria-labelledby="how-title"
+        >
+          <div className="yv4-wrap yv4-section">
+            <div>
+              <p className="yv4-eyebrow">How it works</p>
+              <h2 id="how-title">Create in 3 simple steps.</h2>
+            </div>
+            <ol>
+              {steps.map(([icon, name, copy], index) => (
+                <li key={name}>
+                  <span className="yv4-step-icon">
+                    <V4Icon name={icon} size={23} />
+                  </span>
+                  <div>
+                    <p className="yv4-eyebrow">Step {index + 1}</p>
+                    <h3>{name}</h3>
+                    <p>{copy}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
         </section>
       </main>
-      <footer className="home-footer" id="contact">
-        <div className="footer-information">
-          <nav aria-labelledby="explore-title">
-            <h2 id="explore-title">Explore</h2>
-            <p>
-              Every celebration has a character of its own. Find an invitation
-              that reflects yours.
-            </p>
-            <a href="#templates">Invitation collection</a>
-            <a href="#statement">Our purpose</a>
-            <Link href="/studio" prefetch={false}>
-              Your invitations
-            </Link>
-          </nav>
-          <div>
-            <h2>Invitation Help</h2>
-            <p>
-              A little help with the details, so you can focus on the
-              celebration.
-            </p>
-            {supportEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail) ? (
-              <a href={"mailto:" + supportEmail}>Contact us</a>
-            ) : (
-              <p>For guest questions, contact your wedding hosts.</p>
-            )}
-            {process.env.CHECKOUT_STAGING_POLICIES === "true" && (
-              <Link href="/checkout/information">
-                Payment &amp; refund information
-              </Link>
-            )}
-            <PolicyLinks />
-          </div>
-        </div>
-        <div className="brand-closing">
-          <BrandLogo
-            tone="sand"
-            variant="emblem"
-            decorative
-            className="closing-mark"
-          />
-          <p>Two lives. One journey.</p>
-          <small>© {new Date().getFullYear()} YUGMA</small>
-        </div>
-      </footer>
-    </StorefrontExperience>
+      <V4Footer supportEmail={supportEmail} />
+    </div>
   );
 }

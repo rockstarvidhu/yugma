@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
+import { V4Icon } from "@/components/storefront/V4Icon";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Cover } from "@/components/invitation/Cover";
@@ -137,7 +139,8 @@ export function StudioEditor({
     : terrace
       ? TERRACE_DRAFT_PHOTO_SLOTS
       : [];
-  const soundtrack = templateRegistry.get(saved.templateKey)?.defaultSoundtrack;
+  const design = templateRegistry.get(saved.templateKey);
+  const soundtrack = design?.defaultSoundtrack;
   const [hosts, setHosts] = useState(initialDraft.data.hosts?.join("\n") ?? "");
   const [busy, setBusy] = useState<"save" | "reload">();
   const [notice, setNotice] = useState("");
@@ -422,7 +425,7 @@ export function StudioEditor({
 
   if (preview)
     return (
-      <>
+      <div className="studio-preview-route">
         <header className="studio-preview-header">
           <div>
             <h1 className="studio-heading" ref={previewRef} tabIndex={-1}>
@@ -453,7 +456,7 @@ export function StudioEditor({
           privateDraftId={saved.id}
           localSoundtrack={localSoundtrack}
         />
-      </>
+      </div>
     );
 
   const current = readEditorSnapshot(draft, dates, endDates, pins).snapshot;
@@ -483,18 +486,28 @@ export function StudioEditor({
         missing.
       </p>
       <div className="studio-workspace">
-        <div>
-          <nav className="studio-sections" aria-label="Editor sections">
-            <a href="#studio-details">Details</a>
-            {mediaAvailable && <a href="#studio-photos">Photos</a>}
-            <button
-              type="button"
-              disabled={Boolean(busy) || photoBusy}
-              onClick={showPreview}
-            >
-              Preview
-            </button>
-          </nav>
+        <nav className="studio-sections" aria-label="Editor sections">
+          <a href="#studio-details">
+            <V4Icon name="edit" size={17} /> Details
+          </a>
+          {mediaAvailable && (
+            <a href="#studio-photos">
+              <V4Icon name="photo" size={17} /> Photos
+            </a>
+          )}
+          <a href="#studio-ceremonies">
+            <V4Icon name="calendar" size={17} />{" "}
+            {entreNous || terrace ? "Events" : "Ceremonies"}
+          </a>
+          <button
+            type="button"
+            disabled={Boolean(busy) || photoBusy}
+            onClick={showPreview}
+          >
+            <V4Icon name="play" size={17} /> Preview
+          </button>
+        </nav>
+        <div className="studio-edit-pane">
           <form
             ref={formRef}
             aria-label="Invitation editor"
@@ -1088,43 +1101,54 @@ export function StudioEditor({
           </form>
         </div>
         <aside className="studio-live" aria-label="Live cover preview">
-          <h2>Cover preview</h2>
-          {cover && (terrace || temple) ? (
-            <InvitationRenderer
-              templateId={saved.templateKey}
-              invitation={cover}
-              privateDraftId={saved.id}
-              embedded
-            />
-          ) : cover && entreNous ? (
-            <p>
-              Open the private preview to see the cover, story, wedding events,
-              and gallery.
-            </p>
-          ) : cover && mazha ? (
-            <p>
-              Open the private preview to see the revealed Mazha cover and all
-              invitation details.
-            </p>
-          ) : cover && scrapbook ? (
-            <p>
-              Open the private preview to see your illustrated cover, ceremony
-              timeline and scrapbook.
-            </p>
-          ) : cover ? (
+          <h2>Invitation preview</h2>
+          {cover && saved.templateKey === "afterglow" ? (
             <div className="afterglow-invitation studio-live-cover">
-              <Cover invitation={cover} privateDraftId={saved.id} />
+              <Cover
+                invitation={cover}
+                privateDraftId={saved.id}
+                nameHeading="h3"
+              />
+            </div>
+          ) : cover && !noor ? (
+            <div className="studio-live-phone" inert aria-hidden="true">
+              <InvitationRenderer
+                templateId={saved.templateKey}
+                invitation={{ ...cover, music: { enabled: false } }}
+                privateDraftId={saved.id}
+                embedded
+              />
             </div>
           ) : (
             <div className="studio-empty-cover">
-              <em>
-                {[draft.couple?.partnerOne, draft.couple?.partnerTwo]
-                  .filter(Boolean)
-                  .join(" & ") || templateName}
-              </em>
-              <p>Add both names and a complete ceremony to see your cover.</p>
+              {(design?.listing || noor) && (
+                <Image
+                  src={
+                    design?.listing?.preview.src ??
+                    "/templates/noor/films/hero-mobile.webp"
+                  }
+                  alt=""
+                  fill
+                  sizes="270px"
+                />
+              )}
+              <div>
+                <em>
+                  {[draft.couple?.partnerOne, draft.couple?.partnerTwo]
+                    .filter(Boolean)
+                    .join(" & ") || templateName}
+                </em>
+                <p>
+                  {cover
+                    ? "Open the private preview to see the full invitation."
+                    : "Add both names and a complete ceremony to see your cover."}
+                </p>
+              </div>
             </div>
           )}
+          <p className="studio-live-caption">
+            Use Preview invitation to interact with the full private invitation.
+          </p>
         </aside>
       </div>
       {checkoutUrl && (

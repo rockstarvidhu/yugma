@@ -3,6 +3,11 @@ import { Storefront } from "@/components/storefront/Storefront";
 import { getSupabaseConfig } from "@/lib/auth/client";
 import { getStudioUser } from "@/lib/auth/server";
 
+import { readCheckoutPrices } from "@/lib/checkout/catalogue";
+import { checkoutMode } from "@/lib/checkout/mode";
+import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
+import { noorPreviewEnabled } from "@/lib/noor-preview";
+
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
@@ -31,10 +36,18 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const signedIn = Boolean(getSupabaseConfig() && (await getStudioUser()));
+  const [user, prices, drafts] = await Promise.all([
+    getSupabaseConfig() ? getStudioUser() : null,
+    readCheckoutPrices().catch(() => ({})),
+    readDraftTemplateKeys().catch(() => []),
+  ]);
   return (
     <Storefront
-      signedIn={signedIn}
+      signedIn={Boolean(user)}
+      prices={prices}
+      drafts={drafts}
+      test={checkoutMode() === "test"}
+      reviewNoor={noorPreviewEnabled()}
       supportEmail={process.env.STOREFRONT_SUPPORT_EMAIL}
     />
   );

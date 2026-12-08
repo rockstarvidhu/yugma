@@ -1,15 +1,20 @@
-import { ProductTransition } from "@/components/storefront/ProductTransition";
-import { PolicyLinks } from "@/components/storefront/PolicyLinks";
-import { KineticText } from "@/components/storefront/KineticText";
 import { notFound } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
-import { BrandLogo } from "@/components/brand/BrandLogo";
+import { ProductTransition } from "@/components/storefront/ProductTransition";
+import { StorefrontHeader } from "@/components/storefront/StorefrontHeader";
+import { V4Card } from "@/components/storefront/V4Card";
+import { V4Footer } from "@/components/storefront/V4Footer";
+import { V4Icon } from "@/components/storefront/V4Icon";
+import { V4ProductPreview } from "@/components/storefront/V4ProductPreview";
+import {
+  catalogueItems,
+  formatListingPrice,
+} from "@/components/storefront/v4-catalogue";
 import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
 import { readCheckoutPrices } from "@/lib/checkout/catalogue";
 import { checkoutMode } from "@/lib/checkout/mode";
 import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
-import "@/components/storefront/storefront.css";
+import "@/components/storefront/v4.css";
 
 async function listing(params: PageProps<"/templates/[slug]">["params"]) {
   const { slug } = await params;
@@ -33,14 +38,7 @@ export async function generateMetadata({
       description: item.description,
       url,
       type: "website",
-      images: [
-        {
-          url: item.preview.src,
-          width: item.preview.width,
-          height: item.preview.height,
-          alt: item.preview.alt,
-        },
-      ],
+      images: [{ ...item.preview, url: item.preview.src }],
     },
     twitter: {
       card: "summary_large_image",
@@ -53,134 +51,133 @@ export async function generateMetadata({
 export default async function TemplatePage({
   params,
 }: PageProps<"/templates/[slug]">) {
-  const item = await listing(params);
-  const studioAvailable = (
-    await readDraftTemplateKeys().catch((): string[] => [])
-  ).includes(item.templateId);
-  const reviewPrices: Record<string, number> = await readCheckoutPrices().catch(
-    () => ({}),
+  const original = await listing(params);
+  const [prices, drafts] = await Promise.all([
+    readCheckoutPrices().catch(() => ({})),
+    readDraftTemplateKeys().catch(() => []),
+  ]);
+  const all = catalogueItems(
+    getStorefrontCatalogue(),
+    prices,
+    drafts,
+    checkoutMode() === "test",
   );
+  const item = all.find(
+    ({ templateId }) => templateId === original.templateId,
+  )!;
+  const related = all
+    .filter(({ templateId }) => templateId !== item.templateId)
+    .slice(0, 3);
+
   return (
-    <div className="home-editorial product-page">
+    <div className="yugma-v4">
       <ProductTransition />
-      <header>
-        <BrandLogo href="/" label="YUGMA home" className="product-brand" />
-        {/* A document navigation lets the browser carry the cover back into the collection. */}
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-        <a href="/#templates">Back to collection</a>
-      </header>
-      <main>
-        <section
-          className="home-product"
-          id={"design-" + item.templateId}
-          aria-labelledby={"heading-" + item.templateId}
-        >
-          <div className="product-art">
-            <Image
-              className="product-cover"
-              style={{ viewTransitionName: "invitation-" + item.templateId }}
-              {...item.preview}
-              alt={item.preview.alt}
-              sizes="(max-width:680px) 58vw, 24vw"
-              loading="eager"
-              unoptimized
-            />
-          </div>
-          <div className="product-main" data-reveal>
-            <p className="eyebrow">Signature invitation</p>
-            <h1 id={"heading-" + item.templateId}>
-              <KineticText text={item.name} />
-            </h1>
-            <p>
-              <KineticText text={item.description} delay={160} />
-            </p>
-            <span className="editorial-rule" />
-            {item.price &&
-            Number.isSafeInteger(reviewPrices[item.templateId]) ? (
-              <>
-                <p className="product-availability">
-                  {new Intl.NumberFormat("en-IN", {
-                    style: "currency",
-                    currency: item.price.currency,
-                    maximumFractionDigits: 2,
-                    minimumFractionDigits: 0,
-                  }).format(reviewPrices[item.templateId] / 100)}
-                </p>
-                <small>
-                  {checkoutMode() === "live"
-                    ? "One-time payment"
-                    : "One-time test payment. No money is charged."}
-                </small>
-              </>
+      <a href="#main" className="yv4-skip">
+        Skip to content
+      </a>
+      <StorefrontHeader current="Templates" />
+      <main id="main" className="yv4-wrap yv4-product">
+        <nav className="yv4-breadcrumbs" aria-label="Breadcrumb">
+          {/* A document navigation opts in to a shared artwork transition when supported. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a href="/templates#catalogue-results">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{item.name}</span>
+        </nav>
+        <section className="yv4-product-grid" aria-labelledby="product-heading">
+          <V4ProductPreview id={item.templateId} preview={item.preview} />
+          <div className="yv4-product-details">
+            <p className="yv4-eyebrow">{item.paletteLabel}</p>
+            <h1 id="product-heading">{item.name}</h1>
+            <p className="yv4-product-description">{item.description}</p>
+            {item.amount !== undefined ? (
+              <p className="yv4-product-price">
+                <strong>{formatListingPrice(item.amount)}</strong>{" "}
+                <span>one-time{item.testPrice && " in Test Mode"}</span>
+              </p>
             ) : (
-              <>
-                <p className="product-availability">Demo available</p>
-                <small>Public purchases haven’t opened yet.</small>
-              </>
+              <p className="yv4-product-status">Demo available</p>
             )}
-          </div>
-          <ul className="product-features">
-            {item.features.map(([name, text], i) => (
-              <li key={name}>
-                <svg
-                  width="23"
-                  height="23"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.15"
-                  aria-hidden="true"
-                >
-                  {i === 0 ? (
-                    <>
-                      <rect x="2.5" y="4" width="19" height="15" rx="1" />
-                      <path d="m3 17 6-6 4 3 3-3 5 5" />
-                      <circle cx="16" cy="8.5" r="1.3" />
-                    </>
-                  ) : i === 1 ? (
-                    <>
-                      <rect x="3" y="5" width="18" height="16" rx="1.5" />
-                      <path d="M7 2v6m10-6v6M3 10h18m-14 4h3m3 0h3" />
-                    </>
-                  ) : (
-                    <>
-                      <path d="M19.5 10c0 5-7.5 12-7.5 12S4.5 15 4.5 10a7.5 7.5 0 0 1 15 0Z" />
-                      <circle cx="12" cy="10" r="2.6" />
-                    </>
-                  )}
-                </svg>
-                <div>
-                  <strong>{name}</strong>
-                  <p>{text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <div className="home-actions product-actions">
-            <Link className="home-button forest" href={item.demoUrl}>
-              {item.demoLabel ?? "View Demo"}
-            </Link>
-            {item.personalizeUrl && (
+            {item.amount !== undefined && item.testPrice && (
+              <p className="yv4-test-price-note">
+                One-time test payment. No money is charged.
+              </p>
+            )}
+            <div className="yv4-product-actions">
               <Link
-                className="home-button outline"
-                href={
-                  studioAvailable
-                    ? "/create/" + item.templateId
-                    : item.personalizeUrl
-                }
+                className="yv4-button yv4-button--solid"
+                href={item.demoUrl}
+                prefetch={false}
               >
-                {studioAvailable ? "Edit Invitation" : "Try Your Details"}
+                <V4Icon name="play" size={17} /> Live Demo
+              </Link>
+              {item.personalizeUrl && (
+                <Link
+                  href={item.personalizeUrl}
+                  className="yv4-button yv4-button--outline"
+                >
+                  Personalise <V4Icon name="external" size={16} />
+                </Link>
+              )}
+              {item.studio && (
+                <Link
+                  href={"/create/" + item.templateId}
+                  className="yv4-button yv4-button--outline"
+                >
+                  Create in Studio <V4Icon name="external" size={16} />
+                </Link>
+              )}
+            </div>
+            {item.heirloomSampleUrl && (
+              <Link className="yv4-text-link" href={item.heirloomSampleUrl}>
+                Heirloom sample
               </Link>
             )}
+            <details open>
+              <summary>What’s included</summary>
+              <ul className="yv4-product-features">
+                {item.features.map(([title, description]) => (
+                  <li key={title}>
+                    <V4Icon name="check" size={17} />
+                    <div>
+                      <strong>{title}</strong>
+                      <p>{description}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </details>
+            <details>
+              <summary>Editing and sharing</summary>
+              <p>
+                {item.studio
+                  ? "You can start a private draft in Studio."
+                  : item.personalizeUrl
+                    ? "Try supported edits with your details in the demo."
+                    : "Explore a fictional sample in the live demo."}{" "}
+                The invitation is an interactive web experience. Checkout and
+                publication are available only where enabled for this design.
+              </p>
+            </details>
           </div>
         </section>
-      </main>
-      <footer>
-        <PolicyLinks />
-        {process.env.CHECKOUT_STAGING_POLICIES === "true" && (
-          <Link href="/checkout/information">Payment information</Link>
+        {related.length > 0 && (
+          <section
+            className="yv4-related yv4-section"
+            aria-labelledby="related-heading"
+          >
+            <h2 id="related-heading">You might also like</h2>
+            <ul className="yv4-catalogue-cards" role="list">
+              {related.map((next) => (
+                <li key={next.templateId}>
+                  <V4Card item={next} variant="related" />
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
-      </footer>
+      </main>
+      <V4Footer />
     </div>
   );
 }

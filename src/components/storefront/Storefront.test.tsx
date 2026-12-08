@@ -1,10 +1,23 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTemplateRegistry } from "@/templates/registry";
 import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
 import TemplatePage from "@/app/templates/[slug]/page";
+import TemplatesPage from "@/app/templates/page";
 import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
 import { readCheckoutPrices } from "@/lib/checkout/catalogue";
+import { Storefront } from "./Storefront";
+
+vi.mock("@/lib/mazha-preview", () => ({
+  studioTemplateVisible: ({ draftOnlyName }: { draftOnlyName?: string }) =>
+    !draftOnlyName,
+}));
 vi.mock("@/lib/drafts/eligibility", () => ({
   readDraftTemplateKeys: vi.fn(async () => []),
 }));
@@ -12,107 +25,68 @@ vi.mock("@/lib/checkout/mode", () => ({ checkoutMode: () => "test" }));
 vi.mock("@/lib/checkout/catalogue", () => ({
   readCheckoutPrices: vi.fn(async () => ({})),
 }));
-import { Storefront } from "./Storefront";
-beforeEach(() => {
-  vi.stubGlobal("matchMedia", () => ({
-    matches: false,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
-  sessionStorage.clear();
-});
-afterEach(() => {
-  cleanup();
-  vi.unstubAllEnvs();
-  vi.unstubAllGlobals();
-});
-describe("Reference-led storefront", () => {
-  it("renders the purpose, collection and every registered listing with real destinations", () => {
+afterEach(cleanup);
+
+describe("V4 storefront", () => {
+  it("uses registered templates and working section anchors", () => {
     const { container } = render(<Storefront />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      /Cinematic digital\s*wedding invitations/i,
-    );
     expect(
       screen.getByRole("heading", {
-        name: "Wedding invitations that feel personal, cinematic and yours.",
+        level: 1,
+        name: "Every love story deserves its own world.",
       }),
     ).toBeVisible();
     expect(
       screen.getByRole("heading", {
-        name: "Find the one that feels like you.",
+        name: "Find a world that feels like you.",
       }),
     ).toBeVisible();
     expect(
       screen.getByRole("link", { name: "Explore Afterglow" }),
     ).toHaveAttribute("href", "/templates/afterglow");
-    expect(container.querySelector(".home-product")).toBeNull();
     expect(getStorefrontCatalogue(createTemplateRegistry([]))).toEqual([]);
-    for (const anchor of Array.from(
-      container.querySelectorAll<HTMLAnchorElement>("a[href]"),
+    expect(
+      screen.queryByRole("link", { name: /noor|heritage|serenity/i }),
+    ).toBeNull();
+    for (const anchor of container.querySelectorAll<HTMLAnchorElement>(
+      "a[href]",
     )) {
       const url = new URL(anchor.href);
       if (url.pathname === "/" && url.hash)
         expect(container.querySelector(url.hash)).not.toBeNull();
     }
   });
-  it("repeats the supplied forest wordmark and standalone mark only as decoration", () => {
-    const { container } = render(<Storefront />);
-    const bands = container.querySelectorAll(".signature-ribbon");
-    expect(bands).toHaveLength(2);
-    for (const band of bands) {
-      const tone = band.classList.contains("ribbon-forest")
-        ? "ivory"
-        : "forest";
-      expect(band).toHaveAttribute("aria-hidden", "true");
-      for (const pair of band.querySelectorAll(".signature-pair")) {
-        expect(
-          Array.from(pair.querySelectorAll("img"), (img) =>
-            img.getAttribute("src"),
-          ),
-        ).toEqual([
-          `/brand/yugma-wordmark-${tone}.svg`,
-          `/brand/yugma-brandmark-${tone}.svg`,
-        ]);
-      }
-    }
-    expect(screen.getByText("Two lives. One journey.")).toBeVisible();
-  });
-  it("keeps campaign art and concept cards out of the branded fallback", () => {
-    const { container } = render(<Storefront photographic={false} />);
+  it("cycles the hero manually and exposes a pause control", () => {
+    render(<Storefront reviewNoor />);
+    const gallery = screen.getByRole("group", { name: "Featured invitations" });
     expect(
-      container.querySelector('[src^="/images/storefront/v3"]'),
-    ).toBeNull();
-    expect(screen.queryByText("Heritage")).toBeNull();
+      within(gallery).getByRole("link", { name: "Explore Mazha" }),
+    ).toHaveAttribute("href", "/templates/mazha");
+    fireEvent.keyDown(gallery, { key: "ArrowLeft" });
     expect(
-      screen.getByRole("button", { name: "Next invitation" }),
+      within(gallery).getByRole("link", {
+        name: "Explore Noor (local preview)",
+      }),
+    ).toHaveAttribute("href", "/dev/noor");
+    fireEvent.click(screen.getByRole("button", { name: "Next invitation" }));
+    expect(
+      within(gallery).getByRole("link", { name: "Explore Mazha" }),
     ).toBeVisible();
-    expect(screen.queryByRole("link", { name: /github/i })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Pause atmosphere" }));
+    expect(
+      screen.getByRole("button", { name: "Resume atmosphere" }),
+    ).toBeVisible();
   });
-  it("renders the public desktop and mobile art with non-purchasable concepts", () => {
-    const { container } = render(<Storefront />);
-    const art = container.querySelector(".home-hero-art")!;
-    expect(art.querySelector("source")).toHaveAttribute(
-      "srcset",
-      "/images/storefront/v3/hero-wide.webp",
-    );
-    expect(art.querySelector("img")).toHaveAttribute(
-      "src",
-      "/images/storefront/v3/hero-portrait.webp",
-    );
-    expect(art.querySelector("img")).toHaveAttribute("fetchpriority", "high");
-    expect(
-      screen.getByRole("button", { name: "Previous invitation" }),
-    ).toBeDisabled();
-    expect(
-      screen.getByRole("button", { name: "Next invitation" }),
-    ).toBeEnabled();
-    expect(screen.getAllByText("Coming soon")).toHaveLength(2);
-    expect(
-      screen.queryByRole("link", { name: /heritage|serenity/i }),
-    ).toBeNull();
+  it("updates the sample locally and restores the original names", () => {
+    render(<Storefront />);
+    fireEvent.change(screen.getByRole("textbox", { name: "Your name" }), {
+      target: { value: "Uma" },
+    });
+    expect(screen.getByRole("heading", { name: "Uma & Neel" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Reset sample" }));
+    expect(screen.getByRole("heading", { name: "Tara & Neel" })).toBeVisible();
   });
-  it("shows the server catalogue amount only on the private test product page", async () => {
-    vi.stubEnv("YUGMA_STOREFRONT_PHOTO_PREVIEW", "1");
+  it("reports the authoritative test price and keeps live demo and private creation separate", async () => {
     vi.mocked(readDraftTemplateKeys).mockResolvedValueOnce(["afterglow"]);
     vi.mocked(readCheckoutPrices).mockResolvedValueOnce({ afterglow: 91700 });
     render(
@@ -121,42 +95,63 @@ describe("Reference-led storefront", () => {
         searchParams: Promise.resolve({}),
       }),
     );
-    expect(screen.getByText("₹917")).toBeVisible();
-    expect(screen.getByText(/No money is charged/)).toBeVisible();
+    expect(screen.getAllByText(/₹917/)[0]).toBeVisible();
+    expect(screen.getAllByText(/in Test Mode/)[0]).toBeVisible();
     expect(
-      screen.getByRole("link", { name: "Edit Invitation" }),
+      screen.getByRole("link", { name: "Create in Studio" }),
     ).toHaveAttribute("href", "/create/afterglow");
-    expect(screen.getByRole("link", { name: "View Demo" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Live Demo" })).toHaveAttribute(
       "href",
       "/demo/afterglow",
     );
   });
-  it("keeps concept pages unavailable", async () => {
-    await expect(
-      TemplatePage({
-        params: Promise.resolve({ slug: "heritage" }),
-        searchParams: Promise.resolve({}),
-      }),
-    ).rejects.toThrow("404");
+  it("keeps unlisted products unavailable", async () => {
+    for (const slug of ["noor", "heritage", "heirloom"]) {
+      await expect(
+        TemplatePage({
+          params: Promise.resolve({ slug }),
+          searchParams: Promise.resolve({}),
+        }),
+      ).rejects.toThrow("404");
+    }
   });
-  it("offers direct signed-out links and preserves signed-in Studio and support", () => {
+  it("filters the registry by URL, preserving independent demo links and empty states", async () => {
+    const view = render(
+      await TemplatesPage({
+        searchParams: Promise.resolve({ style: "Illustrated", q: "Mazha" }),
+      }),
+    );
+    expect(
+      screen.getByRole("heading", { name: "1 template for “Mazha”" }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "Open Invitation" }),
+    ).toHaveAttribute("href", "/demo/mazha");
+    view.rerender(
+      await TemplatesPage({
+        searchParams: Promise.resolve({ style: "Scrapbook", q: "Mazha" }),
+      }),
+    );
+    expect(
+      screen.getByRole("heading", { name: "No invitations found" }),
+    ).toBeVisible();
+  });
+  it("offers signed-out access and preserves signed-in Studio and configured support", () => {
     const view = render(<Storefront />);
     const nav = within(
       screen.getByRole("navigation", { name: "Main navigation" }),
     );
-    expect(nav.getAllByRole("link")).toHaveLength(2);
     expect(nav.getByRole("link", { name: "Sign in" })).toHaveAttribute(
       "href",
       "/sign-in",
     );
     view.rerender(<Storefront signedIn supportEmail="team@example.test" />);
-    expect(nav.getByRole("link", { name: "Studio" })).toHaveAttribute(
+    expect(nav.getByRole("link", { name: "Your invitations" })).toHaveAttribute(
       "href",
       "/studio",
     );
-    expect(screen.getByRole("link", { name: "Contact us" })).toHaveAttribute(
-      "href",
-      "mailto:team@example.test",
-    );
+    expect(
+      screen.getByRole("link", { name: "team@example.test" }),
+    ).toHaveAttribute("href", "mailto:team@example.test");
   });
 });

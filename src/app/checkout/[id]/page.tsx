@@ -97,6 +97,15 @@ export default async function CheckoutPage({
 
   return (
     <StudioShell title="Complete your purchase" back={edit}>
+      <ol className="checkout-progress" aria-label="Checkout steps">
+        <li>1. Invitation details</li>
+        <li aria-current={initialState !== "verified" ? "step" : undefined}>
+          2. Payment
+        </li>
+        <li aria-current={initialState === "verified" ? "step" : undefined}>
+          3. Confirmation
+        </li>
+      </ol>
       <div className="checkout-layout">
         <section
           className="studio-panel checkout-summary"

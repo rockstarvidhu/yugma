@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getServerAuth, requireStudioUser } from "@/lib/auth/server";
+import { GuestResponses } from "@/components/studio/GuestResponses";
 import { StudioShell } from "@/components/studio/StudioShell";
 import { draftIdSchema } from "@/lib/drafts/contract";
 import { loadOwnerPublication } from "@/lib/publish/store";
@@ -38,27 +39,7 @@ export default async function RsvpPage({
       }
     >
       {responses ? (
-        <>
-          <p>Test responses only.</p>
-          <p>
-            {responses.filter((r) => r.guest_count > 0).length} attending
-            responses · {responses.reduce((sum, r) => sum + r.guest_count, 0)}{" "}
-            guests · {responses.filter((r) => r.guest_count === 0).length}{" "}
-            declined
-          </p>
-          <ul className="grid gap-3">
-            {responses.map((r, index) => (
-              <li
-                key={r.created_at + "-" + index}
-                className="studio-panel break-words"
-              >
-                <strong>{r.guest_name}</strong> ·{" "}
-                {r.guest_count ? r.guest_count + " attending" : "Declined"}
-                {r.message && <p>{r.message}</p>}
-              </li>
-            ))}
-          </ul>
-        </>
+        <GuestResponses responses={responses} />
       ) : (
         <p role="alert">The responses could not be loaded. Try again.</p>
       )}
