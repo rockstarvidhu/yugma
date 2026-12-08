@@ -7,6 +7,7 @@ export function StudioEventFields({
   event,
   index,
   eventLabel = "Ceremony",
+  arabicTitleEnabled = false,
   localDate,
   issues,
   disabled,
@@ -17,6 +18,7 @@ export function StudioEventFields({
   order,
 }: {
   event: DraftEvent;
+  arabicTitleEnabled?: boolean;
   index: number;
   eventLabel?: "Ceremony" | "Event" | "Event flow";
   localDate: string;
@@ -65,6 +67,15 @@ export function StudioEventFields({
           onChange={(title) => update({ title })}
           issues={issues}
         />
+        {arabicTitleEnabled && (
+          <StudioField
+            path={prefix + ".arabicTitle"}
+            label="Arabic ceremony name"
+            value={event.arabicTitle}
+            onChange={(arabicTitle) => update({ arabicTitle })}
+            issues={issues}
+          />
+        )}
         <StudioField
           path={`${prefix}.startsAt`}
           label="Date and time"

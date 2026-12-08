@@ -1,0 +1,192 @@
+.nr-film-slot {
+  display: none;
+}
+
+/* The field is laid out once per content change, across section boundaries.
+   No scroll-time backgrounds, filters or per-section full-screen playback. */
+.noor[data-stable-world] .nr-environment {
+  display: block;
+  overflow: clip;
+}
+.noor[data-cinematic][data-stable-world] .nr-scene {
+  background: transparent;
+}
+.noor[data-cinematic][data-stable-world] .nr-scene::after,
+.noor[data-cinematic][data-stable-world] .nr-scene:not(.nr-farewell)::before {
+  display: none;
+}
+.noor[data-stable-world] .nr-world {
+  background: none;
+  isolation: auto;
+}
+.noor[data-stable-world] .nr-world::before {
+  display: none;
+}
+.nr-world-plates,
+.nr-world-plates i {
+  position: absolute;
+  inset-inline: 0;
+  pointer-events: none;
+}
+.nr-world-plates {
+  inset-block: 0;
+  overflow: clip;
+}
+.nr-world-plates i {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  opacity: 0.46;
+  mask-image: radial-gradient(
+    ellipse 105% 49% at 60% 50%,
+    #000 38%,
+    transparent 100%
+  );
+}
+.nr-world-plates i[data-field="dark"] {
+  background-position: 88% 44%;
+  background-size: min(100%, 960px) auto;
+  opacity: 0.3;
+}
+.nr-world-plates i[data-field="emerald"] {
+  opacity: 0.5;
+}
+.noor[data-cinematic][data-stable-world] .nr-hero-art {
+  mask-image: radial-gradient(
+    ellipse 113% 94% at 48% 4%,
+    #000 65%,
+    transparent 99%
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .noor[data-cinematic] .nr-film-slot {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 380ms ease;
+    mask-image: radial-gradient(
+      ellipse 113% 94% at 48% 4%,
+      #000 65%,
+      transparent 99%
+    );
+  }
+  .nr-film-slot video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .noor[data-cinematic] .nr-film-slot[data-film-ready] {
+    opacity: 1;
+  }
+  .noor[data-cinematic] .nr-film-slot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, #160b0438, transparent 68%);
+  }
+  .noor[data-cinematic]
+    :is(
+      .nr-hero-art,
+      .nr-hero-art img,
+      .nr-bismillah,
+      .nr-families,
+      .nr-gallery-heading,
+      .nr-event-title,
+      .nr-event-meta
+    ) {
+    animation: none;
+  }
+  .noor[data-cinematic] .nr-awake-air {
+    display: none;
+  }
+  /* Use the existing warm beam while the film is still loading or unavailable. */
+  .noor[data-cinematic]:not([data-lighting="static"])
+    .nr-hero:not(:has([data-film-ready]))
+    .nr-awake-air {
+    display: block;
+  }
+  .noor[data-cinematic] .nr-awake-air i {
+    display: none;
+  }
+  .noor[data-cinematic][data-stable-world] .nr-world i:first-child {
+    inset: -4% -3% 38% 25%;
+    background: url("/templates/noor/lattice-light.webp") right 12% /
+      min(100%, 620px) auto no-repeat;
+    opacity: 0.26;
+    transform: none;
+    animation: nr-project 31s ease-in-out infinite alternate;
+  }
+  .noor[data-cinematic] :is(.nr-sweep, .nr-venue-photo, .nr-event-art) {
+    transform: none;
+    animation: none;
+  }
+  .noor[data-cinematic][data-lighting="lightweight"] .nr-farewell::before {
+    /* Suppress the already joined plate while the real two layers are visible. */
+    display: none;
+  }
+  .noor[data-cinematic][data-lighting="lightweight"] .nr-farewell::after {
+    display: block;
+    z-index: -2;
+    inset: 8% 0 0;
+    height: auto;
+    background: url("/templates/noor/caustic-ripples.webp") center 77% / cover
+      no-repeat;
+    opacity: 0.24;
+    mask-image: radial-gradient(
+      ellipse 85% 48% at 68% 52%,
+      #000,
+      transparent 100%
+    );
+  }
+  .noor[data-cinematic][data-lighting="lightweight"]
+    .nr-farewell
+    .nr-ribbon-stage {
+    display: block;
+    inset: 19% -7% 17%;
+    mask-image: radial-gradient(
+      ellipse 65% 49% at 50% 51%,
+      #000 46%,
+      transparent 100%
+    );
+  }
+  .noor[data-cinematic] .nr-farewell .nr-ribbon-stage i {
+    animation: nr-ribbon-breathe 21s ease-in-out infinite alternate;
+  }
+  .noor[data-cinematic] .nr-farewell .nr-ribbon-stage i:first-child {
+    background-image: url("/templates/noor/ribbon-a.webp");
+    transform: translate(
+        calc(-20% * (1 - var(--nr-approach, 0))),
+        calc(-20% * (1 - var(--nr-approach, 0)))
+      )
+      rotate(calc(-12deg * (1 - var(--nr-approach, 0))));
+  }
+  .noor[data-cinematic] .nr-farewell .nr-ribbon-stage i:last-child {
+    background-image: url("/templates/noor/ribbon-b.webp");
+    animation-duration: 27s;
+    animation-direction: alternate-reverse;
+    transform: translate(
+        calc(20% * (1 - var(--nr-approach, 0))),
+        calc(21% * (1 - var(--nr-approach, 0)))
+      )
+      rotate(calc(12deg * (1 - var(--nr-approach, 0))));
+  }
+  .noor[data-cinematic][data-stable-world]:not([data-hero-visible])
+    .nr-awake-air::before,
+  .noor[data-cinematic]:not([data-farewell-visible]) .nr-ribbon-stage i,
+  .noor[data-cinematic][data-dormant] .nr-awake-air::before {
+    animation-play-state: paused;
+  }
+}
+
+@media (max-width: 650px) and (prefers-reduced-motion: no-preference) {
+  .noor[data-cinematic][data-lighting="lightweight"]
+    .nr-farewell
+    .nr-ribbon-stage {
+    inset: 25% -29% 24%;
+  }
+}

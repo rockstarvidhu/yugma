@@ -1,0 +1,51 @@
+.noor-optics-lab {
+  min-height: 100svh;
+  background: #21150e;
+  color: #f6d7a7;
+  padding: clamp(20px, 4vw, 64px);
+  font:
+    16px system-ui,
+    sans-serif;
+}
+.noor-optics-lab h1 {
+  font-size: clamp(27px, 4vw, 50px);
+  margin: 0 0 1em;
+}
+.noor-optics-comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 24px;
+  margin-bottom: 30px;
+}
+.noor-optics-comparison figure {
+  margin: 0;
+}
+.noor-optics-comparison figure div {
+  height: auto;
+  aspect-ratio: 16/9;
+  background: radial-gradient(ellipse at center, #623b1e, #21150e 80%);
+  overflow: hidden;
+}
+.noor-optics-comparison figure .noor-optics-reference {
+  background: url("/templates/noor/farewell-wide.webp") center/cover;
+}
+.noor-optics-comparison canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.noor-optics-comparison figcaption {
+  padding: 12px 0;
+}
+.noor-optics-lab label {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  margin-right: 18px;
+}
+.noor-optics-lab button {
+  border: 1px solid #ba8b56;
+  border-radius: 25px;
+  padding: 10px 16px;
+  min-height: 44px;
+}

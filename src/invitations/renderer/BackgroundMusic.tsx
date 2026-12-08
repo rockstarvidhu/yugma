@@ -14,6 +14,8 @@ export function BackgroundMusic({
   positionRef,
   preferenceKey,
   preload = "none",
+  manual = false,
+  loop = true,
 }: {
   src: string;
   activationRef?: RefObject<(() => void) | null>;
@@ -21,6 +23,8 @@ export function BackgroundMusic({
   positionRef?: RefObject<number>;
   preferenceKey?: string;
   preload?: "none" | "auto";
+  manual?: boolean;
+  loop?: boolean;
 }) {
   const media = useRef<HTMLAudioElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -68,21 +72,32 @@ export function BackgroundMusic({
       cancelAnimationFrame(fadeFrame);
     }
 
-    function fadeIn() {
+    function fade(
+      from: number,
+      to: number,
+      duration: number,
+      done?: () => void,
+    ) {
       stopFade();
-      // Some mobile browsers reserve volume control for the device.
-      if (audio.volume !== startingVolume) return;
       const start = performance.now();
       function frame(now: number) {
-        const progress = Math.min((now - start) / fadeMs, 1);
-        audio.volume = startingVolume + (volume - startingVolume) * progress;
-        if (progress < 1) fadeFrame = requestAnimationFrame(frame);
+        const progress = Math.min((now - start) / duration, 1);
+        const next = from + (to - from) * progress;
+        audio.volume = next;
+        // Some mobile browsers reserve output volume for the device.
+        if (Math.abs(audio.volume - next) > 0.001) done?.();
+        else if (progress < 1) fadeFrame = requestAnimationFrame(frame);
+        else done?.();
       }
       fadeFrame = requestAnimationFrame(frame);
     }
 
+    function fadeIn() {
+      if (audio.volume === startingVolume) fade(startingVolume, volume, fadeMs);
+    }
+
     function started() {
-      if (audio.paused) return;
+      if (audio.paused || intentionalPause) return;
       stopListeningForActivation();
       setPlaying(!audio.muted);
       fadeIn();
@@ -116,6 +131,7 @@ export function BackgroundMusic({
             error instanceof DOMException &&
             error.name === "NotAllowedError" &&
             !activationRef &&
+            !manual &&
             !intentionalPause &&
             !failed
           ) {
@@ -184,12 +200,14 @@ export function BackgroundMusic({
     }
 
     manualToggle.current = () => {
-      if (!audio.paused && !audio.muted) {
+      if (manual && !audio.getAttribute("src")) audio.src = src;
+      if (!audio.paused && !audio.muted && !intentionalPause) {
         intentionalPause = true;
         savePreference();
         ++attempt;
         stopListeningForActivation();
-        audio.pause();
+        if (manual) fade(audio.volume, 0, 320, () => audio.pause());
+        else audio.pause();
         return;
       }
       intentionalPause = false;
@@ -197,6 +215,7 @@ export function BackgroundMusic({
       audio.muted = false;
       savePreference();
       if (!audio.paused) {
+        if (manual) fade(audio.volume, volume, fadeMs);
         setPlaying(true);
         return;
       }
@@ -220,7 +239,7 @@ export function BackgroundMusic({
     audio.addEventListener("error", unavailable);
     // play() starts loading when needed, even with preload="none".
     if (activationRef) activationRef.current = play;
-    else play();
+    else if (!manual) play();
 
     return () => {
       if (activationRef) activationRef.current = null;
@@ -237,12 +256,22 @@ export function BackgroundMusic({
       audio.removeEventListener("error", unavailable);
       stopListeningForActivation();
       if (!audio.paused) audio.pause();
+      if (manual && audio.hasAttribute("src")) {
+        audio.removeAttribute("src");
+        audio.load();
+      }
     };
-  }, [src, activationRef, positionRef, preferenceKey]);
+  }, [src, activationRef, positionRef, preferenceKey, manual]);
 
   return (
     <div className="yugma-background-music">
-      <audio ref={media} src={src} preload={preload} loop />
+      <audio
+        key={src}
+        ref={media}
+        src={manual ? undefined : src}
+        preload={preload}
+        loop={loop}
+      />
       {showControls && (
         <button
           ref={toggle}

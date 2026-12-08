@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Cover } from "@/components/invitation/Cover";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { InvitationRenderer } from "@/invitations/renderer/InvitationRenderer";
+import { NoorFields } from "@/templates/noor/NoorFields";
 import { templateRegistry } from "@/templates/registry";
 import {
   TERRACE_DRAFT_PHOTO_SLOTS,
@@ -31,6 +32,7 @@ import {
   scribbledPhotoSlots,
   timeZoneSchema,
   type Invitation,
+  MAX_GALLERY_IMAGES,
   type InvitationDraft,
 } from "@/lib/invitation-schema";
 import type { Draft } from "@/lib/drafts/contract";
@@ -127,6 +129,7 @@ export function StudioEditor({
   const terrace = saved.templateKey === THE_TERRACE_ID;
   const entreNous = saved.templateKey === NAYANAKAVYA_ID;
   const temple = saved.templateKey === TEMPLE_ID;
+  const noor = saved.templateKey === "noor";
   const mazha = saved.templateKey === MAZHA_ID;
   const mazhaMusicPosition = useRef(0);
   const photoSlots = scrapbook
@@ -646,6 +649,13 @@ export function StudioEditor({
                   issues={fieldErrors}
                 />
               )}
+              {noor && (
+                <NoorFields
+                  draft={draft}
+                  issues={fieldErrors}
+                  onChange={(noor) => update({ noor })}
+                />
+              )}
               {mazha && (
                 <>
                   <StudioField
@@ -766,7 +776,7 @@ export function StudioEditor({
                   )}
                 </div>
               )}
-              {((scrapbook && rsvpAvailable) || mazha || entreNous) && (
+              {((scrapbook && rsvpAvailable) || mazha || noor || entreNous) && (
                 <label className="flex items-center gap-2">
                   <input
                     type="checkbox"
@@ -775,7 +785,7 @@ export function StudioEditor({
                       update({ rsvp: { enabled: event.currentTarget.checked } })
                     }
                   />
-                  {mazha || entreNous
+                  {mazha || noor || entreNous
                     ? "Include the RSVP rehearsal in private preview"
                     : "Accept RSVP responses on eligible test invitations"}
                 </label>
@@ -826,7 +836,7 @@ export function StudioEditor({
               {!entreNous && (
                 <StudioPhoto
                   draftId={saved.id}
-                  label={mazha ? "Venue photo" : undefined}
+                  label={mazha || noor ? "Venue photo" : undefined}
                   photo={draft.coverImage}
                   available={mediaAvailable}
                   disabled={Boolean(busy)}
@@ -835,16 +845,24 @@ export function StudioEditor({
                   onBusy={trackPhotoUpload}
                 />
               )}
-              {(mazha || temple) && (
+              {(mazha || temple || noor) && (
                 <section aria-label="Gallery photographs">
                   <h2 className="font-editorial text-2xl">Our Moments</h2>
+                  {noor && (
+                    <p className="text-sm">
+                      Private uploads share the five-photo draft quota with the
+                      venue photograph.
+                    </p>
+                  )}
                   {Array.from(
                     {
                       length: Math.min(
                         (draft.gallery?.length ?? 0) + 1,
                         temple
                           ? TEMPLE_ALBUM_LIMIT
-                          : MAZHA_STUDIO_GALLERY_LIMIT,
+                          : noor
+                            ? MAX_GALLERY_IMAGES
+                            : MAZHA_STUDIO_GALLERY_LIMIT,
                       ),
                     },
                     (_, index) => (
@@ -971,6 +989,7 @@ export function StudioEditor({
                   {draft.events?.map((event, index) => (
                     <StudioEventFields
                       key={event.id}
+                      arabicTitleEnabled={noor}
                       event={event}
                       index={index}
                       eventLabel={terrace || entreNous ? "Event" : "Ceremony"}
@@ -984,7 +1003,7 @@ export function StudioEditor({
                             : ""
                       }
                       order={
-                        scrapbook || mazha || entreNous
+                        scrapbook || mazha || noor || entreNous
                           ? {
                               moveUp:
                                 index > 0
@@ -998,7 +1017,7 @@ export function StudioEditor({
                           : undefined
                       }
                       details={
-                        scrapbook || mazha
+                        scrapbook || mazha || noor
                           ? {
                               localEnd:
                                 endDates[event.id] ??
@@ -1026,7 +1045,17 @@ export function StudioEditor({
                                 }));
                                 markEdited();
                               },
-                              motifLabels: mazha ? mazhaMotifLabels : undefined,
+                              motifLabels: noor
+                                ? {
+                                    mehendi: "Emerald Mehendi",
+                                    "wedding-rings": "Ivory blossoms",
+                                    reception: "Espresso brass",
+                                    celebration: "Neutral",
+                                    none: "None",
+                                  }
+                                : mazha
+                                  ? mazhaMotifLabels
+                                  : undefined,
                             }
                           : undefined
                       }
