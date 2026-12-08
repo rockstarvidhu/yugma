@@ -4,9 +4,8 @@ insert into auth.users(id) values ('ed000000-0000-4000-8000-000000000001'), ('ed
 
 do $$
 begin
-  if exists (select 1 from public.templates where registry_key='noor'
-    and (status <> 'demo' or price_in_paise is not null))
-  then raise exception 'Noor acquired a commercial grant'; end if;
+  if exists (select 1 from public.templates where registry_key='noor' and status <> 'demo')
+  then raise exception 'Noor acquired active commercial status'; end if;
   if exists (select 1 from public.templates where registry_key='noor' and draft_eligible)
   then raise exception 'Noor acquired default private draft eligibility'; end if;
 end

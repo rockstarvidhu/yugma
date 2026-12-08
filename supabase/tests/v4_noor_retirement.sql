@@ -40,9 +40,13 @@ begin
   if not exists(select 1 from public.get_checkout_publication('v4-retired-existing','test'))
   then raise exception 'Retirement hid an existing paid publication'; end if;
 
-  -- This is an intentionally fictional price in the test transaction only.
-  update public.templates set status='active',draft_eligible=true,price_in_paise=73100,currency='INR'
-    where registry_key='noor';
+  if not exists (select 1 from public.templates
+    where registry_key='noor' and status='demo' and not draft_eligible
+      and price_in_paise=299900 and currency='INR')
+  then raise exception 'Noor price is missing or commercial access was activated during migration'; end if;
+
+  -- Simulate the operator's activation in this disposable transaction only.
+  update public.templates set status='active',draft_eligible=true where registry_key='noor';
   select id into strict draft from public.create_private_draft(owner_id,'noor','{}');
   if public.reserve_draft_media(owner_id,draft,gallery_id,'image/webp',40) <> 'reserved'
     or not public.register_draft_media(owner_id,draft,gallery_id,20,30,50)
@@ -54,11 +58,11 @@ begin
     or exists(select 1 from public.reserve_razorpay_order(other_id,draft,'test'))
   then raise exception 'Noor entitlement or owner gate failed'; end if;
   select * into strict order_row from public.reserve_razorpay_order(owner_id,draft,'test');
-  if order_row.amount_paise <> 73100 or order_row.currency <> 'INR'
+  if order_row.amount_paise <> 299900 or order_row.currency <> 'INR'
   then raise exception 'Noor reservation did not use registered price'; end if;
   update public.orders set status='test_created', gateway_order_id='order_NoorV4',
     reservation_token=null,reservation_expires_at=null where id=order_row.id;
-  if public.record_razorpay_test_payment('order_NoorV4','pay_NoorV4',73100,'INR','captured',owner_id,null) <> 'verified'
+  if public.record_razorpay_test_payment('order_NoorV4','pay_NoorV4',299900,'INR','captured',owner_id,null) <> 'verified'
     or public.publish_checkout_invitation(owner_id,draft,2,'Noor fixture wedding','v4-noor-fixture','live') <> 'unpaid'
     or public.publish_checkout_invitation(owner_id,draft,2,'Noor fixture wedding','v4-noor-fixture','test') <> 'published'
   then raise exception 'Expected mode-bound verified Noor publication'; end if;

@@ -3,8 +3,12 @@
 update public.templates set draft_eligible = false, status = 'demo'
 where registry_key in ('afterglow', 'heirloom');
 
--- Noor remains demo-only in database replay. An authorised operator enables its
--- approved price and draft eligibility after staging and commercial verification.
+-- Record Noor's approved regular INR price without activating drafts or sales.
+-- An already configured template and historical orders retain their values.
+update public.templates set price_in_paise = 299900, currency = 'INR'
+where registry_key = 'noor' and status = 'demo' and not draft_eligible
+  and price_in_paise is null;
+
 create or replace function public.publish_test_invitation(
   p_owner uuid, p_id uuid, p_version integer, p_title text, p_slug text
 ) returns text language plpgsql set search_path = '' as $$
