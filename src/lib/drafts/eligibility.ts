@@ -1,4 +1,5 @@
 import "server-only";
+import { isRetiredTemplate } from "@/lib/template-lifecycle";
 import { getServerAuth } from "@/lib/auth/server";
 import { canCreatePrivateDraft } from "@/lib/auth/service";
 
@@ -12,5 +13,7 @@ export async function readDraftTemplateKeys() {
     .select("registry_key")
     .eq("draft_eligible", true);
   if (error) throw error;
-  return (data ?? []).map((row) => String(row.registry_key));
+  return (data ?? [])
+    .map((row) => String(row.registry_key))
+    .filter((key) => !isRetiredTemplate(key));
 }

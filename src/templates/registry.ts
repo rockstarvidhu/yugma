@@ -1,12 +1,11 @@
 import { NoorInvitation } from "./noor/NoorInvitation";
+import { noorListing } from "./noor/listing";
 import { noorReviewSoundtrack } from "./noor/content";
 import { MAZHA_ID, MAZHA_NAME, mazhaReviewSoundtrack } from "./mazha/content";
 import { MazhaInvitation } from "./mazha/MazhaInvitation";
 import { mazhaListing } from "./mazha/listing";
 import { scribbledListing } from "./scribbled-with-love/listing";
 import { ScribbledWithLove } from "./scribbled-with-love/ScribbledWithLove";
-import { afterglowListing } from "./afterglow/listing";
-import { Afterglow } from "./afterglow/Afterglow";
 import { VOW_IN_VELVET_ID } from "./vow-in-velvet/content";
 import { photoboothListing } from "./vow-in-velvet/listing";
 import { VowInVelvet } from "./vow-in-velvet/VowInVelvet";
@@ -48,10 +47,9 @@ export const templateRegistry = createTemplateRegistry([
   {
     id: "noor",
     Component: NoorInvitation,
-    draftOnlyName: "Noor",
+    listing: noorListing,
     defaultSoundtrack: noorReviewSoundtrack,
   },
-  { id: "afterglow", Component: Afterglow, listing: afterglowListing },
   {
     id: "scribbled-with-love",
     Component: ScribbledWithLove,

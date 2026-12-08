@@ -1,27 +1,37 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ProductTransition } from "@/components/storefront/ProductTransition";
+import { StorefrontHeader } from "@/components/storefront/StorefrontHeader";
+import { V4Card } from "@/components/storefront/V4Card";
+import { V4Footer } from "@/components/storefront/V4Footer";
+import { V4Icon } from "@/components/storefront/V4Icon";
+import {
+  catalogueDefaults,
+  catalogueHref,
+  catalogueItems,
+  filterCatalogue,
+  readCatalogueQuery,
+  type CatalogueItem,
+  type CatalogueQuery,
+} from "@/components/storefront/v4-catalogue";
 import { readCheckoutPrices } from "@/lib/checkout/catalogue";
 import { checkoutMode } from "@/lib/checkout/mode";
-import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
-import { BrandLogo } from "@/components/brand/BrandLogo";
-import { Container } from "@/components/ui/Container";
-import { PolicyLinks } from "@/components/storefront/PolicyLinks";
+import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
 import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
-import { storefrontRoutes } from "@/lib/storefront-routes";
-import "./catalogue.css";
+import "@/components/storefront/v4.css";
+import "@/components/storefront/v4-final.css";
 
 const title = "Wedding invitation templates";
 const description =
-  "Explore YUGMA’s digital wedding invitations. View a sample and preview it with your own details.";
-
+  "Distinctive designs for weddings and the celebrations around them.";
 export const metadata: Metadata = {
   title,
   description,
-  alternates: { canonical: storefrontRoutes.catalogue },
+  alternates: { canonical: "/templates" },
   openGraph: {
     title,
     description,
-    url: storefrontRoutes.catalogue,
+    url: "/templates",
     type: "website",
     images: [
       {
@@ -33,126 +43,263 @@ export const metadata: Metadata = {
     ],
   },
 };
+const action = "/templates#catalogue-results";
+const unique = (values: string[]) => [...new Set(values.filter(Boolean))];
 
-const priceFormat = new Intl.NumberFormat("en-IN", {
-  style: "currency",
-  currency: "INR",
-  minimumFractionDigits: 0,
-});
-
-export const dynamic = "force-dynamic";
-export default async function TemplatesPage() {
-  const prices: Record<string, number> = await readCheckoutPrices().catch(
-    () => ({}),
+function CarryQuery({
+  query,
+  except,
+}: {
+  query: CatalogueQuery;
+  except: (keyof CatalogueQuery)[];
+}) {
+  return Object.entries(query).map(([key, value]) =>
+    !except.includes(key as keyof CatalogueQuery) && value ? (
+      <input type="hidden" key={key} name={key} value={value} />
+    ) : null,
   );
-  const collection = getStorefrontCatalogue();
-
+}
+function Filters({
+  items,
+  query,
+  mobile,
+}: {
+  items: CatalogueItem[];
+  query: CatalogueQuery;
+  mobile?: boolean;
+}) {
+  const groups = [
+    {
+      param: "theme",
+      label: "Themes",
+      values: unique(items.flatMap((item) => item.themes)),
+      match: (item: CatalogueItem, value: string) =>
+        item.themes.includes(value),
+      open: true,
+    },
+    {
+      param: "style",
+      label: "Styles",
+      values: unique(items.map((item) => item.style)),
+      match: (item: CatalogueItem, value: string) => item.style === value,
+      open: true,
+    },
+    {
+      param: "language",
+      label: "Language",
+      values: unique(items.flatMap((item) => item.languages)).sort(),
+      match: (item: CatalogueItem, value: string) =>
+        item.languages.includes(value),
+      open: Boolean(query.language),
+    },
+  ] as const;
   return (
-    <div className="yugma-brand catalogue-page min-h-screen">
-      <header className="border-forest/20 border-b">
-        <Container className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 py-2">
-          <BrandLogo href="/" label="YUGMA home" className="w-28 sm:w-36" />
-          <Link
-            href={storefrontRoutes.howItWorks}
-            className="text-forest inline-flex min-h-11 items-center text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"
-          >
-            How it works
-          </Link>
-        </Container>
-      </header>
-      <main>
-        <Container className="pt-10 pb-16 sm:pt-16 sm:pb-24">
-          <div className="catalogue-intro">
+    <form
+      action={action}
+      className="yv4-filters"
+      aria-label={mobile ? "Mobile filters" : "Filter templates"}
+    >
+      <CarryQuery
+        query={query}
+        except={["theme", "style", "language", "price"]}
+      />
+      {groups.map(({ param, label, values, match, open }) => (
+        <details key={param} open={open}>
+          <summary>{label}</summary>
+          <fieldset aria-label={label}>
+            <label>
+              <input
+                name={param}
+                type="radio"
+                value=""
+                defaultChecked={!query[param]}
+              />
+              All {label.toLowerCase()} ({items.length})
+            </label>
+            {values.map((value) => (
+              <label key={value}>
+                <input
+                  name={param}
+                  type="radio"
+                  value={value}
+                  defaultChecked={query[param] === value}
+                />
+                {value} ({items.filter((item) => match(item, value)).length})
+              </label>
+            ))}
+          </fieldset>
+        </details>
+      ))}
+      <details open={Boolean(query.price)}>
+        <summary>Price range</summary>
+        {items.some((item) => item.amount !== undefined) ? (
+          <fieldset aria-label="Price range">
+            {[
+              ["", "All templates"],
+              ["priced", "Listed price"],
+              ["demo", "Demo availability"],
+            ].map(([value, label]) => (
+              <label key={label}>
+                <input
+                  name="price"
+                  type="radio"
+                  value={value}
+                  defaultChecked={query.price === value}
+                />
+                {label}
+              </label>
+            ))}
+          </fieldset>
+        ) : (
+          <p className="yv4-price-empty">
+            Prices appear when a design is available for checkout.
+          </p>
+        )}
+      </details>
+      <button className="yv4-button yv4-button--solid" type="submit">
+        Apply filters
+      </button>
+      <Link className="yv4-text-link" href={catalogueHref(catalogueDefaults)}>
+        Clear all
+      </Link>
+    </form>
+  );
+}
+export const dynamic = "force-dynamic";
+export default async function TemplatesPage(
+  { searchParams }: Pick<PageProps<"/templates">, "searchParams"> = {
+    searchParams: Promise.resolve({}),
+  },
+) {
+  const [prices, drafts] = await Promise.all([
+    readCheckoutPrices().catch(() => ({})),
+    readDraftTemplateKeys().catch(() => []),
+  ]);
+  const collection = catalogueItems(
+    getStorefrontCatalogue(),
+    prices,
+    drafts,
+    checkoutMode() === "test",
+  );
+  const query = readCatalogueQuery(await searchParams, collection);
+  const items = filterCatalogue(collection, query);
+  const themes = unique(collection.flatMap((item) => item.themes));
+  return (
+    <div className="yugma-v4">
+      <ProductTransition />
+      <a href="#main" className="yv4-skip">
+        Skip to content
+      </a>
+      <StorefrontHeader current="Templates" />
+      <main id="main" className="yv4-wrap yv4-section yv4-catalogue">
+        <div className="yv4-section-heading yv4-catalogue-title">
+          <div>
+            <p className="yv4-eyebrow">Templates</p>
             <h1>
-              Wedding invitation <em>templates</em>
+              Explore our <br />
+              invitation collection.
             </h1>
-            <p>
-              Give your guests a first glimpse of the day you’re planning
-              together. Try a design with your names and details.
-            </p>
+            <p>{description}</p>
           </div>
-          {collection.length === 0 ? (
-            <p className="mt-8">Invitation demos will be available soon.</p>
-          ) : (
-            <ul
-              role="list"
-              className="catalogue-list mt-8 grid gap-4 sm:mt-12 sm:gap-8"
-            >
-              {collection.map((template) => (
-                <li
-                  key={template.templateId}
-                  data-availability={template.availability}
+          <form action={action} className="yv4-search">
+            <V4Icon name="search" size={18} />
+            <label htmlFor="template-search" className="sr-only">
+              Search templates
+            </label>
+            <input
+              type="search"
+              id="template-search"
+              name="q"
+              defaultValue={query.q}
+              placeholder="Search templates…"
+              maxLength={120}
+            />
+            <CarryQuery query={query} except={["q"]} />
+            <button aria-label="Search" type="submit">
+              <V4Icon name="arrow" size={18} />
+            </button>
+          </form>
+        </div>
+        <div className="yv4-catalogue-grid">
+          <aside className="yv4-catalogue-rail" aria-label="Template filters">
+            <Filters items={collection} query={query} />
+          </aside>
+          <section id="catalogue-results" aria-labelledby="catalogue-count">
+            <details className="yv4-mobile-filters">
+              <summary>
+                Filters
+                {(query.style ||
+                  query.theme ||
+                  query.language ||
+                  query.price) &&
+                  " · Active"}
+              </summary>
+              <Filters items={collection} query={query} mobile />
+            </details>
+            <div className="yv4-catalogue-controls">
+              <h2 className="yv4-result-count" id="catalogue-count">
+                {items.length} {items.length === 1 ? "template" : "templates"}
+                {query.q && <> for “{query.q}”</>}
+              </h2>
+              <nav aria-label="Template themes" className="yv4-pills">
+                {["", ...themes].map((theme) => (
+                  <Link
+                    key={theme}
+                    href={catalogueHref({ ...query, theme })}
+                    aria-current={query.theme === theme ? "true" : undefined}
+                  >
+                    {theme || "All Templates"}
+                  </Link>
+                ))}
+              </nav>
+              <form action={action} className="yv4-sort">
+                <label htmlFor="template-sort" className="sr-only">
+                  Sort templates
+                </label>
+                <select
+                  id="template-sort"
+                  name="sort"
+                  defaultValue={query.sort}
                 >
-                  <article className="catalogue-card">
-                    <div className="catalogue-details">
-                      <p className="catalogue-status">Demo available</p>
-                      <h2>
-                        <Link href={"/templates/" + template.templateId}>
-                          {template.name}
-                        </Link>
-                      </h2>
-                      <p className="catalogue-palette">
-                        {template.paletteLabel}
-                      </p>
-                      <p className="catalogue-description">
-                        {template.description}
-                      </p>
-                      {template.price &&
-                        Number.isSafeInteger(prices[template.templateId]) && (
-                          <p className="catalogue-price">
-                            <strong>
-                              {priceFormat.format(
-                                prices[template.templateId] / 100,
-                              )}{" "}
-                              one-time
-                            </strong>{" "}
-                            {checkoutMode() === "test" && "in Test Mode"}
-                          </p>
-                        )}
-                      <div className="catalogue-actions">
-                        <Link
-                          href={template.demoUrl}
-                          className="catalogue-primary"
-                        >
-                          {template.demoLabel ?? "Try Demo"}
-                        </Link>
-                        {template.personalizeUrl && (
-                          <Link
-                            href={template.personalizeUrl}
-                            className="catalogue-secondary"
-                          >
-                            Edit Invitation
-                          </Link>
-                        )}
-                        {template.heirloomSampleUrl && (
-                          <Link
-                            href={template.heirloomSampleUrl}
-                            className="catalogue-secondary"
-                          >
-                            Heirloom sample
-                          </Link>
-                        )}
-                      </div>
-                    </div>
-                    <div className="catalogue-artwork">
-                      <Image
-                        {...template.preview}
-                        alt={template.preview.alt}
-                        sizes="(min-width: 1024px) 352px, (min-width: 768px) 43vw, (min-width: 576px) 352px, 82vw"
-                      />
-                    </div>
-                  </article>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Container>
+                  <option value="">Featured</option>
+                  <option value="name">Name A–Z</option>
+                  {collection.some((item) => item.amount !== undefined) && (
+                    <option value="price">Lowest listed price</option>
+                  )}
+                </select>
+                <CarryQuery query={query} except={["sort"]} />
+                <button
+                  type="submit"
+                  className="yv4-button yv4-button--outline"
+                >
+                  Sort
+                </button>
+              </form>
+            </div>
+            {items.length ? (
+              <ul className="yv4-catalogue-cards" role="list">
+                {items.map((item) => (
+                  <li key={item.templateId}>
+                    <V4Card item={item} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="yv4-empty">
+                <h3>No invitations found</h3>
+                <p>Try another search or clear the filters.</p>
+                <Link
+                  className="yv4-button yv4-button--outline"
+                  href={catalogueHref(catalogueDefaults)}
+                >
+                  Clear search and filters
+                </Link>
+              </div>
+            )}
+          </section>
+        </div>
       </main>
-      <footer>
-        <Container className="pb-12">
-          <PolicyLinks />
-        </Container>
-      </footer>
+      <V4Footer />
     </div>
   );
 }

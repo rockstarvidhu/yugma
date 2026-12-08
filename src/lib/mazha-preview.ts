@@ -1,5 +1,4 @@
 import "server-only";
-import { noorPreviewEnabled } from "./noor-preview";
 
 export function mazhaPreviewEnabled() {
   return (
@@ -13,7 +12,6 @@ export function studioTemplateVisible(template: {
   id?: string;
   draftOnlyName?: string;
 }) {
-  if (template.id === "noor") return noorPreviewEnabled();
   return !template.draftOnlyName || mazhaPreviewEnabled();
 }
 

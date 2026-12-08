@@ -26,7 +26,7 @@ describe("Scribbled With Love", () => {
     expect(templateRegistry.get("scribbled-with-love")?.listing?.demoUrl).toBe(
       "/demo/scribbled-with-love",
     );
-    expect(templateRegistry.get("afterglow")?.listing?.price).toBeDefined();
+    expect(templateRegistry.get("noor")?.listing?.price).toBeDefined();
   });
 
   it("preserves independently editable content through the canonical draft contract", () => {

@@ -32,9 +32,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 describe("Noor private invitation", () => {
-  it("keeps the invitation and its manual soundtrack available only for private review", () => {
+  it("lists the invitation publicly and keeps its original soundtrack local", () => {
     expect(templateRegistry.get("noor")).toMatchObject({
-      draftOnlyName: "Noor",
+      listing: { demoUrl: "/demo/noor" },
       Component: NoorInvitation,
     });
     expect(templateRegistry.get("noor")?.defaultSoundtrack).toEqual({
@@ -43,7 +43,7 @@ describe("Noor private invitation", () => {
       startOn: "manual",
     });
     expect(getStorefrontCatalogue().some((x) => x.templateId === "noor")).toBe(
-      false,
+      true,
     );
   });
   it("keeps the track out of ordinary rendering and respects the saved Studio music switch", () => {

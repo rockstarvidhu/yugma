@@ -1,3 +1,4 @@
+import { isRetiredTemplate } from "@/lib/template-lifecycle";
 import { getVerifiedSession } from "@/lib/auth/server";
 import { draftIdSchema } from "@/lib/drafts/contract";
 import { loadDraft } from "@/lib/drafts/store";
@@ -38,7 +39,10 @@ export async function POST(
     const existing = await loadOwnerPublication(session, id);
     if (!existing) {
       const draft = await loadDraft(session, id);
-      if (!draft || draft.templateKey !== "afterglow")
+      if (
+        !draft ||
+        (draft.templateKey !== "noor" && !isRetiredTemplate(draft.templateKey))
+      )
         return failure(404, "Invitation unavailable.");
       if (draft.version !== input.data.expectedVersion)
         return failure(

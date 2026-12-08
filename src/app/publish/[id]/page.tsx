@@ -1,3 +1,4 @@
+import { isRetiredTemplate } from "@/lib/template-lifecycle";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -108,6 +109,7 @@ export default async function PublishPage({
         </p>
         {invitation.success && saved && (
           <InvitationRenderer
+            existingInvitation
             templateId={saved.templateKey}
             invitation={invitation.data}
             privateDraftId={id}
@@ -117,7 +119,12 @@ export default async function PublishPage({
       </StudioShell>
     );
   }
-  if (!draft || draft.templateKey !== "afterglow") notFound();
+  if (
+    !draft ||
+    (draft.templateKey !== "noor" &&
+      !(isRetiredTemplate(draft.templateKey) && order?.saved))
+  )
+    notFound();
 
   const invitation = invitationSchema.safeParse(draft.data);
   const title = invitation.success
@@ -182,6 +189,7 @@ export default async function PublishPage({
             Guest preview
           </h2>
           <InvitationRenderer
+            existingInvitation
             templateId={draft.templateKey}
             invitation={invitation.data}
             privateDraftId={id}

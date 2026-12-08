@@ -23,7 +23,7 @@ const draftForCheckoutSchema = z.object({
   }),
 });
 
-export async function loadAfterglowCheckoutDraft(
+export async function loadNoorCheckoutDraft(
   { client, ownerId }: ScopedReader,
   draftId: string,
 ) {
@@ -40,7 +40,7 @@ export async function loadAfterglowCheckoutDraft(
   if (!data) return null;
   const draft = draftForCheckoutSchema.parse(data);
   if (
-    draft.template.registry_key !== "afterglow" ||
+    draft.template.registry_key !== "noor" ||
     !draft.template.draft_eligible ||
     draft.template.status !== "active" ||
     draft.template.price_in_paise === null ||

@@ -1,10 +1,18 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createTemplateRegistry } from "@/templates/registry";
-import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import TemplatePage from "@/app/templates/[slug]/page";
+import TemplatesPage from "@/app/templates/page";
 import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
 import { readCheckoutPrices } from "@/lib/checkout/catalogue";
+import { Storefront } from "./Storefront";
+
+vi.mock("@/lib/mazha-preview", () => ({ studioTemplateVisible: () => true }));
 vi.mock("@/lib/drafts/eligibility", () => ({
   readDraftTemplateKeys: vi.fn(async () => []),
 }));
@@ -12,151 +20,101 @@ vi.mock("@/lib/checkout/mode", () => ({ checkoutMode: () => "test" }));
 vi.mock("@/lib/checkout/catalogue", () => ({
   readCheckoutPrices: vi.fn(async () => ({})),
 }));
-import { Storefront } from "./Storefront";
-beforeEach(() => {
-  vi.stubGlobal("matchMedia", () => ({
-    matches: false,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
-  sessionStorage.clear();
-});
-afterEach(() => {
-  cleanup();
-  vi.unstubAllEnvs();
-  vi.unstubAllGlobals();
-});
-describe("Reference-led storefront", () => {
-  it("renders the purpose, collection and every registered listing with real destinations", () => {
-    const { container } = render(<Storefront />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      /Cinematic digital\s*wedding invitations/i,
-    );
+afterEach(cleanup);
+
+describe("Final V4 storefront", () => {
+  it("renders the collection, FAQ and only the approved header actions", () => {
+    render(<Storefront />);
     expect(
       screen.getByRole("heading", {
-        name: "Wedding invitations that feel personal, cinematic and yours.",
+        level: 1,
+        name: "Every love story deserves its own world.",
       }),
     ).toBeVisible();
     expect(
-      screen.getByRole("heading", {
-        name: "Find the one that feels like you.",
-      }),
+      screen.getByRole("heading", { name: "Signature Collection" }),
     ).toBeVisible();
     expect(
-      screen.getByRole("link", { name: "Explore Afterglow" }),
-    ).toHaveAttribute("href", "/templates/afterglow");
-    expect(container.querySelector(".home-product")).toBeNull();
-    expect(getStorefrontCatalogue(createTemplateRegistry([]))).toEqual([]);
-    for (const anchor of Array.from(
-      container.querySelectorAll<HTMLAnchorElement>("a[href]"),
-    )) {
-      const url = new URL(anchor.href);
-      if (url.pathname === "/" && url.hash)
-        expect(container.querySelector(url.hash)).not.toBeNull();
-    }
-  });
-  it("repeats the supplied forest wordmark and standalone mark only as decoration", () => {
-    const { container } = render(<Storefront />);
-    const bands = container.querySelectorAll(".signature-ribbon");
-    expect(bands).toHaveLength(2);
-    for (const band of bands) {
-      const tone = band.classList.contains("ribbon-forest")
-        ? "ivory"
-        : "forest";
-      expect(band).toHaveAttribute("aria-hidden", "true");
-      for (const pair of band.querySelectorAll(".signature-pair")) {
-        expect(
-          Array.from(pair.querySelectorAll("img"), (img) =>
-            img.getAttribute("src"),
-          ),
-        ).toEqual([
-          `/brand/yugma-wordmark-${tone}.svg`,
-          `/brand/yugma-brandmark-${tone}.svg`,
-        ]);
-      }
-    }
-    expect(screen.getByText("Two lives. One journey.")).toBeVisible();
-  });
-  it("keeps campaign art and concept cards out of the branded fallback", () => {
-    const { container } = render(<Storefront photographic={false} />);
+      screen.getByRole("heading", { name: "Frequently asked questions" }),
+    ).toBeVisible();
     expect(
-      container.querySelector('[src^="/images/storefront/v3"]'),
+      within(screen.getByRole("navigation", { name: "Main navigation" }))
+        .getAllByRole("link")
+        .map((el) => el.textContent),
+    ).toEqual(["Templates", "Sign In"]);
+    expect(screen.queryByRole("heading", { name: /Make it yours/ })).toBeNull();
+    expect(
+      screen.queryByRole("link", { name: /Afterglow|Heirloom/i }),
     ).toBeNull();
-    expect(screen.queryByText("Heritage")).toBeNull();
     expect(
-      screen.getByRole("button", { name: "Next invitation" }),
+      screen.getByRole("link", { name: "Explore Templates" }),
+    ).toHaveAttribute("href", "/templates");
+  });
+  it("starts with Mazha in front and cycles to the real Noor product using the keyboard", () => {
+    render(<Storefront />);
+    const gallery = screen.getByRole("group", { name: "Featured invitations" });
+    expect(
+      within(gallery).getByRole("link", { name: /^Explore Mazha/ }),
     ).toBeVisible();
-    expect(screen.queryByRole("link", { name: /github/i })).toBeNull();
+    fireEvent.keyDown(gallery, { key: "ArrowLeft" });
+    expect(
+      within(gallery).getByRole("link", { name: /Explore Noor/ }),
+    ).toHaveAttribute("href", "/templates/noor");
+    fireEvent.click(screen.getByRole("button", { name: "Pause atmosphere" }));
+    expect(
+      screen.getByRole("button", { name: "Resume atmosphere" }),
+    ).toBeVisible();
   });
-  it("renders the public desktop and mobile art with non-purchasable concepts", () => {
-    const { container } = render(<Storefront />);
-    const art = container.querySelector(".home-hero-art")!;
-    expect(art.querySelector("source")).toHaveAttribute(
-      "srcset",
-      "/images/storefront/v3/hero-wide.webp",
-    );
-    expect(art.querySelector("img")).toHaveAttribute(
-      "src",
-      "/images/storefront/v3/hero-portrait.webp",
-    );
-    expect(art.querySelector("img")).toHaveAttribute("fetchpriority", "high");
-    expect(
-      screen.getByRole("button", { name: "Previous invitation" }),
-    ).toBeDisabled();
-    expect(
-      screen.getByRole("button", { name: "Next invitation" }),
-    ).toBeEnabled();
-    expect(screen.getAllByText("Coming soon")).toHaveLength(2);
-    expect(
-      screen.queryByRole("link", { name: /heritage|serenity/i }),
-    ).toBeNull();
-  });
-  it("shows the server catalogue amount only on the private test product page", async () => {
-    vi.stubEnv("YUGMA_STOREFRONT_PHOTO_PREVIEW", "1");
-    vi.mocked(readDraftTemplateKeys).mockResolvedValueOnce(["afterglow"]);
-    vi.mocked(readCheckoutPrices).mockResolvedValueOnce({ afterglow: 91700 });
-    render(
-      await TemplatePage({
-        params: Promise.resolve({ slug: "afterglow" }),
-        searchParams: Promise.resolve({}),
-      }),
-    );
+  it("displays Noor’s price and draft action solely when provided", async () => {
+    vi.mocked(readDraftTemplateKeys).mockResolvedValueOnce(["noor"]);
+    vi.mocked(readCheckoutPrices).mockResolvedValueOnce({ noor: 91700 });
+    const props = {
+      params: Promise.resolve({ slug: "noor" }),
+      searchParams: Promise.resolve({}),
+    };
+    const view = render(await TemplatePage(props));
     expect(screen.getByText("₹917")).toBeVisible();
-    expect(screen.getByText(/No money is charged/)).toBeVisible();
+    expect(screen.getByText(/in Test Mode/)).toBeVisible();
     expect(
-      screen.getByRole("link", { name: "Edit Invitation" }),
-    ).toHaveAttribute("href", "/create/afterglow");
-    expect(screen.getByRole("link", { name: "View Demo" })).toHaveAttribute(
+      screen.getByRole("link", { name: "Create in Studio" }),
+    ).toHaveAttribute("href", "/create/noor");
+    expect(screen.getByRole("link", { name: "Live Demo" })).toHaveAttribute(
       "href",
-      "/demo/afterglow",
+      "/demo/noor",
     );
+    view.rerender(await TemplatePage(props));
+    expect(screen.queryByRole("link", { name: "Create in Studio" })).toBeNull();
+    expect(screen.queryByText("₹917")).toBeNull();
   });
-  it("keeps concept pages unavailable", async () => {
-    await expect(
-      TemplatePage({
-        params: Promise.resolve({ slug: "heritage" }),
-        searchParams: Promise.resolve({}),
+  it.each(["afterglow", "heirloom", "heritage"])(
+    "returns 404 for inactive product %s",
+    async (slug) => {
+      await expect(
+        TemplatePage({
+          params: Promise.resolve({ slug }),
+          searchParams: Promise.resolve({}),
+        }),
+      ).rejects.toThrow("404");
+    },
+  );
+  it("searches and categorises active canonical templates and excludes retired search terms", async () => {
+    const view = render(
+      await TemplatesPage({
+        searchParams: Promise.resolve({ language: "Arabic", theme: "Nikah" }),
       }),
-    ).rejects.toThrow("404");
-  });
-  it("offers direct signed-out links and preserves signed-in Studio and support", () => {
-    const view = render(<Storefront />);
-    const nav = within(
-      screen.getByRole("navigation", { name: "Main navigation" }),
     );
-    expect(nav.getAllByRole("link")).toHaveLength(2);
-    expect(nav.getByRole("link", { name: "Sign in" })).toHaveAttribute(
+    expect(screen.getByRole("heading", { name: "1 template" })).toBeVisible();
+    expect(screen.getByRole("link", { name: /Explore Noor/ })).toHaveAttribute(
       "href",
-      "/sign-in",
+      "/templates/noor",
     );
-    view.rerender(<Storefront signedIn supportEmail="team@example.test" />);
-    expect(nav.getByRole("link", { name: "Studio" })).toHaveAttribute(
-      "href",
-      "/studio",
-    );
-    expect(screen.getByRole("link", { name: "Contact us" })).toHaveAttribute(
-      "href",
-      "mailto:team@example.test",
-    );
+    for (const q of ["afterglow", "heirloom"]) {
+      view.rerender(
+        await TemplatesPage({ searchParams: Promise.resolve({ q }) }),
+      );
+      expect(
+        screen.getByRole("heading", { name: "No invitations found" }),
+      ).toBeVisible();
+    }
   });
 });

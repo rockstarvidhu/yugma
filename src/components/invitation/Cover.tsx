@@ -7,12 +7,14 @@ type CoverProps = {
   invitation: Invitation;
   privateDraftId?: string;
   publishedCover?: CoverPhotoSource;
+  nameHeading?: "h1" | "h3";
 };
 
 export function Cover({
   invitation,
   privateDraftId,
   publishedCover,
+  nameHeading: NameHeading = "h1",
 }: CoverProps) {
   // The schema has no primary event. Show when the celebrations begin.
   const firstStart = Math.min(
@@ -30,8 +32,9 @@ export function Cover({
     timeZone: invitation.timeZone,
   }).format(firstStart);
 
+  const Region = NameHeading === "h1" ? "header" : "div";
   return (
-    <header className="heirloom-cover">
+    <Region className="heirloom-cover">
       {coverPhoto && (
         <CoverPhoto
           key={coverPhoto.src}
@@ -43,11 +46,11 @@ export function Cover({
 
       <div className="heirloom-cover__content">
         <p className="heirloom-cover__eyebrow">With joy, we invite you</p>
-        <h1 className="heirloom-cover__names">
+        <NameHeading className="heirloom-cover__names">
           <span>{invitation.couple.partnerOne}</span>{" "}
           <span className="heirloom-cover__ampersand">&amp;</span>{" "}
           <span>{invitation.couple.partnerTwo}</span>
-        </h1>
+        </NameHeading>
         <p className="heirloom-cover__date">
           {invitation.events.length > 1 && "Celebrations begin "}
           <time dateTime={new Date(firstStart).toISOString()}>
@@ -55,6 +58,6 @@ export function Cover({
           </time>
         </p>
       </div>
-    </header>
+    </Region>
   );
 }

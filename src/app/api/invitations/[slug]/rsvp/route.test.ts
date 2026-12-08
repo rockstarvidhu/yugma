@@ -1,9 +1,9 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { POST } from "./route";
-import { stagingRsvpEnabled, submitRsvp } from "@/lib/rsvp/store";
+import { invitationRsvpMode, submitRsvp } from "@/lib/rsvp/store";
 vi.mock("@/lib/rsvp/store", () => ({
   rsvpOrigin: () => "https://example.test",
-  stagingRsvpEnabled: vi.fn(),
+  invitationRsvpMode: vi.fn(),
   submitRsvp: vi.fn(),
 }));
 const url = "https://example.test/api/invitations/scrapbook-fixture/rsvp";
@@ -26,10 +26,10 @@ function send(body: unknown = payload, origin = "https://example.test") {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(stagingRsvpEnabled).mockReturnValue(true);
+  vi.mocked(invitationRsvpMode).mockReturnValue("test");
 });
 it("leaves the public route closed by default and rejects cross-origin, oversized and invalid requests", async () => {
-  vi.mocked(stagingRsvpEnabled).mockReturnValueOnce(false);
+  vi.mocked(invitationRsvpMode).mockReturnValueOnce(null);
   expect((await send()).status).toBe(404);
   expect((await send(payload, "https://other.example")).status).toBe(403);
   expect((await send({ ...payload, message: "x".repeat(5000) })).status).toBe(

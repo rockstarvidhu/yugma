@@ -16,7 +16,7 @@ export async function readCheckoutPrices() {
   const { data } = await client
     .from("templates")
     .select("registry_key,price_in_paise")
-    .eq("registry_key", "afterglow")
+    .eq("registry_key", "noor")
     .eq("status", "active")
     .eq("draft_eligible", true)
     .eq("currency", "INR")

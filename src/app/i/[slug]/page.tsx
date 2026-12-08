@@ -4,6 +4,7 @@ import { cache } from "react";
 import { InvitationRenderer } from "@/invitations/renderer/InvitationRenderer";
 import { invitationDescription, invitationPath } from "@/lib/publish/contract";
 import { loadTestScrapbook, scrapbookPhotoPath } from "@/lib/publish-scrapbook";
+import { loadNoorPublication, noorPhotoPath } from "@/lib/publish-noor";
 import { invitationSchema } from "@/lib/invitation-schema";
 import type { PublishedScrapbookPhotos } from "@/templates/types";
 import { rsvpAvailable } from "@/lib/rsvp/store";
@@ -55,11 +56,19 @@ export default async function InvitationPage({
   const isScrapbook = invitation.registry_key === "scribbled-with-love";
   const scrapbook = isScrapbook ? await loadTestScrapbook(slug) : null;
   if (isScrapbook && !scrapbook) notFound();
+  const isNoor = invitation.registry_key === "noor";
+  const noor = isNoor ? await loadNoorPublication(slug) : null;
+  if (isNoor && !noor) notFound();
   const content = invitationSchema.safeParse({
     ...invitation.data,
     ...scrapbook?.content,
+    ...noor?.content,
   });
   if (!content.success) notFound();
+  const liveRsvp =
+    (isScrapbook || isNoor) && (await rsvpAvailable(slug).catch(() => false));
+  const invitationData =
+    isNoor && !liveRsvp ? { ...content.data, rsvp: undefined } : content.data;
   const photos: PublishedScrapbookPhotos = {};
   for (const item of scrapbook?.media ?? []) {
     const { slot, alt, focalPosition, caption } = item;
@@ -72,16 +81,20 @@ export default async function InvitationPage({
   }
   return (
     <InvitationRenderer
+      existingInvitation
       templateId={invitation.registry_key}
-      invitation={content.data}
+      invitation={invitationData}
       publishedCover={publishedCover}
       publishedPhotos={photos}
-      liveRsvpSlug={
-        invitation.registry_key === "scribbled-with-love" &&
-        (await rsvpAvailable(slug).catch(() => false))
-          ? slug
-          : undefined
-      }
+      publishedGallery={noor?.media.map(
+        ({ alt, caption, focalPosition }, ordinal) => ({
+          src: noorPhotoPath(slug, ordinal),
+          alt,
+          caption,
+          focalPosition,
+        }),
+      )}
+      liveRsvpSlug={liveRsvp ? slug : undefined}
     />
   );
 }

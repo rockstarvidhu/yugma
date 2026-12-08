@@ -1,3 +1,4 @@
+import { loadNoorPublication } from "@/lib/publish-noor";
 import { openStorage } from "@/lib/media/storage";
 import { loadTestScrapbook, scrapbookSlot } from "@/lib/publish-scrapbook";
 
@@ -8,10 +9,14 @@ export async function GET(
   const { slug, slot } = await params;
   const headers = { "Cache-Control": "no-store" };
   try {
-    if (!scrapbookSlot.safeParse(slot).success)
-      return new Response(null, { status: 404, headers });
-    const scrapbook = await loadTestScrapbook(slug);
-    const photo = scrapbook?.media.find((image) => image.slot === slot);
+    const noorSlot = /^noor-(0|[1-9][0-9]?)$/.exec(slot);
+    const photo = noorSlot
+      ? (await loadNoorPublication(slug))?.media.at(Number(noorSlot[1]))
+      : scrapbookSlot.safeParse(slot).success
+        ? (await loadTestScrapbook(slug))?.media.find(
+            (image) => image.slot === slot,
+          )
+        : undefined;
     if (!photo) return new Response(null, { status: 404, headers });
     const storage = openStorage();
     if (!storage) return new Response(null, { status: 503, headers });

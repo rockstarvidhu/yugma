@@ -1,212 +1,170 @@
-import { ProductTransition } from "./ProductTransition";
 import Link from "next/link";
-import { BrandLogo } from "@/components/brand/BrandLogo";
-import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
-import {
-  storefrontArtBase,
-  storefrontPhotographyEnabled,
-} from "@/lib/home-hero-assets";
-import { HomepageHeroSequence } from "./HomepageHeroSequence";
-import { CrossingRibbons } from "./CrossingRibbons";
-import { KineticText } from "./KineticText";
-import { StorefrontExperience } from "./StorefrontExperience";
-import {
-  InvitationCollection,
-  type CollectionEntry,
-} from "./InvitationCollection";
 import { StorefrontHeader } from "./StorefrontHeader";
-import { PolicyLinks } from "./PolicyLinks";
-import "./storefront.css";
+import { StorefrontExperience } from "./StorefrontExperience";
+import { ProductTransition } from "./ProductTransition";
+import { V4Card } from "./V4Card";
+import { V4Footer } from "./V4Footer";
+import { V4Hero } from "./V4Hero";
+import { V4Icon } from "./V4Icon";
+import { catalogueItems } from "./v4-catalogue";
+import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
+import "./v4.css";
+import "./v4-final.css";
 
-const concepts = ["Heritage", "Serenity"].map((name) => ({
-  id: name.toLowerCase(),
-  name,
-  preview: {
-    src: storefrontArtBase + "/" + name.toLowerCase() + "-art.svg",
-    alt: "",
-    width: 360,
-    height: 510,
-  },
-}));
+const steps = [
+  [
+    "layers",
+    "Choose a design",
+    "Explore the collection and open a real sample invitation.",
+  ],
+  [
+    "edit",
+    "Add your details",
+    "Try personalising a demo or start a private draft where available.",
+  ],
+  [
+    "share",
+    "Share with your guests",
+    "Publish and send a link when your design supports publishing.",
+  ],
+] as const;
+
+const questions = [
+  [
+    "What is a YUGMA digital invitation?",
+    "It’s a wedding website guests can visit from their browser. Depending on the design, it can include your story, photographs, ceremony times and directions.",
+  ],
+  [
+    "How do I personalise an invitation?",
+    "Some demos let you try your details immediately. Where private drafts are available, sign in to Studio to edit and save your invitation.",
+  ],
+  [
+    "How do I share it with guests?",
+    "Once your design is eligible and your invitation is published, you can copy its link from Studio and share it directly.",
+  ],
+  [
+    "Can guests RSVP?",
+    "RSVP availability depends on the design and its release status. A sample RSVP is a rehearsal and the invitation indicates when responses are saved.",
+  ],
+  [
+    "Can I make changes after publishing?",
+    "Check the editing and sharing information for your design. Contact support if you need help changing an invitation that guests already have.",
+  ],
+  [
+    "Do invitations support music?",
+    "Some designs offer music controls. Guests can choose when to play and pause the music, and some designs open in silence.",
+  ],
+  [
+    "How does pricing work?",
+    "When checkout is available, the current price appears on the product page and again before payment. Test Mode prices are for testing.",
+  ],
+] as const;
+
 export function Storefront({
-  photographic = storefrontPhotographyEnabled(),
-  signedIn = false,
   supportEmail,
+  prices,
+  drafts,
+  test,
 }: {
-  photographic?: boolean;
-  signedIn?: boolean;
   supportEmail?: string;
-} = {}) {
-  const designs = getStorefrontCatalogue();
-  const entries: CollectionEntry[] = designs.map((item) => ({
-    id: item.templateId,
-    name: item.name,
-    preview: item.preview,
-    detail: "/templates/" + item.templateId,
-  }));
-  if (photographic && entries.length)
-    entries.push(
-      ...concepts.filter(
-        (concept) => !entries.some((entry) => entry.id === concept.id),
-      ),
-    );
+  prices?: Record<string, number>;
+  drafts?: string[];
+  test?: boolean;
+}) {
+  const items = catalogueItems(getStorefrontCatalogue(), prices, drafts, test);
+  const featured = ["mazha", "noor", "scribbled-with-love"].flatMap((id) =>
+    items.filter((item) => item.templateId === id),
+  );
+  const designs = [featured[0], featured[2], featured[1]]
+    .filter(Boolean)
+    .map((item) => ({
+      id: item.templateId,
+      name: item.name,
+      preview: item.preview,
+      href: "/templates/" + item.templateId,
+    }));
   return (
-    <StorefrontExperience review={photographic}>
+    <StorefrontExperience>
       <ProductTransition />
-      <StorefrontHeader signedIn={signedIn} />
-      <main>
-        <div className="chapter-sequence">
-          <div className="scene-landscape scene-hands" aria-hidden="true">
-            {" "}
-            {photographic && (
-              <picture className="home-hero-art">
-                <source
-                  media="(min-aspect-ratio: 1/1)"
-                  srcSet={storefrontArtBase + "/hero-wide.webp"}
-                  width={1672}
-                  height={941}
-                />
-                <img
-                  src={storefrontArtBase + "/hero-portrait.webp"}
-                  alt=""
-                  width={941}
-                  height={1672}
-                  loading="eager"
-                  fetchPriority="high"
-                />
-              </picture>
-            )}
-          </div>
-          <div
-            className="scene-landscape scene-architecture"
-            aria-hidden="true"
-          >
-            {" "}
-            {photographic && (
-              <picture className="purpose-art">
-                <source
-                  media="(max-width: 680px)"
-                  srcSet={storefrontArtBase + "/arch-portrait.webp"}
-                />
-                <img
-                  alt=""
-                  src={storefrontArtBase + "/story-right.webp"}
-                  width={1448}
-                  height={1086}
-                  loading="lazy"
-                />
-              </picture>
-            )}
-          </div>
-          <div className="scene-landscape scene-garden" aria-hidden="true">
-            <div className="collection-light" />
-            <div className="collection-flowers" />
-          </div>
-          <HomepageHeroSequence />
-          <section
-            className="home-purpose"
-            id="statement"
-            aria-labelledby="purpose-heading"
-            tabIndex={-1}
-          >
-            <div data-reveal>
-              <p className="eyebrow">Our purpose</p>
-              <h2 id="purpose-heading">
-                <KineticText
-                  text="Wedding invitations that feel personal, cinematic and yours."
-                  emphasis={["personal,", "yours."]}
-                />
-              </h2>
-              <span className="editorial-rule" />
-              <p className="purpose-description">
-                Thoughtfully designed digital invitations for modern
-                celebrations, rooted in timeless emotion.
-              </p>
-            </div>
-          </section>
-          <InvitationCollection entries={entries} />
-        </div>
-        <CrossingRibbons />
+      <noscript>
+        <style>{`
+      .yv4-hero .yv4-atmosphere::before, .yv4-hero .yv4-atmosphere::after, .yv4-hero .yv4-hero-word { animation: none; }
+      .yv4-hero-progress, .yv4-hero-controls { visibility: hidden; }
+    `}</style>
+      </noscript>
+      <a href="#main" className="yv4-skip">
+        Skip to content
+      </a>
+      <StorefrontHeader />
+      <main id="main">
+        <V4Hero designs={designs} />
         <section
-          className="journey-guide"
-          id="how-it-works"
-          aria-labelledby="guide-title"
+          className="yv4-signature yv4-scene"
+          id="templates"
+          aria-labelledby="explore-heading"
         >
-          <p className="eyebrow">How it works</p>
-          <h2 id="guide-title">
-            <KineticText text="From your story to their screens." />
-          </h2>
-          <ol>
-            {[
-              [
-                "Find your invitation.",
-                "Choose a design that feels like the two of you.",
-              ],
-              [
-                "Make it yours.",
-                "Add your names, photographs and the details of your celebration.",
-              ],
-              [
-                "Share your moment.",
-                "Publish your invitation after purchase and share it with the people you love.",
-              ],
-            ].map(([title, copy], index) => (
-              <li key={title}>
-                <span aria-hidden="true">0{index + 1}</span>
-                <h3>{title}</h3>
-                <p>{copy}</p>
-              </li>
-            ))}
-          </ol>
-          <small>
-            Public purchases haven’t opened yet. You can explore the demo today.
-          </small>
+          <div className="yv4-wrap yv4-section">
+            <div className="yv4-section-heading">
+              <div>
+                <h2 id="explore-heading">Signature Collection</h2>
+              </div>
+            </div>
+            <ul className="yv4-featured-grid" role="list">
+              {featured.map((item) => (
+                <li key={item.templateId}>
+                  <V4Card item={item} variant="featured" />
+                </li>
+              ))}
+            </ul>
+            <Link
+              className="yv4-button yv4-button--outline yv4-all-templates"
+              href="/templates"
+            >
+              View All Templates <V4Icon name="arrow" size={18} />
+            </Link>
+          </div>
+        </section>
+        <section
+          className="yv4-how yv4-scene"
+          id="how-it-works"
+          aria-labelledby="how-title"
+        >
+          <div className="yv4-wrap yv4-section" id="statement">
+            <h2 id="how-title">How it works</h2>
+            <ol>
+              {steps.map(([icon, name, copy]) => (
+                <li key={name}>
+                  <span className="yv4-step-icon">
+                    <V4Icon name={icon} size={24} />
+                  </span>
+                  <div>
+                    <h3>{name}</h3>
+                    <p>{copy}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+        <section
+          className="yv4-faq yv4-scene"
+          id="faq"
+          aria-labelledby="faq-title"
+        >
+          <div className="yv4-wrap yv4-section">
+            <h2 id="faq-title">Frequently asked questions</h2>
+            <div>
+              {questions.map(([question, answer]) => (
+                <details key={question}>
+                  <summary>{question}</summary>
+                  <p>{answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
         </section>
       </main>
-      <footer className="home-footer" id="contact">
-        <div className="footer-information">
-          <nav aria-labelledby="explore-title">
-            <h2 id="explore-title">Explore</h2>
-            <p>
-              Every celebration has a character of its own. Find an invitation
-              that reflects yours.
-            </p>
-            <a href="#templates">Invitation collection</a>
-            <a href="#statement">Our purpose</a>
-            <Link href="/studio" prefetch={false}>
-              Your invitations
-            </Link>
-          </nav>
-          <div>
-            <h2>Invitation Help</h2>
-            <p>
-              A little help with the details, so you can focus on the
-              celebration.
-            </p>
-            {supportEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail) ? (
-              <a href={"mailto:" + supportEmail}>Contact us</a>
-            ) : (
-              <p>For guest questions, contact your wedding hosts.</p>
-            )}
-            {process.env.CHECKOUT_STAGING_POLICIES === "true" && (
-              <Link href="/checkout/information">
-                Payment &amp; refund information
-              </Link>
-            )}
-            <PolicyLinks />
-          </div>
-        </div>
-        <div className="brand-closing">
-          <BrandLogo
-            tone="sand"
-            variant="emblem"
-            decorative
-            className="closing-mark"
-          />
-          <p>Two lives. One journey.</p>
-          <small>© {new Date().getFullYear()} YUGMA</small>
-        </div>
-      </footer>
+      <V4Footer supportEmail={supportEmail} />
     </StorefrontExperience>
   );
 }

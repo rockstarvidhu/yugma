@@ -20,7 +20,7 @@ vi.mock("@/lib/auth/client", () => ({
 }));
 vi.mock("@/templates/registry", () => ({
   templateRegistry: {
-    get: (id: string) => (id === "afterglow" ? {} : undefined),
+    get: (id: string) => (id === "noor" ? {} : undefined),
   },
 }));
 vi.mock("./store", () => ({
@@ -34,14 +34,14 @@ const ownerId = "e1000000-0000-4000-8000-000000000001";
 const draft: Draft = {
   id: "e2000000-0000-4000-8000-000000000001",
   templateId: "e3000000-0000-4000-8000-000000000001",
-  templateKey: "afterglow",
+  templateKey: "noor",
   schemaVersion: 1,
   version: 1,
   updatedAt: "2026-11-20T10:00:00Z",
   data: {},
 };
 const client = { auth: { getUser: mocks.getUser } };
-const createInput = { templateKey: "afterglow", schemaVersion: 1, data: {} };
+const createInput = { templateKey: "noor", schemaVersion: 1, data: {} };
 const updateInput = { expectedVersion: 1, schemaVersion: 1, data: {} };
 const context = { params: Promise.resolve({ id: draft.id }) };
 
@@ -70,7 +70,7 @@ describe("private draft HTTP contract", () => {
     expect(response.status).toBe(201);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(await response.json()).toEqual({ draft });
-    expect(mocks.createDraft).toHaveBeenCalledWith(ownerId, "afterglow", {});
+    expect(mocks.createDraft).toHaveBeenCalledWith(ownerId, "noor", {});
   });
 
   it("lists and loads only through the caller's session client", async () => {
@@ -174,7 +174,7 @@ describe("private draft HTTP contract", () => {
       (await saveDraft(json("PATCH", { ...updateInput, data }), draft.id))
         .status,
     ).toBe(200);
-    expect(mocks.createDraft).toHaveBeenCalledWith(ownerId, "afterglow", data);
+    expect(mocks.createDraft).toHaveBeenCalledWith(ownerId, "noor", data);
     expect(mocks.saveDraft).toHaveBeenCalledWith(ownerId, draft.id, 1, data);
   });
 
