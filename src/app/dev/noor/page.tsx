@@ -22,6 +22,7 @@ export default async function NoorPreview({
           invitation={noorSample}
           demoPhotos={noorDemoPhotos}
           lightweightMotion={mode === "lightweight"}
+          cinematic={mode !== "v2"}
         />
       </main>
     </div>

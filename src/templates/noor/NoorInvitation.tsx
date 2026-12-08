@@ -1,7 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useId, useRef, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import type { InvitationImage, WeddingVenue } from "@/lib/invitation-schema";
 import type { InvitationTemplateProps } from "@/templates/types";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
@@ -14,6 +20,7 @@ import { NoorCountdown } from "./NoorCountdown";
 import "./noor.css";
 import { GlassStage, NoorLight } from "./NoorLight";
 import "./opening-light.css";
+import "./cinematic-light.css";
 
 function Rule() {
   return (
@@ -32,6 +39,32 @@ function privatePhoto(photo: InvitationImage | undefined, draftId?: string) {
   if (photo && id && draftId)
     return { ...photo, src: draftMediaPath(draftId, id) };
 }
+function OpticalBand({
+  enabled,
+  children,
+}: {
+  enabled: boolean;
+  children: ReactNode;
+}) {
+  if (!enabled) return children;
+  return (
+    <div className="nr-ivory-band">
+      <FilmSlot kind="champagne" />
+      {children}
+    </div>
+  );
+}
+
+function FilmSlot({
+  kind,
+}: {
+  kind: "hero" | "champagne" | "emerald" | "farewell";
+}) {
+  return (
+    <div className="nr-film-slot" data-optical-film={kind} aria-hidden="true" />
+  );
+}
+
 const subscribeToHydration = () => () => {};
 export function NoorInvitation({
   invitation,
@@ -39,9 +72,11 @@ export function NoorInvitation({
   publishedCover,
   demoPhotos,
   lightweightMotion,
+  cinematic = true,
 }: InvitationTemplateProps & {
   demoPhotos?: InvitationImage[];
   lightweightMotion?: boolean;
+  cinematic?: boolean;
 }) {
   const hydrated = useSyncExternalStore(
     subscribeToHydration,
@@ -113,16 +148,25 @@ export function NoorInvitation({
     <article
       ref={root}
       className="noor"
+      data-cinematic={cinematic ? "" : undefined}
       lang="en"
       dir="ltr"
       aria-label="Noor wedding invitation"
     >
-      <NoorLight root={root} lightweight={lightweightMotion} />
+      <NoorLight
+        root={root}
+        lightweight={lightweightMotion}
+        cinematic={cinematic}
+      />
       <header className="nr-scene nr-hero nr-dark">
         <picture className="nr-hero-art">
           <source
             media="(max-aspect-ratio: 4/5)"
-            srcSet="/templates/noor/hero-compact.webp 780w, /templates/noor/hero-portrait.webp 941w"
+            srcSet={
+              cinematic
+                ? "/templates/noor/films/hero-mobile.webp 780w, /templates/noor/hero-portrait.webp 941w"
+                : "/templates/noor/hero-compact.webp 780w, /templates/noor/hero-portrait.webp 941w"
+            }
             sizes="100vw"
           />
           <img
@@ -130,10 +174,15 @@ export function NoorInvitation({
             width="1672"
             height="941"
             fetchPriority="high"
-            src="/templates/noor/hero-wide.webp"
+            src={
+              cinematic
+                ? "/templates/noor/films/hero-desktop.webp"
+                : "/templates/noor/hero-wide.webp"
+            }
           />
         </picture>
         <div className="nr-awake-material" aria-hidden="true" />
+        {cinematic && <FilmSlot kind="hero" />}
         <div className="nr-awake-air" aria-hidden="true">
           <i className="nr-awake-projection" />
           <i className="nr-awake-caustic" />
@@ -180,62 +229,64 @@ export function NoorInvitation({
           <span />
         </span>
       </div>
-      {verse && (
+      <OpticalBand enabled={cinematic}>
+        {verse && (
+          <section
+            id={targetId}
+            className="nr-scene nr-ivory nr-verse"
+            aria-label="Wedding verse"
+          >
+            <div className="nr-inner">
+              <Rule />
+              <p className="nr-sacred" lang="ar" dir="rtl">
+                {settings.verse}
+              </p>
+              {settings.translation && (
+                <p className="nr-translation">{settings.translation}</p>
+              )}
+              {settings.citation && (
+                <p className="nr-label">{settings.citation}</p>
+              )}
+            </div>
+          </section>
+        )}
         <section
-          id={targetId}
-          className="nr-scene nr-ivory nr-verse"
-          aria-label="Wedding verse"
+          id={verse ? undefined : targetId}
+          className="nr-scene nr-ivory nr-formal"
+          aria-label="Formal invitation"
         >
           <div className="nr-inner">
             <Rule />
-            <p className="nr-sacred" lang="ar" dir="rtl">
-              {settings.verse}
-            </p>
-            {settings.translation && (
-              <p className="nr-translation">{settings.translation}</p>
+            {settings.formal && (
+              <p className="nr-sacred" lang="ar" dir="rtl">
+                {settings.formal}
+              </p>
             )}
-            {settings.citation && (
-              <p className="nr-label">{settings.citation}</p>
+            {invitation.welcomeNote && (
+              <p className="nr-families">{invitation.welcomeNote}</p>
             )}
+            <p className="nr-eyebrow">{main?.title}</p>
+            <h2>
+              {arabic && (
+                <span lang="ar" dir="rtl">
+                  {arabic}
+                </span>
+              )}
+              <em>{english}</em>
+            </h2>
+            {date && (
+              <p className="nr-label">
+                {date.weekday}
+                <br />
+                {date.date}
+              </p>
+            )}
+            {main && <p>{main.venue.name}</p>}
+            {hosts?.length ? <p>{hosts.join(" · ")}</p> : null}
+            <Rule />
           </div>
         </section>
-      )}
-      <section
-        id={verse ? undefined : targetId}
-        className="nr-scene nr-ivory nr-formal"
-        aria-label="Formal invitation"
-      >
-        <div className="nr-inner">
-          <Rule />
-          {settings.formal && (
-            <p className="nr-sacred" lang="ar" dir="rtl">
-              {settings.formal}
-            </p>
-          )}
-          {invitation.welcomeNote && (
-            <p className="nr-families">{invitation.welcomeNote}</p>
-          )}
-          <p className="nr-eyebrow">{main?.title}</p>
-          <h2>
-            {arabic && (
-              <span lang="ar" dir="rtl">
-                {arabic}
-              </span>
-            )}
-            <em>{english}</em>
-          </h2>
-          {date && (
-            <p className="nr-label">
-              {date.weekday}
-              <br />
-              {date.date}
-            </p>
-          )}
-          {main && <p>{main.venue.name}</p>}
-          {hosts?.length ? <p>{hosts.join(" · ")}</p> : null}
-          <Rule />
-        </div>
-      </section>
+      </OpticalBand>
       {photos.length > 0 && (
         <NoorGallery photos={photos} sample={Boolean(demoPhotos)} />
       )}
@@ -263,6 +314,9 @@ export function NoorInvitation({
               className={`nr-scene nr-event nr-${theme}`}
               aria-label={e.title}
             >
+              {cinematic && theme !== "dark" && (
+                <FilmSlot kind={theme === "ivory" ? "champagne" : "emerald"} />
+              )}
               <div className="nr-event-art">
                 {art && (
                   <Image
@@ -314,73 +368,76 @@ export function NoorInvitation({
       {main && date && (
         <NoorCountdown timestamp={main.startsAt} date={date.date} />
       )}
-      <section
-        className="nr-scene nr-ivory nr-venue"
-        data-photo={Boolean(venuePhoto)}
-        aria-label="Wedding venues"
-      >
-        <div className="nr-inner">
-          <Rule />
-          <h2>
-            <span lang="ar" dir="rtl">
-              مكان الاحتفال
-            </span>
-            <em>The celebration venue.</em>
-          </h2>
-          {Array.from(venues, ([key, v]) => (
-            <div key={key}>
-              <h3>{v.name}</h3>
-              <address>{v.address}</address>
-              {v.arrivalNote && <p>{v.arrivalNote}</p>}
-              {directions(v) && (
-                <a
-                  className="nr-button"
-                  aria-label={`Get directions to ${v.name}, ${v.address}`}
-                  href={directions(v)}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                >
-                  Get directions ↗
-                </a>
-              )}
-            </div>
-          ))}
-          <Rule />
-        </div>
-        {venuePhoto && (
-          <figure className="nr-venue-photo">
-            <NoorPhoto photo={venuePhoto} />
-          </figure>
-        )}
-      </section>
-      {invitation.rsvp?.enabled && (
+      <OpticalBand enabled={cinematic}>
         <section
-          className="nr-scene nr-ivory nr-rsvp"
-          aria-labelledby="nr-rsvp-title"
+          className="nr-scene nr-ivory nr-venue"
+          data-photo={Boolean(venuePhoto)}
+          aria-label="Wedding venues"
         >
           <div className="nr-inner">
             <Rule />
-            <h2 id="nr-rsvp-title">
+            <h2>
               <span lang="ar" dir="rtl">
-                يشرفنا حضوركم
+                مكان الاحتفال
               </span>
-              <em>Your presence is our joy.</em>
+              <em>The celebration venue.</em>
             </h2>
-            <fieldset
-              className="nr-response"
-              disabled={!hydrated}
-              aria-label="Rehearse an RSVP"
-            >
-              <MazhaRsvp />
-            </fieldset>
-            <noscript>
-              Enable JavaScript to rehearse an RSVP. Replies stay private to
-              this preview.
-            </noscript>
+            {Array.from(venues, ([key, v]) => (
+              <div key={key}>
+                <h3>{v.name}</h3>
+                <address>{v.address}</address>
+                {v.arrivalNote && <p>{v.arrivalNote}</p>}
+                {directions(v) && (
+                  <a
+                    className="nr-button"
+                    aria-label={`Get directions to ${v.name}, ${v.address}`}
+                    href={directions(v)}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    Get directions ↗
+                  </a>
+                )}
+              </div>
+            ))}
+            <Rule />
           </div>
+          {venuePhoto && (
+            <figure className="nr-venue-photo">
+              <NoorPhoto photo={venuePhoto} />
+            </figure>
+          )}
         </section>
-      )}
+        {invitation.rsvp?.enabled && (
+          <section
+            className="nr-scene nr-ivory nr-rsvp"
+            aria-labelledby="nr-rsvp-title"
+          >
+            <div className="nr-inner">
+              <Rule />
+              <h2 id="nr-rsvp-title">
+                <span lang="ar" dir="rtl">
+                  يشرفنا حضوركم
+                </span>
+                <em>Your presence is our joy.</em>
+              </h2>
+              <fieldset
+                className="nr-response"
+                disabled={!hydrated}
+                aria-label="Rehearse an RSVP"
+              >
+                <MazhaRsvp />
+              </fieldset>
+              <noscript>
+                Enable JavaScript to rehearse an RSVP. Replies stay private to
+                this preview.
+              </noscript>
+            </div>
+          </section>
+        )}
+      </OpticalBand>
       <footer className="nr-scene nr-dark nr-farewell">
+        {cinematic && <FilmSlot kind="farewell" />}
         <GlassStage />
         <div className="nr-crossing" aria-hidden="true" />
         <div className="nr-blessing">

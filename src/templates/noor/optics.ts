@@ -16,7 +16,7 @@ uniform float aspect, clock, approach, finale, matched;
 uniform vec2 pointer;
 uniform sampler2D environment;
 uniform sampler2D heroPlate;
-uniform float heroAspect;
+uniform float heroAspect, convergenceDepth;
 
 // Reproject the approved plate along two local optical normals while retaining
 // its crop, light direction and fine artwork in the original picture beneath.
@@ -86,18 +86,19 @@ vec4 renderArtwork(float side) {
   float open = 1.-approach;
   float offset = sign(side)*open;
   vec2 p = uv-.5;
-  float angle = -offset*.22;
+  float angle = -offset*mix(.22,.34,convergenceDepth);
   p = mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*p;
-  p.x += offset*.145 - pointer.x*.012;
-  float shape = sin(p.x*5.8 + side*.55)*open*.11;
+  p.x += offset*mix(.145,.245,convergenceDepth) - pointer.x*.012;
+  float bend=sin(p.x*5.8 + side*.55);
+  float shape = bend*open*mix(.11,.154,convergenceDepth);
   float drift = .006*sin(clock*.19 + side*2.1 + p.x*3.);
-  p.y += offset*.12 + shape + drift - pointer.y*.009;
+  p.y += offset*mix(.12,.245,convergenceDepth) + shape + drift - pointer.y*.009;
   p += .5;
   float edge = smoothstep(0.,.025,p.x)*(1.-smoothstep(.975,1.,p.x))
     * smoothstep(0.,.025,p.y)*(1.-smoothstep(.975,1.,p.y));
   vec4 a = texture2D(environment,vec2(clamp(p.x,.002,.998)*.5+step(side,0.)*.5,clamp(p.y,0.,1.)));
   a.a *= edge;
-  a.rgb *= a.a*(.94+.10*sin(clock*.22 + p.x*7.0 + side));
+  a.rgb *= a.a*(.94+.10*sin(clock*.22 + p.x*7.0 + side) + .05*convergenceDepth*sin(clock*.59 - p.x*10.));
   return a;
 }
 void main() {
@@ -219,6 +220,7 @@ export function makeNoorGlass(canvas: HTMLCanvasElement) {
     "matched",
   ].map((name) => gl.getUniformLocation(program, name));
   const heroAspectUniform = gl.getUniformLocation(program, "heroAspect");
+  const depthUniform = gl.getUniformLocation(program, "convergenceDepth");
   let heroAspect = 0;
   return {
     dispose,
@@ -258,6 +260,7 @@ export function makeNoorGlass(canvas: HTMLCanvasElement) {
       width: number,
       height: number,
       useHeroPlate = false,
+      deeperConvergence = false,
     ) {
       if (!width || !height || gl.isContextLost()) return;
       const resolution = Math.min(1.1, 720 / width, 420 / height);
@@ -269,6 +272,7 @@ export function makeNoorGlass(canvas: HTMLCanvasElement) {
         gl.viewport(0, 0, w, h);
       }
       gl.uniform1f(heroAspectUniform, useHeroPlate ? heroAspect : 0);
+      gl.uniform1f(depthUniform, Number(deeperConvergence));
       gl.uniform1f(uniforms[0], width / height);
       gl.uniform1f(uniforms[1], clock);
       gl.uniform1f(uniforms[2], approach);
