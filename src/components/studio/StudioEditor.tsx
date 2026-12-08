@@ -449,6 +449,7 @@ export function StudioEditor({
         </header>
         <DemoWatermark mode="personalized" />
         <InvitationRenderer
+          existingInvitation
           templateId={saved.templateKey}
           invitation={preview.invitation}
           embedded={mazha}
@@ -1113,6 +1114,7 @@ export function StudioEditor({
           ) : cover && !noor ? (
             <div className="studio-live-phone" inert aria-hidden="true">
               <InvitationRenderer
+                existingInvitation
                 templateId={saved.templateKey}
                 invitation={{ ...cover, music: { enabled: false } }}
                 privateDraftId={saved.id}

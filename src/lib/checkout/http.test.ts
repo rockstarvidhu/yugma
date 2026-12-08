@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
   getVerifiedSession: vi.fn(),
   createServiceClient: vi.fn(),
   getTestGateway: vi.fn(),
-  loadAfterglowCheckoutDraft: vi.fn(),
+  loadNoorCheckoutDraft: vi.fn(),
   findTestOrder: vi.fn(),
   reserveTestOrder: vi.fn(),
   attachGatewayTestOrder: vi.fn(),
@@ -38,7 +38,7 @@ vi.mock("@/lib/auth/service", async (importOriginal) => ({
 }));
 vi.mock("./store", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./store")>()),
-  loadAfterglowCheckoutDraft: mocks.loadAfterglowCheckoutDraft,
+  loadNoorCheckoutDraft: mocks.loadNoorCheckoutDraft,
   findTestOrder: mocks.findTestOrder,
   reserveTestOrder: mocks.reserveTestOrder,
   attachGatewayTestOrder: mocks.attachGatewayTestOrder,
@@ -120,7 +120,7 @@ beforeEach(() => {
     fetchPayment: mocks.fetchGatewayPayment,
     fetchOrderPayments: mocks.fetchOrderPayments,
   });
-  mocks.loadAfterglowCheckoutDraft.mockResolvedValue({
+  mocks.loadNoorCheckoutDraft.mockResolvedValue({
     id: draftId,
     templateId,
     amount: cataloguePrice,
@@ -353,7 +353,7 @@ describe("Razorpay Test Mode routes", () => {
       expect((await createOrder(request({ draftId, ...field }))).status).toBe(
         400,
       );
-    mocks.loadAfterglowCheckoutDraft.mockResolvedValue(null);
+    mocks.loadNoorCheckoutDraft.mockResolvedValue(null);
     expect((await createOrder(request({ draftId }))).status).toBe(404);
     expect(mocks.createGatewayOrder).not.toHaveBeenCalled();
   });
@@ -614,7 +614,7 @@ describe("Razorpay Test Mode routes", () => {
     mocks.getVerifiedSession.mockResolvedValueOnce(null);
     expect((await getCheckoutStatus(draftId)).status).toBe(401);
     mocks.findTestOrder.mockResolvedValueOnce(null);
-    mocks.loadAfterglowCheckoutDraft.mockResolvedValueOnce(null);
+    mocks.loadNoorCheckoutDraft.mockResolvedValueOnce(null);
     expect((await getCheckoutStatus(draftId)).status).toBe(404);
     mocks.findTestOrder.mockResolvedValue({
       ...order,

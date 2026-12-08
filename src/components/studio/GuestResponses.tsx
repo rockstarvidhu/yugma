@@ -11,7 +11,13 @@ const modes: { id: Attendance; label: string }[] = [
   { id: "declined", label: "Declined" },
 ];
 
-export function GuestResponses({ responses }: { responses: Responses }) {
+export function GuestResponses({
+  responses,
+  test = false,
+}: {
+  responses: Responses;
+  test?: boolean;
+}) {
   const [query, setQuery] = useState("");
   const [attendance, setAttendance] = useState<Attendance>("all");
   const attending = responses.filter(
@@ -30,7 +36,7 @@ export function GuestResponses({ responses }: { responses: Responses }) {
   );
   return (
     <div className="studio-response-view">
-      <p>Test responses only.</p>
+      {test && <p>Test responses only.</p>}
       <dl className="studio-response-counts">
         <div>
           <dt>Attending responses</dt>

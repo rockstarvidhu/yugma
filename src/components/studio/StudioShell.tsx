@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Container } from "@/components/ui/Container";
 import "@/components/storefront/v4.css";
+import "@/components/storefront/v4-final.css";
 import "./studio.css";
 
 export function StudioShell({

@@ -7,14 +7,17 @@ export type CatalogueItem = StorefrontTemplate & {
   testPrice: boolean;
   studio: boolean;
   style: string;
+  themes: string[];
+  languages: string[];
 };
 
-const styleById: Record<string, string> = {
+const editorialOrder = ["mazha", "noor", "scribbled-with-love", "nayanakavya"];
+const styles: Record<string, string> = {
   mazha: "Illustrated",
-  "scribbled-with-love": "Illustrated",
+  noor: "Cinematic",
+  "scribbled-with-love": "Scrapbook",
   "temple-vows": "Illustrated",
-  afterglow: "Photographic",
-  nayanakavya: "Photographic",
+  nayanakavya: "Cinematic",
   "the-terrace": "Photographic",
   "vow-in-velvet": "Scrapbook",
 };
@@ -25,61 +28,85 @@ export function catalogueItems(
   drafts: string[] = [],
   test = false,
 ): CatalogueItem[] {
-  return listings.map((item) => {
-    const design = templateRegistry.get(item.templateId);
-    return {
-      ...item,
-      amount:
-        item.price &&
-        Number.isSafeInteger(prices[item.templateId]) &&
-        prices[item.templateId] > 0
-          ? prices[item.templateId]
-          : undefined,
-      testPrice: test,
-      studio: Boolean(
-        design &&
-        studioTemplateVisible(design) &&
-        drafts.includes(item.templateId),
-      ),
-      style: styleById[item.templateId] ?? "",
-    };
-  });
+  const order = (id: string) =>
+    editorialOrder.includes(id)
+      ? editorialOrder.indexOf(id)
+      : editorialOrder.length;
+  return listings
+    .slice()
+    .sort((a, b) => order(a.templateId) - order(b.templateId))
+    .map((item) => {
+      const design = templateRegistry.get(item.templateId);
+      return {
+        ...item,
+        amount:
+          item.price &&
+          Number.isSafeInteger(prices[item.templateId]) &&
+          prices[item.templateId] >= 100
+            ? prices[item.templateId]
+            : undefined,
+        testPrice: test,
+        studio: Boolean(
+          design &&
+          studioTemplateVisible(design) &&
+          drafts.includes(item.templateId),
+        ),
+        style: styles[item.templateId] ?? "",
+        themes: item.templateId === "noor" ? ["Wedding", "Nikah"] : ["Wedding"],
+        languages: [
+          "English",
+          ...(item.templateId === "noor"
+            ? ["Arabic"]
+            : item.templateId === "mazha"
+              ? ["Malayalam"]
+              : []),
+        ],
+      };
+    });
 }
 
 export type CatalogueQuery = {
   q: string;
   style: string;
-  access: string;
+  theme: string;
+  language: string;
+  price: string;
   sort: string;
 };
 export const catalogueDefaults: CatalogueQuery = {
   q: "",
   style: "",
-  access: "",
+  theme: "",
+  language: "",
+  price: "",
   sort: "",
 };
-export const studioAccess = [
-  ["personalise", "Try your details"],
-  ["studio", "Available in Studio"],
-] as const;
-
 export function readCatalogueQuery(
   params: Record<string, string | string[] | undefined>,
-  styles: string[],
+  items: CatalogueItem[],
 ): CatalogueQuery {
+  const valid = (input: unknown, options: string[]) =>
+    typeof input === "string" && options.includes(input) ? input : "";
   return {
     q: typeof params.q === "string" ? params.q.trim().slice(0, 120) : "",
-    style:
-      typeof params.style === "string" && styles.includes(params.style)
-        ? params.style
-        : "",
-    access: studioAccess.some(([key]) => key === params.access)
-      ? String(params.access)
+    style: valid(
+      params.style,
+      items.map((i) => i.style),
+    ),
+    theme: valid(
+      params.theme,
+      items.flatMap((i) => i.themes),
+    ),
+    language: valid(
+      params.language,
+      items.flatMap((i) => i.languages),
+    ),
+    price: items.some((i) => i.amount !== undefined)
+      ? valid(params.price, ["priced", "demo"])
       : "",
-    sort: params.sort === "name" || params.sort === "price" ? params.sort : "",
+    sort: valid(params.sort, ["name", "price"]),
   };
 }
-
 export function filterCatalogue(items: CatalogueItem[], query: CatalogueQuery) {
   const terms = query.q.toLocaleLowerCase("en").split(/\s+/).filter(Boolean);
   const matches = items.filter((item) => {
@@ -88,14 +115,18 @@ export function filterCatalogue(items: CatalogueItem[], query: CatalogueQuery) {
       item.description,
       item.style,
       item.paletteLabel,
+      ...item.languages,
+      ...item.themes,
     ]
       .join(" ")
       .toLocaleLowerCase("en");
     return (
       terms.every((term) => searchable.includes(term)) &&
       (!query.style || query.style === item.style) &&
-      (query.access !== "personalise" || item.personalizeUrl) &&
-      (query.access !== "studio" || item.studio)
+      (!query.theme || item.themes.includes(query.theme)) &&
+      (!query.language || item.languages.includes(query.language)) &&
+      (query.price !== "priced" || item.amount !== undefined) &&
+      (query.price !== "demo" || item.amount === undefined)
     );
   });
   if (query.sort === "name")
@@ -108,7 +139,6 @@ export function filterCatalogue(items: CatalogueItem[], query: CatalogueQuery) {
     );
   return matches;
 }
-
 export function catalogueHref(query: CatalogueQuery) {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query))
@@ -117,7 +147,6 @@ export function catalogueHref(query: CatalogueQuery) {
     ? `/templates?${params}#catalogue-results`
     : "/templates#catalogue-results";
 }
-
 export function formatListingPrice(amount: number) {
   return new Intl.NumberFormat("en-IN", {
     style: "currency",

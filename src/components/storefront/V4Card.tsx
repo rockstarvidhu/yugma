@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { TemplateCover } from "./TemplateCover";
 import Link from "next/link";
 import { V4Icon } from "./V4Icon";
 import { formatListingPrice, type CatalogueItem } from "./v4-catalogue";
@@ -30,14 +30,10 @@ export function V4Card({
               : undefined
           }
         >
-          <Image
-            {...item.preview}
-            alt={item.preview.alt}
-            sizes={
-              variant === "featured"
-                ? "(max-width: 680px) 44vw, (max-width: 1024px) 30vw, 420px"
-                : "(max-width: 680px) 42vw, 230px"
-            }
+          <TemplateCover
+            id={item.templateId}
+            preview={item.preview}
+            sizes="(max-width:680px) 44vw, 180px"
           />
         </a>
         <Link
@@ -53,11 +49,7 @@ export function V4Card({
         <h3>
           <a href={href}>{item.name}</a>
         </h3>
-        <p className="yv4-card-description">
-          {variant === "featured"
-            ? item.paletteLabel
-            : item.style || item.paletteLabel}
-        </p>
+        <p className="yv4-card-description">{item.description}</p>
         {item.amount !== undefined ? (
           <p className="yv4-price">
             <strong>{formatListingPrice(item.amount)} one-time</strong>
@@ -74,8 +66,7 @@ export function V4Card({
         {variant !== "related" && (
           <div className="yv4-card-actions">
             <Link className="yv4-button" href={item.demoUrl} prefetch={false}>
-              {item.demoLabel ?? "Try Demo"}{" "}
-              <V4Icon name="external" size={15} />
+              Live Demo <V4Icon name="external" size={15} />
             </Link>
             {editHref && (
               <Link
@@ -83,15 +74,11 @@ export function V4Card({
                 href={editHref}
                 prefetch={false}
               >
-                Edit Invitation <V4Icon name="external" size={15} />
+                {item.studio ? "Create This" : "Personalise"}{" "}
+                <V4Icon name="external" size={15} />
               </Link>
             )}
           </div>
-        )}
-        {variant === "catalogue" && item.heirloomSampleUrl && (
-          <Link className="yv4-text-link" href={item.heirloomSampleUrl}>
-            Heirloom sample
-          </Link>
         )}
       </div>
     </article>

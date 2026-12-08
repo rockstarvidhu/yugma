@@ -512,7 +512,7 @@
   font-family: "YUGMA Inter", system-ui, sans-serif;
 }
 .studio-preview-route .studio-preview-header h1 {
-  font-family: "YUGMA Jakarta", system-ui, sans-serif;
+  font-family: "YUGMA Baskervville", Georgia, serif;
 }
 .studio-preview-route .studio-preview-header h1:focus-visible {
   outline-color: #f9efcc;

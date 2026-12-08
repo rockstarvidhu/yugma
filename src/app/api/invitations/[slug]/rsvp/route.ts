@@ -1,7 +1,7 @@
 import { shareSlugSchema } from "@/lib/publish/contract";
 import { parseJson, readJsonBodyBytes } from "@/lib/http-json";
 import { rsvpSubmissionSchema } from "@/lib/rsvp/contract";
-import { rsvpOrigin, stagingRsvpEnabled, submitRsvp } from "@/lib/rsvp/store";
+import { rsvpOrigin, invitationRsvpMode, submitRsvp } from "@/lib/rsvp/store";
 
 const headers = { "Cache-Control": "private, no-store" };
 const reply = (status: number, message: string) =>
@@ -12,7 +12,7 @@ export async function POST(
   context: RouteContext<"/api/invitations/[slug]/rsvp">,
 ) {
   const { slug } = await context.params;
-  if (!stagingRsvpEnabled() || !shareSlugSchema.safeParse(slug).success)
+  if (!invitationRsvpMode() || !shareSlugSchema.safeParse(slug).success)
     return reply(404, "RSVP is unavailable.");
   const origin = rsvpOrigin();
   if (!origin || request.headers.get("origin") !== origin)

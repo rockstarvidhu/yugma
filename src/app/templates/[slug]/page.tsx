@@ -15,6 +15,7 @@ import { readCheckoutPrices } from "@/lib/checkout/catalogue";
 import { checkoutMode } from "@/lib/checkout/mode";
 import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
 import "@/components/storefront/v4.css";
+import "@/components/storefront/v4-final.css";
 
 async function listing(params: PageProps<"/templates/[slug]">["params"]) {
   const { slug } = await params;
@@ -128,11 +129,6 @@ export default async function TemplatePage({
                 </Link>
               )}
             </div>
-            {item.heirloomSampleUrl && (
-              <Link className="yv4-text-link" href={item.heirloomSampleUrl}>
-                Heirloom sample
-              </Link>
-            )}
             <details open>
               <summary>What’s included</summary>
               <ul className="yv4-product-features">

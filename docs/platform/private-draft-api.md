@@ -16,13 +16,13 @@ Each `Draft` contains `id` (UUID), `templateKey` (registry key), `templateId` (d
 
 ## Create, read and save
 
-Create with the registry key. Afterglow accepts private drafts while its catalogue row remains demo-only and unpriced.
+Create with an eligible registry key. Noor draft creation depends on the server-side eligibility row. Retired designs cannot be selected for new drafts.
 
 ```http
 POST /api/drafts
 Content-Type: application/json
 
-{"templateKey":"afterglow","schemaVersion":1,"data":{}}
+{"templateKey":"noor","schemaVersion":1,"data":{}}
 ```
 
 Read the returned UUID after navigation or reload.

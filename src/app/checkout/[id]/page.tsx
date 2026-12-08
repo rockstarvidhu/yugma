@@ -1,3 +1,4 @@
+import { isRetiredTemplate } from "@/lib/template-lifecycle";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,7 +12,7 @@ import { checkoutMode } from "@/lib/checkout/mode";
 import {
   checkoutState,
   findTestOrder,
-  loadAfterglowCheckoutDraft,
+  loadNoorCheckoutDraft,
 } from "@/lib/checkout/store";
 import { draftIdSchema } from "@/lib/drafts/contract";
 import { loadDraft } from "@/lib/drafts/store";
@@ -40,7 +41,7 @@ export default async function CheckoutPage({
   const session = { client, ownerId: user.id };
   const loaded = await Promise.all([
     loadDraft(session, id),
-    loadAfterglowCheckoutDraft(session, id),
+    loadNoorCheckoutDraft(session, id),
   ]).catch(() => null);
   const edit = (
     <Link href={`/studio/${id}`} className="studio-link" prefetch={false}>
@@ -75,7 +76,10 @@ export default async function CheckoutPage({
   const amount = payment?.order?.amount_paise ?? eligible?.amount;
   const currency =
     payment?.order?.currency ?? eligible?.currency ?? CHECKOUT_CURRENCY;
-  if (amount === undefined || !template)
+  const existingOrder =
+    isRetiredTemplate(draft.templateKey) && Boolean(payment?.order);
+  const name = template?.name ?? "Existing invitation";
+  if (amount === undefined || (!template && !existingOrder))
     return (
       <StudioShell title="Invitation checkout" back={edit}>
         <p>This invitation is currently unavailable for checkout.</p>
@@ -111,19 +115,21 @@ export default async function CheckoutPage({
           className="studio-panel checkout-summary"
           aria-labelledby="checkout-template"
         >
-          <Image
-            src={template.preview.src}
-            alt=""
-            width={template.preview.width}
-            height={template.preview.height}
-            sizes="(max-width: 38rem) 80px, 112px"
-          />
+          {template && (
+            <Image
+              src={template.preview.src}
+              alt=""
+              width={template.preview.width}
+              height={template.preview.height}
+              sizes="(max-width: 38rem) 80px, 112px"
+            />
+          )}
           <div>
             <p className="checkout-label">Invitation template</p>
             <h2 className="font-editorial" id="checkout-template">
-              {template.name}
+              {name}
             </h2>
-            <p>{template.description}</p>
+            {template && <p>{template.description}</p>}
           </div>
           <dl>
             <div>
@@ -189,7 +195,7 @@ export default async function CheckoutPage({
               currency={currency}
               initialState={initialState}
               paymentMode={mode}
-              templateName={template.name}
+              templateName={name}
               keyId={keyId}
               publishUrl={publishingMode() ? publishPath(id) : undefined}
             />

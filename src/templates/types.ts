@@ -17,6 +17,7 @@ export type InvitationTemplateProps = {
   privateDraftId?: string;
   publishedCover?: CoverPhotoSource;
   publishedPhotos?: PublishedScrapbookPhotos;
+  publishedGallery?: import("@/lib/invitation-schema").InvitationImage[];
   embedded?: boolean;
   liveRsvpSlug?: string;
   gestureSoundtrack?: TemplateSoundtrack["src"];

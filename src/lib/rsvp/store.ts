@@ -27,35 +27,63 @@ export function stagingRsvpEnabled() {
   );
 }
 
+export function invitationRsvpMode() {
+  if (!canCreatePrivateDraft() || !rsvpOrigin()) return null;
+  const mode = publishingMode();
+  return mode === "live" || (mode === "test" && stagingRsvpEnabled())
+    ? mode
+    : null;
+}
+
+export function templateHasOwnerResponses(key: string) {
+  const mode = invitationRsvpMode();
+  return Boolean(
+    mode &&
+    (key === "noor" || (mode === "test" && key === "scribbled-with-love")),
+  );
+}
+
 export async function rsvpAvailable(slug: string) {
-  if (!stagingRsvpEnabled()) return false;
-  const { data, error } = await createServiceClient().rpc("test_rsvp_is_open", {
-    p_slug: slug,
-  });
+  const mode = invitationRsvpMode();
+  if (!mode) return false;
+  const { data, error } = await createServiceClient().rpc(
+    "checkout_rsvp_is_open",
+    {
+      p_slug: slug,
+      p_mode: mode,
+    },
+  );
   return !error && data === true;
 }
 
 export async function submitRsvp(slug: string, value: RsvpSubmission) {
-  const { data, error } = await createServiceClient().rpc("record_test_rsvp", {
-    p_slug: slug,
-    p_request: value.requestId,
-    p_name: value.name,
-    p_guests:
-      value.attendance.status === "attending" ? value.attendance.guests : 0,
-    p_message: value.message || null,
-  });
+  const mode = invitationRsvpMode();
+  if (!mode) return "closed";
+  const { data, error } = await createServiceClient().rpc(
+    "record_checkout_rsvp",
+    {
+      p_slug: slug,
+      p_mode: mode,
+      p_request: value.requestId,
+      p_name: value.name,
+      p_guests:
+        value.attendance.status === "attending" ? value.attendance.guests : 0,
+      p_message: value.message || null,
+    },
+  );
   if (error) throw error;
   return z
     .enum(["saved", "duplicate", "conflict", "closed", "limited"])
     .parse(data);
 }
 
-export async function scrapbookPublicationIds(
+export async function rsvpPublicationIds(
   client: NonNullable<Awaited<ReturnType<typeof getServerAuth>>>,
   owner: string,
   publicationIds: string[],
 ) {
-  if (!publicationIds.length) return new Set<string>();
+  const mode = invitationRsvpMode();
+  if (!mode || !publicationIds.length) return new Set<string>();
   const { data, error } = await client
     .from("invitations")
     .select(
@@ -63,7 +91,10 @@ export async function scrapbookPublicationIds(
     )
     .eq("owner_id", owner)
     .eq("status", "published")
-    .eq("template.registry_key", "scribbled-with-love")
+    .in(
+      "template.registry_key",
+      mode === "test" ? ["scribbled-with-love", "noor"] : ["noor"],
+    )
     .in("id", publicationIds);
   if (error) throw error;
   return new Set((data ?? []).map(({ id }) => draftIdSchema.parse(id)));

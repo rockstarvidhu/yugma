@@ -1,3 +1,4 @@
+import { noorDraftDefaults } from "@/templates/noor/content";
 import {
   cleanup,
   fireEvent,
@@ -26,7 +27,7 @@ describe("CreateInvitation", () => {
         }),
     );
     vi.stubGlobal("fetch", request);
-    render(<CreateInvitation templateKey="afterglow" />);
+    render(<CreateInvitation templateKey="noor" />);
     const create = screen.getByRole("button", { name: "Create private draft" });
     const form = create.closest("form")!;
     fireEvent.submit(form);
@@ -37,9 +38,9 @@ describe("CreateInvitation", () => {
       expect.objectContaining({
         method: "POST",
         body: JSON.stringify({
-          templateKey: "afterglow",
+          templateKey: "noor",
           schemaVersion: 1,
-          data: {},
+          data: noorDraftDefaults,
         }),
       }),
     );
@@ -51,7 +52,7 @@ describe("CreateInvitation", () => {
           draft: {
             id,
             templateId: id,
-            templateKey: "afterglow",
+            templateKey: "noor",
             schemaVersion: 1,
             version: 1,
             updatedAt: "2026-11-22T09:00:00Z",
@@ -72,13 +73,13 @@ describe("CreateInvitation", () => {
       "fetch",
       vi.fn().mockResolvedValue(Response.json({}, { status: 401 })),
     );
-    render(<CreateInvitation templateKey="afterglow" />);
+    render(<CreateInvitation templateKey="noor" />);
     fireEvent.click(
       screen.getByRole("button", { name: "Create private draft" }),
     );
     expect(
       await screen.findByRole("link", { name: "Sign in again" }),
-    ).toHaveAttribute("href", "/sign-in?next=%2Fcreate%2Fafterglow");
+    ).toHaveAttribute("href", "/sign-in?next=%2Fcreate%2Fnoor");
     expect(router.replace).not.toHaveBeenCalled();
   });
 });

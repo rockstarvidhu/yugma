@@ -1,0 +1,100 @@
+.yv4-home:not([data-arrival="play"]) .home-arrival {
+  display: none;
+}
+.home-arrival {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  color: #fff5e2;
+  background: #172319;
+  animation: arrival-out 1.83s both;
+}
+[data-art="review"] .forest-arrival,
+.ready-page[data-art="review"] {
+  background: #162416 url("/images/storefront/v3/loading-wide.webp")
+    center/cover no-repeat;
+}
+.home-arrival > div {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+.home-arrival .arrival-emblem {
+  width: clamp(2.75rem, 5vw, 5.3rem);
+}
+.home-arrival .arrival-name {
+  width: clamp(8rem, 14vw, 14rem);
+}
+.home-arrival p {
+  margin-top: 0.8rem;
+  font-size: clamp(0.74rem, 0.94vw, 1rem);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+.home-arrival i {
+  width: clamp(9rem, 22vw, 18rem);
+  height: 1px;
+  position: relative;
+  margin-top: 1rem;
+  background: #e1c48f70;
+  overflow: visible;
+}
+.home-arrival i:after {
+  content: "";
+  position: absolute;
+  inset: -1px auto -1px 0;
+  width: 26%;
+  background: linear-gradient(90deg, transparent, #ffefc8);
+  box-shadow: 2px 0 4px #e4ad67;
+  animation: progress-light 0.86s ease-out forwards;
+}
+@keyframes progress-light {
+  from {
+    left: 0;
+  }
+  to {
+    left: 74%;
+  }
+}
+@keyframes arrival-out {
+  0%,
+  79% {
+    opacity: 1;
+  }
+  100% {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+.home-arrival .arrival-emblem {
+  animation: ink-reveal 0.3s ease both;
+}
+.home-arrival .arrival-name {
+  animation: ink-reveal 0.33s 0.12s ease both;
+}
+.home-arrival p {
+  animation: ink-reveal 0.2s 0.25s ease both;
+}
+@keyframes ink-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 680px) {
+  [data-art="review"] .home-arrival.forest-arrival {
+    background-image: url("/images/storefront/v3/loading-portrait.webp");
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yv4-home .home-arrival {
+    display: none;
+  }
+}

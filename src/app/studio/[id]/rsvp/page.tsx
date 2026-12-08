@@ -7,7 +7,11 @@ import { StudioShell } from "@/components/studio/StudioShell";
 import { draftIdSchema } from "@/lib/drafts/contract";
 import { loadOwnerPublication } from "@/lib/publish/store";
 import { loadOwnedPublishedInvitation } from "@/lib/drafts/store";
-import { listRsvps, stagingRsvpEnabled } from "@/lib/rsvp/store";
+import {
+  listRsvps,
+  invitationRsvpMode,
+  templateHasOwnerResponses,
+} from "@/lib/rsvp/store";
 
 export const metadata: Metadata = {
   title: "Guest responses",
@@ -18,7 +22,7 @@ export default async function RsvpPage({
   params,
 }: PageProps<"/studio/[id]/rsvp">) {
   const { id } = await params;
-  if (!stagingRsvpEnabled() || !draftIdSchema.safeParse(id).success) notFound();
+  if (!invitationRsvpMode() || !draftIdSchema.safeParse(id).success) notFound();
   const user = await requireStudioUser("/studio/" + id + "/rsvp");
   const client = await getServerAuth();
   if (!client) notFound();
@@ -27,7 +31,8 @@ export default async function RsvpPage({
     loadOwnedPublishedInvitation(session, id),
     loadOwnerPublication(session, id),
   ]);
-  if (!publication || draft?.templateKey !== "scribbled-with-love") notFound();
+  if (!publication || !draft || !templateHasOwnerResponses(draft.templateKey))
+    notFound();
   const responses = await listRsvps(client, id, user.id).catch(() => null);
   return (
     <StudioShell
@@ -39,7 +44,10 @@ export default async function RsvpPage({
       }
     >
       {responses ? (
-        <GuestResponses responses={responses} />
+        <GuestResponses
+          responses={responses}
+          test={invitationRsvpMode() === "test"}
+        />
       ) : (
         <p role="alert">The responses could not be loaded. Try again.</p>
       )}

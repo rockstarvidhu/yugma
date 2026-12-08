@@ -9,6 +9,7 @@ import { checkoutMode } from "@/lib/checkout/mode";
 import { DRAFT_SCHEMA_VERSION, draftIdSchema } from "@/lib/drafts/contract";
 import { focalPositionSchema, invitationSchema } from "@/lib/invitation-schema";
 import { MAX_PHOTO_BYTES } from "@/lib/media/contract";
+import { isRetiredTemplate } from "@/lib/template-lifecycle";
 import { templateRegistry } from "@/templates/registry";
 import {
   invitationTitle,
@@ -142,7 +143,8 @@ export async function loadTestPublication(slug: string) {
   if (error) throw error;
   const parsed = testPublicRow.safeParse(data);
   return parsed.success &&
-    templateRegistry.get(parsed.data.registry_key) &&
+    (templateRegistry.get(parsed.data.registry_key) ||
+      isRetiredTemplate(parsed.data.registry_key)) &&
     !templateRegistry.get(parsed.data.registry_key)?.draftOnlyName &&
     (parsed.data.registry_key !== "scribbled-with-love" || mode === "test")
     ? parsed.data
@@ -176,8 +178,11 @@ export async function loadPublicInvitation(slug: string) {
   const parsed = publicRow.safeParse(data);
   if (
     !parsed.success ||
-    parsed.data.registry_key === "scribbled-with-love" ||
-    !templateRegistry.get(parsed.data.registry_key) ||
+    ["scribbled-with-love", "noor"].includes(parsed.data.registry_key) ||
+    !(
+      templateRegistry.get(parsed.data.registry_key) ||
+      isRetiredTemplate(parsed.data.registry_key)
+    ) ||
     templateRegistry.get(parsed.data.registry_key)?.draftOnlyName
   )
     return null;

@@ -6,7 +6,7 @@ import { StudioDraftLink } from "@/components/studio/StudioDraftLink";
 import { V4Icon } from "@/components/storefront/V4Icon";
 import { StudioShell } from "@/components/studio/StudioShell";
 import { getServerAuth, requireStudioUser } from "@/lib/auth/server";
-import { scrapbookPublicationIds, stagingRsvpEnabled } from "@/lib/rsvp/store";
+import { rsvpPublicationIds, invitationRsvpMode } from "@/lib/rsvp/store";
 import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
 import { draftIdSchema } from "@/lib/drafts/contract";
 import { listDrafts } from "@/lib/drafts/store";
@@ -44,8 +44,8 @@ export default async function StudioPage({
       ])
     : [null, []];
   const rsvpIds =
-    session && publications && stagingRsvpEnabled()
-      ? await scrapbookPublicationIds(
+    session && publications && invitationRsvpMode()
+      ? await rsvpPublicationIds(
           session.client,
           session.ownerId,
           publications.map(({ id }) => id),

@@ -11,7 +11,7 @@ import {
   catalogueItems,
   filterCatalogue,
   readCatalogueQuery,
-  studioAccess,
+  type CatalogueItem,
   type CatalogueQuery,
 } from "@/components/storefront/v4-catalogue";
 import { readCheckoutPrices } from "@/lib/checkout/catalogue";
@@ -19,10 +19,11 @@ import { checkoutMode } from "@/lib/checkout/mode";
 import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
 import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
 import "@/components/storefront/v4.css";
+import "@/components/storefront/v4-final.css";
 
 const title = "Wedding invitation templates";
 const description =
-  "Explore YUGMA’s digital wedding invitations. View a sample and preview it with your own details.";
+  "Distinctive designs for weddings and the celebrations around them.";
 export const metadata: Metadata = {
   title,
   description,
@@ -42,55 +43,120 @@ export const metadata: Metadata = {
     ],
   },
 };
+const action = "/templates#catalogue-results";
+const unique = (values: string[]) => [...new Set(values.filter(Boolean))];
 
-function Filters({
-  styles,
+function CarryQuery({
   query,
-  mobile = false,
+  except,
 }: {
-  styles: string[];
+  query: CatalogueQuery;
+  except: (keyof CatalogueQuery)[];
+}) {
+  return Object.entries(query).map(([key, value]) =>
+    !except.includes(key as keyof CatalogueQuery) && value ? (
+      <input type="hidden" key={key} name={key} value={value} />
+    ) : null,
+  );
+}
+function Filters({
+  items,
+  query,
+  mobile,
+}: {
+  items: CatalogueItem[];
   query: CatalogueQuery;
   mobile?: boolean;
 }) {
+  const groups = [
+    {
+      param: "theme",
+      label: "Themes",
+      values: unique(items.flatMap((item) => item.themes)),
+      match: (item: CatalogueItem, value: string) =>
+        item.themes.includes(value),
+      open: true,
+    },
+    {
+      param: "style",
+      label: "Styles",
+      values: unique(items.map((item) => item.style)),
+      match: (item: CatalogueItem, value: string) => item.style === value,
+      open: true,
+    },
+    {
+      param: "language",
+      label: "Language",
+      values: unique(items.flatMap((item) => item.languages)).sort(),
+      match: (item: CatalogueItem, value: string) =>
+        item.languages.includes(value),
+      open: Boolean(query.language),
+    },
+  ] as const;
   return (
     <form
-      action="/templates#catalogue-results"
+      action={action}
       className="yv4-filters"
       aria-label={mobile ? "Mobile filters" : "Filter templates"}
     >
-      <input type="hidden" name="q" value={query.q} />
-      <input type="hidden" name="sort" value={query.sort} />
-      <fieldset>
-        <legend>Style</legend>
-        {[["", "All styles"], ...styles.map((style) => [style, style])].map(
-          ([value, label]) => (
-            <label key={label}>
+      <CarryQuery
+        query={query}
+        except={["theme", "style", "language", "price"]}
+      />
+      {groups.map(({ param, label, values, match, open }) => (
+        <details key={param} open={open}>
+          <summary>{label}</summary>
+          <fieldset aria-label={label}>
+            <label>
               <input
+                name={param}
                 type="radio"
-                name="style"
-                value={value}
-                defaultChecked={query.style === value}
+                value=""
+                defaultChecked={!query[param]}
               />
-              {label}
+              All {label.toLowerCase()} ({items.length})
             </label>
-          ),
+            {values.map((value) => (
+              <label key={value}>
+                <input
+                  name={param}
+                  type="radio"
+                  value={value}
+                  defaultChecked={query[param] === value}
+                />
+                {value} ({items.filter((item) => match(item, value)).length})
+              </label>
+            ))}
+          </fieldset>
+        </details>
+      ))}
+      <details open={Boolean(query.price)}>
+        <summary>Price range</summary>
+        {items.some((item) => item.amount !== undefined) ? (
+          <fieldset aria-label="Price range">
+            {[
+              ["", "All templates"],
+              ["priced", "Listed price"],
+              ["demo", "Demo availability"],
+            ].map(([value, label]) => (
+              <label key={label}>
+                <input
+                  name="price"
+                  type="radio"
+                  value={value}
+                  defaultChecked={query.price === value}
+                />
+                {label}
+              </label>
+            ))}
+          </fieldset>
+        ) : (
+          <p className="yv4-price-empty">
+            Prices appear when a design is available for checkout.
+          </p>
         )}
-      </fieldset>
-      <fieldset>
-        <legend>Availability</legend>
-        {[["", "All invitations"], ...studioAccess].map(([value, label]) => (
-          <label key={label}>
-            <input
-              type="radio"
-              name="access"
-              value={value}
-              defaultChecked={query.access === value}
-            />
-            {label}
-          </label>
-        ))}
-      </fieldset>
-      <button type="submit" className="yv4-button yv4-button--solid">
+      </details>
+      <button className="yv4-button yv4-button--solid" type="submit">
         Apply filters
       </button>
       <Link className="yv4-text-link" href={catalogueHref(catalogueDefaults)}>
@@ -115,11 +181,9 @@ export default async function TemplatesPage(
     drafts,
     checkoutMode() === "test",
   );
-  const styles = [
-    ...new Set(collection.map(({ style }) => style).filter(Boolean)),
-  ].sort();
-  const query = readCatalogueQuery(await searchParams, styles);
+  const query = readCatalogueQuery(await searchParams, collection);
   const items = filterCatalogue(collection, query);
+  const themes = unique(collection.flatMap((item) => item.themes));
   return (
     <div className="yugma-v4">
       <ProductTransition />
@@ -131,10 +195,13 @@ export default async function TemplatesPage(
         <div className="yv4-section-heading yv4-catalogue-title">
           <div>
             <p className="yv4-eyebrow">Templates</p>
-            <h1>Explore our invitation collection.</h1>
-            <p>Find the perfect invitation for your celebration.</p>
+            <h1>
+              Explore our <br />
+              invitation collection.
+            </h1>
+            <p>{description}</p>
           </div>
-          <form action="/templates#catalogue-results" className="yv4-search">
+          <form action={action} className="yv4-search">
             <V4Icon name="search" size={18} />
             <label htmlFor="template-search" className="sr-only">
               Search templates
@@ -147,39 +214,45 @@ export default async function TemplatesPage(
               placeholder="Search templates…"
               maxLength={120}
             />
-            <input type="hidden" name="style" value={query.style} />
-            <input type="hidden" name="access" value={query.access} />
-            <input type="hidden" name="sort" value={query.sort} />
+            <CarryQuery query={query} except={["q"]} />
             <button aria-label="Search" type="submit">
               <V4Icon name="arrow" size={18} />
             </button>
           </form>
         </div>
         <div className="yv4-catalogue-grid">
-          <aside className="yv4-catalogue-rail">
-            <h2>Filters</h2>
-            <Filters styles={styles} query={query} />
+          <aside className="yv4-catalogue-rail" aria-label="Template filters">
+            <Filters items={collection} query={query} />
           </aside>
           <section id="catalogue-results" aria-labelledby="catalogue-count">
             <details className="yv4-mobile-filters">
               <summary>
-                Filters{(query.style || query.access) && " · Active"}
+                Filters
+                {(query.style ||
+                  query.theme ||
+                  query.language ||
+                  query.price) &&
+                  " · Active"}
               </summary>
-              <Filters styles={styles} query={query} mobile />
+              <Filters items={collection} query={query} mobile />
             </details>
             <div className="yv4-catalogue-controls">
-              <nav aria-label="Template styles" className="yv4-pills">
-                {["", ...styles].map((style) => (
-                  <a
-                    key={style}
-                    href={catalogueHref({ ...query, style })}
-                    aria-current={query.style === style ? "true" : undefined}
+              <h2 className="yv4-result-count" id="catalogue-count">
+                {items.length} {items.length === 1 ? "template" : "templates"}
+                {query.q && <> for “{query.q}”</>}
+              </h2>
+              <nav aria-label="Template themes" className="yv4-pills">
+                {["", ...themes].map((theme) => (
+                  <Link
+                    key={theme}
+                    href={catalogueHref({ ...query, theme })}
+                    aria-current={query.theme === theme ? "true" : undefined}
                   >
-                    {style || "All"}
-                  </a>
+                    {theme || "All Templates"}
+                  </Link>
                 ))}
               </nav>
-              <form action="/templates#catalogue-results" className="yv4-sort">
+              <form action={action} className="yv4-sort">
                 <label htmlFor="template-sort" className="sr-only">
                   Sort templates
                 </label>
@@ -190,11 +263,11 @@ export default async function TemplatesPage(
                 >
                   <option value="">Featured</option>
                   <option value="name">Name A–Z</option>
-                  <option value="price">Lowest listed price</option>
+                  {collection.some((item) => item.amount !== undefined) && (
+                    <option value="price">Lowest listed price</option>
+                  )}
                 </select>
-                <input type="hidden" name="q" value={query.q} />
-                <input type="hidden" name="style" value={query.style} />
-                <input type="hidden" name="access" value={query.access} />
+                <CarryQuery query={query} except={["sort"]} />
                 <button
                   type="submit"
                   className="yv4-button yv4-button--outline"
@@ -203,17 +276,10 @@ export default async function TemplatesPage(
                 </button>
               </form>
             </div>
-            <h2 className="yv4-result-count" id="catalogue-count">
-              {items.length} {items.length === 1 ? "template" : "templates"}
-              {query.q && <> for “{query.q}”</>}
-            </h2>
             {items.length ? (
               <ul className="yv4-catalogue-cards" role="list">
                 {items.map((item) => (
-                  <li
-                    key={item.templateId}
-                    data-availability={item.availability}
-                  >
+                  <li key={item.templateId}>
                     <V4Card item={item} />
                   </li>
                 ))}

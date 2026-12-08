@@ -1,17 +1,4 @@
 @font-face {
-  font-family: YUGMA Jakarta;
-  src: url("/fonts/yugma-v4/jakarta.woff2") format("woff2");
-  font-weight: 400 600;
-  font-display: swap;
-}
-@font-face {
-  font-family: YUGMA Jakarta;
-  src: url("/fonts/yugma-v4/jakarta-italic.woff2") format("woff2");
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
   font-family: YUGMA Inter;
   src: url("/fonts/yugma-v4/inter.woff2") format("woff2");
   font-weight: 400 600;
@@ -26,7 +13,7 @@
   --yv4-ink: #141815;
   --yv4-muted: #505b51;
   --yv4-border: #d8d8cb;
-  --yv4-display: "YUGMA Jakarta", system-ui, sans-serif;
+  --yv4-display: "YUGMA Baskervville", Georgia, serif;
   --yv4-ui: "YUGMA Inter", system-ui, sans-serif;
   --yv4-gutter: clamp(20px, 6vw, 92px);
   --yv4-content-width: 1490px;
@@ -89,7 +76,6 @@
   transform: none;
 }
 .yv4-header a:focus-visible,
-.yv4-mobile-nav summary:focus-visible,
 .yv4-footer a:focus-visible,
 .yv4-hero :focus-visible {
   outline: 2px solid #fff3ba;
@@ -124,31 +110,9 @@
   width: 100%;
   height: auto;
 }
-.yv4-desktop-nav,
-.yv4-desktop-nav > div {
-  display: flex;
-  align-items: center;
-  gap: clamp(13px, 2.25vw, 35px);
-}
-.yv4-desktop-nav {
-  flex: 1;
-  justify-content: space-between;
-  margin-left: clamp(0px, 3.9vw, 60px);
-  font-size: 13px;
-}
-.yv4-desktop-nav a:not(.yv4-button) {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  white-space: nowrap;
-}
-.yv4-desktop-nav a:hover,
 .yv4-footer nav a:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
-}
-.yv4-mobile-nav {
-  display: none;
 }
 .yv4-button {
   min-height: 44px;
@@ -441,11 +405,6 @@
 .yv4-motion {
   border-color: transparent;
 }
-.yv4-discovery {
-  display: grid;
-  gap: 9px;
-  min-width: min(100%, 275px);
-}
 .yv4-search {
   min-width: 0;
   display: flex;
@@ -624,38 +583,10 @@
   width: fit-content;
   margin: 24px auto 0;
 }
-.yv4-studio-feature,
 .yv4-how {
   background: #efeee3;
   border-block: 1px solid #e2e1d4;
 }
-.yv4-studio-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  align-items: center;
-  gap: clamp(18px, 6vw, 88px);
-}
-.yv4-studio-grid > div:first-child > p:not(.yv4-eyebrow) {
-  margin: 14px 0 20px;
-  max-width: 40ch;
-  color: var(--yv4-muted);
-}
-.yv4-studio-grid .yv4-eyebrow {
-  color: #4d654f;
-  margin-bottom: 8px;
-}
-.yv4-studio-sample {
-  padding: 13px;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr);
-  gap: 14px;
-  align-items: center;
-  background: #f9f7ef;
-  border: 1px solid #d6d9cb;
-  border-radius: 13px;
-}
-.yv4-rehearsal-phone,
 .yv4-product-phone {
   position: relative;
   isolation: isolate;
@@ -665,25 +596,6 @@
   aspect-ratio: 9/16;
   background: #17291d;
   box-shadow: 0 12px 34px #17291d26;
-}
-.yv4-rehearsal-phone .heirloom-cover {
-  min-height: 100%;
-  height: 100%;
-  padding: 7%;
-  font-family: var(--font-playfair), Georgia, serif;
-}
-.yv4-rehearsal-phone .heirloom-cover__content {
-  width: 100%;
-}
-.yv4-rehearsal-phone .heirloom-cover__names {
-  font-size: clamp(18px, 3.2vw, 40px);
-  line-height: 1.06;
-  overflow-wrap: anywhere;
-}
-.yv4-rehearsal-phone .heirloom-cover__eyebrow,
-.yv4-rehearsal-phone .heirloom-cover__date {
-  font-size: clamp(7px, 0.8vw, 10px);
-  letter-spacing: 0.06em;
 }
 .yv4-preview-mark {
   position: absolute;
@@ -705,24 +617,6 @@
   bottom: auto;
   top: 7px;
 }
-.yv4-rehearsal-editor {
-  display: grid;
-  align-content: center;
-  gap: 8px;
-  min-width: 0;
-}
-.yv4-rehearsal-editor p {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-}
-.yv4-rehearsal-editor label {
-  display: grid;
-  gap: 3px;
-  font-size: 12px;
-  font-weight: 600;
-}
-.yv4-rehearsal-editor input,
 .yv4-sort select {
   min-width: 0;
   min-height: 44px;
@@ -732,33 +626,10 @@
   padding: 7px 9px;
   font: 400 14px/1.35 var(--yv4-ui);
 }
-.yv4-rehearsal-editor .yv4-text-link {
-  font-size: 12px;
-  min-height: 32px;
-}
-.yv4-features {
-  padding-block: 27px;
-}
-.yv4-features ul {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 20px;
-}
-.yv4-features li {
-  min-width: 0;
-  padding-right: 12px;
-  color: #304633;
-  border-right: 1px solid #dedfd3;
-}
-.yv4-features li:last-child {
-  border-right: 0;
-}
-.yv4-features h3,
 .yv4-how h3 {
   font: 600 15px/1.25 var(--yv4-display);
   margin-block: 6px 4px;
 }
-.yv4-features p,
 .yv4-how li p:not(.yv4-eyebrow) {
   color: var(--yv4-muted);
   font-size: 13px;
@@ -1038,11 +909,6 @@
   margin-bottom: 18px;
 }
 @media (max-width: 1030px) {
-  .yv4-desktop-nav,
-  .yv4-desktop-nav > div {
-    gap: 14px;
-    margin-left: 0;
-  }
   .yv4-hero-card {
     height: min(76%, 35vw);
     left: 50%;
@@ -1055,39 +921,6 @@
   }
 }
 @media (max-width: 840px) {
-  .yv4-desktop-nav {
-    display: none;
-  }
-  .yv4-mobile-nav {
-    display: block;
-  }
-  .yv4-mobile-nav summary {
-    width: 44px;
-    height: 44px;
-    display: grid;
-    place-items: center;
-    list-style: none;
-    cursor: pointer;
-  }
-  .yv4-mobile-nav summary::-webkit-details-marker {
-    display: none;
-  }
-  .yv4-mobile-nav nav {
-    position: absolute;
-    z-index: 5;
-    inset: 100% 0 auto;
-    background: #0d291a;
-    padding: 10px var(--yv4-gutter) 17px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4px 14px;
-    box-shadow: 0 15px 25px #0005;
-  }
-  .yv4-mobile-nav nav a {
-    display: flex;
-    min-height: 44px;
-    align-items: center;
-  }
   .yv4-catalogue-rail {
     display: none;
   }
@@ -1198,9 +1031,6 @@
   .yv4-section-heading p {
     margin-top: 5px;
   }
-  .yv4-discovery {
-    width: 100%;
-  }
   .yv4-home-catalogue {
     padding-block: 29px 35px;
   }
@@ -1229,23 +1059,6 @@
   }
   .yv4-card-copy .yv4-button {
     flex-basis: 100%;
-  }
-  .yv4-studio-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .yv4-studio-sample {
-    gap: 10px;
-    padding: 9px;
-  }
-  .yv4-rehearsal-editor .yv4-text-link {
-    min-height: 44px;
-  }
-  .yv4-features ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px 10px;
-  }
-  .yv4-features li {
-    border-right: 0;
   }
   .yv4-how h2 {
     text-align: left;
@@ -1311,23 +1124,12 @@
 .yv4-catalogue-title h1 {
   max-width: 18ch;
 }
-.yv4-section-heading .yv4-eyebrow,
-.yv4-features .yv4-eyebrow {
+.yv4-section-heading .yv4-eyebrow {
   color: #4d654f;
   margin: 0 0 7px;
 }
 .yv4-home-catalogue .yv4-section-heading p:not(.yv4-eyebrow) {
   margin-top: 7px;
-}
-.yv4-features {
-  display: grid;
-  grid-template-columns: minmax(9rem, 0.95fr) minmax(0, 2.8fr);
-  gap: var(--yv4-gap);
-}
-.yv4-features h2 {
-  font: 500 clamp(19px, 2vw, 30px)/1.18 var(--yv4-display);
-  letter-spacing: -0.04em;
-  max-width: 17ch;
 }
 .yv4-how > .yv4-section {
   display: grid;
@@ -1342,13 +1144,6 @@
 }
 .yv4-how ol {
   margin-top: 0;
-}
-.yv4-features ul {
-  gap: 13px;
-}
-.yv4-studio-grid .yv4-rehearsal-phone {
-  max-height: 346px;
-  justify-self: center;
 }
 .yv4-product-phone {
   grid-area: phone;
@@ -1388,16 +1183,9 @@
   .yv4-hero-stage {
     margin-top: 3px;
   }
-  .yv4-features,
   .yv4-how > .yv4-section {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
-  }
-  .yv4-features h2 {
-    max-width: 22ch;
-  }
-  .yv4-rehearsal-editor input {
-    min-height: 44px;
   }
 }
 

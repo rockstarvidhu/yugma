@@ -40,6 +40,8 @@ export function NoorInvitation({
   gestureSoundtrack,
   privateDraftId,
   publishedCover,
+  publishedGallery,
+  liveRsvpSlug,
   demoPhotos,
   lightweightMotion,
   cinematic = true,
@@ -71,6 +73,7 @@ export function NoorInvitation({
     .join(" و");
   const verse = settings.showVerse !== false && Boolean(settings.verse);
   const photos =
+    publishedGallery ??
     demoPhotos ??
     (invitation.gallery ?? []).flatMap(
       (photo) => privatePhoto(photo, privateDraftId) ?? [],
@@ -399,13 +402,14 @@ export function NoorInvitation({
             <fieldset
               className="nr-response"
               disabled={!hydrated}
-              aria-label="Rehearse an RSVP"
+              aria-label={liveRsvpSlug ? "RSVP" : "Rehearse an RSVP"}
             >
-              <MazhaRsvp />
+              <MazhaRsvp liveSlug={liveRsvpSlug} />
             </fieldset>
             <noscript>
-              Enable JavaScript to rehearse an RSVP. Replies stay private to
-              this preview.
+              {liveRsvpSlug
+                ? "Enable JavaScript to send your RSVP."
+                : "Enable JavaScript to rehearse an RSVP. Replies stay private to this preview."}
             </noscript>
           </div>
         </section>

@@ -1,10 +1,12 @@
 "use client";
 
-import Image from "next/image";
+import Link from "next/link";
+import { TemplateCover } from "./TemplateCover";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { V4Icon } from "./V4Icon";
 
 export type HeroDesign = {
+  id: string;
   name: string;
   href: string;
   preview: { src: string; width: number; height: number };
@@ -72,14 +74,11 @@ export function V4Hero({ designs }: { designs: HeroDesign[] }) {
               )}
             </span>
           </h1>
-          <p>
-            Immersive wedding invitations that feel personal, cinematic and
-            unmistakably yours.
-          </p>
+          <p>Artful, immersive and unmistakably yours.</p>
           <div className="yv4-hero-actions">
-            <a className="yv4-button yv4-button--ivory" href="#templates">
+            <Link className="yv4-button yv4-button--ivory" href="/templates">
               Explore Templates <V4Icon name="external" size={16} />
-            </a>
+            </Link>
             <a className="yv4-how-link" href="#how-it-works">
               <span>
                 <V4Icon name="play" size={15} />
@@ -121,7 +120,7 @@ export function V4Hero({ designs }: { designs: HeroDesign[] }) {
                   }
                   key={design.href}
                   href={design.href}
-                  aria-label={`${offset ? "Show" : "Explore"} ${design.name}`}
+                  aria-label={`${offset ? "Show" : "Explore"} ${design.name}${design.id === "mazha" ? " മഴ" : ""}`}
                   onClick={(event) => {
                     if (
                       offset &&
@@ -135,12 +134,12 @@ export function V4Hero({ designs }: { designs: HeroDesign[] }) {
                     }
                   }}
                 >
-                  <Image
-                    {...design.preview}
-                    alt=""
-                    sizes="(max-width: 680px) 48vw, (max-width: 1050px) 26vw, 23vw"
-                    loading={index === 0 ? "eager" : "lazy"}
-                    fetchPriority={index === 0 ? "high" : "auto"}
+                  <TemplateCover
+                    id={design.id}
+                    preview={design.preview}
+                    sizes="(max-width: 740px) 54vw, 26vw"
+                    hero
+                    priority={index === 0}
                   />
                 </a>
               );

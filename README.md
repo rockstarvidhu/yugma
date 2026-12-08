@@ -1,8 +1,9 @@
 # YUGMA
 
-YUGMA is a mobile-first wedding invitation experience. Week 01 builds one
-fictional, watermarked Heirloom demo and the reusable foundations around it.
-The demo does not publish paid invitations or store visitor details.
+YUGMA is a wedding invitation storefront and private Studio. The catalogue
+shows registered designs and links to their fictional demos. Noor’s catalogue,
+checkout and retirement controls are documented in [Noor activation and
+legacy retirement](docs/platform/v4-noor-retirement.md).
 
 ## Local setup
 
@@ -33,8 +34,8 @@ with `npm ci` so it uses that lockfile exactly.
 
 Create a short-lived branch from the latest `main` and open a pull request back
 to `main`. Do not push directly to `main`. CI runs on pull requests and checks
-lint, formatting, TypeScript, unit tests, and the production build. Have the
-other teammate review the pull request before merging. Mention changes to shared
+lint, formatting, TypeScript, unit tests, and the production build. Follow the review and
+merge policy in `AGENTS.md`. Mention changes to shared
 contracts, routes, or styles in the pull request description.
 
 ## Environment and privacy
@@ -46,5 +47,5 @@ in a secret-free `.env.example` file.
 
 Demo content must remain fictional and visibly marked `YUGMA • DEMO`. The
 watermark is not access control, and client-side state must never authorize an
-unwatermarked or paid invitation. Week 01 does not include accounts, uploads,
-payments, persistent customer data, or paid-service integrations.
+unwatermarked or paid invitation. Accounts, private uploads, checkout, publication and persisted responses
+require server-side configuration and the applicable release gates.

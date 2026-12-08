@@ -5,16 +5,8 @@ import { Afterglow } from "./afterglow/Afterglow";
 import { createTemplateRegistry, templateRegistry } from "./registry";
 import { shellDemoInvitation } from "./internal/demo-invitation";
 import { InvitationRenderer } from "@/invitations/renderer/InvitationRenderer";
-import AfterglowDemo, { metadata } from "@/app/demo/afterglow/page";
-import HeirloomDemo, {
-  metadata as heirloomMetadata,
-} from "@/app/demo/heirloom/page";
-import { canCreatePrivateDraft } from "@/lib/auth/service";
+import NoorDemo, { metadata } from "@/app/demo/noor/page";
 import type { InvitationTemplateProps } from "./types";
-
-vi.mock("@/lib/auth/service", () => ({
-  canCreatePrivateDraft: vi.fn(() => false),
-}));
 
 afterEach(() => {
   cleanup();
@@ -22,10 +14,12 @@ afterEach(() => {
 });
 
 describe("template registry and renderer", () => {
-  it("looks up the stable Afterglow ID", () => {
-    expect(templateRegistry.get("afterglow")?.Component).toBe(Afterglow);
+  it("does not resolve retired IDs in the active registry", () => {
+    expect(templateRegistry.get("afterglow")).toBeUndefined();
+    expect(templateRegistry.get("heirloom")).toBeUndefined();
+    expect(templateRegistry.get("noor")?.listing?.demoUrl).toBe("/demo/noor");
   });
-  it.each(["unknown", "", "__proto__", "constructor"])(
+  it.each(["unknown", "", "__proto__", "constructor", "afterglow", "heirloom"])(
     "safely handles unsupported ID %s",
     (id) => {
       expect(templateRegistry.get(id)).toBeUndefined();
@@ -81,7 +75,11 @@ describe("template registry and renderer", () => {
       ],
     });
     render(
-      <InvitationRenderer templateId="afterglow" invitation={invitation} />,
+      <InvitationRenderer
+        existingInvitation
+        templateId="afterglow"
+        invitation={invitation}
+      />,
     );
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       "Alex & Sam",
@@ -120,7 +118,11 @@ describe("template registry and renderer", () => {
     });
 
     const { container } = render(
-      <InvitationRenderer templateId="afterglow" invitation={invitation} />,
+      <InvitationRenderer
+        existingInvitation
+        templateId="afterglow"
+        invitation={invitation}
+      />,
     );
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       `${longName} & Sam`,
@@ -150,16 +152,14 @@ describe("template registry and renderer", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText("Celebrate with us")).not.toBeInTheDocument();
   });
-  it("shows a demo watermark and fictional invitation on the route", async () => {
+  it("preserves schedule, maps, story and closing for an existing retired invitation", () => {
     render(
-      await AfterglowDemo({
-        searchParams: Promise.resolve({}),
-        params: Promise.resolve({}),
-      }),
+      <InvitationRenderer
+        templateId="afterglow"
+        existingInvitation
+        invitation={shellDemoInvitation}
+      />,
     );
-    expect(
-      screen.getByRole("complementary", { name: "Demo preview" }),
-    ).toHaveTextContent("YUGMA • DEMO");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       "Tara & Neel",
     );
@@ -209,59 +209,43 @@ describe("template registry and renderer", () => {
     expect(
       screen.getAllByRole("link", { name: /Get Directions/i }),
     ).toHaveLength(1);
-    expect(metadata.robots).toEqual({ index: false, follow: false });
   });
-  it("opens the watermarked editor from the catalogue link and offers Studio when configured", async () => {
-    vi.mocked(canCreatePrivateDraft).mockReturnValue(true);
-
-    render(
-      await AfterglowDemo({
-        searchParams: Promise.resolve({ personalize: "1" }),
-        params: Promise.resolve({}),
-      }),
+  it("uses a real watermarked Noor demo with no soundtrack configured", () => {
+    vi.stubGlobal("matchMedia", () => ({
+      matches: true,
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        observe() {}
+        disconnect() {}
+      },
     );
-    expect(
-      screen.getByRole("form", { name: "Your invitation details" }),
-    ).toHaveAttribute("id", "preview-editor");
-    expect(
-      screen.getByRole("complementary", { name: "Demo preview" }),
-    ).toHaveTextContent("YUGMA • DEMO");
-    expect(
-      screen.getByRole("link", { name: "Open private Studio" }),
-    ).toHaveAttribute("href", "/studio");
-  });
-  it("serves the default sample at /demo/heirloom with a non-dismissible watermark", () => {
-    const { container } = render(<HeirloomDemo />);
-    const watermark = screen.getByRole("complementary", {
-      name: "Demo preview",
-    });
-    const template = container.querySelector(".afterglow-invitation");
-
-    expect(watermark).toHaveTextContent("YUGMA • DEMO");
-    expect(watermark).toHaveTextContent("Sample invitation");
-    expect(
-      watermark.compareDocumentPosition(template!) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "Tara & Neel",
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        disconnect() {}
+      },
     );
-    expect(
-      screen.getByRole("link", {
-        name: /get directions to the marigold courtyard/i,
-      }),
-    ).toBeVisible();
-    expect(
-      screen.queryByRole("button", { name: /close|dismiss/i }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("link", { name: /purchase|pay|unlock/i }),
-    ).not.toBeInTheDocument();
-    expect(heirloomMetadata.robots).toEqual({ index: false, follow: false });
+    try {
+      const { container } = render(<NoorDemo />);
+      expect(
+        screen.getByRole("complementary", { name: "Demo preview" }),
+      ).toHaveTextContent("YUGMA • DEMO");
+      expect(container.querySelector(".nr-hero")).toBeInTheDocument();
+      expect(container.querySelector("audio")).toBeNull();
+      expect(metadata.robots).toEqual({ index: false, follow: false });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
   it("does not couple demo branding to the core renderer", () => {
     render(
       <InvitationRenderer
+        existingInvitation
         templateId="afterglow"
         invitation={shellDemoInvitation}
       />,

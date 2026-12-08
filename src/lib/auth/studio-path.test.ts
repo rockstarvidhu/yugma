@@ -9,7 +9,7 @@ describe("studio sign-in return path", () => {
     expect(studioReturnPath(draft)).toBe(draft);
     const checkout = draft.replace("/studio/", "/checkout/");
     expect(studioReturnPath(checkout)).toBe(checkout);
-    expect(studioReturnPath("/create/afterglow")).toBe("/create/afterglow");
+    expect(studioReturnPath("/create/noor")).toBe("/create/noor");
   });
 
   it.each([
@@ -17,7 +17,7 @@ describe("studio sign-in return path", () => {
     "//example.com/studio",
     "/studio/../checkout",
     "/create/../checkout",
-    "/create/afterglow?next=https://example.com",
+    "/create/noor?next=https://example.com",
     "/create/%2f%2fexample.com",
     "/studio/%2e%2e/checkout",
     "/studio\\example.com",

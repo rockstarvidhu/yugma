@@ -27,11 +27,13 @@ const photographs: Record<string, Scene[]> = {
       label: "Fictional travel photograph",
     },
   ],
-  afterglow: [
+  noor: [
     {
-      src: "/images/storefront/afterglow-celebration.webp",
-      label: "Celebration artwork",
+      src: "/templates/noor/films/hero-mobile.webp",
+      label: "Noor opening film",
+      video: "/templates/noor/films/hero-mobile.mp4",
     },
+    { src: "/templates/noor/hero-compact.webp", label: "Champagne light" },
   ],
   "vow-in-velvet": [
     {

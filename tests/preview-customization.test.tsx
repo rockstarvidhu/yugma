@@ -6,7 +6,6 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import HeirloomDemo from "@/app/demo/heirloom/page";
 import { PreviewShell } from "@/components/preview/PreviewShell";
 import { invitationSchema } from "@/lib/invitation-schema";
 import { previewFields, validatePreview } from "@/lib/preview-invitation";
@@ -17,6 +16,20 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+vi.mock("@/invitations/renderer/InvitationRenderer", async (importOriginal) => {
+  const { InvitationRenderer } =
+    await importOriginal<
+      typeof import("@/invitations/renderer/InvitationRenderer")
+    >();
+  return {
+    InvitationRenderer: (props: Parameters<typeof InvitationRenderer>[0]) => (
+      <InvitationRenderer {...props} existingInvitation />
+    ),
+  };
+});
+function FixturePreview() {
+  return <PreviewShell sample={shellDemoInvitation} templateId="afterglow" />;
+}
 const heading = () => screen.getByRole("heading", { level: 1 });
 const watermark = () =>
   screen.getByRole("complementary", { name: "Demo preview" });
@@ -29,7 +42,7 @@ const edit = (label: string, value: string) =>
 
 describe("personalized demo", () => {
   it("renders the watermarked sample immediately and opens the optional form", () => {
-    render(<HeirloomDemo />);
+    render(<FixturePreview />);
     const mark = watermark();
     expect(heading()).toHaveTextContent("Tara & Neel");
     expect(mark).toHaveTextContent("YUGMA • DEMO");
@@ -45,7 +58,7 @@ describe("personalized demo", () => {
   });
 
   it("applies names, note, venue and a wall-clock celebration time, then restores the complete sample", () => {
-    render(<HeirloomDemo />);
+    render(<FixturePreview />);
     const mark = watermark();
     start();
     edit("Partner 1 name", "Devika");
@@ -97,7 +110,7 @@ describe("personalized demo", () => {
   });
 
   it("associates validation errors with their fields and keeps the last valid watermarked invitation", () => {
-    render(<HeirloomDemo />);
+    render(<FixturePreview />);
     start();
     edit("Partner 1 name", "Anya");
     apply();
@@ -122,7 +135,7 @@ describe("personalized demo", () => {
   });
 
   it("commits error descriptions before focusing the first invalid field on every submission", () => {
-    render(<HeirloomDemo />);
+    render(<FixturePreview />);
     start();
     const name = screen.getByLabelText("Partner 1 name");
     const address = screen.getByLabelText("Venue address");
@@ -201,7 +214,7 @@ describe("personalized demo", () => {
     const storage = vi.spyOn(Storage.prototype, "setItem");
     const location = window.location.href;
     const cookies = document.cookie;
-    const { unmount } = render(<HeirloomDemo />);
+    const { unmount } = render(<FixturePreview />);
     start();
     edit("Partner 1 name", "Ephemeral");
     apply();
@@ -216,7 +229,7 @@ describe("personalized demo", () => {
     expect(document.cookie).toBe(cookies);
     expect(window.location.href).toBe(location);
     unmount();
-    render(<HeirloomDemo />);
+    render(<FixturePreview />);
     expect(heading()).toHaveTextContent("Tara & Neel");
     expect(watermark()).toHaveTextContent("Sample invitation");
   });
