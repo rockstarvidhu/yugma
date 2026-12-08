@@ -758,7 +758,14 @@
   mix-blend-mode: multiply;
 }
 .yv4-cover-art[data-artwork="scribbled-with-love"] .yv4-art-title {
-  left: 17%;
+  left: auto;
+  right: 8%;
+  font-size: clamp(26px, 3.2vw, 67px);
+}
+@media (max-width: 740px) {
+  .yv4-cover-art[data-artwork="scribbled-with-love"] .yv4-art-title {
+    font-size: clamp(16px, 5.9vw, 38px);
+  }
 }
 .yv4-cover-art .yv4-mazha-canopy {
   filter: brightness(0.77) saturate(0.72);
