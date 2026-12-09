@@ -108,7 +108,12 @@ describe("YUGMA brand foundations", () => {
       "scribbled-with-love": 123400,
       mazha: 99900,
     });
-    render(await TemplatesPage());
+    render(
+      await TemplatesPage({
+        params: Promise.resolve({}),
+        searchParams: Promise.resolve({}),
+      }),
+    );
     expect(
       screen.getByRole("heading", {
         level: 1,

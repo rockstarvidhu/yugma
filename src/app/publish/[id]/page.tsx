@@ -1,3 +1,4 @@
+import { isStorefrontTemplate } from "@/lib/storefront-catalogue";
 import { isRetiredTemplate } from "@/lib/template-lifecycle";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -121,7 +122,7 @@ export default async function PublishPage({
   }
   if (
     !draft ||
-    (draft.templateKey !== "noor" &&
+    (!isStorefrontTemplate(draft.templateKey) &&
       !(isRetiredTemplate(draft.templateKey) && order?.saved))
   )
     notFound();

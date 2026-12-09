@@ -3,7 +3,7 @@ insert into auth.users(id) values ('ee000000-0000-4000-8000-000000000001'), ('ee
 update public.templates set draft_eligible=true where registry_key='scribbled-with-love';
 
 -- Seed an isolated test receipt to exercise guest and RSVP reads downstream.
--- The actual checkout and publish RPC must still reject this registry key.
+-- The checkout and publish RPCs must still reject an unreleased design.
 do $$
 declare
   owner constant uuid := 'ee000000-0000-4000-8000-000000000001';

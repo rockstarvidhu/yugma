@@ -12,7 +12,7 @@ import { checkoutMode } from "@/lib/checkout/mode";
 import {
   checkoutState,
   findTestOrder,
-  loadNoorCheckoutDraft,
+  loadCheckoutDraft,
 } from "@/lib/checkout/store";
 import { draftIdSchema } from "@/lib/drafts/contract";
 import { loadDraft } from "@/lib/drafts/store";
@@ -41,7 +41,7 @@ export default async function CheckoutPage({
   const session = { client, ownerId: user.id };
   const loaded = await Promise.all([
     loadDraft(session, id),
-    loadNoorCheckoutDraft(session, id),
+    loadCheckoutDraft(session, id),
   ]).catch(() => null);
   const edit = (
     <Link href={`/studio/${id}`} className="studio-link" prefetch={false}>

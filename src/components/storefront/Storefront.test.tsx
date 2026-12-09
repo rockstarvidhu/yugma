@@ -114,6 +114,7 @@ describe("Final V4 storefront", () => {
   it("searches and categorises active canonical templates and excludes retired search terms", async () => {
     const view = render(
       await TemplatesPage({
+        params: Promise.resolve({}),
         searchParams: Promise.resolve({ language: "Arabic", theme: "Nikah" }),
       }),
     );
@@ -124,7 +125,10 @@ describe("Final V4 storefront", () => {
     );
     for (const q of ["afterglow", "heirloom"]) {
       view.rerender(
-        await TemplatesPage({ searchParams: Promise.resolve({ q }) }),
+        await TemplatesPage({
+          params: Promise.resolve({}),
+          searchParams: Promise.resolve({ q }),
+        }),
       );
       expect(
         screen.getByRole("heading", { name: "No invitations found" }),

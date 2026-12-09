@@ -1,6 +1,6 @@
 # Customer launch
 
-Deploy this release to staging first. Apply the payment-mode migration before deploying the app that calls the new database functions. Verify a fresh Test Mode purchase and an existing Test Mode guest link. Keep the migration in place if rolling back only the staging app.
+Deploy this release to staging first. Apply the payment-mode and all-template checkout migrations before deploying the app that calls them. Verify a fresh Test Mode purchase for each public template and an existing Test Mode guest link. Keep the migration in place if rolling back only the staging app.
 
 ## Production setup
 
@@ -13,6 +13,8 @@ Deploy this release to staging first. Apply the payment-mode migration before de
 
 ## Pilot and opening sales
 
-Keep `YUGMA_ENABLE_LIVE_CHECKOUT=false` during setup. With an agreed access window and explicit approval for a real charge and refund, enable checkout for a controlled production pilot. From a customer browser, sign up, confirm the email, upload a photo, save the draft, pay, and publish. Confirm the captured amount and webhook delivery in Razorpay and open the personalized invitation and photo as a signed-out guest. Verify the receipt reaches the customer and verify refund and guest-link behavior against the approved policy. Open sales once the pilot and the backup and alert checks pass.
+Set the approved INR price in paise and confirm `status = 'active'` and `draft_eligible = true` for all seven public catalogue rows before opening sales. The registry keys are `noor`, `scribbled-with-love`, `vow-in-velvet`, `the-terrace`, `temple-vows`, `nayanakavya` (Entre Nous), and `mazha`. The all-template migration seeds Vow in Velvet as a demo and leaves pricing and activation to the operator.
+
+Keep `YUGMA_ENABLE_LIVE_CHECKOUT=false` during setup. With an agreed access window and explicit approval for a real charge and refund, enable checkout for a controlled production pilot. From a customer browser, sign up, confirm the email, upload a photo, save the draft, pay, and publish. Confirm the captured amount and webhook delivery in Razorpay and open the personalized invitation and photo as a signed-out guest. Verify the receipt reaches the customer and verify refund and guest-link behavior against the approved policy. Open sales once the pilot, backup and alert checks pass and all seven designs have completed the signed-out guest flow in staging.
 
 To pause new purchases, set `YUGMA_ENABLE_LIVE_CHECKOUT=false` and redeploy. Keep the live payment mode, keys and webhook configured so existing orders can reconcile, paid customers can publish, and active links can continue to resolve. Keep live order records and their mode on rollback. Use the existing payment runbook to investigate provider delays and outstanding events.

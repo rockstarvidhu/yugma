@@ -21,7 +21,7 @@ import {
   checkoutState,
   claimTestReconciliation,
   findTestOrder,
-  loadNoorCheckoutDraft,
+  loadCheckoutDraft,
   reconcileTestAttempts,
   recordTestPayment,
   recordedWebhook,
@@ -265,7 +265,7 @@ export function createOrder(request: Request) {
         503,
         "Checkout is temporarily unavailable. Your draft is saved.",
       );
-    const draft = await loadNoorCheckoutDraft(session, draftId);
+    const draft = await loadCheckoutDraft(session, draftId);
     if (!draft) return failure(404, "Draft unavailable for checkout.");
     if (mode === "live") {
       const saved = await loadDraft(session, draftId);
@@ -389,7 +389,7 @@ export async function getCheckoutStatus(draftId: string) {
       return failure(404, "Draft unavailable for checkout.");
     const db = createServiceClient();
     const order = await findTestOrder(db, session.ownerId, { draftId });
-    if (!order && !(await loadNoorCheckoutDraft(session, draftId)))
+    if (!order && !(await loadCheckoutDraft(session, draftId)))
       return failure(404, "Draft unavailable for checkout.");
     const current = checkoutState(order);
     if (!order) return respond({ state: current });

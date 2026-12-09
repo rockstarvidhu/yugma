@@ -166,11 +166,9 @@ function Filters({
   );
 }
 export const dynamic = "force-dynamic";
-export default async function TemplatesPage(
-  { searchParams }: Pick<PageProps<"/templates">, "searchParams"> = {
-    searchParams: Promise.resolve({}),
-  },
-) {
+export default async function TemplatesPage({
+  searchParams,
+}: PageProps<"/templates">) {
   const [prices, drafts] = await Promise.all([
     readCheckoutPrices().catch(() => ({})),
     readDraftTemplateKeys().catch(() => []),
