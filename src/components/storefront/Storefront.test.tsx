@@ -65,6 +65,20 @@ describe("Final V4 storefront", () => {
       screen.getByRole("button", { name: "Resume atmosphere" }),
     ).toBeVisible();
   });
+  it("takes visitors to the written steps and gives the video its own control", () => {
+    render(<Storefront />);
+
+    const guide = screen.getByRole("link", { name: "See How It Works" });
+    expect(guide).toHaveAttribute("href", "#how-it-works");
+    expect(guide).not.toHaveAttribute("aria-haspopup");
+
+    const steps = screen.getByRole("region", { name: "How it works" });
+    expect(steps).toHaveAttribute("id", "how-it-works");
+    expect(
+      within(steps).getByRole("button", { name: "Watch the video" }),
+    ).toHaveAttribute("aria-haspopup", "dialog");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
   it("displays Noor’s price and draft action solely when provided", async () => {
     vi.mocked(readDraftTemplateKeys).mockResolvedValueOnce(["noor"]);
     vi.mocked(readCheckoutPrices).mockResolvedValueOnce({ noor: 91700 });

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HowItWorksVideo } from "./HowItWorksVideo";
 import { StorefrontHeader } from "./StorefrontHeader";
 import { StorefrontExperience } from "./StorefrontExperience";
 import { ProductTransition } from "./ProductTransition";
@@ -144,6 +145,7 @@ export function Storefront({
                 </li>
               ))}
             </ol>
+            <HowItWorksVideo />
           </div>
         </section>
         <section
