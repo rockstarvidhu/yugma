@@ -1,0 +1,58 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { StorefrontAccountPage } from "@/components/storefront/StorefrontAccountPage";
+import { V4Card } from "@/components/storefront/V4Card";
+import { catalogueItems } from "@/components/storefront/v4-catalogue";
+import { requireStudioUser } from "@/lib/auth/server";
+import { readCheckoutPrices } from "@/lib/checkout/catalogue";
+import { checkoutMode } from "@/lib/checkout/mode";
+import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
+import { readFavouriteTemplateKeys } from "@/lib/favourites";
+import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
+
+export const metadata: Metadata = {
+  title: "Favourites",
+  robots: { index: false, follow: false },
+};
+
+export default async function FavouritesPage() {
+  const user = await requireStudioUser("/favourites");
+  const [saved, prices, drafts] = await Promise.all([
+    readFavouriteTemplateKeys(user.id).catch(() => null),
+    readCheckoutPrices().catch(() => ({})),
+    readDraftTemplateKeys().catch(() => []),
+  ]);
+  const items = catalogueItems(
+    getStorefrontCatalogue().filter(({ templateId }) =>
+      saved?.includes(templateId),
+    ),
+    prices,
+    drafts,
+    { showLaunchPrices: true, test: checkoutMode() === "test" },
+  );
+
+  return (
+    <StorefrontAccountPage title="Favourites" current="Favourites">
+      {saved === null ? (
+        <p role="alert">
+          We couldn’t load your favourites. Try again in a moment.
+        </p>
+      ) : items.length ? (
+        <ul className="yv4-catalogue-cards" role="list">
+          {items.map((item) => (
+            <li key={item.templateId}>
+              <V4Card item={item} favourite />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="yv4-empty">
+          <p>Tap the heart on any template to save it here.</p>
+          <Link href="/templates" className="yv4-button yv4-button--solid">
+            Explore templates
+          </Link>
+        </div>
+      )}
+    </StorefrontAccountPage>
+  );
+}

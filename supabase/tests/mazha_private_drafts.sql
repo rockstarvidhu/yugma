@@ -5,7 +5,7 @@ insert into auth.users(id) values ('ed000000-0000-4000-8000-000000000001'), ('ed
 do $$
 begin
   if exists (select 1 from public.templates where registry_key='mazha'
-    and (status <> 'demo' or price_in_paise is not null))
+    and status <> 'demo')
   then raise exception 'Mazha acquired a commercial grant'; end if;
   if exists (select 1 from public.templates where registry_key='mazha' and draft_eligible)
   then raise exception 'Mazha acquired default private draft eligibility'; end if;

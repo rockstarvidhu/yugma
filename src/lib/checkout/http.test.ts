@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
   getVerifiedSession: vi.fn(),
   createServiceClient: vi.fn(),
   getTestGateway: vi.fn(),
-  loadNoorCheckoutDraft: vi.fn(),
+  loadCheckoutDraft: vi.fn(),
   findTestOrder: vi.fn(),
   reserveTestOrder: vi.fn(),
   attachGatewayTestOrder: vi.fn(),
@@ -38,7 +38,7 @@ vi.mock("@/lib/auth/service", async (importOriginal) => ({
 }));
 vi.mock("./store", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./store")>()),
-  loadNoorCheckoutDraft: mocks.loadNoorCheckoutDraft,
+  loadCheckoutDraft: mocks.loadCheckoutDraft,
   findTestOrder: mocks.findTestOrder,
   reserveTestOrder: mocks.reserveTestOrder,
   attachGatewayTestOrder: mocks.attachGatewayTestOrder,
@@ -120,7 +120,7 @@ beforeEach(() => {
     fetchPayment: mocks.fetchGatewayPayment,
     fetchOrderPayments: mocks.fetchOrderPayments,
   });
-  mocks.loadNoorCheckoutDraft.mockResolvedValue({
+  mocks.loadCheckoutDraft.mockResolvedValue({
     id: draftId,
     templateId,
     amount: cataloguePrice,
@@ -172,6 +172,9 @@ describe("live checkout configuration", () => {
       NEXT_PUBLIC_RAZORPAY_KEY_ID: "rzp_live_Fixture",
       RAZORPAY_KEY_SECRET: secret,
       RAZORPAY_WEBHOOK_SECRET: webhookSecret,
+      RESEND_API_KEY: "re_fixture",
+      YUGMA_RECEIPT_FROM: "orders@example.test",
+      YUGMA_RECEIPT_JOB_SECRET: "fixture-receipt-job-secret-123456789",
     };
     for (const [name, value] of Object.entries(settings))
       vi.stubEnv(name, value);
@@ -184,6 +187,9 @@ describe("live checkout configuration", () => {
       ["YUGMA_LIVE_PRIVACY_URL", "http://policies.example.test/privacy"],
       ["RAZORPAY_KEY_ID", keyId],
       ["RAZORPAY_WEBHOOK_SECRET", secret],
+      ["RESEND_API_KEY", ""],
+      ["YUGMA_RECEIPT_FROM", "orders"],
+      ["YUGMA_RECEIPT_JOB_SECRET", "short"],
     ] as const) {
       vi.stubEnv(name, value);
       expect(getCheckoutKey()).toBeUndefined();
@@ -353,7 +359,7 @@ describe("Razorpay Test Mode routes", () => {
       expect((await createOrder(request({ draftId, ...field }))).status).toBe(
         400,
       );
-    mocks.loadNoorCheckoutDraft.mockResolvedValue(null);
+    mocks.loadCheckoutDraft.mockResolvedValue(null);
     expect((await createOrder(request({ draftId }))).status).toBe(404);
     expect(mocks.createGatewayOrder).not.toHaveBeenCalled();
   });
@@ -614,7 +620,7 @@ describe("Razorpay Test Mode routes", () => {
     mocks.getVerifiedSession.mockResolvedValueOnce(null);
     expect((await getCheckoutStatus(draftId)).status).toBe(401);
     mocks.findTestOrder.mockResolvedValueOnce(null);
-    mocks.loadNoorCheckoutDraft.mockResolvedValueOnce(null);
+    mocks.loadCheckoutDraft.mockResolvedValueOnce(null);
     expect((await getCheckoutStatus(draftId)).status).toBe(404);
     mocks.findTestOrder.mockResolvedValue({
       ...order,

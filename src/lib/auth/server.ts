@@ -35,7 +35,7 @@ export async function getStudioUser() {
   )
     return null;
 
-  return { id: claims.sub };
+  return { id: claims.sub, email: claims.email };
 }
 
 export async function getVerifiedSession() {

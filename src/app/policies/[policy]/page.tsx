@@ -4,7 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { PolicyLinks } from "@/components/storefront/PolicyLinks";
 import { StudioShell } from "@/components/studio/StudioShell";
 import { checkoutMode } from "@/lib/checkout/mode";
-import { livePolicyLinks } from "@/lib/customer-support";
+import { livePolicyLinks, supportMailbox } from "@/lib/customer-support";
+import { configuredSiteOrigin } from "@/lib/site-metadata";
 
 const policies = {
   privacy: {
@@ -27,37 +28,34 @@ const policies = {
   },
   terms: {
     title: "Terms",
-    intro: "These terms describe the invitation staging trial.",
+    intro:
+      "These terms apply to purchases of YUGMA digital wedding invitations.",
     sections: [
       [
-        "Using the trial",
-        "Use fictional invitation content and photos you have permission to share. Keep your sign-in details private. Demo invitations show sample content. A saved draft is visible to its owner.",
+        "Preview before you buy",
+        "Open the template preview and review the design, layout, and available features before you pay. Buy the template only if it suits your celebration. Purchases are final for change of mind.",
       ],
       [
-        "Test checkout and sharing",
-        "Razorpay Test Mode uses sample payment details and moves no money. When publishing is enabled, the owner can share the test invitation after YUGMA verifies the test receipt. Anyone with the link can open a published test invitation.",
+        "Publishing and guest access",
+        "After payment is verified, you can review and publish your personalised invitation in Studio. Anyone with the guest link can open the invitation through the end of the day three calendar months after your wedding date, in your invitation’s time zone.",
       ],
       [
-        "Staging availability",
-        "Test invitations and links may be reset during staging. The trial does not place a commercial order or guarantee production hosting.",
+        "Invitation content",
+        "Keep your account secure and use only photos and other content you have permission to share.",
       ],
     ],
   },
   "delivery-refunds": {
     title: "Delivery and refunds",
-    intro: "What happens after a Razorpay Test Mode payment during staging.",
+    intro: "What to expect after buying a YUGMA wedding invitation.",
     sections: [
       [
         "Delivery",
-        "Once YUGMA verifies the test receipt, review the saved invitation and publish it from Studio if staging publishing is enabled. Studio provides the guest link after publication. An authorized or processing payment is still awaiting verification.",
+        "When YUGMA verifies your payment, we send a confirmation and payment receipt to your account email. Review your invitation in Studio and publish it to get your shareable guest link. The link stays open through the end of the day three calendar months after your wedding date, in your invitation’s time zone.",
       ],
       [
         "Refunds",
-        "Test Mode moves no money, so there is no payment to refund. A Test Mode refund or dispute made in Razorpay can disable guest access while the owner’s draft or receipt is kept for review.",
-      ],
-      [
-        "Payment or link issues",
-        "Check payment status from the existing checkout and contact YUGMA support if the status does not resolve. Include the reference and the status you see.",
+        "We do not offer refunds for a change of mind after purchase. Please preview the template before buying. This policy preserves your rights under applicable law.",
       ],
     ],
   },
@@ -66,13 +64,19 @@ const policies = {
 async function selectPolicy(params: PageProps<"/policies/[policy]">["params"]) {
   const { policy } = await params;
   if (!Object.hasOwn(policies, policy)) notFound();
-  if (checkoutMode() === "live") {
+  const path = `/policies/${policy}`;
+  const isLive = checkoutMode() === "live";
+  if (isLive) {
     const url = livePolicyLinks()[policy as keyof typeof policies];
     if (!url) notFound();
-    redirect(url);
+    if (url !== path && url !== `${configuredSiteOrigin()?.origin}${path}`)
+      redirect(url);
+    if (policy === "privacy") notFound();
   }
   return {
-    path: `/policies/${policy}`,
+    path,
+    isLive,
+    paymentHelp: policy !== "privacy",
     ...policies[policy as keyof typeof policies],
   };
 }
@@ -93,6 +97,7 @@ export default async function PolicyPage({
   params,
 }: PageProps<"/policies/[policy]">) {
   const policy = await selectPolicy(params);
+  const support = supportMailbox() ?? "yugma.designs@gmail.com";
   return (
     <StudioShell
       title={policy.title}
@@ -102,15 +107,32 @@ export default async function PolicyPage({
         </Link>
       }
     >
-      <p>
-        <strong>Staging policy draft.</strong> {policy.intro}
-      </p>
+      {!policy.isLive && (
+        <p>
+          <strong>Staging preview.</strong> Razorpay Test Mode moves no money
+          and sends no purchase emails. Test invitations may be reset.
+        </p>
+      )}
+      <p>{policy.intro}</p>
       {policy.sections.map(([heading, description]) => (
         <section key={heading} className="studio-panel grid gap-2">
           <h2 className="font-editorial text-2xl">{heading}</h2>
           <p>{description}</p>
         </section>
       ))}
+      {policy.paymentHelp && (
+        <section className="studio-panel grid gap-2">
+          <h2 className="font-editorial text-2xl">Payment and delivery help</h2>
+          <p>
+            For duplicate or incorrect charges, delivery issues, or other
+            payment questions, email{" "}
+            <a className="studio-link" href={`mailto:${support}`}>
+              {support}
+            </a>
+            . Include the order or payment reference if you have it.
+          </p>
+        </section>
+      )}
       <PolicyLinks />
     </StudioShell>
   );

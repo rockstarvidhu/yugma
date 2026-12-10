@@ -35,12 +35,15 @@ export function invitationRsvpMode() {
     : null;
 }
 
+const rsvpTemplateKeys = [
+  "noor",
+  "scribbled-with-love",
+  "mazha",
+  "nayanakavya",
+];
+
 export function templateHasOwnerResponses(key: string) {
-  const mode = invitationRsvpMode();
-  return Boolean(
-    mode &&
-    (key === "noor" || (mode === "test" && key === "scribbled-with-love")),
-  );
+  return Boolean(invitationRsvpMode() && rsvpTemplateKeys.includes(key));
 }
 
 export async function rsvpAvailable(slug: string) {
@@ -91,10 +94,7 @@ export async function rsvpPublicationIds(
     )
     .eq("owner_id", owner)
     .eq("status", "published")
-    .in(
-      "template.registry_key",
-      mode === "test" ? ["scribbled-with-love", "noor"] : ["noor"],
-    )
+    .in("template.registry_key", rsvpTemplateKeys)
     .in("id", publicationIds);
   if (error) throw error;
   return new Set((data ?? []).map(({ id }) => draftIdSchema.parse(id)));

@@ -66,13 +66,17 @@ export function Storefront({
   prices,
   drafts,
   test,
+  signedIn,
 }: {
   supportEmail?: string;
   prices?: Record<string, number>;
   drafts?: string[];
   test?: boolean;
+  signedIn?: boolean;
 }) {
-  const items = catalogueItems(getStorefrontCatalogue(), prices, drafts, test);
+  const items = catalogueItems(getStorefrontCatalogue(), prices, drafts, {
+    test,
+  });
   const featured = ["mazha", "noor", "scribbled-with-love"].flatMap((id) =>
     items.filter((item) => item.templateId === id),
   );
@@ -96,7 +100,7 @@ export function Storefront({
       <a href="#main" className="yv4-skip">
         Skip to content
       </a>
-      <StorefrontHeader />
+      <StorefrontHeader signedIn={signedIn} />
       <main id="main">
         <V4Hero designs={designs} />
         <section

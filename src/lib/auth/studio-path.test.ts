@@ -10,6 +10,10 @@ describe("studio sign-in return path", () => {
     const checkout = draft.replace("/studio/", "/checkout/");
     expect(studioReturnPath(checkout)).toBe(checkout);
     expect(studioReturnPath("/create/noor")).toBe("/create/noor");
+    expect(studioReturnPath("/templates/noor")).toBe("/templates/noor");
+    expect(studioReturnPath("/account")).toBe("/account");
+    expect(studioReturnPath("/favourites")).toBe("/favourites");
+    expect(studioReturnPath("/cart")).toBe("/cart");
   });
 
   it.each([
@@ -23,11 +27,11 @@ describe("studio sign-in return path", () => {
     "/studio\\example.com",
     `${draft}?next=https://example.com`,
     null,
-  ])("falls back to the studio for %j", (next) => {
-    expect(studioReturnPath(next)).toBe("/studio");
+  ])("falls back to Templates for %j", (next) => {
+    expect(studioReturnPath(next)).toBe("/templates");
   });
 
   it("rejects repeated next parameters", () => {
-    expect(studioReturnPath([draft, "/studio"])).toBe("/studio");
+    expect(studioReturnPath([draft, "/studio"])).toBe("/templates");
   });
 });

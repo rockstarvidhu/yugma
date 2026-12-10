@@ -1,7 +1,7 @@
 import { NoorInvitation } from "./noor/NoorInvitation";
 import { noorListing } from "./noor/listing";
 import { noorReviewSoundtrack } from "./noor/content";
-import { MAZHA_ID, MAZHA_NAME, mazhaReviewSoundtrack } from "./mazha/content";
+import { MAZHA_ID, mazhaReviewSoundtrack } from "./mazha/content";
 import { MazhaInvitation } from "./mazha/MazhaInvitation";
 import { mazhaListing } from "./mazha/listing";
 import { scribbledListing } from "./scribbled-with-love/listing";
@@ -82,7 +82,6 @@ export const templateRegistry = createTemplateRegistry([
   {
     id: MAZHA_ID,
     Component: MazhaInvitation,
-    draftOnlyName: MAZHA_NAME,
     listing: mazhaListing,
     defaultSoundtrack: mazhaReviewSoundtrack,
   },

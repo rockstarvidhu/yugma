@@ -21,9 +21,10 @@ function approvedPolicyUrl(value: string | undefined) {
 export function livePolicyLinks() {
   return {
     privacy: approvedPolicyUrl(process.env.YUGMA_LIVE_PRIVACY_URL),
-    terms: approvedPolicyUrl(process.env.YUGMA_LIVE_TERMS_URL),
-    "delivery-refunds": approvedPolicyUrl(
-      process.env.YUGMA_LIVE_DELIVERY_REFUNDS_URL,
-    ),
+    terms:
+      approvedPolicyUrl(process.env.YUGMA_LIVE_TERMS_URL) ?? "/policies/terms",
+    "delivery-refunds":
+      approvedPolicyUrl(process.env.YUGMA_LIVE_DELIVERY_REFUNDS_URL) ??
+      "/policies/delivery-refunds",
   };
 }

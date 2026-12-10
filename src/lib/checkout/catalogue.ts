@@ -3,6 +3,7 @@ import { getServerAuth } from "@/lib/auth/server";
 import { canCreatePrivateDraft } from "@/lib/auth/service";
 import { getCheckoutKey } from "./gateway";
 import { checkoutMode } from "./mode";
+import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
 export async function readCheckoutPrices() {
   if (
     (checkoutMode() === "test" &&
@@ -16,7 +17,10 @@ export async function readCheckoutPrices() {
   const { data } = await client
     .from("templates")
     .select("registry_key,price_in_paise")
-    .eq("registry_key", "noor")
+    .in(
+      "registry_key",
+      getStorefrontCatalogue().map(({ templateId }) => templateId),
+    )
     .eq("status", "active")
     .eq("draft_eligible", true)
     .eq("currency", "INR")

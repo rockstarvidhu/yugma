@@ -7,11 +7,18 @@ import type { getServerAuth } from "@/lib/auth/server";
 import { createServiceClient } from "@/lib/auth/service";
 import { checkoutMode } from "@/lib/checkout/mode";
 import { DRAFT_SCHEMA_VERSION, draftIdSchema } from "@/lib/drafts/contract";
-import { focalPositionSchema, invitationSchema } from "@/lib/invitation-schema";
+import {
+  entreNousPhotoSlots,
+  focalPositionSchema,
+  invitationSchema,
+  MAX_GALLERY_IMAGES,
+  scribbledPhotoSlots,
+} from "@/lib/invitation-schema";
 import { MAX_PHOTO_BYTES } from "@/lib/media/contract";
 import { isRetiredTemplate } from "@/lib/template-lifecycle";
-import { templateRegistry } from "@/templates/registry";
+import { isStorefrontTemplate } from "@/lib/storefront-catalogue";
 import {
+  invitationPath,
   invitationTitle,
   publicationTitleSchema,
   shareSlugSchema,
@@ -122,6 +129,7 @@ const publicRow = z.object({
   data: invitationSchema,
 });
 const testPublicRow = publicRow.extend({
+  data: z.unknown(),
   title: publicationTitleSchema,
   cover_draft_id: draftIdSchema.nullable(),
   cover_asset_id: draftIdSchema.nullable(),
@@ -143,12 +151,45 @@ export async function loadTestPublication(slug: string) {
   if (error) throw error;
   const parsed = testPublicRow.safeParse(data);
   return parsed.success &&
-    (templateRegistry.get(parsed.data.registry_key) ||
-      isRetiredTemplate(parsed.data.registry_key)) &&
-    !templateRegistry.get(parsed.data.registry_key)?.draftOnlyName &&
-    (parsed.data.registry_key !== "scribbled-with-love" || mode === "test")
+    (isStorefrontTemplate(parsed.data.registry_key) ||
+      isRetiredTemplate(parsed.data.registry_key))
     ? parsed.data
     : null;
+}
+
+const namedPhotoSlot = z.enum([...scribbledPhotoSlots, ...entreNousPhotoSlots]);
+const galleryPhotoSlot = z.string().regex(/^(gallery|noor)-(0|[1-9][0-9]?)$/);
+
+const guestContentRow = z.object({
+  content: invitationSchema,
+  media: z
+    .array(
+      z.object({
+        slot: z.union([namedPhotoSlot, galleryPhotoSlot]),
+        draftId: draftIdSchema,
+        assetId: draftIdSchema,
+        bytes: z.number().int().min(1).max(MAX_PHOTO_BYTES),
+        alt: z.string().trim().min(1).max(240),
+        caption: z.string().max(500).optional(),
+        focalPosition: focalPositionSchema.optional(),
+      }),
+    )
+    .max(MAX_GALLERY_IMAGES),
+});
+
+export async function loadCheckoutGuestContent(slug: string) {
+  const mode = publishingMode();
+  if (!mode || !shareSlugSchema.safeParse(slug).success) return null;
+  const { data, error } = await createServiceClient()
+    .rpc("get_checkout_guest_content", { p_slug: slug, p_mode: mode })
+    .maybeSingle();
+  if (error) throw error;
+  const parsed = guestContentRow.safeParse(data);
+  return parsed.success ? parsed.data : null;
+}
+
+export function guestPhotoPath(slug: string, slot: string) {
+  return `${invitationPath(slug)}/photos/${slot}`;
 }
 
 export async function loadPublicInvitation(slug: string) {
@@ -156,7 +197,22 @@ export async function loadPublicInvitation(slug: string) {
   const test = await loadTestPublication(slug);
   if (test) {
     const { registry_key, title, data, cover } = test;
-    return { registry_key, title, data, cover };
+    if (isStorefrontTemplate(registry_key)) {
+      const guest = await loadCheckoutGuestContent(slug);
+      return guest
+        ? {
+            registry_key,
+            title,
+            data: guest.content,
+            cover,
+            media: guest.media,
+          }
+        : null;
+    }
+    const legacy = invitationSchema.safeParse(data);
+    return legacy.success
+      ? { registry_key, title, data: legacy.data, cover, media: [] }
+      : null;
   }
 
   const config = getSupabaseConfig();
@@ -176,19 +232,12 @@ export async function loadPublicInvitation(slug: string) {
     .maybeSingle();
   if (error) throw error;
   const parsed = publicRow.safeParse(data);
-  if (
-    !parsed.success ||
-    ["scribbled-with-love", "noor"].includes(parsed.data.registry_key) ||
-    !(
-      templateRegistry.get(parsed.data.registry_key) ||
-      isRetiredTemplate(parsed.data.registry_key)
-    ) ||
-    templateRegistry.get(parsed.data.registry_key)?.draftOnlyName
-  )
+  if (!parsed.success || !isRetiredTemplate(parsed.data.registry_key))
     return null;
   return {
     ...parsed.data,
     title: invitationTitle(parsed.data.data.couple),
     cover: null,
+    media: [],
   };
 }

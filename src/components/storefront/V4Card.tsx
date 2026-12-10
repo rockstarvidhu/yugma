@@ -2,13 +2,16 @@ import { TemplateCover } from "./TemplateCover";
 import Link from "next/link";
 import { V4Icon } from "./V4Icon";
 import { formatListingPrice, type CatalogueItem } from "./v4-catalogue";
+import { FavouriteButton } from "./FavouriteButton";
 
 export function V4Card({
   item,
   variant = "catalogue",
+  favourite,
 }: {
   item: CatalogueItem;
   variant?: "catalogue" | "featured" | "related";
+  favourite?: boolean;
 }) {
   const href = "/templates/" + item.templateId;
   const editHref = item.studio
@@ -44,6 +47,13 @@ export function V4Card({
         >
           <V4Icon name="play" size={16} />
         </Link>
+        {favourite !== undefined && (
+          <FavouriteButton
+            templateId={item.templateId}
+            name={item.name}
+            saved={favourite}
+          />
+        )}
       </div>
       <div className="yv4-card-copy">
         <h3>
@@ -51,15 +61,7 @@ export function V4Card({
         </h3>
         <p className="yv4-card-description">{item.description}</p>
         {item.amount !== undefined ? (
-          <p className="yv4-price">
-            <strong>{formatListingPrice(item.amount)} one-time</strong>
-            {item.testPrice && (
-              <>
-                {" "}
-                <small>in Test Mode</small>
-              </>
-            )}
-          </p>
+          <p className="yv4-price">{formatListingPrice(item.amount)}</p>
         ) : (
           <p className="yv4-card-status">Demo available</p>
         )}

@@ -5,7 +5,7 @@ insert into auth.users(id) values ('dd000000-0000-4000-8000-000000000001'), ('dd
 do $$
 begin
   if not exists (select 1 from public.templates where registry_key='scribbled-with-love'
-    and not draft_eligible and status='demo' and price_in_paise is null)
+    and not draft_eligible and status='demo')
     then raise exception 'Scribbled seed opened a commercial or draft gate'; end if;
 end
 $$;

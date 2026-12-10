@@ -4,6 +4,7 @@ import { Storefront } from "@/components/storefront/Storefront";
 import { readCheckoutPrices } from "@/lib/checkout/catalogue";
 import { checkoutMode } from "@/lib/checkout/mode";
 import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
+import { getStudioUser } from "@/lib/auth/server";
 
 export const dynamic = "force-dynamic";
 
@@ -33,14 +34,16 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const [prices, drafts] = await Promise.all([
+  const [prices, drafts, user] = await Promise.all([
     readCheckoutPrices().catch(() => ({})),
     readDraftTemplateKeys().catch(() => []),
+    getStudioUser().catch(() => null),
   ]);
   return (
     <Storefront
       prices={prices}
       drafts={drafts}
+      signedIn={Boolean(user)}
       test={checkoutMode() === "test"}
       supportEmail={process.env.STOREFRONT_SUPPORT_EMAIL}
     />

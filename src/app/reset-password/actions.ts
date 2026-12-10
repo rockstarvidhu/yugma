@@ -68,5 +68,5 @@ export async function resetPassword(
   const { error } = await client.auth.updateUser({ password: password.data });
   if (error) return { message: "Choose a different password and try again." };
   store.set(recoveryCookie, "", { path: "/reset-password", maxAge: 0 });
-  redirect("/studio");
+  redirect("/templates");
 }

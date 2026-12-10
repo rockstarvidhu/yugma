@@ -12,6 +12,15 @@ export type CatalogueItem = StorefrontTemplate & {
 };
 
 const editorialOrder = ["mazha", "noor", "scribbled-with-love", "nayanakavya"];
+const launchPrices: Readonly<Record<string, number | undefined>> = {
+  mazha: 169900,
+  noor: 169900,
+  "scribbled-with-love": 169900,
+  nayanakavya: 129900,
+  "vow-in-velvet": 129900,
+  "the-terrace": 129900,
+  "temple-vows": 129900,
+};
 const styles: Record<string, string> = {
   mazha: "Illustrated",
   noor: "Cinematic",
@@ -26,7 +35,7 @@ export function catalogueItems(
   listings: StorefrontTemplate[],
   prices: Record<string, number> = {},
   drafts: string[] = [],
-  test = false,
+  { test = false, showLaunchPrices = false } = {},
 ): CatalogueItem[] {
   const order = (id: string) =>
     editorialOrder.includes(id)
@@ -37,15 +46,19 @@ export function catalogueItems(
     .sort((a, b) => order(a.templateId) - order(b.templateId))
     .map((item) => {
       const design = templateRegistry.get(item.templateId);
+      const launchAmount = showLaunchPrices
+        ? launchPrices[item.templateId]
+        : undefined;
+      const checkoutAmount = prices[item.templateId];
+      const hasCheckoutPrice = Boolean(
+        (item.price || launchAmount !== undefined) &&
+        Number.isSafeInteger(checkoutAmount) &&
+        checkoutAmount >= 100,
+      );
       return {
         ...item,
-        amount:
-          item.price &&
-          Number.isSafeInteger(prices[item.templateId]) &&
-          prices[item.templateId] >= 100
-            ? prices[item.templateId]
-            : undefined,
-        testPrice: test,
+        amount: hasCheckoutPrice ? checkoutAmount : launchAmount,
+        testPrice: hasCheckoutPrice && test,
         studio: Boolean(
           design &&
           studioTemplateVisible(design) &&

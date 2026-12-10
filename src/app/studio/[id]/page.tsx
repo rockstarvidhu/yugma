@@ -1,5 +1,5 @@
 import { getCheckoutKey } from "@/lib/checkout/gateway";
-import { loadNoorCheckoutDraft } from "@/lib/checkout/store";
+import { loadCheckoutDraft } from "@/lib/checkout/store";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { MAZHA_ID } from "@/templates/mazha/content";
@@ -15,7 +15,7 @@ import { loadDraft } from "@/lib/drafts/store";
 import { privateMediaConfigured } from "@/lib/media/storage";
 import { publishPath } from "@/lib/publish/contract";
 import { loadOwnerPublication } from "@/lib/publish/store";
-import { invitationRsvpMode } from "@/lib/rsvp/store";
+import { templateHasOwnerResponses } from "@/lib/rsvp/store";
 import { noorReviewAudioFile } from "@/lib/noor-preview";
 import { localInvitationAudioEnabled } from "@/lib/local-invitation-audio";
 import { templateRegistry } from "@/templates/registry";
@@ -67,9 +67,8 @@ export default async function DraftStudioPage({
     design?.draftOnlyName ?? design?.listing?.name ?? "invitation";
 
   const eligibleCheckout =
-    draft.templateKey === "noor" &&
     getCheckoutKey() &&
-    (await loadNoorCheckoutDraft(session, id).catch(() => null));
+    (await loadCheckoutDraft(session, id).catch(() => null));
 
   return (
     <StudioEditor
@@ -77,7 +76,7 @@ export default async function DraftStudioPage({
       initialDraft={draft}
       templateName={templateName}
       mediaAvailable={privateMediaConfigured() && canCreatePrivateDraft()}
-      rsvpAvailable={Boolean(invitationRsvpMode())}
+      rsvpAvailable={templateHasOwnerResponses(draft.templateKey)}
       localSoundtrack={
         draft.templateKey === MAZHA_ID
           ? mazhaAudioRequestAllowed(await headers())

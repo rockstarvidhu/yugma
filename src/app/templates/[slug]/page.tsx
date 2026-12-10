@@ -6,6 +6,9 @@ import { V4Card } from "@/components/storefront/V4Card";
 import { V4Footer } from "@/components/storefront/V4Footer";
 import { V4Icon } from "@/components/storefront/V4Icon";
 import { V4ProductPreview } from "@/components/storefront/V4ProductPreview";
+import { FavouriteButton } from "@/components/storefront/FavouriteButton";
+import { getStudioUser } from "@/lib/auth/server";
+import { readFavouriteTemplateKeys } from "@/lib/favourites";
 import {
   catalogueItems,
   formatListingPrice,
@@ -53,16 +56,18 @@ export default async function TemplatePage({
   params,
 }: PageProps<"/templates/[slug]">) {
   const original = await listing(params);
-  const [prices, drafts] = await Promise.all([
+  const [prices, drafts, user] = await Promise.all([
     readCheckoutPrices().catch(() => ({})),
     readDraftTemplateKeys().catch(() => []),
+    getStudioUser().catch(() => null),
   ]);
-  const all = catalogueItems(
-    getStorefrontCatalogue(),
-    prices,
-    drafts,
-    checkoutMode() === "test",
-  );
+  const favourites = user
+    ? await readFavouriteTemplateKeys(user.id).catch(() => [])
+    : null;
+  const all = catalogueItems(getStorefrontCatalogue(), prices, drafts, {
+    test: checkoutMode() === "test",
+    showLaunchPrices: true,
+  });
   const item = all.find(
     ({ templateId }) => templateId === original.templateId,
   )!;
@@ -76,7 +81,7 @@ export default async function TemplatePage({
       <a href="#main" className="yv4-skip">
         Skip to content
       </a>
-      <StorefrontHeader current="Templates" />
+      <StorefrontHeader current="Templates" signedIn={Boolean(user)} />
       <main id="main" className="yv4-wrap yv4-product">
         <nav className="yv4-breadcrumbs" aria-label="Breadcrumb">
           {/* A document navigation opts in to a shared artwork transition when supported. */}
@@ -93,15 +98,14 @@ export default async function TemplatePage({
             <p className="yv4-product-description">{item.description}</p>
             {item.amount !== undefined ? (
               <p className="yv4-product-price">
-                <strong>{formatListingPrice(item.amount)}</strong>{" "}
-                <span>one-time{item.testPrice && " in Test Mode"}</span>
+                {formatListingPrice(item.amount)}
               </p>
             ) : (
               <p className="yv4-product-status">Demo available</p>
             )}
             {item.amount !== undefined && item.testPrice && (
               <p className="yv4-test-price-note">
-                One-time test payment. No money is charged.
+                Test Mode. No money is charged.
               </p>
             )}
             <div className="yv4-product-actions">
@@ -127,6 +131,13 @@ export default async function TemplatePage({
                 >
                   Create in Studio <V4Icon name="external" size={16} />
                 </Link>
+              )}
+              {favourites && (
+                <FavouriteButton
+                  templateId={item.templateId}
+                  name={item.name}
+                  saved={favourites.includes(item.templateId)}
+                />
               )}
             </div>
             <details open>
@@ -166,7 +177,11 @@ export default async function TemplatePage({
             <ul className="yv4-catalogue-cards" role="list">
               {related.map((next) => (
                 <li key={next.templateId}>
-                  <V4Card item={next} variant="related" />
+                  <V4Card
+                    item={next}
+                    variant="related"
+                    favourite={favourites?.includes(next.templateId)}
+                  />
                 </li>
               ))}
             </ul>

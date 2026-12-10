@@ -29,6 +29,10 @@ import {
 import { TempleProgrammeEditor } from "@/templates/temple-vows/TempleProgrammeEditor";
 import { TerraceFields } from "@/templates/the-terrace/TerraceFields";
 import {
+  PHOTOBOOTH_SLOTS,
+  VOW_IN_VELVET_ID,
+} from "@/templates/vow-in-velvet/content";
+import {
   MAX_EVENTS,
   entreNousPhotoSlots,
   scribbledPhotoSlots,
@@ -129,6 +133,7 @@ export function StudioEditor({
   const [pins, setPins] = useState<DateFields>({});
   const scrapbook = saved.templateKey === "scribbled-with-love";
   const terrace = saved.templateKey === THE_TERRACE_ID;
+  const velvet = saved.templateKey === VOW_IN_VELVET_ID;
   const entreNous = saved.templateKey === NAYANAKAVYA_ID;
   const temple = saved.templateKey === TEMPLE_ID;
   const noor = saved.templateKey === "noor";
@@ -138,7 +143,9 @@ export function StudioEditor({
     ? scribbledPhotoSlots
     : terrace
       ? TERRACE_DRAFT_PHOTO_SLOTS
-      : [];
+      : velvet
+        ? PHOTOBOOTH_SLOTS
+        : [];
   const design = templateRegistry.get(saved.templateKey);
   const soundtrack = design?.defaultSoundtrack;
   const [hosts, setHosts] = useState(initialDraft.data.hosts?.join("\n") ?? "");
@@ -647,7 +654,7 @@ export function StudioEditor({
                 hint="Use a timezone such as Asia/Kolkata or Europe/London. Dates and times below use this timezone."
                 issues={fieldErrors}
               />
-              {!entreNous && (
+              {!entreNous && !velvet && (
                 <StudioField
                   path="welcomeNote"
                   label={
@@ -799,9 +806,9 @@ export function StudioEditor({
                       update({ rsvp: { enabled: event.currentTarget.checked } })
                     }
                   />
-                  {mazha || noor || entreNous
-                    ? "Include the RSVP rehearsal in private preview"
-                    : "Accept RSVP responses on eligible test invitations"}
+                  {rsvpAvailable
+                    ? "Accept RSVP responses on the published invitation"
+                    : "Include the RSVP rehearsal in private preview"}
                 </label>
               )}
               <StudioField
@@ -847,7 +854,7 @@ export function StudioEditor({
               />
             </fieldset>
             <div id="studio-photos">
-              {!entreNous && (
+              {!entreNous && !velvet && (
                 <StudioPhoto
                   draftId={saved.id}
                   label={mazha || noor ? "Venue photo" : undefined}
@@ -935,11 +942,13 @@ export function StudioEditor({
                   key={slot}
                   field={"scribbled.photos." + slot}
                   label={
-                    terrace && slot !== "storyDetail"
-                      ? TERRACE_PHOTO_LABELS[slot]
-                      : index < 2
-                        ? "Story photo " + (index + 1)
-                        : "Gallery photo " + (index - 1)
+                    velvet
+                      ? "Photo booth photo " + (index + 1)
+                      : terrace && slot !== "storyDetail"
+                        ? TERRACE_PHOTO_LABELS[slot]
+                        : index < 2
+                          ? "Story photo " + (index + 1)
+                          : "Gallery photo " + (index - 1)
                   }
                   draftId={saved.id}
                   photo={draft.scribbled?.photos?.[slot]}

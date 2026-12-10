@@ -1,12 +1,15 @@
 import type { StorefrontTemplate } from "./storefront-listing";
 import type { ComponentType, RefObject } from "react";
 import type { CoverPhotoSource } from "@/lib/cover-photo";
-import type { scribbledPhotoSlots } from "@/lib/invitation-schema";
+import type {
+  entreNousPhotoSlots,
+  scribbledPhotoSlots,
+} from "@/lib/invitation-schema";
 import type { Invitation } from "@/types/invitation";
 
 export type PublishedScrapbookPhotos = Partial<
   Record<
-    (typeof scribbledPhotoSlots)[number],
+    (typeof scribbledPhotoSlots)[number] | (typeof entreNousPhotoSlots)[number],
     CoverPhotoSource & { caption?: string }
   >
 >;
