@@ -172,6 +172,9 @@ describe("live checkout configuration", () => {
       NEXT_PUBLIC_RAZORPAY_KEY_ID: "rzp_live_Fixture",
       RAZORPAY_KEY_SECRET: secret,
       RAZORPAY_WEBHOOK_SECRET: webhookSecret,
+      RESEND_API_KEY: "re_fixture",
+      YUGMA_RECEIPT_FROM: "orders@example.test",
+      YUGMA_RECEIPT_JOB_SECRET: "fixture-receipt-job-secret-123456789",
     };
     for (const [name, value] of Object.entries(settings))
       vi.stubEnv(name, value);
@@ -184,6 +187,9 @@ describe("live checkout configuration", () => {
       ["YUGMA_LIVE_PRIVACY_URL", "http://policies.example.test/privacy"],
       ["RAZORPAY_KEY_ID", keyId],
       ["RAZORPAY_WEBHOOK_SECRET", secret],
+      ["RESEND_API_KEY", ""],
+      ["YUGMA_RECEIPT_FROM", "orders"],
+      ["YUGMA_RECEIPT_JOB_SECRET", "short"],
     ] as const) {
       vi.stubEnv(name, value);
       expect(getCheckoutKey()).toBeUndefined();

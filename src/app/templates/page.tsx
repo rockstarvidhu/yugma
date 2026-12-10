@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ProductTransition } from "@/components/storefront/ProductTransition";
 import { StorefrontHeader } from "@/components/storefront/StorefrontHeader";
+import { getStudioUser } from "@/lib/auth/server";
+import { readFavouriteTemplateKeys } from "@/lib/favourites";
 import { V4Card } from "@/components/storefront/V4Card";
 import { V4Footer } from "@/components/storefront/V4Footer";
 import { V4Icon } from "@/components/storefront/V4Icon";
@@ -152,7 +154,7 @@ function Filters({
           </fieldset>
         ) : (
           <p className="yv4-price-empty">
-            Prices appear when a design is available for checkout.
+            Price filters appear when prices are listed.
           </p>
         )}
       </details>
@@ -169,16 +171,18 @@ export const dynamic = "force-dynamic";
 export default async function TemplatesPage({
   searchParams,
 }: PageProps<"/templates">) {
-  const [prices, drafts] = await Promise.all([
+  const [prices, drafts, user] = await Promise.all([
     readCheckoutPrices().catch(() => ({})),
     readDraftTemplateKeys().catch(() => []),
+    getStudioUser().catch(() => null),
   ]);
-  const collection = catalogueItems(
-    getStorefrontCatalogue(),
-    prices,
-    drafts,
-    checkoutMode() === "test",
-  );
+  const favourites = user
+    ? await readFavouriteTemplateKeys(user.id).catch(() => [])
+    : null;
+  const collection = catalogueItems(getStorefrontCatalogue(), prices, drafts, {
+    test: checkoutMode() === "test",
+    showLaunchPrices: true,
+  });
   const query = readCatalogueQuery(await searchParams, collection);
   const items = filterCatalogue(collection, query);
   const themes = unique(collection.flatMap((item) => item.themes));
@@ -188,7 +192,7 @@ export default async function TemplatesPage({
       <a href="#main" className="yv4-skip">
         Skip to content
       </a>
-      <StorefrontHeader current="Templates" />
+      <StorefrontHeader current="Templates" signedIn={Boolean(user)} />
       <main id="main" className="yv4-wrap yv4-section yv4-catalogue">
         <div className="yv4-section-heading yv4-catalogue-title">
           <div>
@@ -278,7 +282,10 @@ export default async function TemplatesPage({
               <ul className="yv4-catalogue-cards" role="list">
                 {items.map((item) => (
                   <li key={item.templateId}>
-                    <V4Card item={item} />
+                    <V4Card
+                      item={item}
+                      favourite={favourites?.includes(item.templateId)}
+                    />
                   </li>
                 ))}
               </ul>

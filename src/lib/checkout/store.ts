@@ -161,6 +161,32 @@ export async function findTestOrder(
   return data ? testOrderSchema.parse(data) : null;
 }
 
+export async function listCartOrders(
+  db: ServiceClient,
+  ownerId: string,
+  draftIds: string[],
+) {
+  const mode = checkoutMode();
+  if (!mode || !draftIds.length) return [];
+  const { data, error } = await db
+    .from("orders")
+    .select("invitation_id,amount_paise,status")
+    .eq("owner_id", ownerId)
+    .eq("payment_mode", mode)
+    .in("invitation_id", draftIds)
+    .in("status", orderStatus.options);
+  if (error) throw error;
+  return z
+    .array(
+      z.object({
+        invitation_id: draftIdSchema,
+        amount_paise: z.number().int().min(100),
+        status: orderStatus,
+      }),
+    )
+    .parse(data);
+}
+
 export async function recordedWebhook(
   db: ServiceClient,
   eventId: string,

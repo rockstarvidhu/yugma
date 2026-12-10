@@ -42,7 +42,7 @@ begin
 
   if not exists (select 1 from public.templates
     where registry_key='noor' and status='demo' and not draft_eligible
-      and price_in_paise=299900 and currency='INR')
+      and price_in_paise=169900 and currency='INR')
   then raise exception 'Noor price is missing or commercial access was activated during migration'; end if;
 
   -- Simulate the operator's activation in this disposable transaction only.
@@ -58,11 +58,11 @@ begin
     or exists(select 1 from public.reserve_razorpay_order(other_id,draft,'test'))
   then raise exception 'Noor entitlement or owner gate failed'; end if;
   select * into strict order_row from public.reserve_razorpay_order(owner_id,draft,'test');
-  if order_row.amount_paise <> 299900 or order_row.currency <> 'INR'
+  if order_row.amount_paise <> 169900 or order_row.currency <> 'INR'
   then raise exception 'Noor reservation did not use registered price'; end if;
   update public.orders set status='test_created', gateway_order_id='order_NoorV4',
     reservation_token=null,reservation_expires_at=null where id=order_row.id;
-  if public.record_razorpay_test_payment('order_NoorV4','pay_NoorV4',299900,'INR','captured',owner_id,null) <> 'verified'
+  if public.record_razorpay_test_payment('order_NoorV4','pay_NoorV4',169900,'INR','captured',owner_id,null) <> 'verified'
     or public.publish_checkout_invitation(owner_id,draft,2,'Noor fixture wedding','v4-noor-fixture','live') <> 'unpaid'
     or public.publish_checkout_invitation(owner_id,draft,2,'Noor fixture wedding','v4-noor-fixture','test') <> 'published'
   then raise exception 'Expected mode-bound verified Noor publication'; end if;

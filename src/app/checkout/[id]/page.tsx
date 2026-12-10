@@ -153,9 +153,18 @@ export default async function CheckoutPage({
           <p>
             {mode === "test"
               ? "One-time test payment in INR. Use Razorpay test details. No money will be charged."
-              : "One-time payment in INR through Razorpay. After verification, you can review and publish your invitation."}
+              : "One-time payment in INR through Razorpay. We’ll email your confirmation and payment receipt after verification."}
           </p>
-          {mode === "live" && <PolicyLinks />}
+          {mode === "live" && (
+            <>
+              <p>
+                Preview your design before paying. Purchases are final for a
+                change of mind. Your guest link stays open for three months
+                after your wedding date.
+              </p>
+              <PolicyLinks />
+            </>
+          )}
           {!complete && (
             <p>Complete your invitation in Studio before paying.</p>
           )}

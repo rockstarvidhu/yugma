@@ -12,13 +12,14 @@ declare
   slug text;
   gateway_order text;
   gateway_payment text;
-  fixture_price integer := 219900;
+  fixture_price integer;
   draft uuid;
   photo_id uuid;
   order_row record;
   details jsonb;
   photo jsonb;
   guest record;
+  receipt record;
   base_data constant jsonb := '{
     "couple":{"partnerOne":"Fictional A","partnerTwo":"Fictional B"},
     "timeZone":"Asia/Kolkata",
@@ -27,25 +28,25 @@ declare
     "rsvp":{"enabled":true}
   }';
 begin
-  insert into auth.users (id) values (owner_id), (other_id);
+  insert into auth.users (id, email, email_confirmed_at)
+    values (owner_id, 'buyer@example.invalid', now()), (other_id, null, null);
 
-  for template_key, slot, has_rsvp, payment_mode in values
-    ('noor', 'noor-0', true, 'test'),
-    ('scribbled-with-love', 'storyPortrait', true, 'live'),
-    ('vow-in-velvet', 'galleryPortrait', false, 'live'),
-    ('the-terrace', 'storyPortrait', false, 'test'),
-    ('temple-vows', 'gallery-0', false, 'live'),
-    ('nayanakavya', 'partnerOnePortrait', true, 'live'),
-    ('mazha', 'gallery-0', true, 'live')
+  for template_key, slot, has_rsvp, payment_mode, fixture_price in values
+    ('noor', 'noor-0', true, 'test', 169900),
+    ('scribbled-with-love', 'storyPortrait', true, 'live', 169900),
+    ('vow-in-velvet', 'galleryPortrait', false, 'live', 129900),
+    ('the-terrace', 'storyPortrait', false, 'test', 129900),
+    ('temple-vows', 'gallery-0', false, 'live', 129900),
+    ('nayanakavya', 'partnerOnePortrait', true, 'live', 129900),
+    ('mazha', 'gallery-0', true, 'live', 169900)
   loop
-    fixture_price := fixture_price + 100;
     slug := 'catalogue-fixture-' || template_key;
     other_mode := case payment_mode when 'test' then 'live' else 'test' end;
-    gateway_order := 'order_Catalogue' || fixture_price;
-    gateway_payment := 'pay_Catalogue' || fixture_price;
+    gateway_order := 'order_Catalogue' || replace(template_key, '-', '');
+    gateway_payment := 'pay_Catalogue' || replace(template_key, '-', '');
 
-    update public.templates set status = 'active', draft_eligible = true,
-      price_in_paise = fixture_price where registry_key = template_key;
+    update public.templates set status = 'active', draft_eligible = true
+      where registry_key = template_key;
     select id into strict draft from public.create_private_draft(owner_id, template_key, '{}');
     photo_id := gen_random_uuid();
     if public.reserve_draft_media(owner_id, draft, photo_id, 'image/webp', 40) <> 'reserved'
@@ -75,11 +76,35 @@ begin
     update public.orders set status = 'test_created', gateway_order_id = gateway_order,
       reservation_token = null, reservation_expires_at = null where id = order_row.id;
 
+    if exists (select 1 from public.claim_payment_receipt(order_row.id)) then
+      raise exception '%: queued a receipt before capture', template_key;
+    end if;
+
     if public.record_razorpay_test_payment(gateway_order, gateway_payment, fixture_price, 'INR',
       'captured', owner_id, null) <> 'verified'
       or public.publish_checkout_invitation(owner_id, draft, 2, 'Invitation', slug, other_mode) <> 'unpaid'
       or public.publish_checkout_invitation(owner_id, draft, 2, 'Invitation', slug, payment_mode) <> 'published' then
       raise exception '%: verified payment did not publish in its own mode', template_key;
+    end if;
+
+    select * into receipt from public.claim_payment_receipt(order_row.id);
+    if payment_mode = 'live' then
+      if receipt.recipient is distinct from 'buyer@example.invalid'
+        or receipt.amount_paise is distinct from fixture_price
+        or receipt.payment_reference is distinct from gateway_payment
+        or exists (select 1 from public.claim_payment_receipt(order_row.id)) then
+        raise exception '%: missing, incorrect or concurrently claimable receipt', template_key;
+      end if;
+      update yugma_private.payment_receipts set next_attempt_at = statement_timestamp() - interval '1 minute'
+        where order_id = order_row.id;
+      perform 1 from public.claim_payment_receipt(order_row.id);
+      if not found then raise exception '%: failed receipt could not retry', template_key; end if;
+      perform public.complete_payment_receipt(order_row.id, 'provider-fixture-' || template_key);
+      if exists (select 1 from public.claim_payment_receipt(order_row.id)) then
+        raise exception '%: sent receipt could be claimed again', template_key;
+      end if;
+    elsif receipt.order_id is not null then
+      raise exception '%: Test Mode must not email the buyer', template_key;
     end if;
 
     select * into strict guest from public.get_checkout_guest_content(slug, payment_mode);
@@ -94,7 +119,7 @@ begin
     end if;
 
     if public.record_razorpay_test_payment(gateway_order, gateway_payment, fixture_price, 'INR',
-      'revoked', null, 'refund_catalogue_' || fixture_price) <> 'revoked' then
+      'revoked', null, 'refund_catalogue_' || gateway_payment) <> 'revoked' then
       raise exception '%: refund did not revoke entitlement', template_key;
     end if;
     if exists (select 1 from public.get_checkout_guest_content(slug, payment_mode))
@@ -107,6 +132,51 @@ begin
     or has_function_privilege('authenticated', 'public.get_checkout_guest_content(text,text)', 'EXECUTE')
     or not has_function_privilege('service_role', 'public.get_checkout_guest_content(text,text)', 'EXECUTE') then
     raise exception 'Incorrect permissions for the guest projection';
+  end if;
+end
+$$;
+
+do $$
+declare
+  buyer uuid := gen_random_uuid();
+  draft uuid;
+  order_id uuid;
+  slug constant text := 'expired-guest-fixture';
+  invitation constant jsonb := '{"couple":{"partnerOne":"Fictional A","partnerTwo":"Fictional B"},
+    "timeZone":"Asia/Kolkata","noor":{"mainEventId":"nikah"},"rsvp":{"enabled":true},"events":[
+      {"id":"reception","title":"Reception","startsAt":"2090-01-01T11:00:00Z", "motif":"wedding-rings",
+        "venue":{"name":"Fictional Hall","address":"Kochi"}},
+      {"id":"nikah","title":"Nikah","startsAt":"2020-01-31T19:30:00Z",
+        "venue":{"name":"Fictional Hall","address":"Kochi"}}]}';
+begin
+  if yugma_private.guest_link_expiry('noor', invitation) is distinct from '2020-05-01T18:30:00Z'::timestamptz
+    or yugma_private.guest_link_expiry('the-terrace', '{"timeZone":"Asia/Kolkata","events":[
+      {"startsAt":"2028-01-31T10:00:00+05:30","motif":"wedding-rings"}]}')
+      is distinct from '2028-04-30T18:30:00Z'::timestamptz then
+    raise exception 'Expiry must use the main wedding date, its local time zone and calendar month end';
+  end if;
+  if has_function_privilege('anon', 'public.claim_payment_receipt(uuid)', 'EXECUTE')
+    or has_function_privilege('authenticated', 'public.complete_payment_receipt(uuid,text)', 'EXECUTE') then
+    raise exception 'Payment receipt processing must be server-only';
+  end if;
+
+  insert into auth.users (id) values (buyer);
+  update public.templates set status = 'active', draft_eligible = true where registry_key = 'noor';
+  select id into strict draft from public.create_private_draft(buyer, 'noor', '{}');
+  perform public.save_private_draft(buyer, draft, 1, invitation);
+  select id into strict order_id from public.reserve_razorpay_order(buyer, draft, 'test');
+  update public.orders set status = 'test_created', gateway_order_id = 'order_ExpiredGuestFixture',
+    reservation_token = null, reservation_expires_at = null where id = order_id;
+  if public.record_razorpay_test_payment('order_ExpiredGuestFixture', 'pay_ExpiredGuestFixture', 169900,
+      'INR', 'captured', buyer, null) <> 'verified'
+    or public.publish_checkout_invitation(buyer, draft, 2, 'Invitation', slug, 'test') <> 'published' then
+    raise exception 'Could not create the expired paid invitation';
+  end if;
+  if exists (select 1 from public.get_checkout_publication(slug, 'test'))
+    or exists (select 1 from public.get_checkout_guest_content(slug, 'test'))
+    or public.checkout_rsvp_is_open(slug, 'test')
+    or not exists (select 1 from public.list_checkout_publications(buyer, 'test', draft)) then
+    raise exception 'Expired links must hide guest content, media and RSVP while retaining owner access';
   end if;
 end
 $$;

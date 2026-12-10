@@ -14,6 +14,21 @@ const paths: Record<string, ReactNode> = {
     </>
   ),
   check: <path d="m5 12 4 4 10-10" />,
+  account: (
+    <>
+      <circle cx="12" cy="8" r="3.25" />
+      <path d="M5 20v-1a7 7 0 0 1 14 0v1" />
+    </>
+  ),
+  heart: (
+    <path d="M20.8 8.8c0 4.1-8.8 9.8-8.8 9.8S3.2 12.9 3.2 8.8a4.5 4.5 0 0 1 8.8-1.3 4.5 4.5 0 0 1 8.8 1.3Z" />
+  ),
+  bag: (
+    <>
+      <path d="M5 8h14l1 12H4L5 8Z" />
+      <path d="M9 9V6a3 3 0 0 1 6 0v3" />
+    </>
+  ),
   calendar: (
     <>
       <rect x="3" y="5" width="18" height="16" rx="2" />

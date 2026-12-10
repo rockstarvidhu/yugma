@@ -6,6 +6,7 @@ import { customerAccountOrigin } from "@/lib/auth/customer-accounts";
 import { livePolicyLinks, supportMailbox } from "@/lib/customer-support";
 import { privateMediaConfigured } from "@/lib/media/storage";
 import { checkoutMode } from "./mode";
+import { paymentReceiptConfig } from "./receipts";
 
 function razorpayConfig(mode: "test" | "live") {
   const {
@@ -39,6 +40,7 @@ export function getCheckoutKey() {
       !privateMediaConfigured() ||
       !supportMailbox() ||
       !Object.values(livePolicyLinks()).every(Boolean) ||
+      !paymentReceiptConfig() ||
       !process.env.RAZORPAY_WEBHOOK_SECRET ||
       process.env.RAZORPAY_WEBHOOK_SECRET === process.env.RAZORPAY_KEY_SECRET)
   )
