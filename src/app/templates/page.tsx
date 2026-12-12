@@ -22,6 +22,7 @@ import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
 import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
 import "@/components/storefront/v4.css";
 import "@/components/storefront/v4-final.css";
+import "./catalogue-reference.css";
 
 const title = "Wedding invitation templates";
 const description =
@@ -159,11 +160,13 @@ function Filters({
         )}
       </details>
       <button className="yv4-button yv4-button--solid" type="submit">
-        Apply filters
+        <V4Icon name="filters" size={19} /> Apply filters
       </button>
-      <Link className="yv4-text-link" href={catalogueHref(catalogueDefaults)}>
-        Clear all
-      </Link>
+      {(query.theme || query.style || query.language || query.price) && (
+        <Link className="yv4-text-link" href={catalogueHref(catalogueDefaults)}>
+          Clear all
+        </Link>
+      )}
     </form>
   );
 }
@@ -184,7 +187,7 @@ export default async function TemplatesPage({
   const items = filterCatalogue(collection, query);
   const themes = unique(collection.flatMap((item) => item.themes));
   return (
-    <div className="yugma-v4 ux-functional">
+    <div className="yugma-v4 ux-functional ux-catalogue-page">
       <ProductTransition />
       <a href="#main" className="yv4-skip">
         Skip to content
@@ -280,6 +283,7 @@ export default async function TemplatesPage({
                       item={item}
                       saved={account?.wishlist.includes(item.templateId)}
                       canSave={account?.collectionsAvailable ?? true}
+                      signedIn={Boolean(account)}
                       returnTo={catalogueHref(query)}
                     />
                   </li>

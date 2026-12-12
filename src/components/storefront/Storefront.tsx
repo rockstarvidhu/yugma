@@ -123,6 +123,7 @@ export function Storefront({
                     variant="featured"
                     saved={account?.wishlist.includes(item.templateId)}
                     canSave={account?.collectionsAvailable ?? true}
+                    signedIn={Boolean(account)}
                     returnTo="/"
                   />
                 </li>

@@ -7,6 +7,7 @@ import {
 } from "@/components/studio/StudioShell";
 import { getServerAuth, requireStudioUser } from "@/lib/auth/server";
 import { canCreatePrivateDraft } from "@/lib/auth/service";
+import { findLatestOwnedDraft } from "@/lib/drafts/store";
 import { studioTemplateVisible } from "@/lib/mazha-preview";
 import { templateRegistry } from "@/templates/registry";
 import { CreateInvitation } from "./CreateInvitation";
@@ -22,7 +23,7 @@ export default async function CreatePage({
   const { template } = await params;
   const design = templateRegistry.get(template);
   if (!design || !studioTemplateVisible(design)) notFound();
-  await requireStudioUser(`/create/${template}`);
+  const user = await requireStudioUser(`/create/${template}`);
   const client = await getServerAuth();
   if (!client || !canCreatePrivateDraft())
     return (
@@ -32,7 +33,7 @@ export default async function CreatePage({
     );
   const { data, error } = await client
     .from("templates")
-    .select("draft_eligible")
+    .select("id,draft_eligible")
     .eq("registry_key", template)
     .maybeSingle();
   if (error)
@@ -47,6 +48,10 @@ export default async function CreatePage({
         This design is currently unavailable for private drafts.
       </StudioUnavailable>
     );
+  const recent = await findLatestOwnedDraft(
+    { client, ownerId: user.id },
+    data.id,
+  ).catch(() => null);
   const name = design.draftOnlyName ?? design.listing?.name ?? "an invitation";
 
   return (
@@ -58,6 +63,16 @@ export default async function CreatePage({
         </Link>
       }
     >
+      {recent && (
+        <p>
+          <Link
+            className="yv4-button yv4-button--solid"
+            href={`/studio/${recent}`}
+          >
+            Resume private draft
+          </Link>
+        </p>
+      )}
       <CreateInvitation templateKey={template} />
     </StudioShell>
   );

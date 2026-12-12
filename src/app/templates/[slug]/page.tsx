@@ -11,6 +11,7 @@ import { V4ProductPreview } from "@/components/storefront/V4ProductPreview";
 import {
   catalogueItems,
   formatListingPrice,
+  personaliseHref,
 } from "@/components/storefront/v4-catalogue";
 import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
 import { readCheckoutPrices } from "@/lib/checkout/catalogue";
@@ -71,6 +72,7 @@ export default async function TemplatePage({
     .filter(({ templateId }) => templateId !== item.templateId)
     .slice(0, 3);
 
+  const editHref = personaliseHref(item, Boolean(account));
   return (
     <div className="yugma-v4 ux-functional">
       <ProductTransition />
@@ -126,20 +128,13 @@ export default async function TemplatePage({
               >
                 <V4Icon name="play" size={17} /> Live Demo
               </Link>
-              {!item.studio && item.personalizeUrl && (
+              {editHref && (
                 <Link
-                  href={item.personalizeUrl}
+                  href={editHref}
                   className="yv4-button yv4-button--outline"
+                  prefetch={false}
                 >
                   Personalise <V4Icon name="external" size={16} />
-                </Link>
-              )}
-              {item.studio && (
-                <Link
-                  href={"/create/" + item.templateId}
-                  className="yv4-button yv4-button--outline"
-                >
-                  Create in Studio <V4Icon name="external" size={16} />
                 </Link>
               )}
             </div>
@@ -185,6 +180,7 @@ export default async function TemplatePage({
                     variant="related"
                     saved={account?.wishlist.includes(next.templateId)}
                     canSave={account?.collectionsAvailable ?? true}
+                    signedIn={Boolean(account)}
                     returnTo={`/templates/${item.templateId}`}
                   />
                 </li>

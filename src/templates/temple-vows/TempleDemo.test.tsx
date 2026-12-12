@@ -35,9 +35,12 @@ it("adds a wedding flow and a separate reception page with its own flow", () => 
       "Event flow name",
     ),
   ).toHaveFocus();
-  fireEvent.change(screen.getByLabelText("Our story"), {
-    target: { value: "We met at a concert." },
-  });
+  fireEvent.change(
+    screen.getByLabelText("Our story", { selector: "textarea" }),
+    {
+      target: { value: "We met at a concert." },
+    },
+  );
   fireEvent.click(screen.getByRole("button", { name: "Remove event flow 2" }));
   const added = within(screen.getByRole("group", { name: "Event flow 3" }));
   for (const [field, value] of [

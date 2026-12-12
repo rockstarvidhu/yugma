@@ -1,0 +1,293 @@
+/* Keep the guest form mounted across sections and preview modes. Only the active
+   panel is displayed, while its sibling controls still participate in validation. */
+.ux-guest-studio {
+  min-width: 0;
+}
+
+.ux-guest-studio .ux-guest-toolbar {
+  justify-content: space-between;
+}
+
+.ux-guest-toolbar p {
+  max-width: 48ch;
+  margin: 0;
+}
+
+.ux-guest-studio :where(button, a):focus-visible {
+  outline: 2px solid var(--ux-primary);
+  outline-offset: 3px;
+}
+
+.ux-visual-studio .ux-guest-studio .ux-editor-sections button {
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ux-guest-studio .ux-studio-edit {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.ux-guest-studio .ux-studio-edit form,
+.ux-guest-studio .ux-studio-edit [data-guest-panel],
+.ux-guest-studio .ux-guest-field-group {
+  display: grid;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.ux-guest-studio .ux-studio-edit form {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ux-ink);
+  font: 500 0.9rem/1.5 var(--ux-font);
+}
+
+.ux-guest-studio .ux-studio-edit :where(fieldset) {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ux-guest-studio .ux-studio-edit :where(legend) {
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.ux-guest-studio .ux-studio-edit :where(label) {
+  min-width: 0;
+  color: var(--ux-ink);
+  font: 650 0.875rem/1.4 var(--ux-font);
+}
+
+.ux-guest-studio .ux-studio-edit :where(input, select, textarea) {
+  box-sizing: border-box;
+  max-width: 100%;
+  font: 500 1rem/1.4 var(--ux-font);
+}
+
+.ux-guest-studio
+  .ux-studio-edit
+  :where(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin-top: 0.3rem;
+  border: 1px solid #d4cdbf;
+  border-radius: 8px;
+  padding: 0.55rem 0.65rem;
+  background: #fbf8f2;
+  color: var(--ux-ink);
+}
+
+.ux-guest-studio
+  .ux-studio-edit
+  :where(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--ux-primary);
+}
+
+.ux-guest-studio .ux-studio-edit :where(form button) {
+  align-self: start;
+  justify-self: start;
+  min-height: 44px;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--ux-line);
+  border-radius: 8px;
+  background: var(--ux-sage);
+  color: var(--ux-primary);
+  font: 650 0.85rem/1.2 var(--ux-font);
+}
+
+.ux-guest-studio .ux-studio-edit :where([type="submit"]) {
+  background: var(--ux-primary);
+  color: #fff9ed;
+}
+
+.ux-guest-studio
+  [data-guest-section="couple"]
+  [data-guest-panel]:not([data-guest-panel~="couple"]),
+.ux-guest-studio
+  [data-guest-section="content"]
+  [data-guest-panel]:not([data-guest-panel~="content"]),
+.ux-guest-studio
+  [data-guest-section="celebrations"]
+  [data-guest-panel]:not([data-guest-panel~="celebrations"]),
+.ux-guest-studio
+  [data-guest-section="venue"]
+  [data-guest-panel]:not([data-guest-panel~="venue"]),
+.ux-guest-studio
+  [data-guest-section="photos"]
+  [data-guest-panel]:not([data-guest-panel~="photos"]),
+.ux-guest-studio
+  [data-guest-section="music"]
+  [data-guest-panel]:not([data-guest-panel~="music"]),
+.ux-guest-studio [data-guest-section="celebrations"] [data-venue-only],
+.ux-guest-studio [data-guest-section="venue"] [data-ceremony-only] {
+  display: none;
+}
+
+.ux-guest-studio .swl-editor-grid,
+.ux-guest-studio .terrace-editor fieldset,
+.ux-guest-studio .studio-events .studio-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ux-guest-studio .ux-studio-edit .ux-editor-heading {
+  color: var(--ux-ink);
+  font-family: var(--ux-font);
+}
+
+.ux-guest-studio .studio-live {
+  contain: inline-size;
+}
+
+.ux-guest-studio .ux-studio-scene-nav {
+  position: static;
+  width: 100%;
+  max-width: 100%;
+  padding: 5px;
+  border-radius: 9px;
+  margin-block: 0.35rem;
+}
+
+.ux-guest-invitation {
+  container-type: inline-size;
+  isolation: isolate;
+  position: relative;
+  width: min(100%, 300px);
+  height: min(65svh, 620px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 4px solid #242a23;
+  border-radius: 19px;
+  background: #f3e9d7;
+  transform: translateZ(0);
+}
+
+.ux-guest-studio [data-width="wide"] .ux-guest-invitation,
+.ux-guest-studio[data-preview="true"] .ux-guest-invitation {
+  width: 100%;
+}
+
+.ux-guest-studio .ux-guest-invitation [class*="__names"],
+.ux-guest-studio .ux-guest-invitation .entre-names,
+.ux-guest-studio .ux-guest-invitation .bp-names {
+  overflow-wrap: anywhere;
+}
+
+.ux-guest-studio[data-preview="true"] .ux-studio-workspace {
+  display: block;
+}
+
+.ux-visual-studio.studio-shell
+  .ux-guest-studio[data-preview="true"]
+  :is(.ux-studio-edit, .ux-editor-sections) {
+  display: none;
+}
+
+.ux-visual-studio.studio-shell
+  .ux-guest-studio[data-preview="true"]
+  .studio-live {
+  display: grid;
+  position: static;
+  padding: 0;
+  background: none;
+}
+
+.ux-guest-studio[data-preview="true"] .ux-guest-invitation {
+  height: max(420px, calc(100svh - 185px));
+  border: 0;
+  border-radius: 12px;
+}
+
+@media (max-width: 850px) {
+  .ux-guest-studio .ux-guest-invitation {
+    min-height: 60svh;
+  }
+}
+
+@media (max-width: 760px) {
+  .ux-guest-studio .ux-guest-toolbar {
+    position: relative;
+  }
+  .ux-guest-toolbar p {
+    flex: 1;
+    min-width: 140px;
+  }
+  .ux-visual-studio:has(.ux-guest-studio[data-preview="true"]) .studio-header {
+    display: none;
+  }
+  .ux-guest-studio[data-preview="true"] .ux-guest-toolbar p {
+    flex-basis: 100%;
+  }
+  .ux-guest-studio[data-preview="true"] .ux-guest-toolbar {
+    margin-block-start: max(0.4rem, env(safe-area-inset-top));
+  }
+}
+
+/* Apply the invitation’s small-screen composition inside the narrow preview,
+   independently of how wide the surrounding editing workspace is. */
+@container (max-width: 36rem) {
+  .ux-guest-invitation .swl-scene {
+    padding-inline: clamp(14px, 5cqi, 26px);
+  }
+
+  .ux-guest-invitation .swl-hero {
+    padding-block: clamp(12px, 4cqi, 22px) 24px;
+  }
+
+  .ux-guest-invitation .swl-hero-inner {
+    width: 100%;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    grid-template-rows: auto auto auto;
+    gap: 0.2rem 0;
+    align-content: start;
+  }
+
+  .ux-guest-invitation .swl-hero-heart {
+    grid-area: 1 / 1;
+    min-height: 42px;
+    max-width: 72px;
+  }
+
+  .ux-guest-invitation .swl-annotation {
+    grid-area: 1 / 2;
+    margin: 0;
+    font-size: clamp(20px, 7cqi, 31px);
+    overflow-wrap: normal;
+  }
+
+  .ux-guest-invitation .swl-portrait {
+    grid-area: 2 / 1 / auto / -1;
+    width: 94%;
+    max-width: 380px;
+  }
+
+  .ux-guest-invitation .swl-hero-copy {
+    grid-area: 3 / 1 / auto / -1;
+    min-width: 0;
+  }
+
+  .ux-guest-invitation .swl-hero .swl-names {
+    font-size: clamp(2rem, 12cqi, 4.3rem);
+  }
+
+  .ux-guest-invitation .swl-itinerary li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ux-guest-invitation .entre-hero-content h1 {
+    font-size: clamp(1.85rem, 12cqi, 4.3rem);
+  }
+
+  .ux-guest-invitation .bp-names {
+    font-size: clamp(1.8rem, 11cqi, 4.2rem);
+  }
+}

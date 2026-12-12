@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { GuestStudio } from "@/components/studio/GuestStudio";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { InvitationRenderer } from "@/invitations/renderer/InvitationRenderer";
@@ -43,10 +44,18 @@ type InputProps = {
   name: string;
   type?: "text" | "url" | "date" | "time";
   max?: number;
+  ceremonyOnly?: boolean;
 };
-function Input({ label, initial, name, type = "text", max }: InputProps) {
+function Input({
+  label,
+  initial,
+  name,
+  type = "text",
+  max,
+  ceremonyOnly,
+}: InputProps) {
   return (
-    <label>
+    <label data-ceremony-only={ceremonyOnly || undefined}>
       {label}
       <input name={name} type={type} defaultValue={initial} maxLength={max} />
     </label>
@@ -80,6 +89,73 @@ export function ScribbledDemo({
     };
   }, []);
 
+  function reset() {
+    for (const url of urls.current.values()) URL.revokeObjectURL(url);
+    urls.current.clear();
+    setPhotos(scribbledSamplePhotos);
+    setInvitation(scribbledSample);
+    setEdited(false);
+    setShowPhotoSlots(false);
+    setFormVersion((version) => version + 1);
+  }
+
+  if (editing) {
+    return (
+      <GuestStudio
+        title="Scribbled With Love"
+        reset={edited ? reset : undefined}
+        invitation={invitation}
+        sections={["couple", "content", "celebrations", "venue", "photos"]}
+        close={() => {
+          focusOnClose.current = true;
+          setEditing(false);
+        }}
+        preview={(data) => (
+          <ScribbledPreviewContext.Provider
+            value={{
+              photos,
+              showPhotoSlots,
+              rehearseRsvp: true,
+              skipOpening: true,
+            }}
+          >
+            <InvitationRenderer
+              templateId="scribbled-with-love"
+              invitation={data}
+            />
+          </ScribbledPreviewContext.Provider>
+        )}
+      >
+        <Editor
+          key={formVersion}
+          invitation={invitation}
+          photos={photos}
+          showPhotoSlots={showPhotoSlots}
+          onApply={(next, nextPhotos, files, showSlots) => {
+            setShowPhotoSlots(showSlots);
+            for (const slot of slots) {
+              const file = files[slot];
+              if (file || nextPhotos[slot] === null) {
+                const old = urls.current.get(slot);
+                if (old) URL.revokeObjectURL(old);
+                urls.current.delete(slot);
+              }
+              const metadata = nextPhotos[slot];
+              if (file && metadata) {
+                const src = URL.createObjectURL(file);
+                urls.current.set(slot, src);
+                nextPhotos[slot] = { ...metadata, src };
+              }
+            }
+            setInvitation(next);
+            setPhotos(nextPhotos);
+            setEdited(true);
+          }}
+        />
+      </GuestStudio>
+    );
+  }
+
   return (
     <div className="swl-demo">
       <DemoWatermark mode={edited ? "personalized" : "sample"} />
@@ -89,24 +165,12 @@ export function ScribbledDemo({
           type="button"
           ref={editorToggle}
           aria-expanded={editing}
-          aria-controls={editing ? "swl-editor" : undefined}
           onClick={() => setEditing(!editing)}
         >
           {editing ? "Close preview editor" : "Try Your Details"}
         </button>
         {edited && (
-          <button
-            type="button"
-            onClick={() => {
-              for (const url of urls.current.values()) URL.revokeObjectURL(url);
-              urls.current.clear();
-              setPhotos(scribbledSamplePhotos);
-              setInvitation(scribbledSample);
-              setEdited(false);
-              setShowPhotoSlots(false);
-              setFormVersion((version) => version + 1);
-            }}
-          >
+          <button type="button" onClick={reset}>
             Reset to Sample
           </button>
         )}
@@ -114,38 +178,6 @@ export function ScribbledDemo({
       <p className="swl-demo-disclosure">
         Fictional demo · AI-generated illustration and sample photos
       </p>
-      {editing && (
-        <div id="preview-editor">
-          <Editor
-            key={formVersion}
-            invitation={invitation}
-            photos={photos}
-            showPhotoSlots={showPhotoSlots}
-            onApply={(next, nextPhotos, files, showSlots) => {
-              setShowPhotoSlots(showSlots);
-              for (const slot of slots) {
-                const file = files[slot];
-                if (file || nextPhotos[slot] === null) {
-                  const old = urls.current.get(slot);
-                  if (old) URL.revokeObjectURL(old);
-                  urls.current.delete(slot);
-                }
-                const metadata = nextPhotos[slot];
-                if (file && metadata) {
-                  const src = URL.createObjectURL(file);
-                  urls.current.set(slot, src);
-                  nextPhotos[slot] = { ...metadata, src };
-                }
-              }
-              setInvitation(next);
-              setPhotos(nextPhotos);
-              setEdited(true);
-              focusOnClose.current = true;
-              setEditing(false);
-            }}
-          />
-        </div>
-      )}
       <ScribbledPreviewContext.Provider
         value={{
           photos,
@@ -204,10 +236,6 @@ function Editor({
   const [errors, setErrors] = useState<string[]>([]);
   const [applying, setApplying] = useState(false);
   const errorBlock = useRef<HTMLDivElement>(null);
-  const first = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    first.current?.focus();
-  }, []);
   useEffect(() => {
     if (errors.length) errorBlock.current?.focus();
   }, [errors]);
@@ -415,23 +443,11 @@ function Editor({
   }
 
   return (
-    <form
-      id="swl-editor"
-      className="swl-editor"
-      onSubmit={apply}
-      autoComplete="off"
-    >
-      <h2>Personalize the preview</h2>
-      <p>
-        Reload to return to the sample. Photos stay on this page. Opening
-        directions or loading a map shares the selected venue with the map
-        provider.
-      </p>
-      <div className="swl-editor-grid">
+    <form className="swl-editor" onSubmit={apply} autoComplete="off">
+      <div className="swl-editor-grid" data-guest-panel="couple">
         <label>
           First partner
           <input
-            ref={first}
             name="partnerOne"
             defaultValue={invitation.couple.partnerOne}
             maxLength={80}
@@ -450,6 +466,8 @@ function Editor({
           initial={invitation.timeZone}
           max={100}
         />
+      </div>
+      <div className="swl-editor-grid" data-guest-panel="content">
         <Input
           label="City on the cover"
           name="city"
@@ -503,29 +521,36 @@ function Editor({
           max={500}
         />
       </div>
+      <p data-guest-panel="venue">
+        Opening directions or loading a map shares the selected venue with the
+        map provider.
+      </p>
       {events.map((event, index) => {
         const key = event.id;
         const local = event.startsAt
           ? localEventTime(event.startsAt, invitation.timeZone)
           : "";
         return (
-          <fieldset key={key}>
+          <fieldset key={key} data-guest-panel="celebrations venue">
             <legend>Ceremony {index + 1}</legend>
             <div className="swl-editor-grid">
               <Input
                 name={`${key}-title`}
+                ceremonyOnly
                 label="Event title"
                 initial={event.title}
                 max={100}
               />
               <Input
                 name={`${key}-date`}
+                ceremonyOnly
                 label="Date"
                 type="date"
                 initial={local.slice(0, 10)}
               />
               <Input
                 name={`${key}-time`}
+                ceremonyOnly
                 label="Time (optional)"
                 type="time"
                 initial={
@@ -534,7 +559,7 @@ function Editor({
                     : local.slice(11, 16)
                 }
               />
-              <label>
+              <label data-ceremony-only>
                 Ends at (optional)
                 <input
                   type="datetime-local"
@@ -546,7 +571,7 @@ function Editor({
                   }
                 />
               </label>
-              <label>
+              <label data-ceremony-only>
                 Event illustration
                 <select
                   name={`${key}-motif`}
@@ -559,64 +584,69 @@ function Editor({
                   ))}
                 </select>
               </label>
-              <Input
-                name={`${key}-venue`}
-                label="Venue name"
-                initial={event.venue?.name}
-                max={120}
-              />
-              <Input
-                name={`${key}-address`}
-                label="Venue address"
-                initial={event.venue?.address}
-                max={240}
-              />
-              <Input
-                name={`${key}-map`}
-                label="Directions URL (optional)"
-                type="url"
-                initial={event.venue?.mapsUrl}
-                max={2048}
-              />
-              <Input
-                name={`${key}-arrival`}
-                label="Parking or entrance note (optional)"
-                initial={event.venue?.arrivalNote}
-                max={300}
-              />
-              <Input
-                name={`${key}-place`}
-                label="Google place ID (optional)"
-                initial={event.venue?.placeId}
-                max={256}
-              />
-              {(["latitude", "longitude"] as const).map((axis, i) => (
-                <label key={axis}>
-                  {i === 0 ? "Latitude (optional)" : "Longitude (optional)"}
-                  <input
-                    type="number"
-                    step="any"
-                    min={i === 0 ? -90 : -180}
-                    max={i === 0 ? 90 : 180}
-                    name={key + (i === 0 ? "-lat" : "-lng")}
-                    defaultValue={event.venue?.coordinates?.[axis]}
-                  />
-                </label>
-              ))}
+              <div className="ux-guest-field-group" data-venue-only>
+                <Input
+                  name={`${key}-venue`}
+                  label="Venue name"
+                  initial={event.venue?.name}
+                  max={120}
+                />
+                <Input
+                  name={`${key}-address`}
+                  label="Venue address"
+                  initial={event.venue?.address}
+                  max={240}
+                />
+                <Input
+                  name={`${key}-map`}
+                  label="Directions URL (optional)"
+                  type="url"
+                  initial={event.venue?.mapsUrl}
+                  max={2048}
+                />
+                <Input
+                  name={`${key}-arrival`}
+                  label="Parking or entrance note (optional)"
+                  initial={event.venue?.arrivalNote}
+                  max={300}
+                />
+                <Input
+                  name={`${key}-place`}
+                  label="Google place ID (optional)"
+                  initial={event.venue?.placeId}
+                  max={256}
+                />
+                {(["latitude", "longitude"] as const).map((axis, i) => (
+                  <label key={axis}>
+                    {i === 0 ? "Latitude (optional)" : "Longitude (optional)"}
+                    <input
+                      type="number"
+                      step="any"
+                      min={i === 0 ? -90 : -180}
+                      max={i === 0 ? 90 : 180}
+                      name={key + (i === 0 ? "-lat" : "-lng")}
+                      defaultValue={event.venue?.coordinates?.[axis]}
+                    />
+                  </label>
+                ))}
+              </div>
               <Input
                 name={`${key}-description`}
+                ceremonyOnly
                 label="Description (optional)"
                 initial={event.description}
                 max={500}
               />
               <Input
                 name={`${key}-attire`}
+                ceremonyOnly
                 label="Attire (optional)"
                 initial={event.dressCode}
                 max={100}
               />
             </div>
             <button
+              data-ceremony-only
               type="button"
               disabled={index === 0}
               onClick={() => move(index, -1)}
@@ -624,6 +654,7 @@ function Editor({
               Move ceremony {index + 1} up
             </button>
             <button
+              data-ceremony-only
               type="button"
               disabled={index === events.length - 1}
               onClick={() => move(index, 1)}
@@ -632,6 +663,7 @@ function Editor({
             </button>
             {events.length > 1 && (
               <button
+                data-ceremony-only
                 type="button"
                 onClick={() => setEvents(events.filter(({ id }) => id !== key))}
               >
@@ -644,13 +676,13 @@ function Editor({
       {events.length < MAX_EVENTS && (
         <button
           type="button"
+          data-guest-panel="celebrations"
           onClick={() => setEvents([...events, { id: crypto.randomUUID() }])}
         >
           Add ceremony
         </button>
       )}
-      <details>
-        <summary>Photographs and cropping</summary>
+      <div className="ux-guest-field-group" data-guest-panel="photos">
         <label className="swl-remove">
           <input
             type="checkbox"
@@ -711,7 +743,7 @@ function Editor({
             </fieldset>
           );
         })}
-      </details>
+      </div>
       {errors.length > 0 && (
         <div ref={errorBlock} role="alert" tabIndex={-1}>
           <p>Review these fields and try again.</p>

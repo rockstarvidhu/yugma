@@ -126,6 +126,51 @@ describe("Final V4 storefront", () => {
       screen.getByRole("button", { name: /remove Mazha from favourites/i }),
     ).toHaveAttribute("aria-pressed", "true");
   });
+  it.each([false, true])(
+    "uses the same Personalise destination from listing and details (signed in: %s)",
+    async (signedIn) => {
+      vi.mocked(readDraftTemplateKeys)
+        .mockResolvedValueOnce(["scribbled-with-love"])
+        .mockResolvedValueOnce(["scribbled-with-love"]);
+      if (signedIn) {
+        const account = {
+          name: "Fictional Couple",
+          initials: "FC",
+          wishlist: [],
+          collectionsAvailable: true,
+        };
+        vi.mocked(readAccountHeader)
+          .mockResolvedValueOnce(account)
+          .mockResolvedValueOnce(account);
+      }
+      const target = signedIn
+        ? "/create/scribbled-with-love"
+        : "/demo/scribbled-with-love?personalize=1#preview-editor";
+      const view = render(
+        await TemplatesPage({
+          params: Promise.resolve({}),
+          searchParams: Promise.resolve({}),
+        }),
+      );
+      const card = screen
+        .getByRole("heading", { name: "Scribbled With Love" })
+        .closest("article")!;
+      expect(
+        within(card).getByRole("link", { name: "Personalise" }),
+      ).toHaveAttribute("href", target);
+      view.rerender(
+        await TemplatePage({
+          params: Promise.resolve({ slug: "scribbled-with-love" }),
+          searchParams: Promise.resolve({}),
+        }),
+      );
+      expect(
+        within(
+          screen.getByRole("region", { name: "Scribbled With Love" }),
+        ).getByRole("link", { name: "Personalise" }),
+      ).toHaveAttribute("href", target);
+    },
+  );
   it.each(["noor", "mazha"])(
     "shows the checkout price for %s when available and its launch price otherwise",
     async (slug) => {
@@ -141,7 +186,9 @@ describe("Final V4 storefront", () => {
         screen.getByText("One-time test payment. No money is charged."),
       ).toBeVisible();
       expect(
-        screen.getByRole("link", { name: "Create in Studio" }),
+        within(
+          screen.getByRole("region", { name: new RegExp(slug, "i") }),
+        ).getByRole("link", { name: "Personalise" }),
       ).toHaveAttribute("href", "/create/" + slug);
       expect(
         within(
@@ -150,7 +197,9 @@ describe("Final V4 storefront", () => {
       ).toHaveAttribute("href", "/demo/" + slug);
       view.rerender(await TemplatePage(props));
       expect(
-        screen.queryByRole("link", { name: "Create in Studio" }),
+        within(
+          screen.getByRole("region", { name: new RegExp(slug, "i") }),
+        ).queryByRole("link", { name: "Personalise" }),
       ).toBeNull();
       expect(screen.queryByText("₹917")).toBeNull();
       expect(

@@ -48,6 +48,7 @@ export default async function FavouritesPage() {
               <V4Card
                 item={item}
                 variant="wishlist"
+                signedIn
                 saved
                 returnTo="/favourites"
               />

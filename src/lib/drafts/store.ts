@@ -72,6 +72,24 @@ export async function listDrafts(
   };
 }
 
+export async function findLatestOwnedDraft(
+  { client, ownerId }: DraftReader,
+  templateId: string,
+) {
+  const { data, error } = await client
+    .from("invitations")
+    .select("id")
+    .eq("owner_id", ownerId)
+    .eq("template_id", templateId)
+    .eq("status", "draft")
+    .order("updated_at", { ascending: false })
+    .order("id")
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? draftIdSchema.parse(data.id) : null;
+}
+
 async function loadOwnedInvitation(
   { client, ownerId }: DraftReader,
   id: string,

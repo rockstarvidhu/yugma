@@ -31,6 +31,7 @@ const paths: Record<string, ReactNode> = {
       <path d="m15 15 5 5" />
     </>
   ),
+  filters: <path d="M3 6h18M7 3v6M3 12h18m-5-3v6M3 18h18m-10-3v6" />,
   check: <path d="m5 12 4 4 10-10" />,
   account: (
     <>
