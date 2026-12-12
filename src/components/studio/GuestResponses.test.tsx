@@ -39,3 +39,22 @@ it("counts the scoped responses and combines search with attendance filters", ()
   fireEvent.click(screen.getByRole("button", { name: "Declined" }));
   expect(within(screen.getByRole("list")).getByText("Ravi")).toBeVisible();
 });
+
+it("renders the same UTC timestamp on the server and in every browser", () => {
+  render(
+    <GuestResponses
+      responses={[
+        {
+          guest_name: "Fictional guest",
+          guest_count: 1,
+          message: null,
+          created_at: "2027-05-03T14:30:00+05:30",
+        },
+      ]}
+    />,
+  );
+  expect(screen.getByText("2027-05-03 09:00 UTC")).toHaveAttribute(
+    "datetime",
+    "2027-05-03T14:30:00+05:30",
+  );
+});

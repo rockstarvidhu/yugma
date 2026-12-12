@@ -110,11 +110,10 @@ export function GuestResponses({
                 </span>
               </div>
               <time dateTime={response.created_at}>
-                {new Intl.DateTimeFormat("en-IN", {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                  timeZone: "UTC",
-                }).format(new Date(response.created_at))}{" "}
+                {new Date(response.created_at)
+                  .toISOString()
+                  .slice(0, 16)
+                  .replace("T", " ")}{" "}
                 UTC
               </time>
               {response.message && (
