@@ -149,18 +149,6 @@ export default async function PolicyPage({
           </p>
         </section>
       )}
-      {policy.path === "/policies/terms" && (
-        <p>
-          Prepared with{" "}
-          <a
-            className="studio-link"
-            href="https://termly.io/products/terms-and-conditions-generator/"
-          >
-            Termly’s Terms and Conditions Generator
-          </a>
-          .
-        </p>
-      )}
       <PolicyLinks />
     </StudioShell>
   );
