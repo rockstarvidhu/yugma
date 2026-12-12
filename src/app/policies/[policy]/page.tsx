@@ -37,7 +37,7 @@ const policies = {
       ],
       [
         "Orders and payment",
-        "When paid checkout is available, the total in Indian rupees is shown before you pay. Razorpay processes your one-time payment. Your order is confirmed after YUGMA verifies payment. Check the event date, time zone, venue and other invitation details before you publish.",
+        "For paid orders, checkout shows the total in Indian rupees before you pay. Razorpay processes your one-time payment. Your order is confirmed after YUGMA verifies payment. Check the event date, time zone, venue and other invitation details before you publish.",
       ],
       [
         "Publishing and guest access",
@@ -123,7 +123,7 @@ export default async function PolicyPage({
         </Link>
       }
     >
-      {!policy.isLive && (
+      {!policy.isLive && policy.path !== "/policies/terms" && (
         <p>
           <strong>Staging preview.</strong> Razorpay Test Mode moves no money
           and sends no purchase emails. Test invitations may be reset.
@@ -148,18 +148,6 @@ export default async function PolicyPage({
             . Include the order or payment reference if you have it.
           </p>
         </section>
-      )}
-      {policy.path === "/policies/terms" && (
-        <p>
-          Prepared with{" "}
-          <a
-            className="studio-link"
-            href="https://termly.io/products/terms-and-conditions-generator/"
-          >
-            Termly’s Terms and Conditions Generator
-          </a>
-          .
-        </p>
       )}
       <PolicyLinks />
     </StudioShell>
