@@ -172,6 +172,7 @@ export function V4ProductPreview({
         <span className="ux-preview-light" aria-hidden="true" />
         <figure
           className="yv4-product-phone ux-preview-phone"
+          data-noor-cover={id === "noor" && active === 0 ? "" : undefined}
           style={{ viewTransitionName: "invitation-" + id }}
         >
           {scene.video ? (
@@ -193,10 +194,16 @@ export function V4ProductPreview({
               fill
               sizes="(max-width: 680px) 62vw, 316px"
               loading={active === 0 ? "eager" : "lazy"}
+              unoptimized={active === 0 && id === "noor"}
             />
           )}
-          <span className="yv4-preview-mark">YUGMA · DEMO</span>
+          {(id !== "noor" || active !== 0) && (
+            <span className="yv4-preview-mark">YUGMA · DEMO</span>
+          )}
         </figure>
+        {id === "noor" && active === 0 && (
+          <span className="yv4-preview-mark">YUGMA · DEMO</span>
+        )}
         {scenes.length > 1 && (
           <div
             className="ux-preview-arrows"
@@ -245,6 +252,7 @@ export function V4ProductPreview({
               key={label}
               aria-label={label}
               aria-pressed={active === index}
+              data-noor-cover={id === "noor" && index === 0 ? "" : undefined}
               onClick={() => setActive(index)}
             >
               <Image src={src} alt="" fill sizes="64px" />

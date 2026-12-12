@@ -1,4 +1,12 @@
 @font-face {
+  font-family: "Inter Display";
+  src: url("/fonts/yugma-ux/inter-display-semibold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: "YUGMA Manrope";
   src: url("/fonts/yugma-ux/manrope-latin.woff2") format("woff2");
   font-weight: 400 700;
@@ -102,12 +110,22 @@
 }
 .ux-money,
 .ux-functional .checkout-price,
-.ux-functional .yv4-product-price strong,
-.yugma-v4 .ux-card .yv4-price strong {
+.ux-functional .yv4-product-price strong {
   color: var(--ux-primary);
   font-family: var(--ux-money-font);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+}
+.ux-functional .checkout-price,
+.ux-functional .yv4-product-price strong,
+.ux-cart-layout .ux-money,
+.ux-confirmation .ux-money,
+.yugma-v4 .ux-card .yv4-price strong {
+  font-family: "Inter Display", var(--ux-money-font);
+  font-weight: 600;
+  font-synthesis: none;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
 }
 .ux-functional .yv4-catalogue {
   padding-block-start: clamp(1.5rem, 3vw, 3rem);
@@ -215,9 +233,9 @@
   font-size: 0.875rem;
 }
 .yugma-v4 .ux-card .yv4-price strong {
-  font-size: 28px;
-  line-height: 1.25;
-  letter-spacing: -0.025em;
+  color: #084728;
+  font-size: 32px;
+  line-height: 35px;
 }
 .yugma-v4 .ux-card .yv4-card-actions {
   display: flex;
@@ -1129,7 +1147,8 @@
     min-height: 26px;
   }
   .yugma-v4 .ux-card .yv4-price strong {
-    font-size: 22px;
+    font-size: 25px;
+    line-height: 27.5px;
   }
   .yugma-v4 .ux-card .yv4-card-actions {
     margin-top: 12px;
@@ -1257,4 +1276,8 @@
   .ux-visual-studio.studio-shell .studio-header .ux-account-nav > a {
     display: none;
   }
+}
+
+.yugma-v4 .ux-card.yv4-card--catalogue .yv4-price strong {
+  font-size: 30px;
 }

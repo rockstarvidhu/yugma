@@ -2,10 +2,6 @@ import { readAccountHeader } from "@/lib/account/store";
 import type { Metadata } from "next";
 import { Storefront } from "@/components/storefront/Storefront";
 
-import { readCheckoutPrices } from "@/lib/checkout/catalogue";
-import { checkoutMode } from "@/lib/checkout/mode";
-import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
-
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
@@ -34,18 +30,5 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const [prices, drafts, account] = await Promise.all([
-    readCheckoutPrices().catch(() => ({})),
-    readDraftTemplateKeys().catch(() => []),
-    readAccountHeader(),
-  ]);
-  return (
-    <Storefront
-      account={account}
-      prices={prices}
-      drafts={drafts}
-      test={checkoutMode() === "test"}
-      supportEmail={process.env.STOREFRONT_SUPPORT_EMAIL}
-    />
-  );
+  return <Storefront account={await readAccountHeader()} />;
 }

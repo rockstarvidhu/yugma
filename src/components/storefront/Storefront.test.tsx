@@ -38,17 +38,19 @@ describe("Final V4 storefront", () => {
       }),
     ).toBeVisible();
     expect(
-      screen.getByRole("heading", { name: "Signature Collection" }),
+      screen.getByRole("heading", {
+        name: "Different stories. Different worlds.",
+      }),
     ).toBeVisible();
     expect(
-      screen.getByRole("heading", { name: "Frequently asked questions" }),
+      screen.getByRole("heading", { name: "A few things you might wonder." }),
     ).toBeVisible();
     expect(
       within(screen.getByRole("navigation", { name: "Main navigation" }))
         .getAllByRole("link")
         .map((el) => el.textContent),
     ).toEqual(["Templates", "Sign In"]);
-    expect(screen.queryByRole("heading", { name: /Make it yours/ })).toBeNull();
+    expect(screen.queryByText(/₹/)).toBeNull();
     expect(
       screen.queryByRole("link", { name: /Afterglow|Heirloom/i }),
     ).toBeNull();
@@ -66,24 +68,55 @@ describe("Final V4 storefront", () => {
     expect(
       within(gallery).getByRole("link", { name: /Explore Noor/ }),
     ).toHaveAttribute("href", "/templates/noor");
-    fireEvent.click(screen.getByRole("button", { name: "Pause atmosphere" }));
+    fireEvent.click(
+      within(screen.getByRole("main")).getByRole("button", {
+        name: "Pause motion",
+      }),
+    );
+    expect(screen.getByRole("button", { name: "Resume motion" })).toBeVisible();
     expect(
-      screen.getByRole("button", { name: "Resume atmosphere" }),
-    ).toBeVisible();
+      within(screen.getByRole("contentinfo")).queryByRole("button"),
+    ).toBeNull();
   });
-  it("takes visitors to the written steps and gives the video its own control", () => {
+  it("offers the explainer beneath the animated example without loading video by default", () => {
     render(<Storefront />);
 
     const guide = screen.getByRole("link", { name: "See How It Works" });
     expect(guide).toHaveAttribute("href", "#how-it-works");
     expect(guide).not.toHaveAttribute("aria-haspopup");
 
-    const steps = screen.getByRole("region", { name: "How it works" });
+    const steps = screen.getByRole("region", {
+      name: "From your story to their screens.",
+    });
     expect(steps).toHaveAttribute("id", "how-it-works");
+    expect(
+      within(steps).getByRole("heading", { name: "Make it yours" }),
+    ).toBeVisible();
     expect(
       within(steps).getByRole("button", { name: "Watch the video" }),
     ).toHaveAttribute("aria-haspopup", "dialog");
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(within(steps).queryByRole("dialog")).toBeNull();
+    expect(
+      within(screen.getByRole("contentinfo")).queryByRole("button", {
+        name: "Watch the video",
+      }),
+    ).toBeNull();
+    expect(steps.querySelector("form, input, video")).toBeNull();
+  });
+  it("uses Noor’s portrait in the hero and its landscape in the collection", () => {
+    render(<Storefront />);
+    const portrait = document.querySelector('#home [data-design="noor"] img');
+    const landscape = document.querySelector(
+      '.hp-collection a[href="/templates/noor"] img',
+    );
+    expect(portrait).toHaveAttribute(
+      "src",
+      "/templates/noor/storefront-cover.webp",
+    );
+    expect(landscape?.getAttribute("src")).toContain(
+      "noor-collection-landscape.webp",
+    );
+    expect(portrait?.parentElement?.querySelector(".yv4-art-title")).toBeNull();
   });
   it("shows account controls and saved designs on the signed-in catalogue", async () => {
     vi.mocked(readAccountHeader).mockResolvedValueOnce({
