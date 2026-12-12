@@ -27,21 +27,37 @@ const policies = {
     ],
   },
   terms: {
-    title: "Terms",
+    title: "Terms and Conditions",
     intro:
-      "These terms apply to purchases of YUGMA digital wedding invitations.",
+      "These terms cover your use of YUGMA and purchases of digital wedding invitations by customers in India.",
     sections: [
       [
-        "Preview before you buy",
-        "Open the template preview and review the design, layout, and available features before you pay. Buy the template only if it suits your celebration. Purchases are final for change of mind.",
+        "Using YUGMA",
+        "You can browse and preview templates and personalise supported designs in YUGMA Studio. Features, including photo uploads and RSVPs, vary by design. Check the template preview and its listed features before placing an order. Keep your sign-in details private and notify YUGMA if someone accesses your account without permission.",
+      ],
+      [
+        "Orders and payment",
+        "When paid checkout is available, the total in Indian rupees is shown before you pay. Razorpay processes your one-time payment. Your order is confirmed after YUGMA verifies payment. Check the event date, time zone, venue and other invitation details before you publish.",
       ],
       [
         "Publishing and guest access",
-        "After payment is verified, you can review and publish your personalised invitation in Studio. Anyone with the guest link can open the invitation through the end of the day three calendar months after your wedding date, in your invitation’s time zone.",
+        "Once payment is verified, you can review your invitation in Studio and publish it to get a shareable guest link. Anyone with the link can open and forward it. Include only details you are comfortable sharing. The standard guest access period runs through the end of the day three calendar months after your wedding date, in the invitation’s time zone.",
       ],
       [
-        "Invitation content",
-        "Keep your account secure and use only photos and other content you have permission to share.",
+        "Refunds and payment issues",
+        "Change-of-mind refunds are unavailable after purchase. Contact YUGMA support if you experience a duplicate or incorrect charge, a delivery issue or a problem with the service. Include your order or payment reference if you have it. Your rights and remedies under applicable law continue to apply.",
+      ],
+      [
+        "Your photos and invitation content",
+        "You keep your rights in the photos, wording and other material you submit. Upload and share only content you have permission to use. You give YUGMA permission to store, process and display that content as needed to provide and support your invitation, including displaying published content to people who open your guest link. Any use of your invitation content for YUGMA marketing requires separate permission.",
+      ],
+      [
+        "Invitation designs and acceptable use",
+        "A purchase lets you personalise, publish and share the selected design for your own wedding event. YUGMA and its licensors retain their rights in the templates, artwork and software they supply. You may share your guest link. Reselling templates, redistributing design assets or extracting source files requires permission. Do not use YUGMA to infringe someone’s rights, distribute unlawful content or interfere with the service.",
+      ],
+      [
+        "Applicable law and disputes",
+        "Indian law governs these terms. You can contact YUGMA support about an order or a concern with the service. You retain access to any competent consumer commission, court or other authority available to you under applicable law.",
       ],
     ],
   },
@@ -132,6 +148,18 @@ export default async function PolicyPage({
             . Include the order or payment reference if you have it.
           </p>
         </section>
+      )}
+      {policy.path === "/policies/terms" && (
+        <p>
+          Prepared with{" "}
+          <a
+            className="studio-link"
+            href="https://termly.io/products/terms-and-conditions-generator/"
+          >
+            Termly’s Terms and Conditions Generator
+          </a>
+          .
+        </p>
       )}
       <PolicyLinks />
     </StudioShell>
