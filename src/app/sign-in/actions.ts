@@ -1,10 +1,11 @@
 "use server";
 
+import { defaultAccountReturn } from "@/lib/auth/account-return";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { customerAccountOrigin } from "@/lib/auth/customer-accounts";
 import { getServerAuth } from "@/lib/auth/server";
-import { studioReturnPath } from "@/lib/auth/studio-path";
+import { customerReturnPath } from "@/lib/auth/studio-path";
 
 const credentialsSchema = z.object({
   email: z.string().trim().max(254).pipe(z.email()),
@@ -21,11 +22,11 @@ export async function signIn(_error: string | null, formData: FormData) {
   const client = await getServerAuth({ writeCookies: true });
   if (!client) return "Sign-in is currently unavailable.";
 
-  const { error } = await client.auth.signInWithPassword(credentials.data);
+  const { data, error } = await client.auth.signInWithPassword(credentials.data);
   if (error)
     return "We couldn’t sign you in. Check your details and try again.";
 
-  redirect(studioReturnPath(formData.get("next")));
+  redirect(customerReturnPath(formData.get("next")) ?? await defaultAccountReturn(client,data.user?.id));
 }
 
 type SignUpState = { message: string; confirmed?: boolean } | null;
@@ -49,9 +50,9 @@ export async function signUp(
     };
   const client = await getServerAuth({ writeCookies: true });
   if (!client) return { message: "Account creation is currently unavailable." };
-  const next = studioReturnPath(formData.get("next"));
+  const next = customerReturnPath(formData.get("next"));
   const callback = new URL("/auth/confirm", origin);
-  callback.searchParams.set("next", next);
+  if (next) callback.searchParams.set("next", next);
   const { data, error } = await client.auth.signUp({
     ...credentials.data,
     options: { emailRedirectTo: callback.href },
@@ -61,7 +62,7 @@ export async function signUp(
       message:
         "Couldn’t create the account. Check your details or try signing in.",
     };
-  if (data.session) redirect(next);
+  if (data.session) redirect(next ?? await defaultAccountReturn(client,data.user?.id));
   return {
     message:
       "Check your email for the confirmation link, then sign in to continue.",

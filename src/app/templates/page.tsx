@@ -1,3 +1,4 @@
+import { readAccountHeader } from "@/lib/account/store";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ProductTransition } from "@/components/storefront/ProductTransition";
@@ -171,9 +172,10 @@ export default async function TemplatesPage(
     searchParams: Promise.resolve({}),
   },
 ) {
-  const [prices, drafts] = await Promise.all([
+  const [prices, drafts, account] = await Promise.all([
     readCheckoutPrices().catch(() => ({})),
     readDraftTemplateKeys().catch(() => []),
+    readAccountHeader(),
   ]);
   const collection = catalogueItems(
     getStorefrontCatalogue(),
@@ -185,20 +187,17 @@ export default async function TemplatesPage(
   const items = filterCatalogue(collection, query);
   const themes = unique(collection.flatMap((item) => item.themes));
   return (
-    <div className="yugma-v4">
+    <div className="yugma-v4 ux-functional">
       <ProductTransition />
       <a href="#main" className="yv4-skip">
         Skip to content
       </a>
-      <StorefrontHeader current="Templates" />
+      <StorefrontHeader current="Templates" account={account} returnTo={catalogueHref(query)} />
       <main id="main" className="yv4-wrap yv4-section yv4-catalogue">
         <div className="yv4-section-heading yv4-catalogue-title">
           <div>
             <p className="yv4-eyebrow">Templates</p>
-            <h1>
-              Explore our <br />
-              invitation collection.
-            </h1>
+            <h1>Explore templates</h1>
             <p>{description}</p>
           </div>
           <form action={action} className="yv4-search">
@@ -280,7 +279,7 @@ export default async function TemplatesPage(
               <ul className="yv4-catalogue-cards" role="list">
                 {items.map((item) => (
                   <li key={item.templateId}>
-                    <V4Card item={item} />
+                    <V4Card item={item} saved={account?.wishlist.includes(item.templateId)} canSave={account?.collectionsAvailable ?? true} returnTo={catalogueHref(query)} />
                   </li>
                 ))}
               </ul>

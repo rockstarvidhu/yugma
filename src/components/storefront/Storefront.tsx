@@ -1,3 +1,4 @@
+import type { AccountHeaderData } from "@/lib/account/model";
 import Link from "next/link";
 import { StorefrontHeader } from "./StorefrontHeader";
 import { StorefrontExperience } from "./StorefrontExperience";
@@ -61,11 +62,13 @@ const questions = [
 ] as const;
 
 export function Storefront({
+  account,
   supportEmail,
   prices,
   drafts,
   test,
 }: {
+  account?: AccountHeaderData;
   supportEmail?: string;
   prices?: Record<string, number>;
   drafts?: string[];
@@ -95,7 +98,7 @@ export function Storefront({
       <a href="#main" className="yv4-skip">
         Skip to content
       </a>
-      <StorefrontHeader />
+      <StorefrontHeader account={account}/>
       <main id="main">
         <V4Hero designs={designs} />
         <section
@@ -112,7 +115,7 @@ export function Storefront({
             <ul className="yv4-featured-grid" role="list">
               {featured.map((item) => (
                 <li key={item.templateId}>
-                  <V4Card item={item} variant="featured" />
+                  <V4Card item={item} variant="featured" saved={account?.wishlist.includes(item.templateId)} canSave={account?.collectionsAvailable ?? true} returnTo="/"/>
                 </li>
               ))}
             </ul>

@@ -1,3 +1,4 @@
+import { FavouriteButton } from "@/components/account/FavouriteButton";
 import { TemplateCover } from "./TemplateCover";
 import Link from "next/link";
 import { V4Icon } from "./V4Icon";
@@ -6,9 +7,15 @@ import { formatListingPrice, type CatalogueItem } from "./v4-catalogue";
 export function V4Card({
   item,
   variant = "catalogue",
+  saved,
+  returnTo = "/templates",
+  canSave = true,
 }: {
   item: CatalogueItem;
-  variant?: "catalogue" | "featured" | "related";
+  variant?: "catalogue" | "featured" | "related" | "wishlist";
+  saved?: boolean;
+  returnTo?: string;
+  canSave?: boolean;
 }) {
   const href = "/templates/" + item.templateId;
   const editHref = item.studio
@@ -16,7 +23,7 @@ export function V4Card({
     : item.personalizeUrl;
   return (
     <article
-      className={`yv4-card yv4-card--${variant}`}
+      className={`yv4-card ux-card yv4-card--${variant}`}
       data-availability={item.availability}
     >
       <div className="yv4-card-media">
@@ -33,17 +40,10 @@ export function V4Card({
           <TemplateCover
             id={item.templateId}
             preview={item.preview}
-            sizes="(max-width:680px) 44vw, 180px"
+            sizes="(max-width:680px) 44vw, (max-width:1200px) 28vw, 340px"
           />
         </a>
-        <Link
-          href={item.demoUrl}
-          prefetch={false}
-          className="yv4-card-play"
-          aria-label={`Play ${item.name} demo`}
-        >
-          <V4Icon name="play" size={16} />
-        </Link>
+        {canSave && <FavouriteButton templateKey={item.templateId} name={item.name} saved={saved} returnTo={returnTo}/>}
       </div>
       <div className="yv4-card-copy">
         <h3>
@@ -52,7 +52,7 @@ export function V4Card({
         <p className="yv4-card-description">{item.description}</p>
         {item.amount !== undefined ? (
           <p className="yv4-price">
-            <strong>{formatListingPrice(item.amount)} one-time</strong>
+            <strong>{formatListingPrice(item.amount)}</strong> <small>one-time</small>
             {item.testPrice && (
               <>
                 {" "}
@@ -63,8 +63,7 @@ export function V4Card({
         ) : (
           <p className="yv4-card-status">Demo available</p>
         )}
-        {variant !== "related" && (
-          <div className="yv4-card-actions">
+        <div className="yv4-card-actions">
             <Link className="yv4-button" href={item.demoUrl} prefetch={false}>
               Live Demo <V4Icon name="external" size={15} />
             </Link>
@@ -78,8 +77,7 @@ export function V4Card({
                 <V4Icon name="external" size={15} />
               </Link>
             )}
-          </div>
-        )}
+        </div>
       </div>
     </article>
   );

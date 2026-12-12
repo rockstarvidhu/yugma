@@ -2,7 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createAuthClient, getSupabaseConfig } from "./client";
-import { studioReturnPath } from "./studio-path";
+import { customerReturnPath } from "./studio-path";
 
 export async function getServerAuth({ writeCookies = false } = {}) {
   // Keep guards request-time even when credentials are only set at runtime.
@@ -35,7 +35,11 @@ export async function getStudioUser() {
   )
     return null;
 
-  return { id: claims.sub };
+  const email = typeof claims.email === "string" ? claims.email : undefined;
+  const name = typeof claims.user_metadata?.full_name === "string"
+    ? claims.user_metadata.full_name.trim().slice(0, 100)
+    : undefined;
+  return { id: claims.sub, email, name };
 }
 
 export async function getVerifiedSession() {
@@ -53,6 +57,6 @@ export async function getVerifiedSession() {
 export async function requireStudioUser(returnTo: string) {
   const user = await getStudioUser();
   if (!user)
-    redirect(`/sign-in?next=${encodeURIComponent(studioReturnPath(returnTo))}`);
+    redirect(`/sign-in?next=${encodeURIComponent(customerReturnPath(returnTo) ?? "/studio")}`);
   return user;
 }

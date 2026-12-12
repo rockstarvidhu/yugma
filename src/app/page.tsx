@@ -1,3 +1,4 @@
+import { readAccountHeader } from "@/lib/account/store";
 import type { Metadata } from "next";
 import { Storefront } from "@/components/storefront/Storefront";
 
@@ -33,12 +34,14 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const [prices, drafts] = await Promise.all([
+  const [prices, drafts, account] = await Promise.all([
     readCheckoutPrices().catch(() => ({})),
     readDraftTemplateKeys().catch(() => []),
+    readAccountHeader(),
   ]);
   return (
     <Storefront
+      account={account}
       prices={prices}
       drafts={drafts}
       test={checkoutMode() === "test"}
