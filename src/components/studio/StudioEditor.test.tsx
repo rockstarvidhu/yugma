@@ -20,6 +20,8 @@ import {
 } from "@/lib/media/upload-client";
 import { StudioEditor } from "./StudioEditor";
 
+vi.mock("@/app/studio/actions", () => ({ signOut: vi.fn() }));
+vi.mock("@/app/account/actions", () => ({ changeCart: vi.fn() }));
 vi.mock("@/lib/media/upload-client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/media/upload-client")>()),
   uploadPrivatePhoto: vi.fn(),

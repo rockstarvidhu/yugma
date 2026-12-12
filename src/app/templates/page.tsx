@@ -1,3 +1,4 @@
+import { CatalogueSort } from "@/components/storefront/CatalogueSort";
 import { readAccountHeader } from "@/lib/account/store";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -153,7 +154,7 @@ function Filters({
           </fieldset>
         ) : (
           <p className="yv4-price-empty">
-            Prices appear when a design is available for checkout.
+            Price filters appear when prices are listed.
           </p>
         )}
       </details>
@@ -167,22 +168,18 @@ function Filters({
   );
 }
 export const dynamic = "force-dynamic";
-export default async function TemplatesPage(
-  { searchParams }: Pick<PageProps<"/templates">, "searchParams"> = {
-    searchParams: Promise.resolve({}),
-  },
-) {
+export default async function TemplatesPage({
+  searchParams,
+}: PageProps<"/templates">) {
   const [prices, drafts, account] = await Promise.all([
     readCheckoutPrices().catch(() => ({})),
     readDraftTemplateKeys().catch(() => []),
     readAccountHeader(),
   ]);
-  const collection = catalogueItems(
-    getStorefrontCatalogue(),
-    prices,
-    drafts,
-    checkoutMode() === "test",
-  );
+  const collection = catalogueItems(getStorefrontCatalogue(), prices, drafts, {
+    test: checkoutMode() === "test",
+    showLaunchPrices: true,
+  });
   const query = readCatalogueQuery(await searchParams, collection);
   const items = filterCatalogue(collection, query);
   const themes = unique(collection.flatMap((item) => item.themes));
@@ -192,7 +189,11 @@ export default async function TemplatesPage(
       <a href="#main" className="yv4-skip">
         Skip to content
       </a>
-      <StorefrontHeader current="Templates" account={account} returnTo={catalogueHref(query)} />
+      <StorefrontHeader
+        current="Templates"
+        account={account}
+        returnTo={catalogueHref(query)}
+      />
       <main id="main" className="yv4-wrap yv4-section yv4-catalogue">
         <div className="yv4-section-heading yv4-catalogue-title">
           <div>
@@ -255,31 +256,32 @@ export default async function TemplatesPage(
                 <label htmlFor="template-sort" className="sr-only">
                   Sort templates
                 </label>
-                <select
-                  id="template-sort"
-                  name="sort"
-                  defaultValue={query.sort}
-                >
-                  <option value="">Featured</option>
-                  <option value="name">Name A–Z</option>
-                  {collection.some((item) => item.amount !== undefined) && (
-                    <option value="price">Lowest listed price</option>
-                  )}
-                </select>
+                <CatalogueSort
+                  key={query.sort}
+                  value={query.sort}
+                  prices={collection.some((item) => item.amount !== undefined)}
+                />
                 <CarryQuery query={query} except={["sort"]} />
-                <button
-                  type="submit"
-                  className="yv4-button yv4-button--outline"
-                >
-                  Sort
-                </button>
+                <noscript>
+                  <button
+                    type="submit"
+                    className="yv4-button yv4-button--outline"
+                  >
+                    Apply sort
+                  </button>
+                </noscript>
               </form>
             </div>
             {items.length ? (
               <ul className="yv4-catalogue-cards" role="list">
                 {items.map((item) => (
                   <li key={item.templateId}>
-                    <V4Card item={item} saved={account?.wishlist.includes(item.templateId)} canSave={account?.collectionsAvailable ?? true} returnTo={catalogueHref(query)} />
+                    <V4Card
+                      item={item}
+                      saved={account?.wishlist.includes(item.templateId)}
+                      canSave={account?.collectionsAvailable ?? true}
+                      returnTo={catalogueHref(query)}
+                    />
                   </li>
                 ))}
               </ul>

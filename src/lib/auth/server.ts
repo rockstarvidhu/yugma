@@ -36,10 +36,11 @@ export async function getStudioUser() {
     return null;
 
   const email = typeof claims.email === "string" ? claims.email : undefined;
-  const name = typeof claims.user_metadata?.full_name === "string"
-    ? claims.user_metadata.full_name.trim().slice(0, 100)
-    : undefined;
-  return { id: claims.sub, email, name };
+  const name =
+    typeof claims.user_metadata?.full_name === "string"
+      ? claims.user_metadata.full_name.trim().slice(0, 100)
+      : undefined;
+  return { id: claims.sub, email, ...(name ? { name } : {}) };
 }
 
 export async function getVerifiedSession() {
@@ -57,6 +58,8 @@ export async function getVerifiedSession() {
 export async function requireStudioUser(returnTo: string) {
   const user = await getStudioUser();
   if (!user)
-    redirect(`/sign-in?next=${encodeURIComponent(customerReturnPath(returnTo) ?? "/studio")}`);
+    redirect(
+      `/sign-in?next=${encodeURIComponent(customerReturnPath(returnTo) ?? "/studio")}`,
+    );
   return user;
 }

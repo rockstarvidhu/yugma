@@ -10,8 +10,14 @@ import TemplatePage from "@/app/templates/[slug]/page";
 import TemplatesPage from "@/app/templates/page";
 import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
 import { readCheckoutPrices } from "@/lib/checkout/catalogue";
+import { readAccountHeader } from "@/lib/account/store";
 import { Storefront } from "./Storefront";
 
+vi.mock("@/lib/account/store", () => ({
+  readAccountHeader: vi.fn(async () => undefined),
+}));
+vi.mock("@/app/studio/actions", () => ({ signOut: vi.fn() }));
+vi.mock("@/app/favourites/actions", () => ({ setFavourite: vi.fn() }));
 vi.mock("@/lib/mazha-preview", () => ({ studioTemplateVisible: () => true }));
 vi.mock("@/lib/drafts/eligibility", () => ({
   readDraftTemplateKeys: vi.fn(async () => []),
@@ -65,27 +71,95 @@ describe("Final V4 storefront", () => {
       screen.getByRole("button", { name: "Resume atmosphere" }),
     ).toBeVisible();
   });
-  it("displays Noor’s price and draft action solely when provided", async () => {
-    vi.mocked(readDraftTemplateKeys).mockResolvedValueOnce(["noor"]);
-    vi.mocked(readCheckoutPrices).mockResolvedValueOnce({ noor: 91700 });
-    const props = {
-      params: Promise.resolve({ slug: "noor" }),
-      searchParams: Promise.resolve({}),
-    };
-    const view = render(await TemplatePage(props));
-    expect(screen.getByText("₹917")).toBeVisible();
-    expect(screen.getByText(/in Test Mode/)).toBeVisible();
+  it("takes visitors to the written steps and gives the video its own control", () => {
+    render(<Storefront />);
+
+    const guide = screen.getByRole("link", { name: "See How It Works" });
+    expect(guide).toHaveAttribute("href", "#how-it-works");
+    expect(guide).not.toHaveAttribute("aria-haspopup");
+
+    const steps = screen.getByRole("region", { name: "How it works" });
+    expect(steps).toHaveAttribute("id", "how-it-works");
     expect(
-      screen.getByRole("link", { name: "Create in Studio" }),
-    ).toHaveAttribute("href", "/create/noor");
-    expect(screen.getByRole("link", { name: "Live Demo" })).toHaveAttribute(
-      "href",
-      "/demo/noor",
-    );
-    view.rerender(await TemplatePage(props));
-    expect(screen.queryByRole("link", { name: "Create in Studio" })).toBeNull();
-    expect(screen.queryByText("₹917")).toBeNull();
+      within(steps).getByRole("button", { name: "Watch the video" }),
+    ).toHaveAttribute("aria-haspopup", "dialog");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
+  it("shows account controls and saved designs on the signed-in catalogue", async () => {
+    vi.mocked(readAccountHeader).mockResolvedValueOnce({
+      name: "Fictional Couple",
+      email: "couple@example.test",
+      initials: "FC",
+      wishlist: ["mazha"],
+      collectionsAvailable: true,
+    });
+    render(
+      await TemplatesPage({
+        params: Promise.resolve({}),
+        searchParams: Promise.resolve({}),
+      }),
+    );
+    const navigation = within(
+      screen.getByRole("navigation", { name: "Main navigation" }),
+    );
+    expect(navigation.queryByRole("link", { name: "Sign In" })).toBeNull();
+    expect(navigation.getByRole("link", { name: /Wishlist/ })).toHaveAttribute(
+      "href",
+      "/favourites",
+    );
+    expect(navigation.getByRole("link", { name: /My cart/ })).toHaveAttribute(
+      "href",
+      "/cart",
+    );
+    const account = screen.getByLabelText("Account menu");
+    fireEvent.click(account);
+    expect(
+      navigation.getByRole("link", { name: "Account settings" }),
+    ).toHaveAttribute("href", "/account");
+    expect(
+      navigation.getByRole("link", { name: "My invitations" }),
+    ).toHaveAttribute("href", "/studio");
+    expect(navigation.getByRole("button", { name: "Sign out" })).toBeVisible();
+    fireEvent.keyDown(account, { key: "Escape" });
+    expect(account).toHaveAttribute("aria-expanded", "false");
+    expect(
+      screen.getByRole("button", { name: /remove Mazha from favourites/i }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+  it.each(["noor", "mazha"])(
+    "shows the checkout price for %s when available and its launch price otherwise",
+    async (slug) => {
+      vi.mocked(readDraftTemplateKeys).mockResolvedValueOnce([slug]);
+      vi.mocked(readCheckoutPrices).mockResolvedValueOnce({ [slug]: 91700 });
+      const props = {
+        params: Promise.resolve({ slug }),
+        searchParams: Promise.resolve({}),
+      };
+      const view = render(await TemplatePage(props));
+      expect(screen.getByText("₹917")).toBeVisible();
+      expect(
+        screen.getByText("One-time test payment. No money is charged."),
+      ).toBeVisible();
+      expect(
+        screen.getByRole("link", { name: "Create in Studio" }),
+      ).toHaveAttribute("href", "/create/" + slug);
+      expect(
+        within(
+          screen.getByRole("region", { name: new RegExp(slug, "i") }),
+        ).getByRole("link", { name: "Live Demo" }),
+      ).toHaveAttribute("href", "/demo/" + slug);
+      view.rerender(await TemplatePage(props));
+      expect(
+        screen.queryByRole("link", { name: "Create in Studio" }),
+      ).toBeNull();
+      expect(screen.queryByText("₹917")).toBeNull();
+      expect(
+        screen.getByRole("region", { name: new RegExp(slug, "i") }),
+      ).toHaveTextContent("₹1,699");
+      expect(screen.queryByText(/launch price/i)).toBeNull();
+      expect(screen.queryByText(/Test Mode/)).toBeNull();
+    },
+  );
   it.each(["afterglow", "heirloom", "heritage"])(
     "returns 404 for inactive product %s",
     async (slug) => {
@@ -100,6 +174,7 @@ describe("Final V4 storefront", () => {
   it("searches and categorises active canonical templates and excludes retired search terms", async () => {
     const view = render(
       await TemplatesPage({
+        params: Promise.resolve({}),
         searchParams: Promise.resolve({ language: "Arabic", theme: "Nikah" }),
       }),
     );
@@ -110,7 +185,10 @@ describe("Final V4 storefront", () => {
     );
     for (const q of ["afterglow", "heirloom"]) {
       view.rerender(
-        await TemplatesPage({ searchParams: Promise.resolve({ q }) }),
+        await TemplatesPage({
+          params: Promise.resolve({}),
+          searchParams: Promise.resolve({ q }),
+        }),
       );
       expect(
         screen.getByRole("heading", { name: "No invitations found" }),

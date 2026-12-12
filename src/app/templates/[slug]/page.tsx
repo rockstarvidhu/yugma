@@ -1,5 +1,5 @@
 import { readAccountHeader } from "@/lib/account/store";
-import { FavouriteButton } from "@/components/account/FavouriteButton";
+import { FavouriteButton } from "@/components/storefront/FavouriteButton";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ProductTransition } from "@/components/storefront/ProductTransition";
@@ -60,12 +60,10 @@ export default async function TemplatePage({
     readDraftTemplateKeys().catch(() => []),
     readAccountHeader(),
   ]);
-  const all = catalogueItems(
-    getStorefrontCatalogue(),
-    prices,
-    drafts,
-    checkoutMode() === "test",
-  );
+  const all = catalogueItems(getStorefrontCatalogue(), prices, drafts, {
+    test: checkoutMode() === "test",
+    showLaunchPrices: true,
+  });
   const item = all.find(
     ({ templateId }) => templateId === original.templateId,
   )!;
@@ -79,7 +77,11 @@ export default async function TemplatePage({
       <a href="#main" className="yv4-skip">
         Skip to content
       </a>
-      <StorefrontHeader current="Templates" account={account} returnTo={`/templates/${item.templateId}`} />
+      <StorefrontHeader
+        current="Templates"
+        account={account}
+        returnTo={`/templates/${item.templateId}`}
+      />
       <main id="main" className="yv4-wrap yv4-product">
         <nav className="yv4-breadcrumbs" aria-label="Breadcrumb">
           {/* A document navigation opts in to a shared artwork transition when supported. */}
@@ -92,13 +94,21 @@ export default async function TemplatePage({
           <V4ProductPreview id={item.templateId} preview={item.preview} />
           <div className="yv4-product-details">
             <p className="yv4-eyebrow">{item.paletteLabel}</p>
-            <div className="ux-product-name"><h1 id="product-heading">{item.name}</h1>
-              {(account?.collectionsAvailable ?? true) && <FavouriteButton templateKey={item.templateId} name={item.name} saved={account?.wishlist.includes(item.templateId)} returnTo={`/templates/${item.templateId}`}/>}</div>
+            <div className="ux-product-name">
+              <h1 id="product-heading">{item.name}</h1>
+              {(account?.collectionsAvailable ?? true) && (
+                <FavouriteButton
+                  templateKey={item.templateId}
+                  name={item.name}
+                  saved={account?.wishlist.includes(item.templateId)}
+                  returnTo={`/templates/${item.templateId}`}
+                />
+              )}
+            </div>
             <p className="yv4-product-description">{item.description}</p>
             {item.amount !== undefined ? (
               <p className="yv4-product-price">
-                <strong>{formatListingPrice(item.amount)}</strong>{" "}
-                <span>one-time{item.testPrice && " in Test Mode"}</span>
+                <strong>{formatListingPrice(item.amount)}</strong>
               </p>
             ) : (
               <p className="yv4-product-status">Demo available</p>
@@ -170,7 +180,13 @@ export default async function TemplatePage({
             <ul className="yv4-catalogue-cards" role="list">
               {related.map((next) => (
                 <li key={next.templateId}>
-                  <V4Card item={next} variant="related" saved={account?.wishlist.includes(next.templateId)} canSave={account?.collectionsAvailable ?? true} returnTo={`/templates/${item.templateId}`}/>
+                  <V4Card
+                    item={next}
+                    variant="related"
+                    saved={account?.wishlist.includes(next.templateId)}
+                    canSave={account?.collectionsAvailable ?? true}
+                    returnTo={`/templates/${item.templateId}`}
+                  />
                 </li>
               ))}
             </ul>

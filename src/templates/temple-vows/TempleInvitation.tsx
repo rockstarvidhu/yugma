@@ -139,6 +139,7 @@ export function TempleInvitation({
   invitation,
   embedded,
   privateDraftId,
+  publishedGallery,
   gestureSoundtrack,
   musicPosition,
   album,
@@ -212,6 +213,7 @@ export function TempleInvitation({
   if (embedded) return <div className="tv-suite tv-embedded">{cover}</div>;
 
   const photos =
+    publishedGallery ??
     album ??
     (invitation.gallery ?? []).flatMap((photo) => {
       const asset = privatePhotoId(photo.src);

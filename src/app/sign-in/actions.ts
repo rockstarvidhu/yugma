@@ -22,11 +22,16 @@ export async function signIn(_error: string | null, formData: FormData) {
   const client = await getServerAuth({ writeCookies: true });
   if (!client) return "Sign-in is currently unavailable.";
 
-  const { data, error } = await client.auth.signInWithPassword(credentials.data);
+  const { data, error } = await client.auth.signInWithPassword(
+    credentials.data,
+  );
   if (error)
     return "We couldn’t sign you in. Check your details and try again.";
 
-  redirect(customerReturnPath(formData.get("next")) ?? await defaultAccountReturn(client,data.user?.id));
+  redirect(
+    customerReturnPath(formData.get("next")) ??
+      (await defaultAccountReturn(client, data.user?.id)),
+  );
 }
 
 type SignUpState = { message: string; confirmed?: boolean } | null;
@@ -62,7 +67,8 @@ export async function signUp(
       message:
         "Couldn’t create the account. Check your details or try signing in.",
     };
-  if (data.session) redirect(next ?? await defaultAccountReturn(client,data.user?.id));
+  if (data.session)
+    redirect(next ?? (await defaultAccountReturn(client, data.user?.id)));
   return {
     message:
       "Check your email for the confirmation link, then sign in to continue.",

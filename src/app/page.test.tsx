@@ -9,6 +9,11 @@ import { canCreatePrivateDraft } from "@/lib/auth/service";
 import { readCheckoutPrices } from "@/lib/checkout/catalogue";
 import { getRazorpayTestConfig } from "@/lib/checkout/gateway";
 
+vi.mock("@/lib/account/store", () => ({
+  readAccountHeader: async () => undefined,
+}));
+vi.mock("@/app/studio/actions", () => ({ signOut: vi.fn() }));
+vi.mock("@/app/favourites/actions", () => ({ setFavourite: vi.fn() }));
 vi.mock("@/lib/noor-preview", () => ({ noorPreviewEnabled: () => false }));
 vi.mock("@/lib/drafts/eligibility", () => ({
   readDraftTemplateKeys: async () => [],
@@ -20,6 +25,9 @@ vi.mock("@/lib/mazha-preview", () => ({
 vi.mock("@/lib/auth/client", () => ({ getSupabaseConfig: vi.fn(() => null) }));
 vi.mock("@/lib/auth/server", () => ({
   getStudioUser: vi.fn(async () => null),
+}));
+vi.mock("@/lib/favourites", () => ({
+  readFavouriteTemplateKeys: vi.fn(async () => []),
 }));
 vi.mock("@/lib/checkout/mode", () => ({ checkoutMode: () => "test" }));
 vi.mock("@/lib/checkout/catalogue", () => ({
@@ -97,22 +105,23 @@ describe("YUGMA brand foundations", () => {
     });
     expect(
       within(navigation).getByRole("link", { name: "Sign In" }),
-    ).toHaveAttribute("href", "/sign-in");
+    ).toHaveAttribute("href", "/sign-in?next=%2F");
     expect(
       screen.queryByText(/₹|one-time in Test Mode/i),
     ).not.toBeInTheDocument();
   });
-  it("lists the designs and keeps preview-only templates free of test pricing", async () => {
-    vi.mocked(readCheckoutPrices).mockResolvedValue({
-      afterglow: 91200,
-      "scribbled-with-love": 123400,
-      mazha: 99900,
-    });
-    render(await TemplatesPage());
+  it("shows the launch price for every catalogue design before checkout opens", async () => {
+    vi.mocked(readCheckoutPrices).mockResolvedValueOnce({ afterglow: 91200 });
+    render(
+      await TemplatesPage({
+        params: Promise.resolve({}),
+        searchParams: Promise.resolve({}),
+      }),
+    );
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "Explore our invitation collection.",
+        name: "Explore templates",
       }),
     ).toBeVisible();
     const cards = screen.getAllByRole("article");
@@ -136,8 +145,9 @@ describe("YUGMA brand foundations", () => {
     expect(
       document.querySelector('a[href*="afterglow"],a[href*="heirloom"]'),
     ).toBeNull();
-    expect(within(cards[0]).queryByText(/Test Mode|₹/)).toBeNull();
-    expect(within(cards[2]).queryByText(/Test Mode|₹/)).toBeNull();
+    expect(screen.getAllByText("₹1,699")).toHaveLength(3);
+    expect(screen.getAllByText("₹1,299")).toHaveLength(4);
+    expect(screen.queryByText(/one-time|launch price/i)).toBeNull();
     expect(catalogueMetadata.alternates?.canonical).toBe("/templates");
   });
   it("excludes decorative logos from the accessible image list", () => {

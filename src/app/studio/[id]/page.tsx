@@ -1,5 +1,8 @@
+import { listDismissedCartIds, readAccountHeader } from "@/lib/account/store";
+import { createServiceClient } from "@/lib/auth/service";
+import { checkoutState, findTestOrder } from "@/lib/checkout/store";
 import { getCheckoutKey } from "@/lib/checkout/gateway";
-import { loadNoorCheckoutDraft } from "@/lib/checkout/store";
+import { loadCheckoutDraft } from "@/lib/checkout/store";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { MAZHA_ID } from "@/templates/mazha/content";
@@ -15,7 +18,7 @@ import { loadDraft } from "@/lib/drafts/store";
 import { privateMediaConfigured } from "@/lib/media/storage";
 import { publishPath } from "@/lib/publish/contract";
 import { loadOwnerPublication } from "@/lib/publish/store";
-import { invitationRsvpMode } from "@/lib/rsvp/store";
+import { templateHasOwnerResponses } from "@/lib/rsvp/store";
 import { noorReviewAudioFile } from "@/lib/noor-preview";
 import { localInvitationAudioEnabled } from "@/lib/local-invitation-audio";
 import { templateRegistry } from "@/templates/registry";
@@ -66,18 +69,28 @@ export default async function DraftStudioPage({
   const templateName =
     design?.draftOnlyName ?? design?.listing?.name ?? "invitation";
 
-  const eligibleCheckout =
-    draft.templateKey === "noor" &&
-    getCheckoutKey() &&
-    (await loadNoorCheckoutDraft(session, id).catch(() => null));
+  const [eligible, order, account, dismissed] = await Promise.all([
+    getCheckoutKey() ? loadCheckoutDraft(session, id).catch(() => null) : null,
+    canCreatePrivateDraft()
+      ? findTestOrder(createServiceClient(), user.id, { draftId: id }).catch(
+          () => null,
+        )
+      : null,
+    readAccountHeader(),
+    listDismissedCartIds(session, [id]).catch((): string[] => []),
+  ]);
+  if (order && checkoutState(order) === "verified") redirect(publishPath(id));
+  const eligibleCheckout = Boolean(eligible || order);
 
   return (
     <StudioEditor
       key={draft.id}
       initialDraft={draft}
+      account={account}
+      cartDismissed={dismissed.includes(id) && Boolean(eligible)}
       templateName={templateName}
       mediaAvailable={privateMediaConfigured() && canCreatePrivateDraft()}
-      rsvpAvailable={Boolean(invitationRsvpMode())}
+      rsvpAvailable={templateHasOwnerResponses(draft.templateKey)}
       localSoundtrack={
         draft.templateKey === MAZHA_ID
           ? mazhaAudioRequestAllowed(await headers())

@@ -81,8 +81,8 @@ export function V4Hero({ designs }: { designs: HeroDesign[] }) {
             </Link>
             <a className="yv4-how-link" href="#how-it-works">
               <span>
-                <V4Icon name="play" size={15} />
-              </span>{" "}
+                <V4Icon name="arrow" size={15} />
+              </span>
               See How It Works
             </a>
           </div>

@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { getServerAuth } from "@/lib/auth/server";
 import type { createServiceClient } from "@/lib/auth/service";
 import { draftIdSchema } from "@/lib/drafts/contract";
+import { isStorefrontTemplate } from "@/lib/storefront-catalogue";
 import { CHECKOUT_CURRENCY, type CheckoutState } from "./contract";
 import { checkoutMode } from "./mode";
 
@@ -23,7 +24,7 @@ const draftForCheckoutSchema = z.object({
   }),
 });
 
-export async function loadNoorCheckoutDraft(
+export async function loadCheckoutDraft(
   { client, ownerId }: ScopedReader,
   draftId: string,
 ) {
@@ -40,7 +41,7 @@ export async function loadNoorCheckoutDraft(
   if (!data) return null;
   const draft = draftForCheckoutSchema.parse(data);
   if (
-    draft.template.registry_key !== "noor" ||
+    !isStorefrontTemplate(draft.template.registry_key) ||
     !draft.template.draft_eligible ||
     draft.template.status !== "active" ||
     draft.template.price_in_paise === null ||
@@ -158,6 +159,33 @@ export async function findTestOrder(
   ).maybeSingle();
   if (error) throw error;
   return data ? testOrderSchema.parse(data) : null;
+}
+
+export async function listCartOrders(
+  db: ServiceClient,
+  ownerId: string,
+  draftIds: string[],
+) {
+  const mode = checkoutMode();
+  if (!mode || !draftIds.length) return [];
+  const { data, error } = await db
+    .from("orders")
+    .select("invitation_id,amount_paise,status,test_entitlement")
+    .eq("owner_id", ownerId)
+    .eq("payment_mode", mode)
+    .in("invitation_id", draftIds)
+    .in("status", orderStatus.options);
+  if (error) throw error;
+  return z
+    .array(
+      z.object({
+        invitation_id: draftIdSchema,
+        amount_paise: z.number().int().min(100),
+        status: orderStatus,
+        test_entitlement: testOrderSchema.shape.test_entitlement,
+      }),
+    )
+    .parse(data);
 }
 
 export async function recordedWebhook(

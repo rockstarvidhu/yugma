@@ -3,9 +3,21 @@ import type { ReactNode } from "react";
 const paths: Record<string, ReactNode> = {
   heart: <path d="M12 20 4 12a4.8 4.8 0 0 1 7-6l1 1 1-1a4.8 4.8 0 0 1 7 6Z" />,
   bag: <path d="M5 8h14l1 13H4L5 8Zm4 1V6a3 3 0 0 1 6 0v3" />,
-  receipt: <path d="M5 3h14v18l-2-1.5-2.5 1.5-2.5-1.5L9.5 21 7 19.5 5 21V3Zm4 5h6m-6 4h6" />,
-  settings: <><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3m10-10h-3M5 12H2m17-7-2 2M7 17l-2 2m0-14 2 2m10 10 2 2"/></>,
-  help: <><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3l-1 1m0 3v.1"/></>,
+  receipt: (
+    <path d="M5 3h14v18l-2-1.5-2.5 1.5-2.5-1.5L9.5 21 7 19.5 5 21V3Zm4 5h6m-6 4h6" />
+  ),
+  settings: (
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 2v3m0 14v3m10-10h-3M5 12H2m17-7-2 2M7 17l-2 2m0-14 2 2m10 10 2 2" />
+    </>
+  ),
+  help: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9 9a3 3 0 1 1 4 3l-1 1m0 3v.1" />
+    </>
+  ),
   exit: <path d="M12 4H5v16h7m-1-8h10m-4-4 4 4-4 4" />,
   arrow: <path d="M4 12h15m-6-6 6 6-6 6" />,
   back: <path d="M20 12H5m6 6-6-6 6-6" />,
@@ -20,6 +32,12 @@ const paths: Record<string, ReactNode> = {
     </>
   ),
   check: <path d="m5 12 4 4 10-10" />,
+  account: (
+    <>
+      <circle cx="12" cy="8" r="3.25" />
+      <path d="M5 20v-1a7 7 0 0 1 14 0v1" />
+    </>
+  ),
   calendar: (
     <>
       <rect x="3" y="5" width="18" height="16" rx="2" />

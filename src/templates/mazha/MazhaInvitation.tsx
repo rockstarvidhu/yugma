@@ -22,6 +22,7 @@ export function MazhaInvitation({
   embedded,
   privateDraftId,
   publishedCover,
+  publishedGallery,
   liveRsvpSlug,
   gestureSoundtrack,
   musicPosition,
@@ -318,6 +319,7 @@ export function MazhaInvitation({
         open={view === "open"}
         privateDraftId={privateDraftId}
         publishedCover={publishedCover}
+        publishedGallery={publishedGallery}
         liveRsvpSlug={liveRsvpSlug}
         demoPhotos={demoPhotos}
         rehearsal={Boolean(privateDraftId || demoPhotos)}

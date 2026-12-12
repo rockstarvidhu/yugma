@@ -18,7 +18,7 @@ export function SignInForm({
   const [registration, signUpAction, signingUp] = useActionState(signUp, null);
   const pending = creating ? signingUp : signingIn;
   const [email, setEmail] = useState("");
-  const [showPassword,setShowPassword]=useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   return (
     <form
@@ -50,7 +50,15 @@ export function SignInForm({
           required
         />
       </label>
-      <button type="button" className="ux-password-toggle" aria-controls="sign-in-password" aria-pressed={showPassword} onClick={()=>setShowPassword(!showPassword)}>{showPassword?"Hide password":"Show password"}</button>
+      <button
+        type="button"
+        className="ux-password-toggle"
+        aria-controls="sign-in-password"
+        aria-pressed={showPassword}
+        onClick={() => setShowPassword(!showPassword)}
+      >
+        {showPassword ? "Hide password" : "Show password"}
+      </button>
       {creating
         ? registration && (
             <p role={registration.confirmed ? "status" : "alert"}>

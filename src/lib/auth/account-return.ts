@@ -6,7 +6,10 @@ export async function defaultAccountReturn(
   ownerId: string | undefined,
 ) {
   if (!ownerId) return "/";
-  const { data } = await client.from("invitations").select("id")
-    .eq("owner_id", ownerId).limit(1);
+  const { data } = await client
+    .from("invitations")
+    .select("id")
+    .eq("owner_id", ownerId)
+    .limit(1);
   return data?.length ? "/studio" : "/";
 }

@@ -215,6 +215,7 @@ export function MazhaSections({
   open,
   privateDraftId,
   publishedCover,
+  publishedGallery,
   liveRsvpSlug,
   demoPhotos,
   rehearsal,
@@ -223,6 +224,7 @@ export function MazhaSections({
   open: boolean;
   privateDraftId?: string;
   publishedCover?: CoverPhotoSource;
+  publishedGallery?: Photo[];
   liveRsvpSlug?: string;
   demoPhotos?: Photo[];
   rehearsal: boolean;
@@ -238,6 +240,7 @@ export function MazhaSections({
   const venuePhoto =
     publishedCover ?? privateSource(invitation.coverImage, privateDraftId);
   const photos =
+    publishedGallery ??
     demoPhotos ??
     (invitation.gallery ?? []).flatMap((photo) => {
       const source = privateSource(photo, privateDraftId);

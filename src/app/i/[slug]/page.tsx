@@ -3,12 +3,10 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { InvitationRenderer } from "@/invitations/renderer/InvitationRenderer";
 import { invitationDescription, invitationPath } from "@/lib/publish/contract";
-import { loadTestScrapbook, scrapbookPhotoPath } from "@/lib/publish-scrapbook";
-import { loadNoorPublication, noorPhotoPath } from "@/lib/publish-noor";
-import { invitationSchema } from "@/lib/invitation-schema";
+import type { InvitationImage } from "@/lib/invitation-schema";
 import type { PublishedScrapbookPhotos } from "@/templates/types";
-import { rsvpAvailable } from "@/lib/rsvp/store";
-import { loadPublicInvitation } from "@/lib/publish/store";
+import { rsvpAvailable, templateHasOwnerResponses } from "@/lib/rsvp/store";
+import { guestPhotoPath, loadPublicInvitation } from "@/lib/publish/store";
 import { brandSocialImage } from "@/lib/site-metadata";
 
 export const dynamic = "force-dynamic";
@@ -53,47 +51,33 @@ export default async function InvitationPage({
   const publishedCover = invitation.cover
     ? { ...invitation.cover, src: `${invitationPath(slug)}/cover` }
     : undefined;
-  const isScrapbook = invitation.registry_key === "scribbled-with-love";
-  const scrapbook = isScrapbook ? await loadTestScrapbook(slug) : null;
-  if (isScrapbook && !scrapbook) notFound();
-  const isNoor = invitation.registry_key === "noor";
-  const noor = isNoor ? await loadNoorPublication(slug) : null;
-  if (isNoor && !noor) notFound();
-  const content = invitationSchema.safeParse({
-    ...invitation.data,
-    ...scrapbook?.content,
-    ...noor?.content,
-  });
-  if (!content.success) notFound();
   const liveRsvp =
-    (isScrapbook || isNoor) && (await rsvpAvailable(slug).catch(() => false));
-  const invitationData =
-    isNoor && !liveRsvp ? { ...content.data, rsvp: undefined } : content.data;
+    templateHasOwnerResponses(invitation.registry_key) &&
+    (await rsvpAvailable(slug).catch(() => false));
   const photos: PublishedScrapbookPhotos = {};
-  for (const item of scrapbook?.media ?? []) {
-    const { slot, alt, focalPosition, caption } = item;
-    photos[slot] = {
-      src: scrapbookPhotoPath(slug, slot),
+  const gallery: InvitationImage[] = [];
+  for (const { slot, alt, focalPosition, caption } of invitation.media) {
+    const photo = {
+      src: guestPhotoPath(slug, slot),
       alt,
       focalPosition,
       caption,
     };
+    if (slot.startsWith("noor-") || slot.startsWith("gallery-"))
+      gallery.push(photo);
+    else photos[slot as keyof PublishedScrapbookPhotos] = photo;
   }
   return (
     <InvitationRenderer
       existingInvitation
       templateId={invitation.registry_key}
-      invitation={invitationData}
+      invitation={{
+        ...invitation.data,
+        rsvp: liveRsvp ? { enabled: true } : undefined,
+      }}
       publishedCover={publishedCover}
       publishedPhotos={photos}
-      publishedGallery={noor?.media.map(
-        ({ alt, caption, focalPosition }, ordinal) => ({
-          src: noorPhotoPath(slug, ordinal),
-          alt,
-          caption,
-          focalPosition,
-        }),
-      )}
+      publishedGallery={gallery}
       liveRsvpSlug={liveRsvp ? slug : undefined}
     />
   );

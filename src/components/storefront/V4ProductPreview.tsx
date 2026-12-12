@@ -10,8 +10,14 @@ import type { StorefrontTemplate } from "@/templates/storefront-listing";
 type Scene = { src: string; label: string; video?: string };
 const photographs: Record<string, Scene[]> = {
   nayanakavya: [
-    { src: "/templates/entre-nous/backgrounds/story-bougainvillea.webp", label: "Bougainvillea story backdrop" },
-    { src: "/templates/entre-nous/backgrounds/events-shadow.webp", label: "Celebrations backdrop" },
+    {
+      src: "/templates/entre-nous/backgrounds/story-bougainvillea.webp",
+      label: "Bougainvillea story backdrop",
+    },
+    {
+      src: "/templates/entre-nous/backgrounds/events-shadow.webp",
+      label: "Celebrations backdrop",
+    },
   ],
   mazha: [
     { src: "/invitations/mazha/mehendi.webp", label: "Mehendi illustration" },
@@ -87,13 +93,19 @@ export function V4ProductPreview({
     ...(photographs[id] ?? []),
   ];
   const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const scene = scenes[active];
   const environment = productEnvironment(id);
-  const mobileSource = environment.mobile ? getImageProps({
-    src:environment.mobile,alt:"",fill:true,sizes:"100vw",
-  }).props.srcSet : undefined;
+  const mobileSource = environment.mobile
+    ? getImageProps({
+        src: environment.mobile,
+        alt: "",
+        fill: true,
+        sizes: "100vw",
+      }).props.srcSet
+    : undefined;
 
   useEffect(() => {
     const node = stage.current;
@@ -103,50 +115,143 @@ export function V4ProductPreview({
       if (node) node.dataset.running = String(running);
       if (!running) video.current?.pause();
     };
-    const observer = typeof IntersectionObserver === "function"
-      ? new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update();})
-      : undefined;
+    const observer =
+      typeof IntersectionObserver === "function"
+        ? new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting;
+            update();
+          })
+        : undefined;
     if (node) observer?.observe(node);
     update();
-    document.addEventListener("visibilitychange",update);
+    document.addEventListener("visibilitychange", update);
     return () => {
       observer?.disconnect();
-      document.removeEventListener("visibilitychange",update);
+      document.removeEventListener("visibilitychange", update);
     };
   }, []);
 
-  function step(direction:number) {
-    setActive(current=>(current+direction+scenes.length)%scenes.length);
+  function step(direction: number) {
+    setActive(
+      (current) => (current + direction + scenes.length) % scenes.length,
+    );
   }
 
   return (
     <div className="ux-preview-visual">
-      <div className="ux-preview-stage" ref={stage} data-atmosphere={environment.kind}
-        style={{"--environment-color":environment.color,"--environment-focus":environment.focus,"--environment-intensity":environment.intensity} as CSSProperties}>
-        {environment.src && <picture className="ux-preview-background" aria-hidden="true">
-          {mobileSource && <source media="(max-width: 680px)" srcSet={mobileSource} sizes="100vw"/>}
-          <Image src={environment.src} alt="" fill sizes="(max-width: 850px) 100vw, 56vw"/>
-        </picture>}
-        <span className="ux-preview-light" aria-hidden="true"/>
-        <figure className="yv4-product-phone ux-preview-phone" style={{viewTransitionName:"invitation-"+id}}>
-          {scene.video ? <video key={scene.src} ref={video} muted playsInline controls preload="none"
-            poster={scene.src} src={scene.video} aria-label={scene.label}/> : <Image
-            src={scene.src} alt={active===0?preview.alt:scene.label} fill
-            sizes="(max-width: 680px) 62vw, 316px" loading={active===0?"eager":"lazy"}/>}
+      <div
+        className="ux-preview-stage"
+        ref={stage}
+        data-atmosphere={environment.kind}
+        data-manual-pause={paused || undefined}
+        style={
+          {
+            "--environment-color": environment.color,
+            "--environment-focus": environment.focus,
+            "--environment-intensity": environment.intensity,
+          } as CSSProperties
+        }
+      >
+        {environment.src && (
+          <picture className="ux-preview-background">
+            {mobileSource && (
+              <source
+                media="(max-width: 680px)"
+                srcSet={mobileSource}
+                sizes="100vw"
+              />
+            )}
+            <Image
+              src={environment.src}
+              alt=""
+              fill
+              sizes="(max-width: 850px) 100vw, 56vw"
+            />
+          </picture>
+        )}
+        <span className="ux-preview-light" aria-hidden="true" />
+        <figure
+          className="yv4-product-phone ux-preview-phone"
+          style={{ viewTransitionName: "invitation-" + id }}
+        >
+          {scene.video ? (
+            <video
+              key={scene.label}
+              ref={video}
+              muted
+              playsInline
+              controls
+              preload="none"
+              poster={scene.src}
+              src={scene.video}
+              aria-label={scene.label}
+            />
+          ) : (
+            <Image
+              src={scene.src}
+              alt={active === 0 ? preview.alt : scene.label}
+              fill
+              sizes="(max-width: 680px) 62vw, 316px"
+              loading={active === 0 ? "eager" : "lazy"}
+            />
+          )}
           <span className="yv4-preview-mark">YUGMA · DEMO</span>
         </figure>
-        {scenes.length>1 && <div className="ux-preview-arrows" role="group" aria-label="Cycle invitation scenes">
-          <button type="button" aria-label="Previous scene" onClick={()=>step(-1)}><V4Icon name="back" size={18}/></button>
-          <button type="button" aria-label="Next scene" onClick={()=>step(1)}><V4Icon name="arrow" size={18}/></button>
-        </div>}
-        <span className="sr-only" role="status">{scene.label}, {active+1} of {scenes.length}</span>
+        {scenes.length > 1 && (
+          <div
+            className="ux-preview-arrows"
+            role="group"
+            aria-label="Cycle invitation scenes"
+          >
+            <button
+              type="button"
+              aria-label="Previous scene"
+              onClick={() => step(-1)}
+            >
+              <V4Icon name="back" size={18} />
+            </button>
+            <button
+              type="button"
+              aria-label="Next scene"
+              onClick={() => step(1)}
+            >
+              <V4Icon name="arrow" size={18} />
+            </button>
+          </div>
+        )}
+        <button
+          type="button"
+          className="ux-pause-atmosphere"
+          aria-label={
+            paused ? "Resume preview atmosphere" : "Pause preview atmosphere"
+          }
+          onClick={() => setPaused((value) => !value)}
+        >
+          <V4Icon name={paused ? "play" : "pause"} size={15} />
+        </button>
+        <span className="sr-only" role="status">
+          {scene.label}, {active + 1} of {scenes.length}
+        </span>
       </div>
-      {scenes.length>1 && <div className="yv4-product-thumbs ux-preview-thumbs" aria-label="Invitation scenes" role="group">
-        {scenes.map(({src,label},index)=><button type="button" key={src} aria-label={label}
-          aria-pressed={active===index} onClick={()=>setActive(index)}>
-          <Image src={src} alt="" fill sizes="64px"/>
-        </button>)}
-      </div>}
+      {scenes.length > 1 && (
+        <div
+          className="yv4-product-thumbs ux-preview-thumbs"
+          aria-label="Invitation scenes"
+          role="group"
+        >
+          {scenes.map(({ src, label }, index) => (
+            <button
+              type="button"
+              key={label}
+              aria-label={label}
+              aria-pressed={active === index}
+              onClick={() => setActive(index)}
+            >
+              <Image src={src} alt="" fill sizes="64px" />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

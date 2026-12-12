@@ -1,3 +1,4 @@
+import { HowItWorksVideo } from "./HowItWorksVideo";
 import type { AccountHeaderData } from "@/lib/account/model";
 import Link from "next/link";
 import { StorefrontHeader } from "./StorefrontHeader";
@@ -74,7 +75,9 @@ export function Storefront({
   drafts?: string[];
   test?: boolean;
 }) {
-  const items = catalogueItems(getStorefrontCatalogue(), prices, drafts, test);
+  const items = catalogueItems(getStorefrontCatalogue(), prices, drafts, {
+    test,
+  });
   const featured = ["mazha", "noor", "scribbled-with-love"].flatMap((id) =>
     items.filter((item) => item.templateId === id),
   );
@@ -98,7 +101,7 @@ export function Storefront({
       <a href="#main" className="yv4-skip">
         Skip to content
       </a>
-      <StorefrontHeader account={account}/>
+      <StorefrontHeader account={account} />
       <main id="main">
         <V4Hero designs={designs} />
         <section
@@ -115,7 +118,13 @@ export function Storefront({
             <ul className="yv4-featured-grid" role="list">
               {featured.map((item) => (
                 <li key={item.templateId}>
-                  <V4Card item={item} variant="featured" saved={account?.wishlist.includes(item.templateId)} canSave={account?.collectionsAvailable ?? true} returnTo="/"/>
+                  <V4Card
+                    item={item}
+                    variant="featured"
+                    saved={account?.wishlist.includes(item.templateId)}
+                    canSave={account?.collectionsAvailable ?? true}
+                    returnTo="/"
+                  />
                 </li>
               ))}
             </ul>
@@ -147,6 +156,7 @@ export function Storefront({
                 </li>
               ))}
             </ol>
+            <HowItWorksVideo />
           </div>
         </section>
         <section

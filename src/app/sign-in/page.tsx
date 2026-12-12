@@ -22,49 +22,58 @@ export default async function SignInPage({
   const registration = Boolean(customerAccountOrigin());
   const creating = registration && query.mode === "signup";
   const configured = Boolean(getSupabaseConfig());
-  const user=configured && await getStudioUser();
+  const user = configured && (await getStudioUser());
   if (user) {
-    const client=await getServerAuth();
-    redirect(returnTo || (client ? await defaultAccountReturn(client,user.id) : "/"));
+    const client = await getServerAuth();
+    redirect(
+      returnTo || (client ? await defaultAccountReturn(client, user.id) : "/"),
+    );
   }
 
   return (
-    <AuthFrame title={creating ? "Create your YUGMA account" : "Sign in to YUGMA"} intro={creating ? "Start saving and managing your invitations." : "Welcome back. Enter your details to continue."}>
-        {configured ? (
-          <>
-            <SignInForm
-              key={String(creating)}
-              returnTo={returnTo}
-              creating={creating}
-            />
-            {registration && !creating && (
-              <Link
-                className="underline justify-self-start"
-                href="/reset-password"
-              >
-                Forgot your password?
-              </Link>
-            )}
-            {registration && (
-              <Link
-                className="underline justify-self-start"
-                href={`/sign-in?next=${encodeURIComponent(returnTo)}${creating ? "" : "&mode=signup"}`}
-              >
-                {creating
-                  ? "Already have an account? Sign in"
-                  : "Create an account"}
-              </Link>
-            )}
-            {query.confirmation === "failed" && (
-              <p role="alert">
-                This confirmation link couldn’t be used. Try signing in or
-                creating an account again.
-              </p>
-            )}
-          </>
-        ) : (
-          <p>Sign-in is currently unavailable.</p>
-        )}
+    <AuthFrame
+      title={creating ? "Create your YUGMA account" : "Sign in to YUGMA"}
+      intro={
+        creating
+          ? "Start saving and managing your invitations."
+          : "Welcome back. Enter your details to continue."
+      }
+    >
+      {configured ? (
+        <>
+          <SignInForm
+            key={String(creating)}
+            returnTo={returnTo}
+            creating={creating}
+          />
+          {registration && !creating && (
+            <Link
+              className="underline justify-self-start"
+              href="/reset-password"
+            >
+              Forgot your password?
+            </Link>
+          )}
+          {registration && (
+            <Link
+              className="underline justify-self-start"
+              href={`/sign-in?next=${encodeURIComponent(returnTo)}${creating ? "" : "&mode=signup"}`}
+            >
+              {creating
+                ? "Already have an account? Sign in"
+                : "Create an account"}
+            </Link>
+          )}
+          {query.confirmation === "failed" && (
+            <p role="alert">
+              This confirmation link couldn’t be used. Try signing in or
+              creating an account again.
+            </p>
+          )}
+        </>
+      ) : (
+        <p>Sign-in is currently unavailable.</p>
+      )}
     </AuthFrame>
   );
 }

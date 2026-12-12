@@ -291,6 +291,7 @@ export function EntreNousInvitation({
 function EntreNousDetails({
   invitation,
   privateDraftId,
+  publishedPhotos,
   embedded,
   liveRsvpSlug,
   sample = false,
@@ -406,6 +407,8 @@ function EntreNousDetails({
   }, [invitation, rsvpEnabled]);
 
   function resolvePhoto(slot: EntreNousPhotoSlot): Photo | undefined {
+    const published = publishedPhotos?.[slot];
+    if (published) return published;
     const photo = details?.photos?.[slot];
     const id = privatePhotoId(photo?.src);
     if (photo && id && privateDraftId)

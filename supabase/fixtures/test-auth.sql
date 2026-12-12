@@ -18,7 +18,7 @@ do $$ begin
 end $$;
 
 create schema auth;
-create table auth.users (id uuid primary key);
+create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz);
 
 create function auth.jwt() returns jsonb language sql stable as $$
   select coalesce(

@@ -15,13 +15,14 @@ import {
   matchesSignature,
 } from "./gateway";
 import { checkoutMode } from "./mode";
+import { schedulePaymentReceipt } from "./receipts";
 import {
   attachGatewayTestOrder,
   authorizeTestCheckout,
   checkoutState,
   claimTestReconciliation,
   findTestOrder,
-  loadNoorCheckoutDraft,
+  loadCheckoutDraft,
   reconcileTestAttempts,
   recordTestPayment,
   recordedWebhook,
@@ -230,6 +231,7 @@ async function checkRetry(
     matchedEvidence(evidence),
     checkedAt,
   );
+  if (state === "verified") schedulePaymentReceipt(order.id);
   if (state !== "pending" && state !== "failed") return state;
   if (evidence.some((item) => item?.status !== "failed")) return "processing";
   if (state === "failed" && !evidence.some((item) => item?.id === paymentId))
@@ -265,7 +267,7 @@ export function createOrder(request: Request) {
         503,
         "Checkout is temporarily unavailable. Your draft is saved.",
       );
-    const draft = await loadNoorCheckoutDraft(session, draftId);
+    const draft = await loadCheckoutDraft(session, draftId);
     if (!draft) return failure(404, "Draft unavailable for checkout.");
     if (mode === "live") {
       const saved = await loadDraft(session, draftId);
@@ -374,7 +376,10 @@ export function verifyPayment(request: Request) {
         409,
       );
     }
-    if (state === "verified") return respond({ success: true });
+    if (state === "verified") {
+      schedulePaymentReceipt(order.id);
+      return respond({ success: true });
+    }
     if (state === "failed") return respond({ state });
     if (isCheckoutState(state)) return respond({ state }, 409);
     return failure(409, "Checkout changed. Check your payment status.");
@@ -389,7 +394,7 @@ export async function getCheckoutStatus(draftId: string) {
       return failure(404, "Draft unavailable for checkout.");
     const db = createServiceClient();
     const order = await findTestOrder(db, session.ownerId, { draftId });
-    if (!order && !(await loadNoorCheckoutDraft(session, draftId)))
+    if (!order && !(await loadCheckoutDraft(session, draftId)))
       return failure(404, "Draft unavailable for checkout.");
     const current = checkoutState(order);
     if (!order) return respond({ state: current });
@@ -435,6 +440,7 @@ export async function getCheckoutStatus(draftId: string) {
         evidence,
         checkedAt,
       );
+      if (state === "verified") schedulePaymentReceipt(order.id);
       return respond({ state });
     } catch {
       // A provider timeout must never unlock anything or erase the saved order state.
@@ -530,6 +536,7 @@ export async function razorpayWebhook(request: Request) {
             evidence ?? { ...entity, status: "ignored" },
             source,
           );
+    if (saved === "verified") schedulePaymentReceipt(order.id);
     return saved === "retry"
       ? failure(503, "Checkout order matching is pending. Retry delivery.")
       : acknowledged();

@@ -13,7 +13,12 @@ export async function GET(request: Request) {
     const client = await getServerAuth({ writeCookies: true });
     const flowId = query.get("sb_flow_id") ?? undefined;
     const result = await client?.auth.exchangeCodeForSession(code, { flowId });
-    if (client && result && !result.error) redirect(next ?? await defaultAccountReturn(client,result.data.user?.id));
+    if (client && result && !result.error)
+      redirect(
+        next ?? (await defaultAccountReturn(client, result.data.user?.id)),
+      );
   }
-  redirect(`/sign-in?next=${encodeURIComponent(next ?? "")}&confirmation=failed`);
+  redirect(
+    `/sign-in?next=${encodeURIComponent(next ?? "")}&confirmation=failed`,
+  );
 }

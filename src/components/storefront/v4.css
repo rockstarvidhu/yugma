@@ -544,19 +544,20 @@
   text-underline-offset: 3px;
 }
 .yv4-card-description,
-.yv4-card-status,
-.yv4-price {
+.yv4-card-status {
   font-size: 12px;
   line-height: 1.45;
   margin-top: 6px;
   color: var(--yv4-muted);
 }
-.yv4-card-status,
-.yv4-price {
+.yv4-card-status {
   color: #294735;
 }
-.yv4-price small {
-  font-size: inherit;
+.yv4-price {
+  margin-top: 8px;
+  color: #183c26;
+  font: 650 clamp(20px, 1.8vw, 26px) / 1.15 var(--yv4-ui);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .yv4-card-actions {
   display: flex;
@@ -863,10 +864,10 @@
   line-height: 1.55;
 }
 .yv4-product-price {
-  font: 500 28px/1.2 var(--yv4-display);
+  font: 650 clamp(30px, 3.5vw, 42px) / 1.1 var(--yv4-ui);
+  font-variant-numeric: lining-nums tabular-nums;
   color: #183c26;
 }
-.yv4-product-price span,
 .yv4-product-status {
   font: 600 14px/1.4 var(--yv4-ui);
   color: #345641;
@@ -1189,9 +1190,6 @@
   }
 }
 
-.yv4-product-price strong {
-  font-weight: 500;
-}
 .yv4-test-price-note {
   font-size: 13px;
   color: var(--yv4-muted);
