@@ -1,14 +1,16 @@
+import { AccountMenu } from "@/components/account/AccountMenu";
+import type { AccountHeaderData } from "@/lib/account/model";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand/BrandLogo";
-import { StorefrontAccountMenu } from "./StorefrontAccountMenu";
-import { V4Icon } from "./V4Icon";
 
 export function StorefrontHeader({
   current,
-  signedIn = false,
+  account,
+  returnTo = "/",
 }: {
-  current?: "Templates" | "Favourites" | "Cart";
-  signedIn?: boolean;
+  current?: "Templates";
+  account?: AccountHeaderData;
+  returnTo?: string;
 }) {
   return (
     <header className="yv4-header">
@@ -23,36 +25,16 @@ export function StorefrontHeader({
           <BrandLogo decorative tone="sand" className="yv4-brand" />
         </Link>
         <nav className="yv4-header-nav" aria-label="Main navigation">
-          <Link
-            href="/templates"
-            aria-current={current === "Templates" ? "page" : undefined}
-          >
+          <Link href="/templates" aria-current={current ? "page" : undefined}>
             Templates
           </Link>
-          {signedIn ? (
-            <div className="yv4-account-controls">
-              <Link
-                href="/favourites"
-                className="yv4-header-icon"
-                aria-label="Favourites"
-                aria-current={current === "Favourites" ? "page" : undefined}
-                prefetch={false}
-              >
-                <V4Icon name="heart" />
-              </Link>
-              <Link
-                href="/cart"
-                className="yv4-header-icon"
-                aria-label="Cart"
-                aria-current={current === "Cart" ? "page" : undefined}
-                prefetch={false}
-              >
-                <V4Icon name="bag" />
-              </Link>
-              <StorefrontAccountMenu />
-            </div>
+          {account ? (
+            <AccountMenu account={account} />
           ) : (
-            <Link href="/sign-in" prefetch={false}>
+            <Link
+              href={`/sign-in?next=${encodeURIComponent(returnTo)}`}
+              prefetch={false}
+            >
               Sign In
             </Link>
           )}

@@ -68,6 +68,7 @@ export function CheckoutButton({
   currency,
   initialState,
   keyId,
+  orderReference,
   publishUrl,
   paymentMode = "test",
   templateName = "Afterglow",
@@ -77,6 +78,7 @@ export function CheckoutButton({
   currency: string;
   initialState: CheckoutState;
   keyId?: string;
+  orderReference?: string;
   publishUrl?: string;
   paymentMode?: "test" | "live";
   templateName?: string;
@@ -87,6 +89,7 @@ export function CheckoutButton({
   const [state, setState] = useState<CheckoutState>(initialState);
   const [message, setMessage] = useState("");
   const [signIn, setSignIn] = useState(false);
+  const [currentReference, setCurrentReference] = useState(orderReference);
   const [confirmation, setConfirmation] = useState<CheckoutConfirmation>();
   const launching = useRef(false);
   const signInUrl = `/sign-in?next=${encodeURIComponent(`/checkout/${draftId}`)}`;
@@ -274,6 +277,7 @@ export function CheckoutButton({
       setState("pending");
       let submitted = false;
       let failed = false;
+      setCurrentReference(data.order_id);
       const checkout = new Razorpay({
         key: keyId,
         order_id: data.order_id,
@@ -353,6 +357,30 @@ export function CheckoutButton({
           : message || copy[state]}
       </p>
       {state === "processing" && message && <p role="status">{message}</p>}
+      {state === "verified" && (
+        <div className="ux-confirmation">
+          <h3>
+            {initialState === "verified"
+              ? "Order details"
+              : "Payment confirmed"}
+          </h3>
+          <p className="ux-money">
+            {new Intl.NumberFormat("en-IN", {
+              style: "currency",
+              currency,
+            }).format(amount / 100)}
+          </p>
+          {currentReference && (
+            <p>
+              Order reference{" "}
+              <span className="ux-order-reference">{currentReference}</span>
+            </p>
+          )}
+          <Link className="yv4-text-link" href="/account/orders">
+            Orders &amp; payments
+          </Link>
+        </div>
+      )}
       {state === "verified" && publishUrl && (
         <Link
           className="studio-primary-link justify-self-start"

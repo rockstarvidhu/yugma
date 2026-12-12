@@ -1,9 +1,9 @@
+import { CatalogueSort } from "@/components/storefront/CatalogueSort";
+import { readAccountHeader } from "@/lib/account/store";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ProductTransition } from "@/components/storefront/ProductTransition";
 import { StorefrontHeader } from "@/components/storefront/StorefrontHeader";
-import { getStudioUser } from "@/lib/auth/server";
-import { readFavouriteTemplateKeys } from "@/lib/favourites";
 import { V4Card } from "@/components/storefront/V4Card";
 import { V4Footer } from "@/components/storefront/V4Footer";
 import { V4Icon } from "@/components/storefront/V4Icon";
@@ -22,6 +22,7 @@ import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
 import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
 import "@/components/storefront/v4.css";
 import "@/components/storefront/v4-final.css";
+import "./catalogue-reference.css";
 
 const title = "Wedding invitation templates";
 const description =
@@ -159,11 +160,13 @@ function Filters({
         )}
       </details>
       <button className="yv4-button yv4-button--solid" type="submit">
-        Apply filters
+        <V4Icon name="filters" size={19} /> Apply filters
       </button>
-      <Link className="yv4-text-link" href={catalogueHref(catalogueDefaults)}>
-        Clear all
-      </Link>
+      {(query.theme || query.style || query.language || query.price) && (
+        <Link className="yv4-text-link" href={catalogueHref(catalogueDefaults)}>
+          Clear all
+        </Link>
+      )}
     </form>
   );
 }
@@ -171,14 +174,11 @@ export const dynamic = "force-dynamic";
 export default async function TemplatesPage({
   searchParams,
 }: PageProps<"/templates">) {
-  const [prices, drafts, user] = await Promise.all([
+  const [prices, drafts, account] = await Promise.all([
     readCheckoutPrices().catch(() => ({})),
     readDraftTemplateKeys().catch(() => []),
-    getStudioUser().catch(() => null),
+    readAccountHeader(),
   ]);
-  const favourites = user
-    ? await readFavouriteTemplateKeys(user.id).catch(() => [])
-    : null;
   const collection = catalogueItems(getStorefrontCatalogue(), prices, drafts, {
     test: checkoutMode() === "test",
     showLaunchPrices: true,
@@ -187,20 +187,21 @@ export default async function TemplatesPage({
   const items = filterCatalogue(collection, query);
   const themes = unique(collection.flatMap((item) => item.themes));
   return (
-    <div className="yugma-v4">
+    <div className="yugma-v4 ux-functional ux-catalogue-page">
       <ProductTransition />
       <a href="#main" className="yv4-skip">
         Skip to content
       </a>
-      <StorefrontHeader current="Templates" signedIn={Boolean(user)} />
+      <StorefrontHeader
+        current="Templates"
+        account={account}
+        returnTo={catalogueHref(query)}
+      />
       <main id="main" className="yv4-wrap yv4-section yv4-catalogue">
         <div className="yv4-section-heading yv4-catalogue-title">
           <div>
             <p className="yv4-eyebrow">Templates</p>
-            <h1>
-              Explore our <br />
-              invitation collection.
-            </h1>
+            <h1>Explore templates</h1>
             <p>{description}</p>
           </div>
           <form action={action} className="yv4-search">
@@ -258,24 +259,20 @@ export default async function TemplatesPage({
                 <label htmlFor="template-sort" className="sr-only">
                   Sort templates
                 </label>
-                <select
-                  id="template-sort"
-                  name="sort"
-                  defaultValue={query.sort}
-                >
-                  <option value="">Featured</option>
-                  <option value="name">Name A–Z</option>
-                  {collection.some((item) => item.amount !== undefined) && (
-                    <option value="price">Lowest listed price</option>
-                  )}
-                </select>
+                <CatalogueSort
+                  key={query.sort}
+                  value={query.sort}
+                  prices={collection.some((item) => item.amount !== undefined)}
+                />
                 <CarryQuery query={query} except={["sort"]} />
-                <button
-                  type="submit"
-                  className="yv4-button yv4-button--outline"
-                >
-                  Sort
-                </button>
+                <noscript>
+                  <button
+                    type="submit"
+                    className="yv4-button yv4-button--outline"
+                  >
+                    Apply sort
+                  </button>
+                </noscript>
               </form>
             </div>
             {items.length ? (
@@ -284,7 +281,10 @@ export default async function TemplatesPage({
                   <li key={item.templateId}>
                     <V4Card
                       item={item}
-                      favourite={favourites?.includes(item.templateId)}
+                      saved={account?.wishlist.includes(item.templateId)}
+                      canSave={account?.collectionsAvailable ?? true}
+                      signedIn={Boolean(account)}
+                      returnTo={catalogueHref(query)}
                     />
                   </li>
                 ))}

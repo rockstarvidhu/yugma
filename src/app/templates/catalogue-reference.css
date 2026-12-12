@@ -1,0 +1,362 @@
+/* The catalogue reference has its own geometry. Other storefront cards keep their layouts. */
+.yugma-v4.ux-catalogue-page {
+  --catalogue-left: clamp(16px, 5vw, 96px);
+  --catalogue-right: clamp(16px, 4.2vw, 81px);
+  --catalogue-paper: #faf2e8;
+  --catalogue-line: #e6d7c8;
+  --catalogue-green: #103e25;
+  background: var(--catalogue-paper);
+}
+
+.yugma-v4.ux-catalogue-page .yv4-header {
+  background: var(--catalogue-green);
+}
+
+.ux-catalogue-page .yv4-header-inner,
+.ux-catalogue-page .yv4-catalogue {
+  padding-inline: var(--catalogue-left) var(--catalogue-right);
+}
+
+.ux-catalogue-page .yv4-header-inner {
+  min-height: 67px;
+}
+
+.ux-catalogue-page .yv4-brand-lockup .yv4-brand {
+  width: clamp(89px, 8vw, 136px);
+}
+
+.ux-catalogue-page .yv4-header-nav > a {
+  font-size: clamp(13px, 1.12vw, 19px);
+  font-weight: 650;
+}
+
+.yugma-v4.ux-catalogue-page .yv4-catalogue {
+  width: 100%;
+  max-width: 1920px;
+  padding-block-start: 29px;
+}
+
+.ux-catalogue-page .yv4-catalogue-title {
+  align-items: center;
+  margin-bottom: 36px;
+}
+
+.ux-catalogue-page .yv4-catalogue-title .yv4-eyebrow {
+  margin: 0 0 7px;
+  color: #325843;
+  font: 750 16px/22px var(--ux-font);
+  letter-spacing: 0.14em;
+}
+
+.ux-catalogue-page .yv4-catalogue-title h1 {
+  max-width: none;
+  margin: 0 0 5px;
+  font: 700 clamp(32px, 2.7vw, 46px)/1.15 var(--ux-font);
+  color: #101f1c;
+  letter-spacing: -0.026em;
+}
+
+.ux-catalogue-page .yv4-catalogue-title p:last-child {
+  margin: 0;
+  color: #365548;
+  font: 550 clamp(15px, 1.1vw, 18px)/1.5 var(--ux-font);
+}
+
+.ux-catalogue-page .yv4-catalogue-title .yv4-search {
+  width: min(100%, 522px);
+  min-height: 50px;
+  padding-left: 21px;
+  gap: 11px;
+  border-color: #dfcdbc;
+  color: #12201c;
+  background: transparent;
+}
+
+.ux-catalogue-page .yv4-search input {
+  font: 550 clamp(14px, 1vw, 17px)/1.4 var(--ux-font);
+}
+
+.ux-catalogue-page .yv4-search input::placeholder {
+  color: #455d53;
+  opacity: 1;
+}
+
+.ux-catalogue-page .yv4-catalogue-controls {
+  gap: 12px 24px;
+  margin-bottom: 14px;
+  justify-content: flex-start;
+}
+
+.ux-catalogue-page .yv4-catalogue-controls .yv4-result-count {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: #325843;
+  margin-right: 0;
+}
+
+.ux-catalogue-page .yv4-pills {
+  gap: 9px;
+}
+
+.ux-catalogue-page :is(.yv4-pills a, .yv4-sort select) {
+  min-height: 46px;
+  border-color: #dfcdbc;
+  color: #15231e;
+  font: 700 16px/1.1 var(--ux-font);
+}
+
+.ux-catalogue-page .yv4-pills a {
+  padding-inline: 18px;
+  background: transparent;
+}
+
+.ux-catalogue-page .yv4-pills a[aria-current="true"] {
+  background: var(--catalogue-green);
+  border-color: var(--catalogue-green);
+  color: #fffaf0;
+}
+
+.ux-catalogue-page .yv4-sort {
+  margin-left: auto;
+}
+
+.ux-catalogue-page .yv4-sort select {
+  width: clamp(139px, 12.5vw, 213px);
+}
+
+.ux-catalogue-page .yv4-catalogue-rail {
+  margin-top: 14px;
+  padding: 4px 0 0;
+  border-color: var(--catalogue-line);
+}
+
+.ux-catalogue-page .yv4-filters {
+  gap: 0;
+}
+
+.ux-catalogue-page .yv4-filters details {
+  border-color: var(--catalogue-line);
+  padding: 0;
+}
+
+.ux-catalogue-page .yv4-filters summary {
+  min-height: 56px;
+  padding-block: 14px;
+  font: 750 18px/1.5 var(--ux-font);
+}
+
+.ux-catalogue-page .yv4-filters fieldset {
+  border: 0;
+  padding: 0 0 16px;
+}
+
+.ux-catalogue-page .yv4-filters label {
+  min-height: 33px;
+  gap: 13px;
+  color: #172620;
+  font: 650 15px/1.2 var(--ux-font);
+}
+
+.ux-catalogue-page .yv4-filters input[type="radio"] {
+  inline-size: 17px;
+  block-size: 17px;
+  accent-color: var(--catalogue-green);
+}
+
+.ux-catalogue-page .yv4-filters .yv4-button {
+  margin-top: 19px;
+  width: 100%;
+  min-height: 54px;
+  justify-content: center;
+  gap: 12px;
+  font: 700 16px/1.2 var(--ux-font);
+  background: var(--catalogue-green);
+}
+
+.ux-catalogue-page .yv4-catalogue-cards {
+  gap: clamp(12px, 1.18vw, 20px);
+}
+
+.ux-catalogue-page .yv4-card--catalogue.yv4-card {
+  padding: 16px clamp(17px, 1.88vw, 32px) 17px;
+  border: 1px solid var(--catalogue-line);
+  border-radius: 26px;
+  background: var(--catalogue-paper);
+  box-shadow: 0 4px 10px #543a2111;
+}
+
+.ux-catalogue-page .yv4-card--catalogue .yv4-card-media {
+  margin-inline: clamp(6px, 0.84vw, 15px);
+}
+
+.ux-catalogue-page .yv4-card--catalogue .yv4-card-cover {
+  aspect-ratio: 1.065;
+  border-radius: 20px;
+}
+
+.ux-catalogue-page .yv4-card--catalogue .yv4-card-play {
+  min-width: 38px;
+  height: 38px;
+  inset: auto 12px 11px auto;
+  z-index: 1;
+  background: #103e25dd;
+  border: 1px solid #fff9ed;
+}
+
+/* Reframe the shipped layers for the wide catalogue crop. */
+.ux-catalogue-page .yv4-card-cover .yv4-cover-art .yv4-mazha-canopy {
+  width: 87% !important;
+  left: 7% !important;
+  top: 16% !important;
+}
+
+.ux-catalogue-page .yv4-card-cover .yv4-cover-art .yv4-mazha-couple {
+  width: 73% !important;
+  height: 53% !important;
+  bottom: -5% !important;
+}
+
+.ux-catalogue-page .yv4-card-cover .yv4-cover-art .yv4-mazha-leaves {
+  inset: -12% auto auto -12% !important;
+  transform: rotate(165deg);
+  width: 52% !important;
+}
+
+.ux-catalogue-page .yv4-card-cover .yv4-cover-art .yv4-scribbled-photo {
+  top: 26%;
+  left: 30%;
+  width: 59%;
+  height: 50%;
+}
+
+.ux-catalogue-page .yv4-card-cover .yv4-cover-art .yv4-scribbled-flowers {
+  inset: auto auto 7% 4% !important;
+  width: 49% !important;
+  height: 57% !important;
+  transform: rotate(-13deg);
+}
+
+.ux-catalogue-page .yv4-card--catalogue .ux-favourite {
+  inset: 7px 7px auto auto;
+}
+
+.ux-catalogue-page .yv4-card--catalogue .yv4-card-copy {
+  margin: 11px 0 0;
+}
+
+.ux-catalogue-page .yv4-card--catalogue h3 {
+  min-block-size: 0;
+  color: #101f1c;
+  font: 700 clamp(19px, 1.52vw, 26px)/1.2 var(--ux-font);
+}
+
+.ux-catalogue-page .yv4-card--catalogue .yv4-card-description {
+  margin-top: 3px;
+  min-height: 63px;
+  color: #36534a;
+  font: 530 clamp(14px, 1.01vw, 17px)/21px var(--ux-font);
+}
+
+.ux-catalogue-page .yv4-card--catalogue :is(.yv4-price, .yv4-card-status) {
+  margin-top: 10px;
+}
+
+.ux-catalogue-page .yv4-card--catalogue .yv4-card-actions {
+  margin-top: 10px;
+  padding-top: 0;
+  gap: 10px;
+}
+
+.ux-catalogue-page .yv4-card--catalogue .yv4-card-actions .yv4-button {
+  flex: 1 1 min(120px, 100%);
+  font: 750 15px/1.15 var(--ux-font);
+  border-color: #56846a;
+  color: #0e2d1a;
+  min-height: 45px;
+  gap: 6px;
+}
+
+.ux-catalogue-page .yv4-card--catalogue .yv4-card-actions .yv4-button--solid {
+  background: var(--catalogue-green);
+  border-color: var(--catalogue-green);
+  color: #fff9ed;
+}
+
+@media (min-width: 841px) {
+  .ux-catalogue-page .yv4-catalogue-grid {
+    grid-template-columns: minmax(148px, 14.15%) minmax(0, 1fr);
+    gap: clamp(23px, 2.85vw, 49px);
+  }
+}
+
+@media (min-width: 1101px) {
+  .ux-catalogue-page .yv4-catalogue-title .yv4-search {
+    transform: translateY(7px);
+  }
+  .ux-catalogue-page .yv4-card--catalogue .yv4-card-copy {
+    min-block-size: 195px;
+  }
+  .ux-catalogue-page .yv4-card--catalogue .yv4-card-actions {
+    gap: 13px;
+  }
+}
+
+@media (max-width: 840px) {
+  .ux-catalogue-page .yv4-header-inner {
+    min-height: 57px;
+  }
+  .yugma-v4.ux-catalogue-page .yv4-catalogue {
+    padding-block-start: 24px;
+  }
+  .ux-catalogue-page .yv4-catalogue-title {
+    margin-bottom: 20px;
+  }
+  .ux-catalogue-page .yv4-card--catalogue .yv4-card-cover {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+@media (max-width: 680px) {
+  .ux-catalogue-page .yv4-catalogue-title {
+    display: grid;
+    gap: 15px;
+  }
+  .ux-catalogue-page .yv4-catalogue-controls {
+    column-gap: 6px;
+    row-gap: 8px;
+  }
+  .ux-catalogue-page .yv4-pills {
+    order: 1;
+    width: 100%;
+  }
+  .ux-catalogue-page .yv4-pills a {
+    padding-inline: 12px;
+  }
+  .ux-catalogue-page .yv4-card--catalogue.yv4-card {
+    padding: 9px;
+    border-radius: 17px;
+  }
+  .ux-catalogue-page .yv4-card--catalogue .yv4-card-media {
+    margin: 0;
+  }
+  .ux-catalogue-page .yv4-card--catalogue .yv4-card-cover {
+    border-radius: 12px;
+  }
+  .ux-catalogue-page .yv4-card--catalogue .yv4-card-copy {
+    margin-top: 10px;
+  }
+  .ux-catalogue-page .yv4-card--catalogue h3 {
+    font-size: 18px;
+  }
+  .ux-catalogue-page .yv4-card--catalogue .yv4-card-description {
+    font-size: 13px;
+    line-height: 19px;
+  }
+  .ux-catalogue-page .yv4-card--catalogue .yv4-card-actions .yv4-button {
+    font-size: 13px;
+    padding-inline: 4px;
+  }
+  .ux-catalogue-page .yv4-card--catalogue .yv4-card-play {
+    inset: auto 6px 6px auto;
+  }
+}

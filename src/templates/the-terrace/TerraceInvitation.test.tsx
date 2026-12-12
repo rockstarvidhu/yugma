@@ -136,8 +136,8 @@ test("plays the envelope video and starts music from the guest’s click", async
 test("applies typography, event, and story edits and removes the optional palette from preview", async () => {
   render(<TerraceDemo sample={createTerraceDemo()} startEditing />);
   expect(
-    screen.queryByRole("complementary", { name: "Demo preview" }),
-  ).toBeNull();
+    screen.getByRole("complementary", { name: "Demo preview" }),
+  ).toBeVisible();
   fireEvent.change(screen.getByLabelText("First partner’s name"), {
     target: { value: "Rachel" },
   });
@@ -179,7 +179,11 @@ test("applies typography, event, and story edits and removes the optional palett
     "data-body-font",
     "serif",
   );
-  expect(screen.getByText("We met in Kochi.")).toBeInTheDocument();
+  expect(
+    within(
+      screen.getByRole("region", { name: "Live invitation preview" }),
+    ).getByText("We met in Kochi."),
+  ).toBeInTheDocument();
   expect(screen.getByText("Garden Chapel")).toBeInTheDocument();
   expect(
     screen.queryByRole("heading", { name: "Dress to Celebrate" }),
@@ -187,8 +191,8 @@ test("applies typography, event, and story edits and removes the optional palett
   expect(screen.queryByRole("link", { name: "Attire" })).toBeNull();
   expect(screen.queryByRole("button", { name: /play music/i })).toBeNull();
   expect(
-    screen.queryByRole("complementary", { name: "Demo preview" }),
-  ).toBeNull();
+    screen.getByRole("complementary", { name: "Demo preview" }),
+  ).toBeVisible();
 });
 
 test("keeps a custom event’s time and venue when another event is removed", async () => {
@@ -246,6 +250,9 @@ test("keeps a custom event’s time and venue when another event is removed", as
     celebration.queryByRole("heading", { name: "Wedding Reception" }),
   ).toBeNull();
 
+  fireEvent.click(screen.getByRole("button", { name: "Back to demo" }));
+  await screen.findByRole("button", { name: "Open Invitation" });
+  await finishOpening(openEnvelope());
   fireEvent.click(screen.getByRole("button", { name: "Personalize" }));
   const savedEvent = within(screen.getByRole("group", { name: "Mehendi" }));
   expect(savedEvent.getByLabelText("Local time")).toHaveValue("16:30");

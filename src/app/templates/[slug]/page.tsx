@@ -1,3 +1,5 @@
+import { readAccountHeader } from "@/lib/account/store";
+import { FavouriteButton } from "@/components/storefront/FavouriteButton";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ProductTransition } from "@/components/storefront/ProductTransition";
@@ -6,12 +8,10 @@ import { V4Card } from "@/components/storefront/V4Card";
 import { V4Footer } from "@/components/storefront/V4Footer";
 import { V4Icon } from "@/components/storefront/V4Icon";
 import { V4ProductPreview } from "@/components/storefront/V4ProductPreview";
-import { FavouriteButton } from "@/components/storefront/FavouriteButton";
-import { getStudioUser } from "@/lib/auth/server";
-import { readFavouriteTemplateKeys } from "@/lib/favourites";
 import {
   catalogueItems,
   formatListingPrice,
+  personaliseHref,
 } from "@/components/storefront/v4-catalogue";
 import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
 import { readCheckoutPrices } from "@/lib/checkout/catalogue";
@@ -56,14 +56,11 @@ export default async function TemplatePage({
   params,
 }: PageProps<"/templates/[slug]">) {
   const original = await listing(params);
-  const [prices, drafts, user] = await Promise.all([
+  const [prices, drafts, account] = await Promise.all([
     readCheckoutPrices().catch(() => ({})),
     readDraftTemplateKeys().catch(() => []),
-    getStudioUser().catch(() => null),
+    readAccountHeader(),
   ]);
-  const favourites = user
-    ? await readFavouriteTemplateKeys(user.id).catch(() => [])
-    : null;
   const all = catalogueItems(getStorefrontCatalogue(), prices, drafts, {
     test: checkoutMode() === "test",
     showLaunchPrices: true,
@@ -75,13 +72,18 @@ export default async function TemplatePage({
     .filter(({ templateId }) => templateId !== item.templateId)
     .slice(0, 3);
 
+  const editHref = personaliseHref(item, Boolean(account));
   return (
-    <div className="yugma-v4">
+    <div className="yugma-v4 ux-functional">
       <ProductTransition />
       <a href="#main" className="yv4-skip">
         Skip to content
       </a>
-      <StorefrontHeader current="Templates" signedIn={Boolean(user)} />
+      <StorefrontHeader
+        current="Templates"
+        account={account}
+        returnTo={`/templates/${item.templateId}`}
+      />
       <main id="main" className="yv4-wrap yv4-product">
         <nav className="yv4-breadcrumbs" aria-label="Breadcrumb">
           {/* A document navigation opts in to a shared artwork transition when supported. */}
@@ -94,18 +96,28 @@ export default async function TemplatePage({
           <V4ProductPreview id={item.templateId} preview={item.preview} />
           <div className="yv4-product-details">
             <p className="yv4-eyebrow">{item.paletteLabel}</p>
-            <h1 id="product-heading">{item.name}</h1>
+            <div className="ux-product-name">
+              <h1 id="product-heading">{item.name}</h1>
+              {(account?.collectionsAvailable ?? true) && (
+                <FavouriteButton
+                  templateKey={item.templateId}
+                  name={item.name}
+                  saved={account?.wishlist.includes(item.templateId)}
+                  returnTo={`/templates/${item.templateId}`}
+                />
+              )}
+            </div>
             <p className="yv4-product-description">{item.description}</p>
             {item.amount !== undefined ? (
               <p className="yv4-product-price">
-                {formatListingPrice(item.amount)}
+                <strong>{formatListingPrice(item.amount)}</strong>
               </p>
             ) : (
               <p className="yv4-product-status">Demo available</p>
             )}
             {item.amount !== undefined && item.testPrice && (
               <p className="yv4-test-price-note">
-                Test Mode. No money is charged.
+                One-time test payment. No money is charged.
               </p>
             )}
             <div className="yv4-product-actions">
@@ -116,28 +128,14 @@ export default async function TemplatePage({
               >
                 <V4Icon name="play" size={17} /> Live Demo
               </Link>
-              {item.personalizeUrl && (
+              {editHref && (
                 <Link
-                  href={item.personalizeUrl}
+                  href={editHref}
                   className="yv4-button yv4-button--outline"
+                  prefetch={false}
                 >
                   Personalise <V4Icon name="external" size={16} />
                 </Link>
-              )}
-              {item.studio && (
-                <Link
-                  href={"/create/" + item.templateId}
-                  className="yv4-button yv4-button--outline"
-                >
-                  Create in Studio <V4Icon name="external" size={16} />
-                </Link>
-              )}
-              {favourites && (
-                <FavouriteButton
-                  templateId={item.templateId}
-                  name={item.name}
-                  saved={favourites.includes(item.templateId)}
-                />
               )}
             </div>
             <details open>
@@ -173,14 +171,17 @@ export default async function TemplatePage({
             className="yv4-related yv4-section"
             aria-labelledby="related-heading"
           >
-            <h2 id="related-heading">You might also like</h2>
+            <h2 id="related-heading">Related templates</h2>
             <ul className="yv4-catalogue-cards" role="list">
               {related.map((next) => (
                 <li key={next.templateId}>
                   <V4Card
                     item={next}
                     variant="related"
-                    favourite={favourites?.includes(next.templateId)}
+                    saved={account?.wishlist.includes(next.templateId)}
+                    canSave={account?.collectionsAvailable ?? true}
+                    signedIn={Boolean(account)}
+                    returnTo={`/templates/${item.templateId}`}
                   />
                 </li>
               ))}

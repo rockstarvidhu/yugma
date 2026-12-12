@@ -1,3 +1,6 @@
+import { listDismissedCartIds, readAccountHeader } from "@/lib/account/store";
+import { createServiceClient } from "@/lib/auth/service";
+import { checkoutState, findTestOrder } from "@/lib/checkout/store";
 import { getCheckoutKey } from "@/lib/checkout/gateway";
 import { loadCheckoutDraft } from "@/lib/checkout/store";
 import type { Metadata } from "next";
@@ -66,14 +69,25 @@ export default async function DraftStudioPage({
   const templateName =
     design?.draftOnlyName ?? design?.listing?.name ?? "invitation";
 
-  const eligibleCheckout =
-    getCheckoutKey() &&
-    (await loadCheckoutDraft(session, id).catch(() => null));
+  const [eligible, order, account, dismissed] = await Promise.all([
+    getCheckoutKey() ? loadCheckoutDraft(session, id).catch(() => null) : null,
+    canCreatePrivateDraft()
+      ? findTestOrder(createServiceClient(), user.id, { draftId: id }).catch(
+          () => null,
+        )
+      : null,
+    readAccountHeader(),
+    listDismissedCartIds(session, [id]).catch((): string[] => []),
+  ]);
+  if (order && checkoutState(order) === "verified") redirect(publishPath(id));
+  const eligibleCheckout = Boolean(eligible || order);
 
   return (
     <StudioEditor
       key={draft.id}
       initialDraft={draft}
+      account={account}
+      cartDismissed={dismissed.includes(id) && Boolean(eligible)}
       templateName={templateName}
       mediaAvailable={privateMediaConfigured() && canCreatePrivateDraft()}
       rsvpAvailable={templateHasOwnerResponses(draft.templateKey)}

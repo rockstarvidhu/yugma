@@ -1100,3 +1100,15 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* The approved Noor cover includes lettering and a border in the image. */
+.yugma-v4 .yv4-cover-art[data-artwork="noor"],
+.yugma-v4 [data-noor-cover] {
+  background: #251408;
+}
+.yugma-v4 .yv4-cover-art[data-artwork="noor"] .yv4-art-base,
+.yugma-v4 .ux-preview-visual [data-noor-cover] img {
+  object-fit: contain;
+  object-position: center;
+  transform: none;
+}

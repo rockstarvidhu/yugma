@@ -55,6 +55,10 @@ import {
   type DraftEvent,
 } from "@/lib/studio/draft-fields";
 import { StudioShell } from "./StudioShell";
+import { StudioPreviewScenes } from "./StudioPreviewScenes";
+import { CartButton } from "@/components/account/CartButton";
+import { BrandLogo } from "@/components/brand/BrandLogo";
+import type { AccountHeaderData } from "@/lib/account/model";
 import { StudioField } from "./StudioField";
 import { StudioEventFields } from "./StudioEventFields";
 import { ScribbledFields } from "./ScribbledFields";
@@ -111,6 +115,8 @@ function requestProblem(status: number, issues?: FieldIssue[]): Problem {
 
 export function StudioEditor({
   initialDraft,
+  account,
+  cartDismissed = false,
   templateName,
   checkoutUrl,
   checkoutLabel = "Test checkout",
@@ -119,6 +125,8 @@ export function StudioEditor({
   localSoundtrack = false,
 }: {
   initialDraft: Draft;
+  account?: AccountHeaderData;
+  cartDismissed?: boolean;
   templateName: string;
   checkoutUrl?: string;
   checkoutLabel?: string;
@@ -147,8 +155,79 @@ export function StudioEditor({
         ? PHOTOBOOTH_SLOTS
         : [];
   const design = templateRegistry.get(saved.templateKey);
+  const [section, setSection] = useState<string>();
   const soundtrack = design?.defaultSoundtrack;
+  const showsRsvp = (scrapbook && rsvpAvailable) || mazha || noor || entreNous;
+  const sections = [
+    {
+      id: "couple",
+      label: "Couple details",
+      hint: "Names for your opening scene",
+      icon: "users",
+    },
+    {
+      id: "content",
+      label: "Invitation content",
+      hint: "Welcome, family and personal messages",
+      icon: "edit",
+    },
+    {
+      id: "celebrations",
+      label: "Celebrations",
+      hint: "Ceremony names, dates and times",
+      icon: "calendar",
+    },
+    {
+      id: "venue",
+      label: "Venue",
+      hint: "Addresses and guest directions",
+      icon: "pin",
+    },
+    ...(mediaAvailable
+      ? [
+          {
+            id: "photos",
+            label: "Photo gallery",
+            hint: "Choose and crop your photos",
+            icon: "photo",
+          },
+        ]
+      : []),
+    ...(showsRsvp
+      ? [
+          {
+            id: "rsvp",
+            label: "RSVP",
+            hint: "Guest response options",
+            icon: "receipt",
+          },
+        ]
+      : []),
+    ...(soundtrack
+      ? [
+          {
+            id: "music",
+            label: "Music",
+            hint: "Background music preference",
+            icon: "play",
+          },
+        ]
+      : []),
+    {
+      id: "settings",
+      label: "Settings",
+      hint: "Wedding timezone",
+      icon: "settings",
+    },
+  ];
+  const activeSection = section ?? "couple";
+
   const [hosts, setHosts] = useState(initialDraft.data.hosts?.join("\n") ?? "");
+  const [previewWidth, setPreviewWidth] = useState<"phone" | "wide">("phone");
+  const panelHeading = useRef<HTMLHeadingElement>(null);
+  const mobileNav = useRef<HTMLElement>(null);
+  const previewContent = useRef<HTMLDivElement>(null);
+  const lastScroll = useRef(0);
   const [busy, setBusy] = useState<"save" | "reload">();
   const [notice, setNotice] = useState("");
   const [photoUploads, setPhotoUploads] = useState(0);
@@ -200,10 +279,18 @@ export function StudioEditor({
     if (problem) errorRef.current?.focus();
   }, [problem]);
   useEffect(() => {
-    if (preview) previewRef.current?.focus();
-    else if (restoreFocus.current) {
+    if (section && !errorRef.current)
+      panelHeading.current?.focus({ preventScroll: true });
+  }, [section]);
+  useEffect(() => {
+    if (preview) {
+      if (window.scrollY) window.scrollTo({ top: 0 });
+      previewRef.current?.focus({ preventScroll: true });
+    } else if (restoreFocus.current) {
       restoreFocus.current = false;
-      previewButton.current?.focus();
+      previewButton.current?.focus({ preventScroll: true });
+      if (window.scrollY !== lastScroll.current)
+        window.scrollTo({ top: lastScroll.current });
     }
   }, [preview]);
 
@@ -341,6 +428,23 @@ export function StudioEditor({
     setNotice(message);
   }
 
+  function revealIssue(issues?: FieldIssue[]) {
+    const path = issues?.[0]?.path.replace(/^data\./, "");
+    if (!path) return;
+    if (path.startsWith("events."))
+      setSection(
+        /\.venue\b|\.location\b/.test(path) ? "venue" : "celebrations",
+      );
+    else if (path === "timeZone") setSection("settings");
+    else if (path.startsWith("couple.")) setSection("couple");
+    else if (
+      /^(coverImage|gallery|scribbled\.photos)/.test(path) &&
+      mediaAvailable
+    )
+      setSection("photos");
+    else setSection("content");
+  }
+
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (
@@ -353,6 +457,7 @@ export function StudioEditor({
       return;
     const parsed = snapshot();
     if (!parsed.snapshot) {
+      revealIssue(parsed.issues);
       setProblem({
         message: "Check the highlighted details and try again.",
         issues: parsed.issues,
@@ -417,6 +522,7 @@ export function StudioEditor({
       if (problem?.status === 409 || problem?.status === 404) {
         setNotice("Correct the draft details before previewing.");
       } else {
+        revealIssue(parsed.issues);
         setProblem({
           message: "Fix the highlighted details before previewing.",
           issues: parsed.issues,
@@ -425,15 +531,22 @@ export function StudioEditor({
       return;
     }
     const next = prepareStudioPreview(parsed.snapshot);
-    if (next.invitation)
+    if (next.invitation) {
+      lastScroll.current = window.scrollY;
       setPreview({ invitation: next.invitation, skipped: next.skipped });
-    else setNotice(next.guidance);
+    } else setNotice(next.guidance);
   }
 
   if (preview)
     return (
       <div className="studio-preview-route">
-        <header className="studio-preview-header">
+        <header className="studio-preview-header ux-functional ux-studio-preview-header">
+          <BrandLogo
+            href="/"
+            label="YUGMA home"
+            variant="wordmark"
+            className="ux-studio-wordmark"
+          />
           <div>
             <h1 className="studio-heading" ref={previewRef} tabIndex={-1}>
               Private draft preview
@@ -454,16 +567,19 @@ export function StudioEditor({
             Back to editor
           </Button>
         </header>
+        <StudioPreviewScenes viewer={previewContent} />
         <DemoWatermark mode="personalized" />
-        <InvitationRenderer
-          existingInvitation
-          templateId={saved.templateKey}
-          invitation={preview.invitation}
-          embedded={mazha}
-          musicPosition={mazha ? mazhaMusicPosition : undefined}
-          privateDraftId={saved.id}
-          localSoundtrack={localSoundtrack}
-        />
+        <div ref={previewContent}>
+          <InvitationRenderer
+            existingInvitation
+            templateId={saved.templateKey}
+            invitation={preview.invitation}
+            embedded={mazha}
+            musicPosition={mazha ? mazhaMusicPosition : undefined}
+            privateDraftId={saved.id}
+            localSoundtrack={localSoundtrack}
+          />
+        </div>
       </div>
     );
 
@@ -471,7 +587,9 @@ export function StudioEditor({
   const cover = current && prepareStudioPreview(current).invitation;
   return (
     <StudioShell
-      title={`Personalize ${templateName}`}
+      editor
+      account={account}
+      title={templateName}
       back={
         <Link
           href="/studio"
@@ -489,75 +607,112 @@ export function StudioEditor({
         </Link>
       }
     >
-      <p>
-        Your draft is private. Save what you have, even when details are still
-        missing.
-      </p>
-      <div className="studio-workspace">
-        <nav className="studio-sections" aria-label="Editor sections">
-          <a href="#studio-details">
-            <V4Icon name="edit" size={17} /> Details
-          </a>
-          {mediaAvailable && (
-            <a href="#studio-photos">
-              <V4Icon name="photo" size={17} /> Photos
-            </a>
-          )}
-          <a href="#studio-ceremonies">
-            <V4Icon name="calendar" size={17} />{" "}
-            {entreNous || terrace ? "Events" : "Ceremonies"}
-          </a>
-          <button
-            type="button"
+      <div className="ux-studio-toolbar">
+        <div>
+          <span className="ux-status-badge">Private draft</span>
+          <span role="status">
+            {busy === "save"
+              ? "Saving draft…"
+              : busy === "reload"
+                ? "Loading latest draft…"
+                : problem
+                  ? dirty
+                    ? "Unsaved changes. Draft needs attention."
+                    : "Draft needs attention"
+                  : dirty
+                    ? "Unsaved changes"
+                    : notice || "All changes saved"}
+          </span>
+        </div>
+        <div className="ux-row-actions">
+          <Button
+            ref={previewButton}
+            variant="secondary"
             disabled={Boolean(busy) || photoBusy}
             onClick={showPreview}
           >
-            <V4Icon name="play" size={17} /> Preview
-          </button>
+            Preview invitation
+          </Button>
+          <Button
+            type="submit"
+            form="studio-edit-form"
+            disabled={
+              Boolean(busy) ||
+              photoBusy ||
+              confirmReload ||
+              problem?.status === 409 ||
+              problem?.status === 404
+            }
+          >
+            Save draft
+          </Button>
+          {checkoutUrl && (
+            <Link
+              aria-disabled={dirty || Boolean(busy) || photoBusy}
+              className="yv4-button yv4-button--solid"
+              onNavigate={(event) => {
+                if (dirty || busy || photoBusy) event.preventDefault();
+              }}
+              href={checkoutUrl}
+              prefetch={false}
+            >
+              Continue to checkout
+            </Link>
+          )}
+        </div>
+      </div>
+      <div
+        className="studio-workspace ux-studio-workspace"
+        data-section={activeSection}
+        data-mobile-editor={Boolean(section)}
+      >
+        <nav
+          ref={mobileNav}
+          className="studio-sections ux-editor-sections"
+          aria-label="Editor sections"
+          tabIndex={-1}
+        >
+          {sections.map(({ id, label, hint, icon }) => (
+            <button
+              key={id}
+              type="button"
+              aria-current={activeSection === id ? "true" : undefined}
+              onClick={() => {
+                setSection(id);
+                if (window.matchMedia("(max-width: 760px)").matches)
+                  window.scrollTo({ top: 0 });
+              }}
+            >
+              <V4Icon name={icon} size={18} />
+              <span>
+                {label}
+                <small>{hint}</small>
+              </span>
+            </button>
+          ))}
         </nav>
-        <div className="studio-edit-pane">
+        <div className="studio-edit-pane ux-studio-edit">
+          <button
+            type="button"
+            className="yv4-button ux-editor-back"
+            onClick={() => {
+              setSection(undefined);
+              requestAnimationFrame(() => mobileNav.current?.focus());
+            }}
+          >
+            All sections
+          </button>
+          <h2 tabIndex={-1} ref={panelHeading} className="ux-editor-heading">
+            {sections.find((item) => item.id === activeSection)?.label}
+          </h2>
           <form
+            id="studio-edit-form"
             ref={formRef}
             aria-label="Invitation editor"
             className="studio-form"
             onSubmit={save}
             noValidate
           >
-            <div className="studio-actions">
-              <span role="status">
-                {busy === "save"
-                  ? "Saving draft…"
-                  : busy === "reload"
-                    ? "Loading latest draft…"
-                    : dirty
-                      ? "Unsaved changes"
-                      : problem
-                        ? "Draft needs attention"
-                        : notice || "All changes saved"}
-              </span>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  ref={previewButton}
-                  variant="secondary"
-                  disabled={Boolean(busy) || photoBusy}
-                  onClick={showPreview}
-                >
-                  Preview invitation
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={
-                    Boolean(busy) ||
-                    photoBusy ||
-                    confirmReload ||
-                    problem?.status === 409 ||
-                    problem?.status === 404
-                  }
-                >
-                  Save draft
-                </Button>
-              </div>
-            </div>
             {dirty && notice && <p role="status">{notice}</p>}
             {problem && (
               <div
@@ -625,8 +780,8 @@ export function StudioEditor({
               disabled={Boolean(busy)}
               className="studio-events"
             >
-              <legend>Invitation details</legend>
-              <div className="studio-grid">
+              <legend className="sr-only">Invitation details</legend>
+              <div className="studio-grid" data-editor-panel="couple">
                 <StudioField
                   path="couple.partnerOne"
                   label="Partner 1 name"
@@ -646,132 +801,136 @@ export function StudioEditor({
                   issues={fieldErrors}
                 />
               </div>
-              <StudioField
-                path="timeZone"
-                label="Wedding timezone"
-                value={draft.timeZone}
-                onChange={(timeZone) => update({ timeZone })}
-                hint="Use a timezone such as Asia/Kolkata or Europe/London. Dates and times below use this timezone."
-                issues={fieldErrors}
-              />
-              {!entreNous && !velvet && (
+              <div data-editor-panel="settings">
                 <StudioField
-                  path="welcomeNote"
-                  label={
-                    terrace
-                      ? "With Love & Best Wishes · Couple’s message"
-                      : mazha
-                        ? "Formal invitation copy"
-                        : "Welcome message"
-                  }
-                  multiline
-                  value={draft.welcomeNote}
-                  onChange={(welcomeNote) => update({ welcomeNote })}
+                  path="timeZone"
+                  label="Wedding timezone"
+                  value={draft.timeZone}
+                  onChange={(timeZone) => update({ timeZone })}
+                  hint="Use a timezone such as Asia/Kolkata or Europe/London. Dates and times below use this timezone."
                   issues={fieldErrors}
                 />
-              )}
-              {noor && (
-                <NoorFields
-                  draft={draft}
-                  issues={fieldErrors}
-                  onChange={(noor) => update({ noor })}
-                />
-              )}
-              {mazha && (
-                <>
+              </div>
+              <div data-editor-panel="content">
+                {!entreNous && !velvet && (
                   <StudioField
-                    path="mazha.heading"
-                    label="Invitation heading"
-                    value={draft.mazha?.heading}
-                    issues={fieldErrors}
-                    onChange={(heading) =>
-                      update({ mazha: { ...draft.mazha, heading } })
+                    path="welcomeNote"
+                    label={
+                      terrace
+                        ? "With Love & Best Wishes · Couple’s message"
+                        : mazha
+                          ? "Formal invitation copy"
+                          : "Welcome message"
                     }
-                  />
-                  <StudioField
-                    path="mazha.blessing"
-                    label="Family blessing"
-                    value={draft.mazha?.blessing}
-                    issues={fieldErrors}
                     multiline
-                    onChange={(blessing) =>
-                      update({ mazha: { ...draft.mazha, blessing } })
+                    value={draft.welcomeNote}
+                    onChange={(welcomeNote) => update({ welcomeNote })}
+                    issues={fieldErrors}
+                  />
+                )}
+                {noor && (
+                  <NoorFields
+                    draft={draft}
+                    issues={fieldErrors}
+                    onChange={(noor) => update({ noor })}
+                  />
+                )}
+                {mazha && (
+                  <>
+                    <StudioField
+                      path="mazha.heading"
+                      label="Invitation heading"
+                      value={draft.mazha?.heading}
+                      issues={fieldErrors}
+                      onChange={(heading) =>
+                        update({ mazha: { ...draft.mazha, heading } })
+                      }
+                    />
+                    <StudioField
+                      path="mazha.blessing"
+                      label="Family blessing"
+                      value={draft.mazha?.blessing}
+                      issues={fieldErrors}
+                      multiline
+                      onChange={(blessing) =>
+                        update({ mazha: { ...draft.mazha, blessing } })
+                      }
+                    />
+                    <label className="studio-field">
+                      Main wedding event
+                      <select
+                        value={draft.mazha?.mainEventId ?? ""}
+                        onChange={({ currentTarget }) =>
+                          update({
+                            mazha: {
+                              ...draft.mazha,
+                              mainEventId: currentTarget.value || undefined,
+                            },
+                          })
+                        }
+                      >
+                        <option value="">
+                          Choose from the wedding schedule automatically
+                        </option>
+                        {(draft.events ?? []).map((event, index) => (
+                          <option key={event.id} value={event.id}>
+                            {event.title || `Event ${index + 1}`}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </>
+                )}
+                {temple && (
+                  <TempleFields
+                    draft={draft}
+                    issues={fieldErrors}
+                    onChange={(temple) => update({ temple })}
+                  />
+                )}
+                {entreNous && (
+                  <>
+                    {(
+                      [
+                        ["story", "Our story"],
+                        ["partnerOneBio", "First partner introduction"],
+                        ["partnerTwoBio", "Second partner introduction"],
+                      ] as const
+                    ).map(([field, label]) => (
+                      <StudioField
+                        key={field}
+                        path={"entreNous." + field}
+                        label={label}
+                        multiline
+                        value={draft.entreNous?.[field]}
+                        onChange={(value) =>
+                          update({
+                            entreNous: { ...draft.entreNous, [field]: value },
+                          })
+                        }
+                        issues={fieldErrors}
+                      />
+                    ))}
+                  </>
+                )}
+                {terrace && (
+                  <TerraceFields
+                    details={draft.terrace}
+                    onChange={(details) => update({ terrace: details })}
+                  />
+                )}
+                {scrapbook && (
+                  <ScribbledFields
+                    details={draft.scribbled}
+                    issues={fieldErrors}
+                    change={(patch) =>
+                      update({ scribbled: { ...draft.scribbled, ...patch } })
                     }
                   />
-                  <label className="studio-field">
-                    Main wedding event
-                    <select
-                      value={draft.mazha?.mainEventId ?? ""}
-                      onChange={({ currentTarget }) =>
-                        update({
-                          mazha: {
-                            ...draft.mazha,
-                            mainEventId: currentTarget.value || undefined,
-                          },
-                        })
-                      }
-                    >
-                      <option value="">
-                        Choose from the wedding schedule automatically
-                      </option>
-                      {(draft.events ?? []).map((event, index) => (
-                        <option key={event.id} value={event.id}>
-                          {event.title || `Event ${index + 1}`}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </>
-              )}
-              {temple && (
-                <TempleFields
-                  draft={draft}
-                  issues={fieldErrors}
-                  onChange={(temple) => update({ temple })}
-                />
-              )}
-              {entreNous && (
-                <>
-                  {(
-                    [
-                      ["story", "Our story"],
-                      ["partnerOneBio", "First partner introduction"],
-                      ["partnerTwoBio", "Second partner introduction"],
-                    ] as const
-                  ).map(([field, label]) => (
-                    <StudioField
-                      key={field}
-                      path={"entreNous." + field}
-                      label={label}
-                      multiline
-                      value={draft.entreNous?.[field]}
-                      onChange={(value) =>
-                        update({
-                          entreNous: { ...draft.entreNous, [field]: value },
-                        })
-                      }
-                      issues={fieldErrors}
-                    />
-                  ))}
-                </>
-              )}
-              {terrace && (
-                <TerraceFields
-                  details={draft.terrace}
-                  onChange={(details) => update({ terrace: details })}
-                />
-              )}
-              {scrapbook && (
-                <ScribbledFields
-                  details={draft.scribbled}
-                  issues={fieldErrors}
-                  change={(patch) =>
-                    update({ scribbled: { ...draft.scribbled, ...patch } })
-                  }
-                />
-              )}
+                )}
+              </div>
               {soundtrack && (
-                <div>
+                <div data-editor-panel="music">
                   <label className="flex items-center gap-2">
                     <input
                       type="checkbox"
@@ -797,8 +956,11 @@ export function StudioEditor({
                   )}
                 </div>
               )}
-              {((scrapbook && rsvpAvailable) || mazha || noor || entreNous) && (
-                <label className="flex items-center gap-2">
+              {showsRsvp && (
+                <label
+                  className="flex items-center gap-2"
+                  data-editor-panel="rsvp"
+                >
                   <input
                     type="checkbox"
                     checked={draft.rsvp?.enabled ?? false}
@@ -811,49 +973,51 @@ export function StudioEditor({
                     : "Include the RSVP rehearsal in private preview"}
                 </label>
               )}
-              <StudioField
-                path="closingNote"
-                label={
-                  entreNous
-                    ? "RSVP message"
-                    : terrace
-                      ? "Family wishes and acknowledgements"
-                      : mazha
-                        ? "Farewell message"
-                        : "Closing message"
-                }
-                hint={
-                  mazha
-                    ? "Appears by the jasmine canoe at the end of the invitation."
-                    : undefined
-                }
-                multiline
-                value={draft.closingNote}
-                onChange={(closingNote) => update({ closingNote })}
-                issues={fieldErrors}
-              />
-              <StudioField
-                path="hosts"
-                label={mazha ? "Parents and hosts" : "Hosts"}
-                multiline
-                value={hosts}
-                onChange={(value) => {
-                  setHosts(value);
-                  markEdited();
-                }}
-                hint="Enter one host name per line."
-                issues={{
-                  ...fieldErrors,
-                  hosts:
-                    fieldErrors.hosts ??
-                    Object.entries(fieldErrors).find(([key]) =>
-                      key.startsWith("hosts."),
-                    )?.[1] ??
-                    "",
-                }}
-              />
+              <div data-editor-panel="content">
+                <StudioField
+                  path="closingNote"
+                  label={
+                    entreNous
+                      ? "RSVP message"
+                      : terrace
+                        ? "Family wishes and acknowledgements"
+                        : mazha
+                          ? "Farewell message"
+                          : "Closing message"
+                  }
+                  hint={
+                    mazha
+                      ? "Appears by the jasmine canoe at the end of the invitation."
+                      : undefined
+                  }
+                  multiline
+                  value={draft.closingNote}
+                  onChange={(closingNote) => update({ closingNote })}
+                  issues={fieldErrors}
+                />
+                <StudioField
+                  path="hosts"
+                  label={mazha ? "Parents and hosts" : "Hosts"}
+                  multiline
+                  value={hosts}
+                  onChange={(value) => {
+                    setHosts(value);
+                    markEdited();
+                  }}
+                  hint="Enter one host name per line."
+                  issues={{
+                    ...fieldErrors,
+                    hosts:
+                      fieldErrors.hosts ??
+                      Object.entries(fieldErrors).find(([key]) =>
+                        key.startsWith("hosts."),
+                      )?.[1] ??
+                      "",
+                  }}
+                />
+              </div>
             </fieldset>
-            <div id="studio-photos">
+            <div id="studio-photos" data-editor-panel="photos">
               {!entreNous && !velvet && (
                 <StudioPhoto
                   draftId={saved.id}
@@ -974,6 +1138,7 @@ export function StudioEditor({
             </div>
             <section
               className="studio-events"
+              data-editor-panel="events"
               aria-labelledby="studio-ceremonies"
             >
               <h2
@@ -984,7 +1149,7 @@ export function StudioEditor({
               >
                 {terrace || entreNous ? "Wedding events" : "Wedding ceremonies"}
               </h2>
-              <p className="text-sm">
+              <p className="text-sm" data-ceremony-only>
                 {entreNous
                   ? `Add up to ${MAX_EVENTS} events. Each event can have its own map link.`
                   : terrace
@@ -1093,7 +1258,7 @@ export function StudioEditor({
                       }}
                     />
                   ))}
-                  <div>
+                  <div data-ceremony-only>
                     <Button
                       variant="secondary"
                       disabled={
@@ -1109,9 +1274,24 @@ export function StudioEditor({
               )}
             </section>
           </form>
+          {checkoutUrl &&
+            !dirty &&
+            !busy &&
+            !photoBusy &&
+            (cartDismissed ? (
+              <CartButton id={saved.id} />
+            ) : (
+              <Link className="yv4-button" href="/cart">
+                View cart
+              </Link>
+            ))}
         </div>
-        <aside className="studio-live" aria-label="Live cover preview">
-          <h2>Invitation preview</h2>
+        <aside
+          className="studio-live"
+          data-width={previewWidth}
+          aria-label="Live cover preview"
+        >
+          <h2>Live preview</h2>
           {cover && saved.templateKey === "afterglow" ? (
             <div className="afterglow-invitation studio-live-cover">
               <Cover
@@ -1120,7 +1300,7 @@ export function StudioEditor({
                 nameHeading="h3"
               />
             </div>
-          ) : cover && !noor ? (
+          ) : cover ? (
             <div className="studio-live-phone" inert aria-hidden="true">
               <InvitationRenderer
                 existingInvitation
@@ -1157,31 +1337,43 @@ export function StudioEditor({
               </div>
             </div>
           )}
+          {cover && (
+            <div
+              className="ux-preview-widths"
+              role="group"
+              aria-label="Preview width"
+            >
+              <button
+                type="button"
+                className="yv4-button"
+                aria-pressed={previewWidth === "phone"}
+                onClick={() => setPreviewWidth("phone")}
+              >
+                Compact
+              </button>
+              <button
+                type="button"
+                className="yv4-button"
+                aria-pressed={previewWidth === "wide"}
+                onClick={() => setPreviewWidth("wide")}
+              >
+                Wide
+              </button>
+            </div>
+          )}
           <p className="studio-live-caption">
             Use Preview invitation to interact with the full private invitation.
           </p>
         </aside>
       </div>
-      {checkoutUrl && (
-        <section
-          className="studio-panel"
-          aria-labelledby="studio-checkout-heading"
-        >
-          <h2 id="studio-checkout-heading" className="font-semibold">
-            {checkoutLabel}
-          </h2>
-          {dirty || busy || photoBusy ? (
-            <p>Finish saving your draft before continuing to checkout.</p>
-          ) : (
-            <Link
-              className="studio-link justify-self-start"
-              href={checkoutUrl}
-              prefetch={false}
-            >
-              Continue to checkout
-            </Link>
-          )}
-        </section>
+      {checkoutUrl && (dirty || busy || photoBusy) && (
+        <p className="ux-studio-checkout-note">
+          Save your changes before continuing to{" "}
+          {checkoutLabel === "Test checkout"
+            ? "Test Mode checkout"
+            : "checkout"}
+          .
+        </p>
       )}
     </StudioShell>
   );

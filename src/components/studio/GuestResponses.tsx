@@ -20,6 +20,8 @@ export function GuestResponses({
 }) {
   const [query, setQuery] = useState("");
   const [attendance, setAttendance] = useState<Attendance>("all");
+  const [page, setPage] = useState(0);
+  const pageSize = 20;
   const attending = responses.filter(
     ({ guest_count }) => guest_count > 0,
   ).length;
@@ -34,6 +36,7 @@ export function GuestResponses({
         (attendance === "attending" ? guest_count > 0 : guest_count === 0)) &&
       guest_name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
   );
+  const shown = visible.slice(page * pageSize, (page + 1) * pageSize);
   return (
     <div className="studio-response-view">
       {test && <p>Test responses only.</p>}
@@ -59,7 +62,10 @@ export function GuestResponses({
               type="search"
               value={query}
               maxLength={120}
-              onChange={(event) => setQuery(event.currentTarget.value)}
+              onChange={(event) => {
+                setQuery(event.currentTarget.value);
+                setPage(0);
+              }}
             />
           </label>
           <div
@@ -73,7 +79,10 @@ export function GuestResponses({
                 key={id}
                 type="button"
                 aria-pressed={attendance === id}
-                onClick={() => setAttendance(id)}
+                onClick={() => {
+                  setAttendance(id);
+                  setPage(0);
+                }}
               >
                 {label}
               </button>
@@ -90,7 +99,7 @@ export function GuestResponses({
       </p>
       {visible.length > 0 && (
         <ul className="studio-response-list" role="list">
-          {visible.map((response) => (
+          {shown.map((response) => (
             <li key={responses.indexOf(response)} className="studio-panel">
               <div>
                 <strong>{response.guest_name}</strong>
@@ -100,10 +109,45 @@ export function GuestResponses({
                     : "Declined"}
                 </span>
               </div>
-              {response.message && <p>{response.message}</p>}
+              <time dateTime={response.created_at}>
+                {new Date(response.created_at)
+                  .toISOString()
+                  .slice(0, 16)
+                  .replace("T", " ")}{" "}
+                UTC
+              </time>
+              {response.message && (
+                <details>
+                  <summary>Guest message</summary>
+                  <p>{response.message}</p>
+                </details>
+              )}
             </li>
           ))}
         </ul>
+      )}
+      {visible.length > pageSize && (
+        <nav className="ux-row-actions" aria-label="Response pages">
+          <button
+            type="button"
+            className="yv4-button"
+            disabled={page === 0}
+            onClick={() => setPage(page - 1)}
+          >
+            Previous
+          </button>
+          <span>
+            Page {page + 1} of {Math.ceil(visible.length / pageSize)}
+          </span>
+          <button
+            type="button"
+            className="yv4-button"
+            disabled={(page + 1) * pageSize >= visible.length}
+            onClick={() => setPage(page + 1)}
+          >
+            Next
+          </button>
+        </nav>
       )}
     </div>
   );

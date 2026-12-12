@@ -104,20 +104,13 @@ export function TemplateCover({ id, preview, sizes, hero, priority }: Props) {
           {hero && <span className="yv4-art-title">Scribbled</span>}
         </>
       ) : (
-        <>
-          <Image
-            {...preview}
-            alt={hero || art ? "" : (preview.alt ?? "")}
-            sizes={sizes}
-            className="yv4-art-base"
-            priority={priority}
-          />
-          {id === "noor" && hero && (
-            <span className="yv4-art-title">
-              <i>Noor</i>
-            </span>
-          )}
-        </>
+        <Image
+          {...preview}
+          alt={hero || art ? "" : (preview.alt ?? "")}
+          sizes={sizes}
+          className="yv4-art-base"
+          priority={priority}
+        />
       )}
     </div>
   );

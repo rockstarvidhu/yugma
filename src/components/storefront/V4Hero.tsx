@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { TemplateCover } from "./TemplateCover";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { V4Icon } from "./V4Icon";
+import { HomepageMotionToggle } from "./StorefrontExperience";
 
 export type HeroDesign = {
   id: string;
@@ -14,28 +15,8 @@ export type HeroDesign = {
 
 export function V4Hero({ designs }: { designs: HeroDesign[] }) {
   const [selected, setSelected] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const root = useRef<HTMLElement>(null);
-  const touchStart = useRef<number | null>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const count = designs.length;
-
-  useEffect(() => {
-    const node = root.current;
-    if (!node || typeof IntersectionObserver !== "function") return;
-    let visible = true;
-    const sync = () =>
-      node.toggleAttribute("data-idle", document.hidden || !visible);
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      sync();
-    });
-    observer.observe(node);
-    document.addEventListener("visibilitychange", sync);
-    return () => {
-      observer.disconnect();
-      document.removeEventListener("visibilitychange", sync);
-    };
-  }, []);
 
   function step(delta: number) {
     if (count) setSelected((index) => (index + delta + count) % count);
@@ -45,8 +26,7 @@ export function V4Hero({ designs }: { designs: HeroDesign[] }) {
     <section
       className="yv4-hero"
       id="home"
-      ref={root}
-      data-paused={paused ? "" : undefined}
+      data-home-scene
       data-selection={selected}
     >
       <div className="yv4-atmosphere" aria-hidden="true" />
@@ -99,14 +79,26 @@ export function V4Hero({ designs }: { designs: HeroDesign[] }) {
               }
             }}
             onTouchStart={(event) => {
-              touchStart.current = event.touches[0]?.clientX ?? null;
+              const touch = event.touches[0];
+              touchStart.current = touch
+                ? { x: touch.clientX, y: touch.clientY }
+                : null;
             }}
             onTouchEnd={(event) => {
-              const delta =
-                (event.changedTouches[0]?.clientX ?? 0) -
-                (touchStart.current ?? 0);
-              if (touchStart.current !== null && Math.abs(delta) > 48)
-                step(delta > 0 ? -1 : 1);
+              const start = touchStart.current;
+              const touch = event.changedTouches[0];
+              if (start && touch) {
+                const horizontal = touch.clientX - start.x;
+                const vertical = touch.clientY - start.y;
+                if (
+                  Math.abs(horizontal) > 48 &&
+                  Math.abs(horizontal) > Math.abs(vertical)
+                )
+                  step(horizontal > 0 ? -1 : 1);
+              }
+              touchStart.current = null;
+            }}
+            onTouchCancel={() => {
               touchStart.current = null;
             }}
           >
@@ -115,6 +107,7 @@ export function V4Hero({ designs }: { designs: HeroDesign[] }) {
               return (
                 <a
                   className="yv4-hero-card"
+                  data-design={design.id}
                   data-place={
                     offset === 0 ? "center" : offset === 1 ? "right" : "left"
                   }
@@ -167,14 +160,7 @@ export function V4Hero({ designs }: { designs: HeroDesign[] }) {
           </div>
         </div>
         <div className="yv4-hero-controls">
-          <button
-            type="button"
-            className="yv4-round yv4-motion"
-            aria-label={paused ? "Resume atmosphere" : "Pause atmosphere"}
-            onClick={() => setPaused(!paused)}
-          >
-            <V4Icon name={paused ? "play" : "pause"} size={17} />
-          </button>
+          <HomepageMotionToggle />
           {count > 1 && (
             <>
               <button

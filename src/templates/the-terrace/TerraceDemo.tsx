@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { GuestStudio } from "@/components/studio/GuestStudio";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { previewFields, validatePreview } from "@/lib/preview-invitation";
 import { IMAGE_TYPES, MAX_ORIGINAL_PHOTO_MB } from "@/lib/media/contract";
@@ -57,11 +58,7 @@ export function TerraceDemo({
   useEffect(() => {
     if (restoreFocus.current) {
       restoreFocus.current = false;
-      document
-        .getElementById(
-          editing ? "terrace-editor-title" : "terrace-open-invitation",
-        )
-        ?.focus();
+      document.getElementById("terrace-open-invitation")?.focus();
     }
   }, [editing]);
   useEffect(() => {
@@ -194,8 +191,6 @@ export function TerraceDemo({
       pending.clear();
       setInvitation(next.invitation);
       setPhotos(nextPhotos);
-      restoreFocus.current = true;
-      setEditing(false);
     } catch (failure) {
       if (!controller.signal.aborted)
         setError(
@@ -230,241 +225,271 @@ export function TerraceDemo({
       {editing ? "Back to invitation" : "Personalize"}
     </button>
   );
+  if (editing) {
+    return (
+      <GuestStudio
+        title={TERRACE_NAME}
+        soundAvailable
+        invitation={invitation}
+        sections={[
+          "couple",
+          "content",
+          "celebrations",
+          "venue",
+          "photos",
+          "music",
+        ]}
+        close={() => {
+          restoreFocus.current = true;
+          setEditing(false);
+        }}
+        preview={(data) => (
+          <TerraceInvitation
+            invitation={data}
+            publishedCover={photos.coverImage}
+            publishedPhotos={photos}
+          />
+        )}
+      >
+        <form className="terrace-editor" onSubmit={apply}>
+          <fieldset data-guest-panel="couple">
+            <legend>Cover details</legend>
+            <label>
+              First partner’s name
+              <input
+                name="partnerOne"
+                defaultValue={fields.partnerOne}
+                maxLength={80}
+                required
+              />
+            </label>
+            <label>
+              Second partner’s name
+              <input
+                name="partnerTwo"
+                defaultValue={fields.partnerTwo}
+                maxLength={80}
+                required
+              />
+            </label>
+            <label className="terrace-span">
+              Wedding timezone
+              <input
+                name="timeZone"
+                defaultValue={invitation.timeZone}
+                maxLength={100}
+                required
+              />
+            </label>
+            <p className="terrace-span">
+              The main ceremony sets the cover date and countdown.
+            </p>
+          </fieldset>
+          <fieldset data-guest-panel="music">
+            <legend>Playback preference</legend>
+            <label className="terrace-span terrace-toggle">
+              <input
+                type="checkbox"
+                name="openingMusic"
+                defaultChecked={invitation.music?.enabled !== false}
+              />
+              Play music when the invitation opens
+            </label>
+          </fieldset>
+          <div data-guest-panel="content">
+            <TerraceFields details={details} onChange={setDetails} />
+          </div>
+          {eventIds.map((id, index) => {
+            const savedIndex = invitation.events.findIndex(
+              (event) => event.id === id,
+            );
+            const current = invitation.events[savedIndex];
+            const event = fields.events[savedIndex];
+            return (
+              <fieldset
+                key={id}
+                disabled={applying}
+                data-guest-panel="celebrations venue"
+              >
+                <legend>{current?.title ?? `Event ${index + 1}`}</legend>
+                <label className="terrace-span" data-ceremony-only>
+                  Event name
+                  <input
+                    id={`terrace-event-${id}`}
+                    name={`title-${id}`}
+                    defaultValue={current?.title}
+                    placeholder="e.g. Mehendi"
+                    maxLength={100}
+                    required
+                  />
+                </label>
+                <label data-ceremony-only>
+                  Date
+                  <input
+                    type="date"
+                    name={`date-${id}`}
+                    defaultValue={event?.date}
+                    required
+                  />
+                </label>
+                <label data-ceremony-only>
+                  Local time
+                  <input
+                    type="time"
+                    name={`time-${id}`}
+                    defaultValue={event?.time}
+                    required
+                  />
+                </label>
+                <label data-venue-only>
+                  Venue
+                  <input
+                    name={`venue-${id}`}
+                    defaultValue={event?.venueName}
+                    maxLength={120}
+                    required
+                  />
+                </label>
+                <label data-venue-only>
+                  Address
+                  <input
+                    name={`address-${id}`}
+                    defaultValue={event?.venueAddress}
+                    maxLength={240}
+                    required
+                  />
+                </label>
+                <label className="terrace-span" data-venue-only>
+                  Maps link (optional)
+                  <input
+                    type="url"
+                    name={`map-${id}`}
+                    defaultValue={current?.venue.mapsUrl}
+                    maxLength={2048}
+                  />
+                </label>
+                <label className="terrace-span" data-ceremony-only>
+                  Description
+                  <textarea
+                    name={`description-${id}`}
+                    defaultValue={current?.description}
+                    maxLength={500}
+                    rows={3}
+                  />
+                </label>
+                {eventIds.length > 1 && (
+                  <button
+                    data-ceremony-only
+                    type="button"
+                    aria-label={`Remove event ${index + 1}`}
+                    onClick={() => removeEvent(id, index)}
+                  >
+                    Remove event
+                  </button>
+                )}
+              </fieldset>
+            );
+          })}
+          <div
+            className="terrace-event-actions"
+            data-guest-panel="celebrations"
+          >
+            <button
+              type="button"
+              disabled={applying || eventIds.length >= MAX_EVENTS}
+              onClick={addEvent}
+            >
+              Add event
+            </button>
+            <p>
+              {eventIds.length} of {MAX_EVENTS} events
+            </p>
+          </div>
+          <fieldset
+            data-guest-panel="photos"
+            aria-describedby="terrace-photo-guidelines"
+          >
+            <legend>Photos</legend>
+            <p id="terrace-photo-guidelines" className="terrace-span">
+              JPEG, PNG, or WebP. Up to {MAX_ORIGINAL_PHOTO_MB} MB per photo. A
+              portrait cover with room above the couple works best.
+            </p>
+            {photoFields.map((field) => (
+              <div className="terrace-upload" key={field}>
+                <label>
+                  {TERRACE_PHOTO_LABELS[field]}
+                  <input
+                    type="file"
+                    name={field}
+                    accept={IMAGE_TYPES.join(",")}
+                  />
+                </label>
+                {field === "coverImage" && (
+                  <label>
+                    Cover position (top to bottom)
+                    <input
+                      type="range"
+                      name="cover-position"
+                      min="0"
+                      max="100"
+                      defaultValue={
+                        100 * (photos.coverImage?.focalPosition?.y ?? 0.5)
+                      }
+                    />
+                  </label>
+                )}
+                {photos[field] && (
+                  <label className="terrace-toggle">
+                    <input type="checkbox" name={`reset-${field}`} />
+                    Use sample {TERRACE_PHOTO_LABELS[field].toLowerCase()}
+                  </label>
+                )}
+              </div>
+            ))}
+          </fieldset>
+          <fieldset data-guest-panel="content">
+            <legend>With Love &amp; Best Wishes</legend>
+            <label>
+              Couple’s message
+              <textarea
+                name="welcomeNote"
+                defaultValue={fields.welcomeNote}
+                maxLength={500}
+                rows={4}
+              />
+            </label>
+            <label>
+              Family wishes and acknowledgements
+              <textarea
+                name="closingNote"
+                defaultValue={invitation.closingNote}
+                maxLength={500}
+                rows={4}
+              />
+            </label>
+          </fieldset>
+          {error && <p role="alert">{error}</p>}
+          <button type="submit" disabled={applying}>
+            {applying ? "Preparing photos…" : "Preview invitation"}
+          </button>
+        </form>
+      </GuestStudio>
+    );
+  }
+
   return (
     <main className="terrace-demo">
-      {editing ? (
-        <>
-          <nav
-            className="terrace-demo-nav"
-            aria-label={`${TERRACE_NAME} preview`}
-          >
+      <TerraceInvitation
+        invitation={invitation}
+        publishedCover={photos.coverImage}
+        publishedPhotos={photos}
+        previewActions={
+          <div className="terrace-preview-actions">
             <Link href="/templates">All templates</Link>
             {toggle}
-          </nav>
-          <form className="terrace-editor" id="preview-editor" onSubmit={apply}>
-            <h1 id="terrace-editor-title" tabIndex={-1}>
-              Personalize {TERRACE_NAME}
-            </h1>
-            <p>Your edits and photos stay in this browser preview.</p>
-            <fieldset>
-              <legend>Cover details</legend>
-              <label>
-                First partner’s name
-                <input
-                  name="partnerOne"
-                  defaultValue={fields.partnerOne}
-                  maxLength={80}
-                  required
-                />
-              </label>
-              <label>
-                Second partner’s name
-                <input
-                  name="partnerTwo"
-                  defaultValue={fields.partnerTwo}
-                  maxLength={80}
-                  required
-                />
-              </label>
-              <label className="terrace-span">
-                Wedding timezone
-                <input
-                  name="timeZone"
-                  defaultValue={invitation.timeZone}
-                  maxLength={100}
-                  required
-                />
-              </label>
-              <p className="terrace-span">
-                The main ceremony sets the cover date and countdown.
-              </p>
-              <label className="terrace-span terrace-toggle">
-                <input
-                  type="checkbox"
-                  name="openingMusic"
-                  defaultChecked={invitation.music?.enabled !== false}
-                />
-                Play music when the invitation opens
-              </label>
-            </fieldset>
-            <TerraceFields details={details} onChange={setDetails} />
-            {eventIds.map((id, index) => {
-              const savedIndex = invitation.events.findIndex(
-                (event) => event.id === id,
-              );
-              const current = invitation.events[savedIndex];
-              const event = fields.events[savedIndex];
-              return (
-                <fieldset key={id} disabled={applying}>
-                  <legend>{current?.title ?? `Event ${index + 1}`}</legend>
-                  <label className="terrace-span">
-                    Event name
-                    <input
-                      id={`terrace-event-${id}`}
-                      name={`title-${id}`}
-                      defaultValue={current?.title}
-                      placeholder="e.g. Mehendi"
-                      maxLength={100}
-                      required
-                    />
-                  </label>
-                  <label>
-                    Date
-                    <input
-                      type="date"
-                      name={`date-${id}`}
-                      defaultValue={event?.date}
-                      required
-                    />
-                  </label>
-                  <label>
-                    Local time
-                    <input
-                      type="time"
-                      name={`time-${id}`}
-                      defaultValue={event?.time}
-                      required
-                    />
-                  </label>
-                  <label>
-                    Venue
-                    <input
-                      name={`venue-${id}`}
-                      defaultValue={event?.venueName}
-                      maxLength={120}
-                      required
-                    />
-                  </label>
-                  <label>
-                    Address
-                    <input
-                      name={`address-${id}`}
-                      defaultValue={event?.venueAddress}
-                      maxLength={240}
-                      required
-                    />
-                  </label>
-                  <label className="terrace-span">
-                    Maps link (optional)
-                    <input
-                      type="url"
-                      name={`map-${id}`}
-                      defaultValue={current?.venue.mapsUrl}
-                      maxLength={2048}
-                    />
-                  </label>
-                  <label className="terrace-span">
-                    Description
-                    <textarea
-                      name={`description-${id}`}
-                      defaultValue={current?.description}
-                      maxLength={500}
-                      rows={3}
-                    />
-                  </label>
-                  {eventIds.length > 1 && (
-                    <button
-                      type="button"
-                      aria-label={`Remove event ${index + 1}`}
-                      onClick={() => removeEvent(id, index)}
-                    >
-                      Remove event
-                    </button>
-                  )}
-                </fieldset>
-              );
-            })}
-            <div className="terrace-event-actions">
-              <button
-                type="button"
-                disabled={applying || eventIds.length >= MAX_EVENTS}
-                onClick={addEvent}
-              >
-                Add event
-              </button>
-              <p>
-                {eventIds.length} of {MAX_EVENTS} events
-              </p>
-            </div>
-            <fieldset aria-describedby="terrace-photo-guidelines">
-              <legend>Photos</legend>
-              <p id="terrace-photo-guidelines" className="terrace-span">
-                JPEG, PNG, or WebP. Up to {MAX_ORIGINAL_PHOTO_MB} MB per photo.
-                A portrait cover with room above the couple works best.
-              </p>
-              {photoFields.map((field) => (
-                <div className="terrace-upload" key={field}>
-                  <label>
-                    {TERRACE_PHOTO_LABELS[field]}
-                    <input
-                      type="file"
-                      name={field}
-                      accept={IMAGE_TYPES.join(",")}
-                    />
-                  </label>
-                  {field === "coverImage" && (
-                    <label>
-                      Cover position (top to bottom)
-                      <input
-                        type="range"
-                        name="cover-position"
-                        min="0"
-                        max="100"
-                        defaultValue={
-                          100 * (photos.coverImage?.focalPosition?.y ?? 0.5)
-                        }
-                      />
-                    </label>
-                  )}
-                  {photos[field] && (
-                    <label className="terrace-toggle">
-                      <input type="checkbox" name={`reset-${field}`} />
-                      Use sample {TERRACE_PHOTO_LABELS[field].toLowerCase()}
-                    </label>
-                  )}
-                </div>
-              ))}
-            </fieldset>
-            <fieldset>
-              <legend>With Love &amp; Best Wishes</legend>
-              <label>
-                Couple’s message
-                <textarea
-                  name="welcomeNote"
-                  defaultValue={fields.welcomeNote}
-                  maxLength={500}
-                  rows={4}
-                />
-              </label>
-              <label>
-                Family wishes and acknowledgements
-                <textarea
-                  name="closingNote"
-                  defaultValue={invitation.closingNote}
-                  maxLength={500}
-                  rows={4}
-                />
-              </label>
-            </fieldset>
-            {error && <p role="alert">{error}</p>}
-            <button type="submit" disabled={applying}>
-              {applying ? "Preparing photos…" : "Preview invitation"}
-            </button>
-          </form>
-        </>
-      ) : (
-        <TerraceInvitation
-          invitation={invitation}
-          publishedCover={photos.coverImage}
-          publishedPhotos={photos}
-          previewActions={
-            <div className="terrace-preview-actions">
-              <Link href="/templates">All templates</Link>
-              {toggle}
-            </div>
-          }
-        />
-      )}
+          </div>
+        }
+      />
     </main>
   );
 }

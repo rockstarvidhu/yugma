@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { GuestStudio } from "@/components/studio/GuestStudio";
 import { StudioField } from "@/components/studio/StudioField";
 import {
   invitationSchema,
@@ -33,11 +34,13 @@ function TempleEditor({
   mode,
   apply,
   cancel,
+  album,
 }: {
   initial: Invitation;
   mode: EditMode;
   apply: (value: Invitation, photos: File[]) => void;
   cancel: () => void;
+  album: readonly InvitationImage[];
 }) {
   const [focus] = useState(() =>
     typeof mode === "object"
@@ -84,46 +87,69 @@ function TempleEditor({
     apply(parsed.data, photos);
   }
   return (
-    <main className="tv-editor">
-      <form className="tv-form" id="preview-editor" onSubmit={submit}>
-        <h1>Personalize {TEMPLE_NAME}</h1>
-        <p>
-          Try your details in this preview. Use Studio to save a private draft.
-        </p>
-        {(["partnerOne", "partnerTwo"] as const).map((key, i) => (
+    <GuestStudio
+      title={TEMPLE_NAME}
+      invitation={initial}
+      sections={["couple", "content", "celebrations", "photos"]}
+      initialSection={
+        mode === "all"
+          ? undefined
+          : mode === "album"
+            ? "photos"
+            : "celebrations"
+      }
+      close={cancel}
+      soundAvailable
+      preview={(data) => (
+        <TempleInvitation
+          invitation={data}
+          album={album}
+          playIntro={false}
+          gestureSoundtrack={
+            data.music?.enabled ? TEMPLE_SOUNDTRACK : undefined
+          }
+        />
+      )}
+    >
+      <form className="tv-form" onSubmit={submit}>
+        <div className="ux-guest-field-group" data-guest-panel="couple">
+          {(["partnerOne", "partnerTwo"] as const).map((key, i) => (
+            <StudioField
+              key={key}
+              label={i ? "Second partner" : "First partner"}
+              path={"couple." + key}
+              value={draft.couple?.[key]}
+              onChange={(value) =>
+                update({ couple: { ...draft.couple, [key]: value } })
+              }
+              issues={issues}
+            />
+          ))}
+        </div>
+        <div className="ux-guest-field-group" data-guest-panel="content">
           <StudioField
-            key={key}
-            label={i ? "Second partner" : "First partner"}
-            path={"couple." + key}
-            value={draft.couple?.[key]}
-            onChange={(value) =>
-              update({ couple: { ...draft.couple, [key]: value } })
-            }
+            path="welcomeNote"
+            label="Welcome note"
+            multiline
+            value={draft.welcomeNote}
+            onChange={(welcomeNote) => update({ welcomeNote })}
             issues={issues}
           />
-        ))}
-        <StudioField
-          path="welcomeNote"
-          label="Welcome note"
-          multiline
-          value={draft.welcomeNote}
-          onChange={(welcomeNote) => update({ welcomeNote })}
-          issues={issues}
-        />
-        <TempleFields
-          draft={draft}
-          onChange={(temple) => update({ temple })}
-          issues={issues}
-        />
-        <StudioField
-          path="closingNote"
-          label="Blessings and closing note"
-          multiline
-          value={draft.closingNote}
-          onChange={(closingNote) => update({ closingNote })}
-          issues={issues}
-        />
-        <fieldset>
+          <TempleFields
+            draft={draft}
+            onChange={(temple) => update({ temple })}
+            issues={issues}
+          />
+          <StudioField
+            path="closingNote"
+            label="Blessings and closing note"
+            multiline
+            value={draft.closingNote}
+            onChange={(closingNote) => update({ closingNote })}
+            issues={issues}
+          />
+        </div>
+        <fieldset data-guest-panel="photos">
           <legend>Our moments</legend>
           <label>
             Replace album photos
@@ -159,25 +185,26 @@ function TempleEditor({
           </p>
           {photoError && <p role="alert">{photoError}</p>}
         </fieldset>
-        <h2>Ceremony details</h2>
-        <StudioField
-          path="timeZone"
-          label="Wedding timezone"
-          value={draft.timeZone}
-          onChange={(timeZone) => update({ timeZone })}
-          issues={issues}
-        />
-        <TempleProgrammeEditor
-          draft={draft}
-          change={setDraft}
-          dates={dates}
-          updateDate={(id, value) =>
-            setDates((current) => ({ ...current, [id]: value }))
-          }
-          zone={zone.success ? zone.data : undefined}
-          issues={issues}
-          initialFocus={focus}
-        />
+        <div className="ux-guest-field-group" data-guest-panel="celebrations">
+          <StudioField
+            path="timeZone"
+            label="Wedding timezone"
+            value={draft.timeZone}
+            onChange={(timeZone) => update({ timeZone })}
+            issues={issues}
+          />
+          <TempleProgrammeEditor
+            draft={draft}
+            change={setDraft}
+            dates={dates}
+            updateDate={(id, value) =>
+              setDates((current) => ({ ...current, [id]: value }))
+            }
+            zone={zone.success ? zone.data : undefined}
+            issues={issues}
+            initialFocus={focus}
+          />
+        </div>
         {!!Object.keys(issues).length && (
           <p role="alert">{Object.values(issues)[0]}</p>
         )}
@@ -188,7 +215,7 @@ function TempleEditor({
           </button>
         </footer>
       </form>
-    </main>
+    </GuestStudio>
   );
 }
 export function TempleDemo({ startEditing }: { startEditing: boolean }) {
@@ -237,6 +264,7 @@ export function TempleDemo({ startEditing }: { startEditing: boolean }) {
       <TempleEditor
         initial={invitation}
         mode={editing}
+        album={album}
         apply={(value, photos) => {
           setInvitation(value);
           if (photos.length) {
@@ -252,7 +280,7 @@ export function TempleDemo({ startEditing }: { startEditing: boolean }) {
             uploadedUrls.current = nextAlbum.map(({ src }) => src);
             setAlbum(nextAlbum);
           }
-          closeEditor();
+          if (editing !== "all") closeEditor();
         }}
         cancel={closeEditor}
       />

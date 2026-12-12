@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import { publicIndexingEnabled, siteMetadataBase } from "@/lib/site-metadata";
 import "./globals.css";
+import "./customer-ux.css";
 
 const inter = Inter({
   variable: "--font-inter",

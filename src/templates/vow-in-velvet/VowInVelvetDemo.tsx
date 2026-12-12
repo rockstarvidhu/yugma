@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { GuestStudio } from "@/components/studio/GuestStudio";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { previewFields, validatePreview } from "@/lib/preview-invitation";
@@ -120,8 +121,6 @@ export function VowInVelvetDemo({
       }
       setInvitation(next.invitation);
       setPhotos(nextPhotos);
-      setEditing(false);
-      toggle.current?.focus();
     } catch {
       setError("A photo could not be opened. Choose it again.");
     } finally {
@@ -130,30 +129,23 @@ export function VowInVelvetDemo({
   }
 
   const fields = previewFields(invitation);
-  return (
-    <main className="bp-demo">
-      <DemoWatermark mode={invitation === sample ? "sample" : "personalized"} />
-      <nav className="bp-demo-nav" aria-label="Vow in Velvet preview">
-        <Link href="/templates">All templates</Link>
-        <button
-          type="button"
-          ref={toggle}
-          aria-expanded={editing}
-          aria-controls={editing ? "preview-editor" : undefined}
-          disabled={applying}
-          onClick={() => {
-            setError("");
-            setEditing(!editing);
-          }}
-        >
-          {editing ? "Close preview editor" : "Personalize"}
-        </button>
-      </nav>
-      {editing ? (
-        <form className="bp-editor" id="preview-editor" onSubmit={apply}>
-          <h1>Personalize Vow in Velvet</h1>
-          <p>Your edits and photos stay in this browser preview.</p>
-          <fieldset>
+  if (editing) {
+    return (
+      <GuestStudio
+        title="Vow in Velvet"
+        soundAvailable
+        invitation={invitation}
+        sections={["couple", "content", "celebrations", "venue", "photos"]}
+        close={() => {
+          setEditing(false);
+          requestAnimationFrame(() => toggle.current?.focus());
+        }}
+        preview={(data) => (
+          <VowInVelvet invitation={data} publishedPhotos={photos} />
+        )}
+      >
+        <form className="bp-editor" onSubmit={apply}>
+          <fieldset data-guest-panel="couple">
             <legend>Couple</legend>
             <label>
               First partner’s name
@@ -173,9 +165,12 @@ export function VowInVelvetDemo({
             </label>
           </fieldset>
           {fields.events.map((event, index) => (
-            <fieldset key={invitation.events[index].id}>
+            <fieldset
+              key={invitation.events[index].id}
+              data-guest-panel="celebrations venue"
+            >
               <legend>{invitation.events[index].title}</legend>
-              <label>
+              <label data-ceremony-only>
                 Date
                 <input
                   type="date"
@@ -184,7 +179,7 @@ export function VowInVelvetDemo({
                   required
                 />
               </label>
-              <label>
+              <label data-ceremony-only>
                 Time ({invitation.timeZone})
                 <input
                   type="time"
@@ -193,7 +188,7 @@ export function VowInVelvetDemo({
                   required
                 />
               </label>
-              <label>
+              <label data-venue-only>
                 Venue
                 <input
                   name={`venue-${index}`}
@@ -201,7 +196,7 @@ export function VowInVelvetDemo({
                   required
                 />
               </label>
-              <label>
+              <label data-venue-only>
                 Address
                 <input
                   name={`address-${index}`}
@@ -209,7 +204,7 @@ export function VowInVelvetDemo({
                   required
                 />
               </label>
-              <label>
+              <label data-venue-only>
                 Maps link (optional)
                 <input
                   type="url"
@@ -219,7 +214,10 @@ export function VowInVelvetDemo({
               </label>
             </fieldset>
           ))}
-          <fieldset aria-describedby="bp-photo-guidelines">
+          <fieldset
+            data-guest-panel="photos"
+            aria-describedby="bp-photo-guidelines"
+          >
             <legend>Photo strip and album</legend>
             <p id="bp-photo-guidelines">
               JPEG, PNG, or WebP. Up to {MAX_PHOTO_BYTES / 1024 ** 2} MB per
@@ -232,7 +230,7 @@ export function VowInVelvetDemo({
               </label>
             ))}
           </fieldset>
-          <fieldset>
+          <fieldset data-guest-panel="content">
             <legend>With Love</legend>
             <label>
               Couple’s message
@@ -256,9 +254,30 @@ export function VowInVelvetDemo({
             {applying ? "Checking photos…" : "Apply to preview"}
           </button>
         </form>
-      ) : (
-        <VowInVelvet invitation={invitation} publishedPhotos={photos} />
-      )}
+      </GuestStudio>
+    );
+  }
+
+  return (
+    <main className="bp-demo">
+      <DemoWatermark mode={invitation === sample ? "sample" : "personalized"} />
+      <nav className="bp-demo-nav" aria-label="Vow in Velvet preview">
+        <Link href="/templates">All templates</Link>
+        <button
+          type="button"
+          ref={toggle}
+          aria-expanded={editing}
+          aria-controls={editing ? "preview-editor" : undefined}
+          disabled={applying}
+          onClick={() => {
+            setError("");
+            setEditing(!editing);
+          }}
+        >
+          {editing ? "Close preview editor" : "Personalize"}
+        </button>
+      </nav>
+      <VowInVelvet invitation={invitation} publishedPhotos={photos} />
     </main>
   );
 }

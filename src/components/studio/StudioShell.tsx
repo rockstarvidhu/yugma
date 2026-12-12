@@ -1,36 +1,25 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { BrandLogo } from "@/components/brand/BrandLogo";
-import { Container } from "@/components/ui/Container";
-import "@/components/storefront/v4.css";
-import "@/components/storefront/v4-final.css";
-import "./studio.css";
+import { AccountMenu } from "@/components/account/AccountMenu";
+import type { AccountHeaderData } from "@/lib/account/model";
+
+import { StudioFrame } from "./StudioFrame";
 
 export function StudioShell({
-  title,
-  children,
-  back,
+  account,
+  ...frame
 }: {
   title: string;
   children: ReactNode;
   back?: ReactNode;
+  editor?: boolean;
+  account?: AccountHeaderData;
 }) {
   return (
-    <main className="yugma-brand yugma-v4 studio-shell">
-      <Container className="studio-container">
-        <header className="studio-header">
-          <BrandLogo
-            tone="sand"
-            href="/"
-            label="YUGMA home"
-            className="studio-brand"
-          />
-          {back}
-        </header>
-        <h1 className="font-editorial studio-heading">{title}</h1>
-        {children}
-      </Container>
-    </main>
+    <StudioFrame
+      {...frame}
+      accountMenu={account && <AccountMenu account={account} />}
+    />
   );
 }
 

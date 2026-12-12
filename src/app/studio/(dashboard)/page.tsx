@@ -1,250 +1,224 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
-import { Button } from "@/components/ui/Button";
+import { AccountShell } from "@/components/account/AccountShell";
+import { InvitationSummary } from "@/components/account/InvitationSummary";
 import { StudioDraftLink } from "@/components/studio/StudioDraftLink";
-import { V4Icon } from "@/components/storefront/V4Icon";
-import { StudioShell } from "@/components/studio/StudioShell";
-import { getServerAuth, requireStudioUser } from "@/lib/auth/server";
-import { rsvpPublicationIds, invitationRsvpMode } from "@/lib/rsvp/store";
-import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
+import { requireAccountReader, orderDisplayStatus } from "@/lib/account/store";
+import { checkoutMode } from "@/lib/checkout/mode";
+import { canCreatePrivateDraft, createServiceClient } from "@/lib/auth/service";
+import { listCartOrders } from "@/lib/checkout/store";
 import { draftIdSchema } from "@/lib/drafts/contract";
-import { listDrafts } from "@/lib/drafts/store";
-import { publishPath } from "@/lib/publish/contract";
-import { listOwnerPublications } from "@/lib/publish/store";
-import { templateRegistry } from "@/templates/registry";
+import { listDrafts, loadOwnedPublishedInvitation } from "@/lib/drafts/store";
+import { invitationPath, publishPath } from "@/lib/publish/contract";
+import {
+  listOwnerPublications,
+  loadPublicInvitation,
+} from "@/lib/publish/store";
+import { rsvpPublicationIds, invitationRsvpMode } from "@/lib/rsvp/store";
 import { studioTemplateVisible } from "@/lib/mazha-preview";
-import { signOut } from "../actions";
+import { templateRegistry } from "@/templates/registry";
 
 export const metadata: Metadata = {
-  title: "Your Studio",
+  title: "My invitations",
   robots: { index: false, follow: false },
 };
-
-const updatedDate = new Intl.DateTimeFormat("en-IN", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "UTC",
-});
+const filters = [
+  ["all", "All"],
+  ["drafts", "Drafts"],
+  ["published", "Published"],
+] as const;
 
 export default async function StudioPage({
   searchParams,
 }: PageProps<"/studio">) {
-  const user = await requireStudioUser("/studio");
+  const reader = await requireAccountReader("/studio");
   const query = await searchParams;
-  const client = await getServerAuth();
+  const view =
+    query.view === "drafts" || query.view === "published" ? query.view : "all";
   const cursor = draftIdSchema.safeParse(query.after);
-  const session = client && { client, ownerId: user.id };
-  const [result, publications] = session
-    ? await Promise.all([
-        listDrafts(session, cursor.success ? cursor.data : null).catch(
+  const [result, publications] = await Promise.all([
+    view === "published"
+      ? null
+      : listDrafts(reader, cursor.success ? cursor.data : null).catch(
           () => null,
         ),
-        listOwnerPublications(session).catch(() => null),
-      ])
-    : [null, []];
+    view === "drafts" ? [] : listOwnerPublications(reader).catch(() => null),
+  ]);
+  const drafts =
+    result?.drafts.filter((draft) => {
+      const design = templateRegistry.get(draft.templateKey);
+      return !design || studioTemplateVisible(design);
+    }) ?? [];
+  const mode = checkoutMode();
+  const draftOrders =
+    drafts.length && mode && canCreatePrivateDraft()
+      ? await listCartOrders(
+          createServiceClient(),
+          reader.ownerId,
+          drafts.map((x) => x.id),
+        ).catch(() => null)
+      : [];
+  const paymentByDraft = new Map(
+    draftOrders?.map((order) => [order.invitation_id, order]),
+  );
+  const publishedIds = publications?.map(({ id }) => id) ?? [];
   const rsvpIds =
-    session && publications && invitationRsvpMode()
+    publishedIds.length && invitationRsvpMode()
       ? await rsvpPublicationIds(
-          session.client,
-          session.ownerId,
-          publications.map(({ id }) => id),
+          reader.client,
+          reader.ownerId,
+          publishedIds,
         ).catch(() => new Set<string>())
       : new Set<string>();
-  const designs = templateRegistry.list().filter(studioTemplateVisible);
-  const eligible = await readDraftTemplateKeys().catch((): string[] => []);
-  const availableDesigns = designs.filter(
-    ({ id, draftOnlyName, listing }) =>
-      eligible.includes(id) && (draftOnlyName || listing),
+  const published = await Promise.all(
+    (publications ?? []).map(async (publication) => {
+      const [draft, guest] = await Promise.all([
+        loadOwnedPublishedInvitation(reader, publication.id).catch(() => null),
+        loadPublicInvitation(publication.share_slug).catch(() => null),
+      ]);
+      return { publication, draft, guest };
+    }),
   );
-  const visibleDrafts = result?.drafts.filter((draft) => {
-    const design = templateRegistry.get(draft.templateKey);
-    return !design || studioTemplateVisible(design);
-  });
 
   return (
-    <StudioShell
-      title="Your Studio"
-      back={
-        <form action={signOut}>
-          <Button variant="ghost" type="submit">
-            Sign out
-          </Button>
-        </form>
+    <AccountShell
+      current="/studio"
+      title="My invitations"
+      description="Create, manage and share your wedding invitations."
+      action={
+        <Link className="yv4-button yv4-button--solid" href="/templates">
+          Create invitation
+        </Link>
       }
     >
-      <div className="studio-dashboard">
-        <nav aria-label="Studio sections" className="studio-dashboard-nav">
-          <a href="#drafts-heading">Your drafts</a>
-          {publications && publications.length > 0 && (
-            <a href="#published-heading">Published invitations</a>
-          )}
-          <Link href="/templates">Explore templates</Link>
-          <Link href="/support">Help and contact</Link>
-        </nav>
-        <div className="studio-dashboard-main">
-          <div className="studio-actions">
-            <p>Create a private invitation or pick up where you left off.</p>
-            {availableDesigns.length === 1 ? (
-              <Link
-                href={`/create/${availableDesigns[0].id}`}
-                className="studio-primary-link"
-              >
-                Start a new invitation
-              </Link>
-            ) : availableDesigns.length > 1 ? (
-              <details className="studio-create-menu">
-                <summary className="studio-primary-link">
-                  New invitation <V4Icon name="arrow" size={16} />
-                </summary>
-                <ul role="list">
-                  {availableDesigns.map((design) => (
-                    <li key={design.id}>
-                      <Link href={`/create/${design.id}`}>
-                        Create {design.draftOnlyName ?? design.listing?.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            ) : null}
-          </div>
-          {query.error === "sign-out" && (
-            <p className="studio-error" role="alert">
-              Couldn’t sign out. Try again.
-            </p>
-          )}
-          <section
-            aria-labelledby="drafts-heading"
-            className="studio-draft-list"
+      <nav className="ux-tabs" aria-label="Filter invitations">
+        {filters.map(([key, label]) => (
+          <Link
+            key={key}
+            href={key === "all" ? "/studio" : `/studio?view=${key}`}
+            aria-current={view === key ? "page" : undefined}
           >
-            <h2 id="drafts-heading" className="font-editorial text-2xl">
-              Your drafts
+            {label}
+          </Link>
+        ))}
+      </nav>
+      {query.error === "sign-out" && (
+        <p role="alert">We couldn’t sign you out. Please try again.</p>
+      )}
+      {((view !== "published" && !result) || !publications || !draftOrders) && (
+        <p role="alert">
+          Some invitations or payment statuses couldn’t be loaded. Try again.
+        </p>
+      )}
+      {!drafts.length &&
+        !published.length &&
+        ((view === "published" && publications) || result) && (
+          <section className="ux-panel">
+            <h2>
+              {view === "published"
+                ? "No published invitations"
+                : cursor.success
+                  ? "No more invitations"
+                  : "No invitations yet"}
             </h2>
-            {!result ? (
-              <div className="studio-panel">
-                <p role="alert" className="studio-error">
-                  We couldn’t load your drafts.
-                </p>
-                <Link href="/studio" className="studio-link" prefetch={false}>
-                  Reload Studio
-                </Link>
-              </div>
-            ) : (
-              <>
-                {!visibleDrafts?.length ? (
-                  <p className="studio-panel">
-                    {cursor.success
-                      ? "There are no more drafts on this page."
-                      : "No drafts yet. Start a new invitation when you’re ready."}
-                  </p>
-                ) : (
-                  <ul className="studio-draft-list" role="list">
-                    {visibleDrafts.map((draft) => {
-                      const design = templateRegistry.get(draft.templateKey);
-                      const template =
-                        design?.draftOnlyName ??
-                        design?.listing?.name ??
-                        "Invitation";
-                      const names = [
-                        draft.data.couple?.partnerOne,
-                        draft.data.couple?.partnerTwo,
-                      ]
-                        .filter(Boolean)
-                        .join(" & ");
-                      const title =
-                        names ||
-                        `Untitled ${template.toLowerCase()} invitation`;
-                      return (
-                        <li key={draft.id} className="studio-draft-card">
-                          {design?.listing && (
-                            <div className="studio-draft-image">
-                              <Image
-                                {...design.listing.preview}
-                                alt=""
-                                sizes="90px"
-                              />
-                            </div>
-                          )}
-                          <div className="studio-draft-title">
-                            <span className="studio-badge">Private draft</span>
-                            <h3 className="font-editorial text-xl">{title}</h3>
-                            <p className="text-sm">
-                              {template} · Updated{" "}
-                              <time dateTime={draft.updatedAt}>
-                                {updatedDate.format(new Date(draft.updatedAt))}{" "}
-                                UTC
-                              </time>
-                            </p>
-                          </div>
-                          <StudioDraftLink id={draft.id} title={title} />
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-                <div className="flex flex-wrap gap-4">
-                  {cursor.success && (
-                    <Link href="/studio" className="studio-link">
-                      First page
-                    </Link>
-                  )}
-                  {result.nextCursor && (
-                    <Link
-                      href={`/studio?after=${result.nextCursor}`}
-                      className="studio-link"
-                      prefetch={false}
-                    >
-                      More drafts
-                    </Link>
-                  )}
-                </div>
-              </>
-            )}
+            <p>
+              {view === "published"
+                ? "Published guest links appear here."
+                : "Choose a template to start an invitation."}
+            </p>
+            <Link className="yv4-button" href="/templates">
+              Explore templates
+            </Link>
           </section>
-          {publications === null && (
-            <p role="alert">Couldn’t load published invitations.</p>
-          )}
-          {publications && publications.length > 0 && (
-            <section
-              aria-labelledby="published-heading"
-              className="studio-draft-list"
-            >
-              <h2 id="published-heading" className="font-editorial text-2xl">
-                Published invitations
-              </h2>
-              <ul className="studio-draft-list">
-                {publications.map((publication) => (
-                  <li className="studio-draft-card" key={publication.id}>
-                    <div>
-                      <span className="studio-badge">Published</span>
-                      <h3 className="font-editorial text-xl">
-                        {publication.test_publication_title}
-                      </h3>
-                    </div>
-                    <Link
-                      className="studio-link"
-                      href={publishPath(publication.id)}
-                      prefetch={false}
-                    >
-                      View and share
-                    </Link>
-                    {rsvpIds.has(publication.id) && (
+        )}
+      <div className="ux-list">
+        {drafts.map((draft) => {
+          const order = paymentByDraft.get(draft.id);
+          const status = order
+            ? orderDisplayStatus(order)
+            : draftOrders
+              ? "Draft"
+              : "Payment status unavailable";
+          const paid = status === "Paid";
+          const title =
+            [draft.data.couple?.partnerOne, draft.data.couple?.partnerTwo]
+              .filter(Boolean)
+              .join(" & ") || "invitation";
+          return (
+            <InvitationSummary
+              key={draft.id}
+              draft={draft}
+              status={status}
+              actions={
+                paid ? (
+                  <Link
+                    className="yv4-button yv4-button--solid"
+                    href={publishPath(draft.id)}
+                  >
+                    Review and publish
+                  </Link>
+                ) : (
+                  <>
+                    <StudioDraftLink id={draft.id} title={title} />
+                    {order && (
                       <Link
-                        href={"/studio/" + publication.id + "/rsvp"}
-                        className="studio-link"
+                        className="yv4-button"
+                        href={`/checkout/${draft.id}`}
                         prefetch={false}
                       >
-                        Guest responses
+                        Payment details
                       </Link>
                     )}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </div>
+                  </>
+                )
+              }
+            />
+          );
+        })}
+        {published.map(({ publication, draft, guest }) => (
+          <InvitationSummary
+            key={publication.id}
+            draft={draft}
+            title={publication.test_publication_title}
+            status={guest ? "Published" : "Guest link unavailable"}
+            actions={
+              <>
+                <Link className="yv4-button" href={publishPath(publication.id)}>
+                  {guest ? "Manage and share" : "Manage invitation"}
+                </Link>
+                {guest && (
+                  <Link
+                    className="yv4-button"
+                    href={invitationPath(publication.share_slug)}
+                  >
+                    View invitation
+                  </Link>
+                )}
+                {rsvpIds.has(publication.id) && (
+                  <Link
+                    className="yv4-button"
+                    href={`/studio/${publication.id}/rsvp`}
+                  >
+                    RSVP responses
+                  </Link>
+                )}
+              </>
+            }
+          />
+        ))}
       </div>
-    </StudioShell>
+      {view !== "published" && (cursor.success || result?.nextCursor) && (
+        <nav className="ux-row-actions" aria-label="Draft pages">
+          {cursor.success && (
+            <Link href={`/studio?view=${view}`}>First page</Link>
+          )}
+          {result?.nextCursor && (
+            <Link href={`/studio?view=${view}&after=${result.nextCursor}`}>
+              More drafts
+            </Link>
+          )}
+        </nav>
+      )}
+    </AccountShell>
   );
 }

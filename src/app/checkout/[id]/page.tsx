@@ -70,6 +70,7 @@ export default async function CheckoutPage({
         .then((order) => ({ order }))
         .catch(() => null)
     : null;
+  const accountEmail = user.email;
   const complete =
     mode === "test" || invitationSchema.safeParse(draft.data).success;
   const keyId = eligible && complete ? getCheckoutKey() : undefined;
@@ -100,7 +101,10 @@ export default async function CheckoutPage({
   const showPolicies = process.env.CHECKOUT_STAGING_POLICIES === "true";
 
   return (
-    <StudioShell title="Complete your purchase" back={edit}>
+    <StudioShell
+      title={initialState === "verified" ? "Payment confirmed" : "Checkout"}
+      back={edit}
+    >
       <ol className="checkout-progress" aria-label="Checkout steps">
         <li>1. Invitation details</li>
         <li aria-current={initialState !== "verified" ? "step" : undefined}>
@@ -130,6 +134,14 @@ export default async function CheckoutPage({
               {name}
             </h2>
             {template && <p>{template.description}</p>}
+          </div>
+          <div className="ux-checkout-contact">
+            <h2>Contact details</h2>
+            {accountEmail ? (
+              <p>{accountEmail}</p>
+            ) : (
+              <p>Payment is linked to your signed-in account.</p>
+            )}
           </div>
           <dl>
             <div>
@@ -206,6 +218,7 @@ export default async function CheckoutPage({
               paymentMode={mode}
               templateName={name}
               keyId={keyId}
+              orderReference={payment.order?.gateway_order_id}
               publishUrl={publishingMode() ? publishPath(id) : undefined}
             />
           ) : (

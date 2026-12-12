@@ -1,0 +1,114 @@
+"use client";
+import { useEffect, useState, type RefObject } from "react";
+
+export function StudioPreviewScenes({
+  viewer,
+  contained = false,
+}: {
+  viewer: RefObject<HTMLDivElement | null>;
+  contained?: boolean;
+}) {
+  const [scenes, setScenes] = useState<
+    { text: string; section: HTMLElement }[]
+  >([]);
+  const [selected, setSelected] = useState(-1);
+  useEffect(() => {
+    const root = viewer.current;
+    if (!root) return;
+    let frame: number;
+    function readScenes() {
+      if (!root) return;
+      const sections = [
+        ...(root.querySelectorAll<HTMLElement>(
+          "section[aria-label], section[aria-labelledby]",
+        ) ?? []),
+      ];
+      const next = sections
+        .filter((section) => {
+          const parent = section.parentElement?.closest(
+            "section[aria-label], section[aria-labelledby]",
+          );
+          return !parent || !root.contains(parent);
+        })
+        .map((section) => ({
+          text:
+            section.getAttribute("aria-label") ||
+            section.querySelector("h2,h3")?.textContent?.trim() ||
+            "",
+          section,
+        }))
+        .filter((scene) => scene.text.length > 0 && scene.text.length <= 54)
+        .slice(0, 9);
+
+      setScenes((previous) =>
+        previous.length === next.length &&
+        previous.every(
+          (scene, index) =>
+            scene.section === next[index].section &&
+            scene.text === next[index].text,
+        )
+          ? previous
+          : next,
+      );
+    }
+    function schedule() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(readScenes);
+    }
+    schedule();
+    const observer = new MutationObserver(schedule);
+    if (contained) observer.observe(root, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [contained, viewer]);
+  if (!scenes.length) return null;
+  return (
+    <nav className="ux-studio-scene-nav" aria-label="Preview scenes">
+      <button
+        type="button"
+        aria-pressed={selected === -1}
+        onClick={() => {
+          setSelected(-1);
+          if (contained) viewer.current?.scrollTo({ top: 0 });
+          else window.scrollTo({ top: 0 });
+        }}
+      >
+        Opening
+      </button>
+      {scenes.map(({ text, section }, index) => (
+        <button
+          type="button"
+          key={`${index}-${text}`}
+          aria-pressed={index === selected}
+          onClick={() => {
+            setSelected(index);
+            const viewport = viewer.current;
+            if (contained && viewport) {
+              let scroller = section.parentElement;
+              while (
+                scroller &&
+                scroller !== viewport &&
+                !/auto|scroll/.test(getComputedStyle(scroller).overflowY)
+              ) {
+                scroller = scroller.parentElement;
+              }
+              const target = scroller ?? viewport;
+              target.scrollTo({
+                top:
+                  target.scrollTop +
+                  section.getBoundingClientRect().top -
+                  target.getBoundingClientRect().top,
+              });
+            } else {
+              section.scrollIntoView({ block: "start" });
+            }
+          }}
+        >
+          {text}
+        </button>
+      ))}
+    </nav>
+  );
+}

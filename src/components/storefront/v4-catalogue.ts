@@ -11,6 +11,11 @@ export type CatalogueItem = StorefrontTemplate & {
   languages: string[];
 };
 
+export function personaliseHref(item: CatalogueItem, signedIn = false) {
+  if (!signedIn && item.personalizeUrl) return item.personalizeUrl;
+  return item.studio ? `/create/${item.templateId}` : item.personalizeUrl;
+}
+
 const editorialOrder = ["mazha", "noor", "scribbled-with-love", "nayanakavya"];
 const launchPrices: Readonly<Record<string, number | undefined>> = {
   mazha: 169900,

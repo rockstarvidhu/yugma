@@ -32,6 +32,7 @@ export const config = {
     "/sign-in",
     "/reset-password",
     "/studio/:path*",
+    "/account/:path*",
     "/create/:path*",
     "/checkout/:path*",
     "/publish/:path*",

@@ -170,7 +170,7 @@ export async function listCartOrders(
   if (!mode || !draftIds.length) return [];
   const { data, error } = await db
     .from("orders")
-    .select("invitation_id,amount_paise,status")
+    .select("invitation_id,amount_paise,status,test_entitlement")
     .eq("owner_id", ownerId)
     .eq("payment_mode", mode)
     .in("invitation_id", draftIds)
@@ -182,6 +182,7 @@ export async function listCartOrders(
         invitation_id: draftIdSchema,
         amount_paise: z.number().int().min(100),
         status: orderStatus,
+        test_entitlement: testOrderSchema.shape.test_entitlement,
       }),
     )
     .parse(data);

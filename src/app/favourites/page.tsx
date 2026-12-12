@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { StorefrontAccountPage } from "@/components/storefront/StorefrontAccountPage";
+import { AccountShell } from "@/components/account/AccountShell";
 import { V4Card } from "@/components/storefront/V4Card";
 import { catalogueItems } from "@/components/storefront/v4-catalogue";
 import { requireStudioUser } from "@/lib/auth/server";
@@ -11,7 +11,7 @@ import { readFavouriteTemplateKeys } from "@/lib/favourites";
 import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
 
 export const metadata: Metadata = {
-  title: "Favourites",
+  title: "Wishlist",
   robots: { index: false, follow: false },
 };
 
@@ -32,7 +32,11 @@ export default async function FavouritesPage() {
   );
 
   return (
-    <StorefrontAccountPage title="Favourites" current="Favourites">
+    <AccountShell
+      title="My wishlist"
+      description="Save the invitations you’d like to come back to."
+      current="/favourites"
+    >
       {saved === null ? (
         <p role="alert">
           We couldn’t load your favourites. Try again in a moment.
@@ -41,7 +45,13 @@ export default async function FavouritesPage() {
         <ul className="yv4-catalogue-cards" role="list">
           {items.map((item) => (
             <li key={item.templateId}>
-              <V4Card item={item} favourite />
+              <V4Card
+                item={item}
+                variant="wishlist"
+                signedIn
+                saved
+                returnTo="/favourites"
+              />
             </li>
           ))}
         </ul>
@@ -53,6 +63,6 @@ export default async function FavouritesPage() {
           </Link>
         </div>
       )}
-    </StorefrontAccountPage>
+    </AccountShell>
   );
 }

@@ -52,7 +52,7 @@ export function PreviewShell({
         </Link>
       </header>
       <section
-        className="preview-panel"
+        className="preview-panel ux-demo-editor"
         aria-labelledby="preview-controls-heading"
       >
         <div className="preview-panel-inner">
@@ -76,6 +76,11 @@ export function PreviewShell({
             </button>
             {editing && <a href="#invitation-preview">Jump to invitation</a>}
           </div>
+          {editing && (
+            <p className="ux-demo-privacy">
+              This preview is temporary. Reloading clears your edits.
+            </p>
+          )}
           {editing && (
             <PreviewForm
               sample={sample}

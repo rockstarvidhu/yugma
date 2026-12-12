@@ -9,5 +9,5 @@ export async function signOut() {
     const { error } = await client.auth.signOut({ scope: "local" });
     if (error) redirect("/studio?error=sign-out");
   }
-  redirect("/sign-in");
+  redirect("/");
 }

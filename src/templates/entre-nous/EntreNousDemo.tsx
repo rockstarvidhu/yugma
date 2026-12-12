@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import "@/components/studio/studio.css";
-import { useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { GuestStudio } from "@/components/studio/GuestStudio";
 import { StudioEventFields } from "@/components/studio/StudioEventFields";
 import { StudioField } from "@/components/studio/StudioField";
 import {
@@ -25,7 +26,6 @@ export function EntreNousDemo({ startEditing }: { startEditing: boolean }) {
   const [editing, setEditing] = useState(startEditing);
   const [dates, setDates] = useState<DateFields>({});
   const [issues, setIssues] = useState<Record<string, string>>({});
-  const editorHeading = useRef<HTMLHeadingElement>(null);
   const events = draft.events ?? [];
 
   function showEditor() {
@@ -33,7 +33,6 @@ export function EntreNousDemo({ startEditing }: { startEditing: boolean }) {
     setDates({});
     setIssues({});
     setEditing(true);
-    requestAnimationFrame(() => editorHeading.current?.focus());
   }
 
   function showInvitation() {
@@ -67,7 +66,9 @@ export function EntreNousDemo({ startEditing }: { startEditing: boolean }) {
       return;
     }
     setInvitation(parsed.data);
-    showInvitation();
+    setDates({});
+    setDraft(parsed.data);
+    setIssues({});
   }
 
   function move(index: number, delta: number) {
@@ -79,23 +80,23 @@ export function EntreNousDemo({ startEditing }: { startEditing: boolean }) {
   }
 
   return editing ? (
-    <main className="entre-demo-editor">
-      <nav aria-label="Template preview">
-        <Link href="/templates">All templates</Link>
-        <button type="button" onClick={showInvitation}>
-          Back to invitation
-        </button>
-      </nav>
-      <form id="preview-editor" noValidate onSubmit={apply}>
-        <h1 ref={editorHeading} tabIndex={-1}>
-          Personalize {NAYANAKAVYA_NAME}
-        </h1>
-        <p>
-          Try your details in this browser preview. Sign in to save a private
-          draft when Studio access is available.
-        </p>
-        <fieldset className="studio-events">
-          <legend>Couple and story</legend>
+    <GuestStudio
+      title={NAYANAKAVYA_NAME}
+      invitation={invitation}
+      sections={["couple", "content", "celebrations", "venue"]}
+      close={showInvitation}
+      soundAvailable
+      preview={(data) => (
+        <EntreNousInvitation
+          invitation={data}
+          sample
+          gestureSoundtrack={entreNousSoundtrack.src}
+        />
+      )}
+    >
+      <form noValidate onSubmit={apply}>
+        <fieldset className="studio-events" data-guest-panel="couple">
+          <legend>Couple</legend>
           <div className="studio-grid">
             <StudioField
               path="couple.partnerOne"
@@ -123,6 +124,9 @@ export function EntreNousDemo({ startEditing }: { startEditing: boolean }) {
               onChange={(timeZone) => setDraft({ ...draft, timeZone })}
             />
           </div>
+        </fieldset>
+        <fieldset className="studio-events" data-guest-panel="content">
+          <legend>Story</legend>
           <StudioField
             path="entreNous.story"
             label="Our story"
@@ -134,52 +138,61 @@ export function EntreNousDemo({ startEditing }: { startEditing: boolean }) {
             }
           />
         </fieldset>
-        <h2>Wedding events</h2>
-        {events.map((item, index) => (
-          <StudioEventFields
-            key={item.id}
-            event={item}
-            index={index}
-            eventLabel="Event"
-            issues={issues}
-            disabled={false}
-            localDate={
-              dates[item.id] ??
-              (item.startsAt
-                ? localEventTime(item.startsAt, invitation.timeZone)
-                : "")
-            }
-            update={(patch) =>
-              setDraft({
-                ...draft,
-                events: events.map((candidate) =>
-                  candidate.id === item.id ? { ...item, ...patch } : candidate,
-                ),
-              })
-            }
-            updateDate={(value) =>
-              setDates((previous) => ({ ...previous, [item.id]: value }))
-            }
-            remove={() => {
-              setDraft({
-                ...draft,
-                events: events.filter((candidate) => candidate.id !== item.id),
-              });
-              setIssues({});
-            }}
-            order={{
-              moveUp: index > 0 ? () => move(index, -1) : undefined,
-              moveDown:
-                index < events.length - 1 ? () => move(index, 1) : undefined,
-            }}
-          />
-        ))}
+        <div
+          className="ux-guest-field-group"
+          data-guest-panel="celebrations venue"
+        >
+          {events.map((item, index) => (
+            <StudioEventFields
+              key={item.id}
+              event={item}
+              index={index}
+              eventLabel="Event"
+              issues={issues}
+              disabled={false}
+              localDate={
+                dates[item.id] ??
+                (item.startsAt
+                  ? localEventTime(item.startsAt, invitation.timeZone)
+                  : "")
+              }
+              update={(patch) =>
+                setDraft({
+                  ...draft,
+                  events: events.map((candidate) =>
+                    candidate.id === item.id
+                      ? { ...item, ...patch }
+                      : candidate,
+                  ),
+                })
+              }
+              updateDate={(value) =>
+                setDates((previous) => ({ ...previous, [item.id]: value }))
+              }
+              remove={() => {
+                setDraft({
+                  ...draft,
+                  events: events.filter(
+                    (candidate) => candidate.id !== item.id,
+                  ),
+                });
+                setIssues({});
+              }}
+              order={{
+                moveUp: index > 0 ? () => move(index, -1) : undefined,
+                moveDown:
+                  index < events.length - 1 ? () => move(index, 1) : undefined,
+              }}
+            />
+          ))}
+        </div>
         {Object.keys(issues).length > 0 && (
           <p role="alert">{Object.values(issues)[0]}</p>
         )}
         <div className="entre-demo-controls">
           <button
             type="button"
+            data-guest-panel="celebrations"
             disabled={events.length >= MAX_EVENTS}
             onClick={() =>
               setDraft({
@@ -193,7 +206,7 @@ export function EntreNousDemo({ startEditing }: { startEditing: boolean }) {
           <button type="submit">Preview invitation</button>
         </div>
       </form>
-    </main>
+    </GuestStudio>
   ) : (
     <main>
       <EntreNousInvitation
@@ -203,7 +216,7 @@ export function EntreNousDemo({ startEditing }: { startEditing: boolean }) {
       />
       <footer className="entre-demo-footer">
         <Link href="/templates">All templates</Link>
-        <button type="button" onClick={showEditor}>
+        <button id="entre-open-invitation" type="button" onClick={showEditor}>
           Personalize
         </button>
       </footer>

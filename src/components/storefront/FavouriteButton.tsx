@@ -1,43 +1,61 @@
 "use client";
-
-import { useActionState } from "react";
+import Link from "next/link";
+import { useState, useTransition } from "react";
 import { setFavourite } from "@/app/favourites/actions";
-import { V4Icon } from "./V4Icon";
+import { V4Icon } from "@/components/storefront/V4Icon";
 
 export function FavouriteButton({
-  templateId,
+  templateKey,
   name,
   saved,
+  returnTo,
 }: {
-  templateId: string;
+  templateKey: string;
   name: string;
-  saved: boolean;
+  saved?: boolean;
+  returnTo: string;
 }) {
-  const [message, action, pending] = useActionState(
-    setFavourite.bind(null, templateId, !saved),
-    null,
-  );
-
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState("");
+  if (saved === undefined)
+    return (
+      <Link
+        className="ux-favourite"
+        aria-label={`Sign in to save ${name}`}
+        href={`/sign-in?next=${encodeURIComponent(returnTo)}`}
+        prefetch={false}
+      >
+        <V4Icon name="heart" size={17} />
+      </Link>
+    );
   return (
-    <form action={action} className="yv4-favourite-form">
+    <>
       <button
-        type="submit"
-        className="yv4-favourite-button"
-        disabled={pending}
+        className="ux-favourite"
+        type="button"
         aria-label={
           saved
-            ? "Remove " + name + " from favourites"
-            : "Save " + name + " to favourites"
+            ? `Remove ${name} from favourites`
+            : `Save ${name} to favourites`
         }
         aria-pressed={saved}
+        aria-disabled={pending}
+        onClick={() => {
+          if (pending) return;
+          setError("");
+          startTransition(async () => {
+            const problem = await setFavourite(templateKey, !saved);
+            if (problem) setError(problem);
+          });
+        }}
       >
-        <V4Icon name="heart" size={18} />
+        <V4Icon name="heart" size={17} />
       </button>
-      {message && (
-        <span role="alert" className="yv4-favourite-error">
-          {message}
-        </span>
+      {error && (
+        <p className="ux-favourite-error" role="alert">
+          {error}
+        </p>
       )}
-    </form>
+    </>
   );
 }

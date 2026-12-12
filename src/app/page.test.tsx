@@ -9,6 +9,11 @@ import { canCreatePrivateDraft } from "@/lib/auth/service";
 import { readCheckoutPrices } from "@/lib/checkout/catalogue";
 import { getRazorpayTestConfig } from "@/lib/checkout/gateway";
 
+vi.mock("@/lib/account/store", () => ({
+  readAccountHeader: async () => undefined,
+}));
+vi.mock("@/app/studio/actions", () => ({ signOut: vi.fn() }));
+vi.mock("@/app/favourites/actions", () => ({ setFavourite: vi.fn() }));
 vi.mock("@/lib/noor-preview", () => ({ noorPreviewEnabled: () => false }));
 vi.mock("@/lib/drafts/eligibility", () => ({
   readDraftTemplateKeys: async () => [],
@@ -100,7 +105,7 @@ describe("YUGMA brand foundations", () => {
     });
     expect(
       within(navigation).getByRole("link", { name: "Sign In" }),
-    ).toHaveAttribute("href", "/sign-in");
+    ).toHaveAttribute("href", "/sign-in?next=%2F");
     expect(
       screen.queryByText(/₹|one-time in Test Mode/i),
     ).not.toBeInTheDocument();
@@ -116,7 +121,7 @@ describe("YUGMA brand foundations", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "Explore our invitation collection.",
+        name: "Explore templates",
       }),
     ).toBeVisible();
     const cards = screen.getAllByRole("article");

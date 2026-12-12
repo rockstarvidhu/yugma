@@ -60,178 +60,186 @@ export function StudioEventFields({
         {eventLabel} {n}
       </legend>
       <div className="studio-grid">
-        <StudioField
-          path={`${prefix}.title`}
-          label={`${eventLabel} name`}
-          value={event.title}
-          onChange={(title) => update({ title })}
-          issues={issues}
-        />
-        {arabicTitleEnabled && (
+        <div className="ux-field-stack" data-ceremony-only>
           <StudioField
-            path={prefix + ".arabicTitle"}
-            label="Arabic ceremony name"
-            value={event.arabicTitle}
-            onChange={(arabicTitle) => update({ arabicTitle })}
+            path={`${prefix}.title`}
+            label={`${eventLabel} name`}
+            value={event.title}
+            onChange={(title) => update({ title })}
             issues={issues}
           />
-        )}
-        <StudioField
-          path={`${prefix}.startsAt`}
-          label="Date and time"
-          type="datetime-local"
-          value={localDate}
-          onChange={updateDate}
-          issues={issues}
-        />
-        {details && (
-          <>
+          {arabicTitleEnabled && (
             <StudioField
-              path={prefix + ".endsAt"}
-              label="Event end (optional)"
-              type="datetime-local"
-              value={details.localEnd}
-              onChange={details.updateEnd}
+              path={prefix + ".arabicTitle"}
+              label="Arabic ceremony name"
+              value={event.arabicTitle}
+              onChange={(arabicTitle) => update({ arabicTitle })}
               issues={issues}
             />
-            <label className="studio-field">
-              Illustration
-              <select
-                value={event.motif ?? "celebration"}
-                onChange={(e) =>
+          )}
+          <StudioField
+            path={`${prefix}.startsAt`}
+            label="Date and time"
+            type="datetime-local"
+            value={localDate}
+            onChange={updateDate}
+            issues={issues}
+          />
+          {details && (
+            <>
+              <StudioField
+                path={prefix + ".endsAt"}
+                label="Event end (optional)"
+                type="datetime-local"
+                value={details.localEnd}
+                onChange={details.updateEnd}
+                issues={issues}
+              />
+              <label className="studio-field">
+                Illustration
+                <select
+                  value={event.motif ?? "celebration"}
+                  onChange={(e) =>
+                    update({
+                      motif: eventMotifs.find(
+                        (motif) => motif === e.target.value,
+                      ),
+                    })
+                  }
+                >
+                  {eventMotifs
+                    .filter(
+                      (motif) =>
+                        !details.motifLabels || details.motifLabels[motif],
+                    )
+                    .map((motif) => (
+                      <option key={motif} value={motif}>
+                        {details.motifLabels?.[motif] ??
+                          motif.replaceAll("-", " ")}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            </>
+          )}
+        </div>
+        <div className="ux-field-stack" data-venue-only>
+          <StudioField
+            path={prefix + ".venue.name"}
+            label="Venue name"
+            value={venue.name}
+            onChange={(name) => changeVenue("name", name)}
+            issues={issues}
+          />
+          <StudioField
+            path={`${prefix}.venue.address`}
+            label="Venue address"
+            value={venue.address}
+            onChange={(address) => changeVenue("address", address)}
+            issues={issues}
+          />
+          <StudioField
+            path={`${prefix}.venue.mapsUrl`}
+            label="Map link"
+            type="url"
+            value={venue.mapsUrl}
+            onChange={(mapsUrl) => update({ venue: { ...venue, mapsUrl } })}
+            hint="Changing the venue name or address clears its map link."
+            issues={issues}
+          />
+          {details && (
+            <>
+              <StudioField
+                path={prefix + ".venue.coordinates"}
+                label="Venue latitude, longitude"
+                value={details.coordinateInput}
+                onChange={details.updateCoordinates}
+                issues={{
+                  ...issues,
+                  [prefix + ".venue.coordinates"]:
+                    issues[prefix + ".venue.coordinates"] ??
+                    issues[prefix + ".venue.coordinates.latitude"] ??
+                    issues[prefix + ".venue.coordinates.longitude"],
+                }}
+              />
+              <StudioField
+                path={prefix + ".venue.placeId"}
+                label="Google place ID"
+                value={venue.placeId}
+                onChange={(placeId) =>
                   update({
-                    motif: eventMotifs.find(
-                      (motif) => motif === e.target.value,
-                    ),
+                    venue: { ...venue, placeId: placeId.trim() || undefined },
                   })
                 }
-              >
-                {eventMotifs
-                  .filter(
-                    (motif) =>
-                      !details.motifLabels || details.motifLabels[motif],
-                  )
-                  .map((motif) => (
-                    <option key={motif} value={motif}>
-                      {details.motifLabels?.[motif] ??
-                        motif.replaceAll("-", " ")}
-                    </option>
-                  ))}
-              </select>
-            </label>
-          </>
-        )}
-        <StudioField
-          path={prefix + ".venue.name"}
-          label="Venue name"
-          value={venue.name}
-          onChange={(name) => changeVenue("name", name)}
-          issues={issues}
-        />
-        <StudioField
-          path={`${prefix}.venue.address`}
-          label="Venue address"
-          value={venue.address}
-          onChange={(address) => changeVenue("address", address)}
-          issues={issues}
-        />
-        <StudioField
-          path={`${prefix}.venue.mapsUrl`}
-          label="Map link"
-          type="url"
-          value={venue.mapsUrl}
-          onChange={(mapsUrl) => update({ venue: { ...venue, mapsUrl } })}
-          hint="Changing the venue name or address clears its map link."
-          issues={issues}
-        />
-        {details && (
-          <>
-            <StudioField
-              path={prefix + ".venue.coordinates"}
-              label="Venue latitude, longitude"
-              value={details.coordinateInput}
-              onChange={details.updateCoordinates}
-              issues={{
-                ...issues,
-                [prefix + ".venue.coordinates"]:
-                  issues[prefix + ".venue.coordinates"] ??
-                  issues[prefix + ".venue.coordinates.latitude"] ??
-                  issues[prefix + ".venue.coordinates.longitude"],
-              }}
-            />
-            <StudioField
-              path={prefix + ".venue.placeId"}
-              label="Google place ID"
-              value={venue.placeId}
-              onChange={(placeId) =>
-                update({
-                  venue: { ...venue, placeId: placeId.trim() || undefined },
-                })
-              }
-              issues={issues}
-            />
-            <StudioField
-              path={prefix + ".venue.arrivalNote"}
-              label="Entrance or parking note"
-              value={venue.arrivalNote}
-              onChange={(arrivalNote) =>
-                update({ venue: { ...venue, arrivalNote } })
-              }
-              issues={issues}
-            />
-          </>
-        )}
-        <StudioField
-          path={prefix + ".location"}
-          label="Location note"
-          value={event.location}
-          onChange={(location) => update({ location })}
-          issues={issues}
-        />
-        <StudioField
-          path={`${prefix}.dressCode`}
-          label="Dress code"
-          value={event.dressCode}
-          onChange={(dressCode) => update({ dressCode })}
-          issues={issues}
-        />
+                issues={issues}
+              />
+              <StudioField
+                path={prefix + ".venue.arrivalNote"}
+                label="Entrance or parking note"
+                value={venue.arrivalNote}
+                onChange={(arrivalNote) =>
+                  update({ venue: { ...venue, arrivalNote } })
+                }
+                issues={issues}
+              />
+            </>
+          )}
+          <StudioField
+            path={prefix + ".location"}
+            label="Location note"
+            value={event.location}
+            onChange={(location) => update({ location })}
+            issues={issues}
+          />
+        </div>
+        <div className="ux-field-stack" data-ceremony-only>
+          <StudioField
+            path={`${prefix}.dressCode`}
+            label="Dress code"
+            value={event.dressCode}
+            onChange={(dressCode) => update({ dressCode })}
+            issues={issues}
+          />
+        </div>
       </div>
-      <StudioField
-        path={`${prefix}.description`}
-        label={`${eventLabel} description`}
-        multiline
-        value={event.description}
-        onChange={(description) => update({ description })}
-        issues={issues}
-      />
-      <div className="flex flex-wrap gap-2">
-        {order && (
-          <>
-            <Button
-              variant="ghost"
-              disabled={!order.moveUp}
-              onClick={order.moveUp}
-              aria-label={`Move ${orderLabel} ${n} up`}
-            >
-              Move up
-            </Button>
-            <Button
-              variant="ghost"
-              disabled={!order.moveDown}
-              onClick={order.moveDown}
-              aria-label={`Move ${orderLabel} ${n} down`}
-            >
-              Move down
-            </Button>
-          </>
-        )}
-        <Button
-          variant="ghost"
-          aria-label={`Remove ${eventLabel.toLowerCase()} ${n}`}
-          onClick={remove}
-        >
-          Remove {eventLabel.toLowerCase()}
-        </Button>
+      <div className="ux-field-stack" data-ceremony-only>
+        <StudioField
+          path={`${prefix}.description`}
+          label={`${eventLabel} description`}
+          multiline
+          value={event.description}
+          onChange={(description) => update({ description })}
+          issues={issues}
+        />
+        <div className="flex flex-wrap gap-2">
+          {order && (
+            <>
+              <Button
+                variant="ghost"
+                disabled={!order.moveUp}
+                onClick={order.moveUp}
+                aria-label={`Move ${orderLabel} ${n} up`}
+              >
+                Move up
+              </Button>
+              <Button
+                variant="ghost"
+                disabled={!order.moveDown}
+                onClick={order.moveDown}
+                aria-label={`Move ${orderLabel} ${n} down`}
+              >
+                Move down
+              </Button>
+            </>
+          )}
+          <Button
+            variant="ghost"
+            aria-label={`Remove ${eventLabel.toLowerCase()} ${n}`}
+            onClick={remove}
+          >
+            Remove {eventLabel.toLowerCase()}
+          </Button>
+        </div>
       </div>
     </fieldset>
   );

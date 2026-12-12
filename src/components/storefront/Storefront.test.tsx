@@ -10,10 +10,14 @@ import TemplatePage from "@/app/templates/[slug]/page";
 import TemplatesPage from "@/app/templates/page";
 import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
 import { readCheckoutPrices } from "@/lib/checkout/catalogue";
-import { getStudioUser } from "@/lib/auth/server";
-import { readFavouriteTemplateKeys } from "@/lib/favourites";
+import { readAccountHeader } from "@/lib/account/store";
 import { Storefront } from "./Storefront";
 
+vi.mock("@/lib/account/store", () => ({
+  readAccountHeader: vi.fn(async () => undefined),
+}));
+vi.mock("@/app/studio/actions", () => ({ signOut: vi.fn() }));
+vi.mock("@/app/favourites/actions", () => ({ setFavourite: vi.fn() }));
 vi.mock("@/lib/mazha-preview", () => ({ studioTemplateVisible: () => true }));
 vi.mock("@/lib/drafts/eligibility", () => ({
   readDraftTemplateKeys: vi.fn(async () => []),
@@ -21,12 +25,6 @@ vi.mock("@/lib/drafts/eligibility", () => ({
 vi.mock("@/lib/checkout/mode", () => ({ checkoutMode: () => "test" }));
 vi.mock("@/lib/checkout/catalogue", () => ({
   readCheckoutPrices: vi.fn(async () => ({})),
-}));
-vi.mock("@/lib/auth/server", () => ({
-  getStudioUser: vi.fn(async () => null),
-}));
-vi.mock("@/lib/favourites", () => ({
-  readFavouriteTemplateKeys: vi.fn(async () => []),
 }));
 afterEach(cleanup);
 
@@ -40,17 +38,19 @@ describe("Final V4 storefront", () => {
       }),
     ).toBeVisible();
     expect(
-      screen.getByRole("heading", { name: "Signature Collection" }),
+      screen.getByRole("heading", {
+        name: "Different stories. Different worlds.",
+      }),
     ).toBeVisible();
     expect(
-      screen.getByRole("heading", { name: "Frequently asked questions" }),
+      screen.getByRole("heading", { name: "A few things you might wonder." }),
     ).toBeVisible();
     expect(
       within(screen.getByRole("navigation", { name: "Main navigation" }))
         .getAllByRole("link")
         .map((el) => el.textContent),
     ).toEqual(["Templates", "Sign In"]);
-    expect(screen.queryByRole("heading", { name: /Make it yours/ })).toBeNull();
+    expect(screen.queryByText(/₹/)).toBeNull();
     expect(
       screen.queryByRole("link", { name: /Afterglow|Heirloom/i }),
     ).toBeNull();
@@ -68,31 +68,64 @@ describe("Final V4 storefront", () => {
     expect(
       within(gallery).getByRole("link", { name: /Explore Noor/ }),
     ).toHaveAttribute("href", "/templates/noor");
-    fireEvent.click(screen.getByRole("button", { name: "Pause atmosphere" }));
+    fireEvent.click(
+      within(screen.getByRole("main")).getByRole("button", {
+        name: "Pause motion",
+      }),
+    );
+    expect(screen.getByRole("button", { name: "Resume motion" })).toBeVisible();
     expect(
-      screen.getByRole("button", { name: "Resume atmosphere" }),
-    ).toBeVisible();
+      within(screen.getByRole("contentinfo")).queryByRole("button"),
+    ).toBeNull();
   });
-  it("takes visitors to the written steps and gives the video its own control", () => {
+  it("offers the explainer beneath the animated example without loading video by default", () => {
     render(<Storefront />);
 
     const guide = screen.getByRole("link", { name: "See How It Works" });
     expect(guide).toHaveAttribute("href", "#how-it-works");
     expect(guide).not.toHaveAttribute("aria-haspopup");
 
-    const steps = screen.getByRole("region", { name: "How it works" });
+    const steps = screen.getByRole("region", {
+      name: "From your story to their screens.",
+    });
     expect(steps).toHaveAttribute("id", "how-it-works");
+    expect(
+      within(steps).getByRole("heading", { name: "Make it yours" }),
+    ).toBeVisible();
     expect(
       within(steps).getByRole("button", { name: "Watch the video" }),
     ).toHaveAttribute("aria-haspopup", "dialog");
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(within(steps).queryByRole("dialog")).toBeNull();
+    expect(
+      within(screen.getByRole("contentinfo")).queryByRole("button", {
+        name: "Watch the video",
+      }),
+    ).toBeNull();
+    expect(steps.querySelector("form, input, video")).toBeNull();
+  });
+  it("uses Noor’s portrait in the hero and its landscape in the collection", () => {
+    render(<Storefront />);
+    const portrait = document.querySelector('#home [data-design="noor"] img');
+    const landscape = document.querySelector(
+      '.hp-collection a[href="/templates/noor"] img',
+    );
+    expect(portrait).toHaveAttribute(
+      "src",
+      "/templates/noor/storefront-cover.webp",
+    );
+    expect(landscape?.getAttribute("src")).toContain(
+      "noor-collection-landscape.webp",
+    );
+    expect(portrait?.parentElement?.querySelector(".yv4-art-title")).toBeNull();
   });
   it("shows account controls and saved designs on the signed-in catalogue", async () => {
-    vi.mocked(getStudioUser).mockResolvedValueOnce({
-      id: "owner",
+    vi.mocked(readAccountHeader).mockResolvedValueOnce({
+      name: "Fictional Couple",
       email: "couple@example.test",
+      initials: "FC",
+      wishlist: ["mazha"],
+      collectionsAvailable: true,
     });
-    vi.mocked(readFavouriteTemplateKeys).mockResolvedValueOnce(["mazha"]);
     render(
       await TemplatesPage({
         params: Promise.resolve({}),
@@ -103,30 +136,74 @@ describe("Final V4 storefront", () => {
       screen.getByRole("navigation", { name: "Main navigation" }),
     );
     expect(navigation.queryByRole("link", { name: "Sign In" })).toBeNull();
-    expect(
-      navigation.getByRole("link", { name: "Favourites" }),
-    ).toHaveAttribute("href", "/favourites");
-    expect(navigation.getByRole("link", { name: "Cart" })).toHaveAttribute(
+    expect(navigation.getByRole("link", { name: /Wishlist/ })).toHaveAttribute(
+      "href",
+      "/favourites",
+    );
+    expect(navigation.getByRole("link", { name: /My cart/ })).toHaveAttribute(
       "href",
       "/cart",
     );
-    const account = screen.getByLabelText("Account");
+    const account = screen.getByLabelText("Account menu");
     fireEvent.click(account);
-    expect(navigation.getByRole("link", { name: "Settings" })).toHaveAttribute(
-      "href",
-      "/account",
-    );
-    expect(navigation.getByRole("link", { name: "My Studio" })).toHaveAttribute(
-      "href",
-      "/studio",
-    );
+    expect(
+      navigation.getByRole("link", { name: "Account settings" }),
+    ).toHaveAttribute("href", "/account");
+    expect(
+      navigation.getByRole("link", { name: "My invitations" }),
+    ).toHaveAttribute("href", "/studio");
     expect(navigation.getByRole("button", { name: "Sign out" })).toBeVisible();
     fireEvent.keyDown(account, { key: "Escape" });
-    expect(account.closest("details")).not.toHaveAttribute("open");
+    expect(account).toHaveAttribute("aria-expanded", "false");
     expect(
       screen.getByRole("button", { name: /remove Mazha from favourites/i }),
     ).toHaveAttribute("aria-pressed", "true");
   });
+  it.each([false, true])(
+    "uses the same Personalise destination from listing and details (signed in: %s)",
+    async (signedIn) => {
+      vi.mocked(readDraftTemplateKeys)
+        .mockResolvedValueOnce(["scribbled-with-love"])
+        .mockResolvedValueOnce(["scribbled-with-love"]);
+      if (signedIn) {
+        const account = {
+          name: "Fictional Couple",
+          initials: "FC",
+          wishlist: [],
+          collectionsAvailable: true,
+        };
+        vi.mocked(readAccountHeader)
+          .mockResolvedValueOnce(account)
+          .mockResolvedValueOnce(account);
+      }
+      const target = signedIn
+        ? "/create/scribbled-with-love"
+        : "/demo/scribbled-with-love?personalize=1#preview-editor";
+      const view = render(
+        await TemplatesPage({
+          params: Promise.resolve({}),
+          searchParams: Promise.resolve({}),
+        }),
+      );
+      const card = screen
+        .getByRole("heading", { name: "Scribbled With Love" })
+        .closest("article")!;
+      expect(
+        within(card).getByRole("link", { name: "Personalise" }),
+      ).toHaveAttribute("href", target);
+      view.rerender(
+        await TemplatePage({
+          params: Promise.resolve({ slug: "scribbled-with-love" }),
+          searchParams: Promise.resolve({}),
+        }),
+      );
+      expect(
+        within(
+          screen.getByRole("region", { name: "Scribbled With Love" }),
+        ).getByRole("link", { name: "Personalise" }),
+      ).toHaveAttribute("href", target);
+    },
+  );
   it.each(["noor", "mazha"])(
     "shows the checkout price for %s when available and its launch price otherwise",
     async (slug) => {
@@ -138,23 +215,30 @@ describe("Final V4 storefront", () => {
       };
       const view = render(await TemplatePage(props));
       expect(screen.getByText("₹917")).toBeVisible();
-      expect(screen.getByText("Test Mode. No money is charged.")).toBeVisible();
       expect(
-        screen.getByRole("link", { name: "Create in Studio" }),
+        screen.getByText("One-time test payment. No money is charged."),
+      ).toBeVisible();
+      expect(
+        within(
+          screen.getByRole("region", { name: new RegExp(slug, "i") }),
+        ).getByRole("link", { name: "Personalise" }),
       ).toHaveAttribute("href", "/create/" + slug);
-      expect(screen.getByRole("link", { name: "Live Demo" })).toHaveAttribute(
-        "href",
-        "/demo/" + slug,
-      );
+      expect(
+        within(
+          screen.getByRole("region", { name: new RegExp(slug, "i") }),
+        ).getByRole("link", { name: "Live Demo" }),
+      ).toHaveAttribute("href", "/demo/" + slug);
       view.rerender(await TemplatePage(props));
       expect(
-        screen.queryByRole("link", { name: "Create in Studio" }),
+        within(
+          screen.getByRole("region", { name: new RegExp(slug, "i") }),
+        ).queryByRole("link", { name: "Personalise" }),
       ).toBeNull();
       expect(screen.queryByText("₹917")).toBeNull();
       expect(
         screen.getByRole("region", { name: new RegExp(slug, "i") }),
       ).toHaveTextContent("₹1,699");
-      expect(screen.queryByText(/one-time|launch price/i)).toBeNull();
+      expect(screen.queryByText(/launch price/i)).toBeNull();
       expect(screen.queryByText(/Test Mode/)).toBeNull();
     },
   );
