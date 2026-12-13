@@ -9,20 +9,25 @@ import { configuredSiteOrigin } from "@/lib/site-metadata";
 
 const policies = {
   privacy: {
-    title: "Privacy",
-    intro: "How YUGMA uses information in the invitation staging trial.",
+    title: "Privacy policy",
+    intro:
+      "How YUGMA uses your information when you create, buy, view or respond to a digital wedding invitation.",
     sections: [
       [
         "Accounts and drafts",
-        "We use your account email to sign you in and keep access to drafts tied to their owners. Keep invitation names, contact details and uploaded photos fictional during the trial.",
+        "We use your email address to sign you in and send account and order messages. We save the event details and photos you add so you can edit and publish your invitation from your account. We use cookies to keep you signed in.",
       ],
       [
-        "Services and published links",
-        "Supabase provides authentication and stores drafts and checkout records. Uploaded photos are kept in private storage. Razorpay receives the test order reference, amount and currency. Publishing makes the invitation and its selected cover available to anyone with the link.",
+        "Published invitations and RSVPs",
+        "Anyone with a published invitation link can view and share the details and photos included in that invitation. If a design supports RSVPs, we collect the guest names, attendance details and optional messages guests submit, and make those responses available to the invitation owner.",
       ],
       [
-        "Data requests",
-        "Contact YUGMA support for access, correction or removal requests. The team can confirm what can be removed from active storage, backups and provider records.",
+        "Orders and service providers",
+        "We use order details and payment status to verify payments, send receipts and resolve purchase issues. Our payment provider receives the details needed to process your payment. We also use providers for sign-in, hosting, storage and email delivery.",
+      ],
+      [
+        "How long we keep information",
+        "We keep information for as long as we need it to provide your account and invitations, meet legal obligations, or resolve purchase and support issues. When you contact us about your information, we may ask you to verify your identity before acting on the request.",
       ],
     ],
   },
@@ -63,15 +68,20 @@ const policies = {
   },
   "delivery-refunds": {
     title: "Delivery and refunds",
-    intro: "What to expect after buying a YUGMA wedding invitation.",
+    intro:
+      "How YUGMA delivers digital invitations and handles refund requests.",
     sections: [
       [
-        "Delivery",
-        "When YUGMA verifies your payment, we send a confirmation and payment receipt to your account email. Review your invitation in Studio and publish it to get your shareable guest link. The link stays open through the end of the day three calendar months after your wedding date, in your invitation’s time zone.",
+        "Digital delivery",
+        "After YUGMA verifies your payment, we send a confirmation and receipt to your account email. Open your invitation in YUGMA Studio, review the details and publish it to create a shareable guest link.",
+      ],
+      [
+        "Guest access",
+        "Your guest link stays open through the end of the day three calendar months after your wedding date, in the invitation’s time zone.",
       ],
       [
         "Refunds",
-        "We do not offer refunds for a change of mind after purchase. Please preview the template before buying. This policy preserves your rights under applicable law.",
+        "Change-of-mind refunds are unavailable after purchase. If you were charged incorrectly, your order was not delivered as promised, or the service differs from what you bought, contact YUGMA support. Your rights to refunds and other remedies under applicable law continue to apply.",
       ],
     ],
   },
@@ -81,17 +91,14 @@ async function selectPolicy(params: PageProps<"/policies/[policy]">["params"]) {
   const { policy } = await params;
   if (!Object.hasOwn(policies, policy)) notFound();
   const path = `/policies/${policy}`;
-  const isLive = checkoutMode() === "live";
-  if (isLive) {
+  if (checkoutMode() === "live") {
     const url = livePolicyLinks()[policy as keyof typeof policies];
     if (!url) notFound();
     if (url !== path && url !== `${configuredSiteOrigin()?.origin}${path}`)
       redirect(url);
-    if (policy === "privacy") notFound();
   }
   return {
     path,
-    isLive,
     paymentHelp: policy !== "privacy",
     ...policies[policy as keyof typeof policies],
   };
@@ -123,12 +130,6 @@ export default async function PolicyPage({
         </Link>
       }
     >
-      {!policy.isLive && policy.path !== "/policies/terms" && (
-        <p>
-          <strong>Staging preview.</strong> Razorpay Test Mode moves no money
-          and sends no purchase emails. Test invitations may be reset.
-        </p>
-      )}
       <p>{policy.intro}</p>
       {policy.sections.map(([heading, description]) => (
         <section key={heading} className="studio-panel grid gap-2">
@@ -136,19 +137,24 @@ export default async function PolicyPage({
           <p>{description}</p>
         </section>
       ))}
-      {policy.paymentHelp && (
-        <section className="studio-panel grid gap-2">
-          <h2 className="font-editorial text-2xl">Payment and delivery help</h2>
-          <p>
-            For duplicate or incorrect charges, delivery issues, or other
-            payment questions, email{" "}
-            <a className="studio-link" href={`mailto:${support}`}>
-              {support}
-            </a>
-            . Include the order or payment reference if you have it.
-          </p>
-        </section>
-      )}
+      <section className="studio-panel grid gap-2">
+        <h2 className="font-editorial text-2xl">
+          {policy.paymentHelp
+            ? "Payment and delivery help"
+            : "Privacy requests"}
+        </h2>
+        <p>
+          {policy.paymentHelp
+            ? "For duplicate or incorrect charges, delivery issues, or other payment questions, email "
+            : "To ask a privacy question or request access, correction or deletion of your information, email "}
+          <a className="studio-link" href={`mailto:${support}`}>
+            {support}
+          </a>
+          {policy.paymentHelp
+            ? ". Include the order or payment reference if you have it."
+            : "."}
+        </p>
+      </section>
       <PolicyLinks />
     </StudioShell>
   );
