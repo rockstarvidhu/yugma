@@ -18,7 +18,6 @@ export async function GET(request: Request) {
         next ?? (await defaultAccountReturn(client, result.data.user?.id)),
       );
   }
-  redirect(
-    `/sign-in?next=${encodeURIComponent(next ?? "")}&confirmation=failed`,
-  );
+  const error = query.get("source") === "google" ? "google" : "confirmation";
+  redirect(`/sign-in?next=${encodeURIComponent(next ?? "")}&${error}=failed`);
 }
