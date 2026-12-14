@@ -66,6 +66,7 @@ export const templateRegistry = createTemplateRegistry([
       ],
       paletteLabel: "Ivory linen and antique gold",
       demoUrl: "/demo/baptism",
+      personalizeUrl: "/demo/baptism?personalize=1#preview-editor",
       preview: {
         src: BAPTISM_ASSETS + "/storefront-cover.webp",
         alt: "Heaven's Petal opening cover with ivory lilies and gold lettering",

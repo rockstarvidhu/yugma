@@ -176,6 +176,9 @@ describe("YUGMA brand foundations", () => {
     expect(
       within(card).getByRole("heading", { name: "Heaven's Petal" }),
     ).toBeVisible();
+    expect(
+      within(card).getByRole("link", { name: "Personalise" }),
+    ).toHaveAttribute("href", "/demo/baptism?personalize=1#preview-editor");
   });
   it("excludes decorative logos from the accessible image list", () => {
     const { container } = render(<BrandLogo decorative />);
