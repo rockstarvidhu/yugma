@@ -49,7 +49,7 @@ describe("Final V4 storefront", () => {
       within(screen.getByRole("navigation", { name: "Main navigation" }))
         .getAllByRole("link")
         .map((el) => el.textContent),
-    ).toEqual(["Templates", "Sign In"]);
+    ).toEqual(["Templates", "Baptism", "Sign In"]);
     expect(screen.queryByText(/₹/)).toBeNull();
     expect(
       screen.queryByRole("link", { name: /Afterglow|Heirloom/i }),

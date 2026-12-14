@@ -32,7 +32,7 @@ export function V4Hero({ designs }: { designs: HeroDesign[] }) {
       <div className="yv4-atmosphere" aria-hidden="true" />
       <div className="yv4-wrap yv4-hero-inner">
         <div className="yv4-hero-copy">
-          <p className="yv4-eyebrow">Digital wedding invitations</p>
+          <p className="yv4-eyebrow">Digital invitations</p>
           <h1 aria-label="Every love story deserves its own world.">
             <span aria-hidden="true">
               {["Every love story", "deserves its own", "world."].map(

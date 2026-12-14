@@ -1,3 +1,10 @@
+import {
+  baptismSoundtrack,
+  BAPTISM_ASSETS,
+  BAPTISM_ID,
+  BAPTISM_NAME,
+} from "./baptism/content";
+import { Baptism } from "./baptism/Baptism";
 import { NoorInvitation } from "./noor/NoorInvitation";
 import { noorListing } from "./noor/listing";
 import { noorReviewSoundtrack } from "./noor/content";
@@ -44,6 +51,31 @@ export function createTemplateRegistry(
 }
 
 export const templateRegistry = createTemplateRegistry([
+  {
+    id: BAPTISM_ID,
+    Component: Baptism,
+    defaultSoundtrack: baptismSoundtrack,
+    listing: {
+      templateId: BAPTISM_ID,
+      name: BAPTISM_NAME,
+      description:
+        "A baptism keepsake with turning pages, family portraits and a live countdown.",
+      features: [
+        ["Photo book", "Baby portrait and family album"],
+        ["Ceremony", "Countdown and directions"],
+      ],
+      paletteLabel: "Ivory linen and antique gold",
+      demoUrl: "/demo/baptism",
+      preview: {
+        src: BAPTISM_ASSETS + "/storefront-cover.webp",
+        alt: "Heaven's Petal opening cover with ivory lilies and gold lettering",
+        width: 950,
+        height: 1155,
+      },
+      availability: "demo-available",
+      price: { currency: "INR", billing: "one-time" },
+    },
+  },
   {
     id: "noor",
     Component: NoorInvitation,

@@ -5,12 +5,12 @@ import { Storefront } from "@/components/storefront/Storefront";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "YUGMA — Digital wedding invitations" },
-  description: "Digital wedding invitations for the story only you can tell.",
+  title: { absolute: "YUGMA - Digital wedding and baptism invitations" },
+  description: "Digital invitations for weddings and baptisms.",
   alternates: { canonical: "/" },
   openGraph: {
     title: "YUGMA",
-    description: "Digital wedding invitations for the story only you can tell.",
+    description: "Digital invitations for weddings and baptisms.",
     type: "website",
     url: "/",
     images: [

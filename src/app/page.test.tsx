@@ -125,7 +125,7 @@ describe("YUGMA brand foundations", () => {
       }),
     ).toBeVisible();
     const cards = screen.getAllByRole("article");
-    expect(cards).toHaveLength(7);
+    expect(cards).toHaveLength(8);
     for (const slug of [
       "mazha",
       "noor",
@@ -134,6 +134,7 @@ describe("YUGMA brand foundations", () => {
       "the-terrace",
       "vow-in-velvet",
       "temple-vows",
+      "baptism",
     ]) {
       expect(
         document.querySelector(`a[href="/templates/${slug}"]`),
@@ -146,9 +147,35 @@ describe("YUGMA brand foundations", () => {
       document.querySelector('a[href*="afterglow"],a[href*="heirloom"]'),
     ).toBeNull();
     expect(screen.getAllByText("₹1,699")).toHaveLength(3);
-    expect(screen.getAllByText("₹1,299")).toHaveLength(4);
+    expect(screen.getAllByText("₹1,299")).toHaveLength(5);
     expect(screen.queryByText(/one-time|launch price/i)).toBeNull();
     expect(catalogueMetadata.alternates?.canonical).toBe("/templates");
+  });
+  it("links the homepage Baptism section to its own catalogue and cover", async () => {
+    render(await Home());
+    const baptism = screen.getByRole("region", { name: "Baptism" });
+    expect(
+      within(baptism).getByRole("link", { name: "Explore Baptism templates" }),
+    ).toHaveAttribute("href", "/templates?theme=Baptism");
+    expect(
+      within(baptism).getByRole("link", { name: "Explore Heaven's Petal" }),
+    ).toHaveAttribute("href", "/templates/baptism");
+    cleanup();
+
+    render(
+      await TemplatesPage({
+        params: Promise.resolve({}),
+        searchParams: Promise.resolve({ theme: "Baptism" }),
+      }),
+    );
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Baptism invitations" }),
+    ).toBeVisible();
+    const [card] = screen.getAllByRole("article");
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+    expect(
+      within(card).getByRole("heading", { name: "Heaven's Petal" }),
+    ).toBeVisible();
   });
   it("excludes decorative logos from the accessible image list", () => {
     const { container } = render(<BrandLogo decorative />);

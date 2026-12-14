@@ -105,7 +105,7 @@ export function StorefrontExperience({ children }: { children: ReactNode }) {
             className="arrival-emblem"
           />
           <BrandLogo tone="sand" decorative className="arrival-name" />
-          <p>Wedding invitations, reimagined</p>
+          <p>Digital invitations, reimagined</p>
           <i />
         </div>
       </div>

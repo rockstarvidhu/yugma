@@ -24,9 +24,9 @@ import "@/components/storefront/v4.css";
 import "@/components/storefront/v4-final.css";
 import "./catalogue-reference.css";
 
-const title = "Wedding invitation templates";
+const title = "Wedding and baptism invitation templates";
 const description =
-  "Distinctive designs for weddings and the celebrations around them.";
+  "Distinctive invitation designs for weddings, baptisms and the celebrations around them.";
 export const metadata: Metadata = {
   title,
   description,
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
         url: "/brand/yugma-og-brand.png",
         width: 1200,
         height: 630,
-        alt: "YUGMA wedding invitations",
+        alt: "YUGMA wedding and baptism invitations",
       },
     ],
   },
@@ -185,6 +185,7 @@ export default async function TemplatesPage({
   });
   const query = readCatalogueQuery(await searchParams, collection);
   const items = filterCatalogue(collection, query);
+  const baptism = query.theme === "Baptism";
   const themes = unique(collection.flatMap((item) => item.themes));
   return (
     <div className="yugma-v4 ux-functional ux-catalogue-page">
@@ -193,7 +194,7 @@ export default async function TemplatesPage({
         Skip to content
       </a>
       <StorefrontHeader
-        current="Templates"
+        current={baptism ? "Baptism" : "Templates"}
         account={account}
         returnTo={catalogueHref(query)}
       />
@@ -201,8 +202,12 @@ export default async function TemplatesPage({
         <div className="yv4-section-heading yv4-catalogue-title">
           <div>
             <p className="yv4-eyebrow">Templates</p>
-            <h1>Explore templates</h1>
-            <p>{description}</p>
+            <h1>{baptism ? "Baptism invitations" : "Explore templates"}</h1>
+            <p>
+              {baptism
+                ? "Personalise a baptism invitation with your ceremony details and family photos."
+                : description}
+            </p>
           </div>
           <form action={action} className="yv4-search">
             <V4Icon name="search" size={18} />
