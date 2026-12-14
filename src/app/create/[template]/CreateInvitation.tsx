@@ -1,6 +1,5 @@
 "use client";
 
-import { BAPTISM_ID } from "@/templates/baptism/content";
 import { noorDraftDefaults } from "@/templates/noor/content";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -36,23 +35,17 @@ export function CreateInvitation({ templateKey }: { templateKey: string }) {
     setError(undefined);
     const result = await createStudioDraft(
       templateKey,
-      templateKey === BAPTISM_ID
-        ? {
-            timeZone: "Asia/Kolkata",
-            baptismChild: "daughter",
-            events: [{ id: "baptism", title: "Holy Baptism" }],
-          }
-        : templateKey === "noor"
-          ? noorDraftDefaults
-          : templateKey === THE_TERRACE_ID
-            ? terraceDraftDefaults
-            : templateKey === TEMPLE_ID
-              ? templeDraftDefaults
-              : templateKey === MAZHA_ID
-                ? { timeZone: "Asia/Kolkata" }
-                : templateKey === NAYANAKAVYA_ID
-                  ? entreNousDraftDefaults
-                  : undefined,
+      templateKey === "noor"
+        ? noorDraftDefaults
+        : templateKey === THE_TERRACE_ID
+          ? terraceDraftDefaults
+          : templateKey === TEMPLE_ID
+            ? templeDraftDefaults
+            : templateKey === MAZHA_ID
+              ? { timeZone: "Asia/Kolkata" }
+              : templateKey === NAYANAKAVYA_ID
+                ? entreNousDraftDefaults
+                : undefined,
     );
     if ("draft" in result && result.draft.templateKey === templateKey) {
       router.replace(`/studio/${result.draft.id}`);

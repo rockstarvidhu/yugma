@@ -129,9 +129,7 @@ export default async function PublishPage({
 
   const invitation = invitationSchema.safeParse(draft.data);
   const title = invitation.success
-    ? draft.templateKey === "baptism" && invitation.data.babyName
-      ? "Baptism of " + invitation.data.babyName
-      : invitationTitle(invitation.data.couple)
+    ? invitationTitle(invitation.data.couple)
     : "";
   const edit = (
     <Link className="studio-link" href={`/studio/${id}`} prefetch={false}>

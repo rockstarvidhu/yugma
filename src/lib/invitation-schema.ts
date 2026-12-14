@@ -302,24 +302,6 @@ function checkEventIds(
 
 export const invitationSchema = z
   .object({
-    babyName: optionalText("Baby name", 80),
-    baptismChild: z.enum(["son", "daughter"]).optional(),
-    baptismCopy: z
-      .strictObject({
-        coverTitle: optionalText("Cover title", 100),
-        coverPrefix: optionalText("Line above the baby name", 100),
-        openLabel: optionalText("Open button", 100),
-        heroIntro: optionalText("Invitation introduction", 100),
-        heroTitle: optionalText("Invitation heading", 100),
-        heroLine: optionalText("Line below the invitation heading", 100),
-        countdownComplete: optionalText("Message when the countdown ends", 100),
-        parentsKicker: optionalText("Line above the parents’ names", 100),
-        albumTitle: optionalText("Album heading", 100),
-        directionsLabel: optionalText("Directions button", 100),
-        thanksTitle: optionalText("Closing heading", 100),
-        signoff: optionalText("Sign-off before the parents’ names", 100),
-      })
-      .optional(),
     couple: coupleSchema,
     scribbled: scribbledDetailsSchema.optional(),
     terrace: terraceDetailsSchema.optional(),
