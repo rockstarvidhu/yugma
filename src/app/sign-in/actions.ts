@@ -3,7 +3,10 @@
 import { defaultAccountReturn } from "@/lib/auth/account-return";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { customerAccountOrigin } from "@/lib/auth/customer-accounts";
+import {
+  customerAccountOrigin,
+  googleSignInOrigin,
+} from "@/lib/auth/customer-accounts";
 import { getServerAuth } from "@/lib/auth/server";
 import { customerReturnPath } from "@/lib/auth/studio-path";
 
@@ -32,6 +35,25 @@ export async function signIn(_error: string | null, formData: FormData) {
     customerReturnPath(formData.get("next")) ??
       (await defaultAccountReturn(client, data.user?.id)),
   );
+}
+
+export async function signInWithGoogle(formData: FormData) {
+  const next = customerReturnPath(formData.get("next"));
+  const origin = googleSignInOrigin();
+  const client = origin && (await getServerAuth({ writeCookies: true }));
+  if (origin && client) {
+    const callback = new URL("/auth/confirm", origin);
+    callback.searchParams.set("source", "google");
+    if (next) callback.searchParams.set("next", next);
+
+    const { data, error } = await client.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: callback.href, skipBrowserRedirect: true },
+    });
+    if (!error && data.url) redirect(data.url);
+  }
+
+  redirect(`/sign-in?next=${encodeURIComponent(next ?? "")}&google=failed`);
 }
 
 type SignUpState = { message: string; confirmed?: boolean } | null;
