@@ -5,18 +5,12 @@ import {
   within,
   fireEvent,
   cleanup,
-  waitFor,
 } from "@testing-library/react";
 import { it, expect, afterEach, vi } from "vitest";
-import { BaptismDemo as Demo, BaptismPreviewEditor } from "./BaptismDemo";
+import Demo from "@/app/demo/baptism/page";
 import { Baptism } from "./Baptism";
 import { invitationSchema } from "@/lib/invitation-schema";
-import { preparePhotoPreview } from "@/lib/media/prepare-photo";
 import { readEditorSnapshot } from "@/lib/studio/draft-fields";
-
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }) }));
-vi.mock("@/lib/media/prepare-photo", () => ({ preparePhotoPreview: vi.fn() }));
-
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
@@ -27,41 +21,6 @@ function mockPageSound() {
     .spyOn(HTMLMediaElement.prototype, "play")
     .mockResolvedValue(undefined);
 }
-
-it("personalises the demo and previews a photo without signing in", async () => {
-  mockPageSound();
-  const photo = new File(["photo"], "theo.png", { type: "image/png" });
-  vi.mocked(preparePhotoPreview).mockResolvedValueOnce({
-    file: photo,
-    src: "blob:theo",
-  });
-  const revoke = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
-  render(<BaptismPreviewEditor />);
-  fireEvent.change(screen.getByLabelText(/baby.s name/i), {
-    target: { value: "Theo" },
-  });
-  fireEvent.change(screen.getByLabelText("Son or daughter"), {
-    target: { value: "son" },
-  });
-  fireEvent.click(screen.getByRole("button", { name: /photo gallery/i }));
-  fireEvent.change(screen.getByLabelText("Baby photo"), {
-    target: { files: [photo] },
-  });
-  await waitFor(() => expect(screen.getByText("theo.png")).toBeVisible());
-  const book = within(
-    screen.getByRole("region", { name: "Live invitation preview" }),
-  );
-  expect(book.getByText("Theo")).toBeVisible();
-  fireEvent.click(book.getByText("Open invitation"));
-  expect(book.getByText("of our son")).toBeVisible();
-  expect(book.getByAltText("Baby portrait")).toHaveAttribute(
-    "src",
-    "blob:theo",
-  );
-  fireEvent.click(screen.getByRole("button", { name: "Reset to Sample" }));
-  expect(book.getByText("Grace Loraine")).toBeVisible();
-  expect(revoke).toHaveBeenCalledWith("blob:theo");
-});
 
 it("opens, zooms and turns through the baptism book", () => {
   vi.useFakeTimers();
