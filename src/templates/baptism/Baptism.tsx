@@ -220,8 +220,7 @@ export function Baptism({
   gestureSoundtrack,
   musicPosition,
   sample = false,
-  previewSound = false,
-}: InvitationTemplateProps & { sample?: boolean; previewSound?: boolean }) {
+}: InvitationTemplateProps & { sample?: boolean }) {
   const [page, setPage] = useState(CLOSED);
   const [turnFrom, setTurnFrom] = useState<number | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -484,7 +483,7 @@ export function Baptism({
       }}
     >
       {gestureSoundtrack &&
-        (!embedded || previewSound) &&
+        !embedded &&
         invitation.music?.enabled !== false && (
           <BackgroundMusic
             key={musicSession}
