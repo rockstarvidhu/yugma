@@ -1,6 +1,7 @@
 import { studioTemplateVisible } from "@/lib/mazha-preview";
 import { templateRegistry } from "@/templates/registry";
 import type { StorefrontTemplate } from "@/templates/storefront-listing";
+import { BAPTISM_ID } from "@/templates/baptism/content";
 
 export type CatalogueItem = StorefrontTemplate & {
   amount?: number;
@@ -18,6 +19,7 @@ export function personaliseHref(item: CatalogueItem, signedIn = false) {
 
 const editorialOrder = ["mazha", "noor", "scribbled-with-love", "nayanakavya"];
 const launchPrices: Readonly<Record<string, number | undefined>> = {
+  [BAPTISM_ID]: 129900,
   mazha: 169900,
   noor: 169900,
   "scribbled-with-love": 169900,
@@ -27,6 +29,7 @@ const launchPrices: Readonly<Record<string, number | undefined>> = {
   "temple-vows": 129900,
 };
 const styles: Record<string, string> = {
+  [BAPTISM_ID]: "Scrapbook",
   mazha: "Illustrated",
   noor: "Cinematic",
   "scribbled-with-love": "Scrapbook",
@@ -70,7 +73,12 @@ export function catalogueItems(
           drafts.includes(item.templateId),
         ),
         style: styles[item.templateId] ?? "",
-        themes: item.templateId === "noor" ? ["Wedding", "Nikah"] : ["Wedding"],
+        themes:
+          item.templateId === BAPTISM_ID
+            ? ["Baptism"]
+            : item.templateId === "noor"
+              ? ["Wedding", "Nikah"]
+              : ["Wedding"],
         languages: [
           "English",
           ...(item.templateId === "noor"

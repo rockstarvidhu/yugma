@@ -1,3 +1,6 @@
+import { baptismSoundtrack, BAPTISM_ID } from "./baptism/content";
+import { Baptism } from "./baptism/Baptism";
+import { baptismListing } from "./baptism/listing";
 import { NoorInvitation } from "./noor/NoorInvitation";
 import { noorListing } from "./noor/listing";
 import { noorReviewSoundtrack } from "./noor/content";
@@ -84,5 +87,11 @@ export const templateRegistry = createTemplateRegistry([
     Component: MazhaInvitation,
     listing: mazhaListing,
     defaultSoundtrack: mazhaReviewSoundtrack,
+  },
+  {
+    id: BAPTISM_ID,
+    Component: Baptism,
+    listing: baptismListing,
+    defaultSoundtrack: baptismSoundtrack,
   },
 ]);
