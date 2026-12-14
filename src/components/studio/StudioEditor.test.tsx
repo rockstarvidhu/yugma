@@ -133,66 +133,6 @@ afterEach(() => {
 });
 
 describe("Studio private cover photo", () => {
-  it("saves Heaven's Petal wording, baby portrait and family photos", async () => {
-    vi.stubGlobal("matchMedia", () => ({ matches: false }));
-    mockLocalPhotos();
-    upload
-      .mockResolvedValueOnce(originalAsset)
-      .mockResolvedValueOnce(replacementAsset);
-    const initial = { ...fixture, templateKey: "baptism" };
-    const request = vi.fn((_url, init) =>
-      Promise.resolve(
-        response({
-          ...initial,
-          version: initial.version + 1,
-          data: JSON.parse(init.body).data,
-        }),
-      ),
-    );
-    vi.stubGlobal("fetch", request);
-    render(
-      <StudioEditor
-        initialDraft={initial}
-        templateName="Heaven's Petal"
-        mediaAvailable
-      />,
-    );
-
-    fireEvent.change(screen.getByLabelText("Baby name"), {
-      target: { value: "Mira" },
-    });
-    fireEvent.click(
-      screen.getByRole("button", { name: /^Invitation content/ }),
-    );
-    fireEvent.click(screen.getByText("Customize invitation wording"));
-    fireEvent.change(screen.getByLabelText("Invitation heading"), {
-      target: { value: "Holy Baptism" },
-    });
-
-    fireEvent.click(screen.getByRole("button", { name: /^Photo gallery/ }));
-    fireEvent.change(screen.getByLabelText("Choose baby portrait"), {
-      target: { files: [pngFile()] },
-    });
-    await waitFor(() =>
-      expect(screen.getByLabelText("Replace baby portrait")).toBeVisible(),
-    );
-    fireEvent.change(screen.getByLabelText("Choose gallery photo 1"), {
-      target: { files: [pngFile()] },
-    });
-    await waitFor(() =>
-      expect(screen.getByLabelText("Replace gallery photo 1")).toBeVisible(),
-    );
-
-    fireEvent.click(button("Save draft"));
-    expect(await screen.findByText("Draft saved.")).toBeVisible();
-    expect(JSON.parse(request.mock.calls[0][1].body).data).toMatchObject({
-      babyName: "Mira",
-      baptismCopy: { heroTitle: "Holy Baptism" },
-      coverImage: { src: privatePhotoReference(originalAsset) },
-      gallery: [{ src: privatePhotoReference(replacementAsset) }],
-    });
-  });
-
   it("reuses the verified asset after a save failure and restores its description and crop after reload", async () => {
     const { revokeObjectURL } = mockLocalPhotos();
     upload.mockResolvedValue(originalAsset);

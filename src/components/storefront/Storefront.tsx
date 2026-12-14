@@ -11,10 +11,6 @@ import { V4Hero } from "./V4Hero";
 import { V4Icon } from "./V4Icon";
 import { TemplateCover } from "./TemplateCover";
 import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
-import {
-  BAPTISM_CATALOGUE_HREF,
-  BAPTISM_ID,
-} from "@/templates/baptism/content";
 import "./v4.css";
 import "./v4-final.css";
 import "./homepage.css";
@@ -45,7 +41,7 @@ const artDirectory = "/images/storefront/v4/home/";
 const questions = [
   [
     "What is a YUGMA digital invitation?",
-    "It's an invitation guests can visit from their browser. Depending on the design, it can include your story, photographs, ceremony times and directions.",
+    "It’s a wedding website guests can visit from their browser. Depending on the design, it can include your story, photographs, ceremony times and directions.",
   ],
   [
     "How do I personalise an invitation?",
@@ -238,7 +234,6 @@ function HomepageFooter({ signedIn }: { signedIn: boolean }) {
           <nav aria-label="Discover">
             <p>Discover</p>
             <Link href="/templates">Templates</Link>
-            <Link href={BAPTISM_CATALOGUE_HREF}>Baptism</Link>
             <a href="#how-it-works">How it works</a>
           </nav>
           <nav aria-label="Help and account">
@@ -261,7 +256,6 @@ function HomepageFooter({ signedIn }: { signedIn: boolean }) {
 
 export function Storefront({ account }: { account?: AccountHeaderData }) {
   const items = getStorefrontCatalogue();
-  const baptism = items.find((item) => item.templateId === BAPTISM_ID);
   const featured = gallery.flatMap(({ id, caption }) => {
     const item = items.find((design) => design.templateId === id);
     return item ? [{ item, caption }] : [];
@@ -359,38 +353,6 @@ export function Storefront({ account }: { account?: AccountHeaderData }) {
             </Link>
           </div>
         </section>
-        {baptism && (
-          <section
-            className="hp-baptism"
-            id="baptism"
-            aria-labelledby="baptism-heading"
-          >
-            <div className="yv4-wrap">
-              <div>
-                <h2 id="baptism-heading">Baptism</h2>
-                <h3>{baptism.name}</h3>
-                <p>{baptism.description}</p>
-                <Link
-                  className="yv4-button yv4-button--outline"
-                  href={BAPTISM_CATALOGUE_HREF}
-                >
-                  Explore Baptism templates <V4Icon name="arrow" size={16} />
-                </Link>
-              </div>
-              <Link
-                className="hp-baptism-cover"
-                href={`/templates/${baptism.templateId}`}
-                aria-label={`Explore ${baptism.name}`}
-              >
-                <TemplateCover
-                  id={baptism.templateId}
-                  preview={baptism.preview}
-                  sizes="(max-width: 680px) 85vw, 340px"
-                />
-              </Link>
-            </div>
-          </section>
-        )}
         <HomepageProcess designs={featured.map(({ item }) => item)} />
         <section
           className="yv4-faq yv4-scene hp-faq"

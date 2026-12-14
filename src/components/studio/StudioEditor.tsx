@@ -5,11 +5,6 @@ import Image from "next/image";
 import { V4Icon } from "@/components/storefront/V4Icon";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
-import {
-  BAPTISM_ID,
-  BAPTISM_ALBUM_LIMIT,
-  baptismCopyFields,
-} from "@/templates/baptism/content";
 import { Cover } from "@/components/invitation/Cover";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { InvitationRenderer } from "@/invitations/renderer/InvitationRenderer";
@@ -147,7 +142,6 @@ export function StudioEditor({
   const scrapbook = saved.templateKey === "scribbled-with-love";
   const terrace = saved.templateKey === THE_TERRACE_ID;
   const velvet = saved.templateKey === VOW_IN_VELVET_ID;
-  const baptism = saved.templateKey === BAPTISM_ID;
   const entreNous = saved.templateKey === NAYANAKAVYA_ID;
   const temple = saved.templateKey === TEMPLE_ID;
   const noor = saved.templateKey === "noor";
@@ -167,7 +161,7 @@ export function StudioEditor({
   const sections = [
     {
       id: "couple",
-      label: baptism ? "Baby and parents" : "Couple details",
+      label: "Couple details",
       hint: "Names for your opening scene",
       icon: "users",
     },
@@ -179,7 +173,7 @@ export function StudioEditor({
     },
     {
       id: "celebrations",
-      label: baptism ? "Baptism ceremony" : "Celebrations",
+      label: "Celebrations",
       hint: "Ceremony names, dates and times",
       icon: "calendar",
     },
@@ -222,7 +216,7 @@ export function StudioEditor({
     {
       id: "settings",
       label: "Settings",
-      hint: baptism ? "Ceremony timezone" : "Wedding timezone",
+      hint: "Wedding timezone",
       icon: "settings",
     },
   ];
@@ -442,12 +436,7 @@ export function StudioEditor({
         /\.venue\b|\.location\b/.test(path) ? "venue" : "celebrations",
       );
     else if (path === "timeZone") setSection("settings");
-    else if (
-      path === "babyName" ||
-      path === "baptismChild" ||
-      path.startsWith("couple.")
-    )
-      setSection("couple");
+    else if (path.startsWith("couple.")) setSection("couple");
     else if (
       /^(coverImage|gallery|scribbled\.photos)/.test(path) &&
       mediaAvailable
@@ -792,36 +781,10 @@ export function StudioEditor({
               className="studio-events"
             >
               <legend className="sr-only">Invitation details</legend>
-              {baptism && (
-                <div className="studio-grid" data-editor-panel="couple">
-                  <StudioField
-                    path="babyName"
-                    label="Baby name"
-                    value={draft.babyName}
-                    onChange={(babyName) => update({ babyName })}
-                    issues={fieldErrors}
-                  />
-                  <label>
-                    Join us for the Baptism of our{" "}
-                    <select
-                      value={draft.baptismChild ?? "daughter"}
-                      onChange={(e) =>
-                        update({
-                          baptismChild:
-                            e.target.value === "son" ? "son" : "daughter",
-                        })
-                      }
-                    >
-                      <option>daughter</option>
-                      <option>son</option>
-                    </select>
-                  </label>
-                </div>
-              )}
               <div className="studio-grid" data-editor-panel="couple">
                 <StudioField
                   path="couple.partnerOne"
-                  label={baptism ? "Parent 1 name" : "Partner 1 name"}
+                  label="Partner 1 name"
                   value={draft.couple?.partnerOne}
                   onChange={(partnerOne) =>
                     update({ couple: { ...draft.couple, partnerOne } })
@@ -830,7 +793,7 @@ export function StudioEditor({
                 />
                 <StudioField
                   path="couple.partnerTwo"
-                  label={baptism ? "Parent 2 name" : "Partner 2 name"}
+                  label="Partner 2 name"
                   value={draft.couple?.partnerTwo}
                   onChange={(partnerTwo) =>
                     update({ couple: { ...draft.couple, partnerTwo } })
@@ -841,7 +804,7 @@ export function StudioEditor({
               <div data-editor-panel="settings">
                 <StudioField
                   path="timeZone"
-                  label={baptism ? "Ceremony timezone" : "Wedding timezone"}
+                  label="Wedding timezone"
                   value={draft.timeZone}
                   onChange={(timeZone) => update({ timeZone })}
                   hint="Use a timezone such as Asia/Kolkata or Europe/London. Dates and times below use this timezone."
@@ -849,31 +812,6 @@ export function StudioEditor({
                 />
               </div>
               <div data-editor-panel="content">
-                {baptism && (
-                  <details>
-                    <summary>Customize invitation wording</summary>
-                    <div className="studio-grid">
-                      {baptismCopyFields.map(([key, label, hint]) => (
-                        <StudioField
-                          key={key}
-                          path={"baptismCopy." + key}
-                          label={label}
-                          hint={hint}
-                          value={draft.baptismCopy?.[key]}
-                          onChange={(value) =>
-                            update({
-                              baptismCopy: {
-                                ...draft.baptismCopy,
-                                [key]: value,
-                              },
-                            })
-                          }
-                          issues={fieldErrors}
-                        />
-                      ))}
-                    </div>
-                  </details>
-                )}
                 {!entreNous && !velvet && (
                   <StudioField
                     path="welcomeNote"
@@ -882,9 +820,7 @@ export function StudioEditor({
                         ? "With Love & Best Wishes · Couple’s message"
                         : mazha
                           ? "Formal invitation copy"
-                          : baptism
-                            ? "Message from parents"
-                            : "Welcome message"
+                          : "Welcome message"
                     }
                     multiline
                     value={draft.welcomeNote}
@@ -1059,41 +995,33 @@ export function StudioEditor({
                   onChange={(closingNote) => update({ closingNote })}
                   issues={fieldErrors}
                 />
-                {!baptism && (
-                  <StudioField
-                    path="hosts"
-                    label={mazha ? "Parents and hosts" : "Hosts"}
-                    multiline
-                    value={hosts}
-                    onChange={(value) => {
-                      setHosts(value);
-                      markEdited();
-                    }}
-                    hint="Enter one host name per line."
-                    issues={{
-                      ...fieldErrors,
-                      hosts:
-                        fieldErrors.hosts ??
-                        Object.entries(fieldErrors).find(([key]) =>
-                          key.startsWith("hosts."),
-                        )?.[1] ??
-                        "",
-                    }}
-                  />
-                )}
+                <StudioField
+                  path="hosts"
+                  label={mazha ? "Parents and hosts" : "Hosts"}
+                  multiline
+                  value={hosts}
+                  onChange={(value) => {
+                    setHosts(value);
+                    markEdited();
+                  }}
+                  hint="Enter one host name per line."
+                  issues={{
+                    ...fieldErrors,
+                    hosts:
+                      fieldErrors.hosts ??
+                      Object.entries(fieldErrors).find(([key]) =>
+                        key.startsWith("hosts."),
+                      )?.[1] ??
+                      "",
+                  }}
+                />
               </div>
             </fieldset>
             <div id="studio-photos" data-editor-panel="photos">
               {!entreNous && !velvet && (
                 <StudioPhoto
                   draftId={saved.id}
-                  label={
-                    baptism
-                      ? "Baby portrait"
-                      : mazha || noor
-                        ? "Venue photo"
-                        : undefined
-                  }
+                  label={mazha || noor ? "Venue photo" : undefined}
                   photo={draft.coverImage}
                   available={mediaAvailable}
                   disabled={Boolean(busy)}
@@ -1102,17 +1030,9 @@ export function StudioEditor({
                   onBusy={trackPhotoUpload}
                 />
               )}
-              {(baptism || mazha || temple || noor) && (
+              {(mazha || temple || noor) && (
                 <section aria-label="Gallery photographs">
-                  <h2 className="font-editorial text-2xl">
-                    {baptism ? "Family album" : "Our Moments"}
-                  </h2>
-                  {baptism && (
-                    <p className="text-sm">
-                      Add three or four family photos. The baby portrait is
-                      uploaded separately.
-                    </p>
-                  )}
+                  <h2 className="font-editorial text-2xl">Our Moments</h2>
                   {noor && (
                     <p className="text-sm">
                       Private uploads share the five-photo draft quota with the
@@ -1123,13 +1043,11 @@ export function StudioEditor({
                     {
                       length: Math.min(
                         (draft.gallery?.length ?? 0) + 1,
-                        baptism
-                          ? BAPTISM_ALBUM_LIMIT
-                          : temple
-                            ? TEMPLE_ALBUM_LIMIT
-                            : noor
-                              ? MAX_GALLERY_IMAGES
-                              : MAZHA_STUDIO_GALLERY_LIMIT,
+                        temple
+                          ? TEMPLE_ALBUM_LIMIT
+                          : noor
+                            ? MAX_GALLERY_IMAGES
+                            : MAZHA_STUDIO_GALLERY_LIMIT,
                       ),
                     },
                     (_, index) => (
@@ -1229,20 +1147,14 @@ export function StudioEditor({
                 ref={eventHeading}
                 tabIndex={-1}
               >
-                {baptism
-                  ? "Baptism ceremony"
-                  : terrace || entreNous
-                    ? "Wedding events"
-                    : "Wedding ceremonies"}
+                {terrace || entreNous ? "Wedding events" : "Wedding ceremonies"}
               </h2>
               <p className="text-sm" data-ceremony-only>
-                {baptism
-                  ? "The first ceremony sets the countdown. Add the date, time and venue guests should use."
-                  : entreNous
-                    ? `Add up to ${MAX_EVENTS} events. Each event can have its own map link.`
-                    : terrace
-                      ? `Add up to ${MAX_EVENTS} events. Each event has its own venue and time in the wedding timezone. The main ceremony sets the cover date and countdown.`
-                      : "Set the wedding date and time on the main ceremony. A date and time you enter is interpreted in the wedding timezone."}
+                {entreNous
+                  ? `Add up to ${MAX_EVENTS} events. Each event can have its own map link.`
+                  : terrace
+                    ? `Add up to ${MAX_EVENTS} events. Each event has its own venue and time in the wedding timezone. The main ceremony sets the cover date and countdown.`
+                    : "Set the wedding date and time on the main ceremony. A date and time you enter is interpreted in the wedding timezone."}
               </p>
               {temple ? (
                 <TempleProgrammeEditor
@@ -1420,9 +1332,7 @@ export function StudioEditor({
                 <p>
                   {cover
                     ? "Open the private preview to see the full invitation."
-                    : baptism
-                      ? "Add the parents’ names and a complete ceremony to see your invitation."
-                      : "Add both names and a complete ceremony to see your cover."}
+                    : "Add both names and a complete ceremony to see your cover."}
                 </p>
               </div>
             </div>

@@ -17,10 +17,6 @@ import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
 import { readCheckoutPrices } from "@/lib/checkout/catalogue";
 import { checkoutMode } from "@/lib/checkout/mode";
 import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
-import {
-  BAPTISM_CATALOGUE_HREF,
-  BAPTISM_ID,
-} from "@/templates/baptism/content";
 import "@/components/storefront/v4.css";
 import "@/components/storefront/v4-final.css";
 
@@ -72,13 +68,8 @@ export default async function TemplatePage({
   const item = all.find(
     ({ templateId }) => templateId === original.templateId,
   )!;
-  const baptism = item.templateId === BAPTISM_ID;
   const related = all
-    .filter(
-      (candidate) =>
-        candidate.templateId !== item.templateId &&
-        candidate.themes.some((theme) => item.themes.includes(theme)),
-    )
+    .filter(({ templateId }) => templateId !== item.templateId)
     .slice(0, 3);
 
   const editHref = personaliseHref(item, Boolean(account));
@@ -89,20 +80,15 @@ export default async function TemplatePage({
         Skip to content
       </a>
       <StorefrontHeader
-        current={baptism ? "Baptism" : "Templates"}
+        current="Templates"
         account={account}
         returnTo={`/templates/${item.templateId}`}
       />
       <main id="main" className="yv4-wrap yv4-product">
         <nav className="yv4-breadcrumbs" aria-label="Breadcrumb">
           {/* A document navigation opts in to a shared artwork transition when supported. */}
-          <a
-            href={
-              baptism ? BAPTISM_CATALOGUE_HREF : "/templates#catalogue-results"
-            }
-          >
-            {baptism ? "Baptism" : "Templates"}
-          </a>
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a href="/templates#catalogue-results">Templates</a>
           <span aria-hidden="true">/</span>
           <span aria-current="page">{item.name}</span>
         </nav>

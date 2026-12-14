@@ -35,45 +35,6 @@
   }
 }
 
-.hp-baptism {
-  color: var(--hp-ink);
-  background: var(--hp-paper);
-  padding-block: clamp(2.75rem, 7svh, 5rem);
-}
-.hp-baptism > .yv4-wrap {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
-  align-items: center;
-  gap: clamp(1.5rem, 6vw, 6rem);
-  max-width: 930px;
-}
-.hp-baptism h2 {
-  margin: 0 0 0.5rem;
-  font: 400 clamp(2.35rem, 4vw, 3.8rem) / 1 var(--yv4-display);
-}
-.hp-baptism h3 {
-  margin: 0 0 0.6rem;
-  font: 400 clamp(1.45rem, 2vw, 2rem) / 1.15 var(--yv4-display);
-}
-.hp-baptism p {
-  margin: 0 0 1.4rem;
-  max-width: 35ch;
-  color: var(--hp-muted);
-}
-.hp-baptism-cover {
-  display: block;
-  width: 100%;
-  max-width: 340px;
-  aspect-ratio: 950 / 1155;
-  overflow: hidden;
-  border-radius: 8px;
-}
-@media (max-width: 680px) {
-  .hp-baptism > .yv4-wrap {
-    grid-template-columns: 1fr;
-  }
-}
-
 .hp-signature,
 .hp-faq {
   position: relative;
