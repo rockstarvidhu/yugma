@@ -13,4 +13,10 @@ export function customerAccountOrigin() {
     : null;
 }
 
+export function googleSignInOrigin() {
+  return process.env.YUGMA_GOOGLE_SIGN_IN === "true"
+    ? customerAccountOrigin()
+    : null;
+}
+
 export const recoveryCookie = "yugma-password-recovery";
