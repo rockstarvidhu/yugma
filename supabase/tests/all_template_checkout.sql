@@ -38,7 +38,8 @@ begin
     ('the-terrace', 'storyPortrait', false, 'test', 129900),
     ('temple-vows', 'gallery-0', false, 'live', 129900),
     ('nayanakavya', 'partnerOnePortrait', true, 'live', 129900),
-    ('mazha', 'gallery-0', true, 'live', 169900)
+    ('mazha', 'gallery-0', true, 'live', 169900),
+    ('baptism', 'gallery-0', false, 'test', 129900)
   loop
     slug := 'catalogue-fixture-' || template_key;
     other_mode := case payment_mode when 'test' then 'live' else 'test' end;
@@ -57,6 +58,11 @@ begin
     details := case
       when template_key = 'nayanakavya' then jsonb_build_object('entreNous',
         jsonb_build_object('story', 'Our story', 'photos', jsonb_build_object(slot, photo)))
+      when template_key = 'baptism' then jsonb_build_object(
+        'babyName', 'Fictional Child', 'baptismChild', 'son',
+        'baptismCopy', jsonb_build_object('heroLine', 'of our little son', 'privateField', 'do not publish'),
+        'welcomeNote', 'A message from the parents', 'closingNote', 'See you at the baptism',
+        'coverImage', photo, 'gallery', jsonb_build_array(photo))
       when template_key in ('noor','temple-vows','mazha') then jsonb_build_object('gallery', jsonb_build_array(photo))
       else jsonb_build_object('scribbled', jsonb_build_object('announcement', 'We are getting married',
         'photos', jsonb_build_object(slot, photo)))
@@ -116,6 +122,19 @@ begin
       or public.checkout_rsvp_is_open(slug, payment_mode) is distinct from has_rsvp
       or public.checkout_rsvp_is_open(slug, other_mode) then
       raise exception '%: incorrect guest content, photos or RSVP', template_key;
+    end if;
+
+    if template_key = 'baptism' and (
+      guest.content->>'babyName' is distinct from 'Fictional Child'
+      or guest.content->>'baptismChild' is distinct from 'son'
+      or guest.content#>>'{baptismCopy,heroLine}' is distinct from 'of our little son'
+      or guest.content#>'{baptismCopy,privateField}' is not null
+      or guest.content->>'welcomeNote' is distinct from 'A message from the parents'
+      or guest.content->>'closingNote' is distinct from 'See you at the baptism'
+      or not exists (select 1 from public.get_checkout_publication(slug, payment_mode)
+        where cover_asset_id = photo_id)
+    ) then
+      raise exception 'Baptism lost saved copy or the cover at publication';
     end if;
 
     if public.record_razorpay_test_payment(gateway_order, gateway_payment, fixture_price, 'INR',
