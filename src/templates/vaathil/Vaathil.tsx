@@ -29,6 +29,10 @@ function HousePhoto({
           alt={photo.alt}
           fetchPriority="high"
           onError={() => setFailed(true)}
+          ref={(image) => {
+            // A small or failed response can finish before React hydrates.
+            if (image?.complete && !image.naturalWidth) setFailed(true);
+          }}
           style={{
             objectFit: crop ? "cover" : "contain",
             objectPosition:
