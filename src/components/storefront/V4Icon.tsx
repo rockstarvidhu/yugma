@@ -22,6 +22,11 @@ const paths: Record<string, ReactNode> = {
   arrow: <path d="M4 12h15m-6-6 6 6-6 6" />,
   back: <path d="M20 12H5m6 6-6-6 6-6" />,
   external: <path d="M6 18 18 6M8 6h10v10" />,
+  expand: <path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4" />,
+  phone: <rect x="7" y="3" width="10" height="18" rx="2.5" />,
+  laptop: (
+    <path d="M5 16V6.5A1.5 1.5 0 0 1 6.5 5h11A1.5 1.5 0 0 1 19 6.5V16m-14 0-2 3h18l-2-3H5Z" />
+  ),
   play: <path d="m9 5 11 7-11 7Z" />,
   pause: <path d="M9 5v14m6-14v14" />,
   menu: <path d="M4 6h16M4 12h16M4 18h16" />,
