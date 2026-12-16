@@ -6,7 +6,7 @@ import { createServiceClient } from "@/lib/auth/service";
 import { draftIdSchema } from "@/lib/drafts/contract";
 import { loadDraft } from "@/lib/drafts/store";
 import { parseJson, readJsonBodyBytes } from "@/lib/http-json";
-import { invitationSchema } from "@/lib/invitation-schema";
+import { invitationSchemaForTemplate } from "@/lib/invitation-schema";
 import type { CheckoutOrder, CheckoutState } from "./contract";
 import {
   getCheckoutGateway,
@@ -271,7 +271,11 @@ export function createOrder(request: Request) {
     if (!draft) return failure(404, "Draft unavailable for checkout.");
     if (mode === "live") {
       const saved = await loadDraft(session, draftId);
-      if (!saved || !invitationSchema.safeParse(saved.data).success)
+      if (
+        !saved ||
+        !invitationSchemaForTemplate(saved.templateKey).safeParse(saved.data)
+          .success
+      )
         return failure(
           422,
           "Complete your invitation in Studio before paying.",

@@ -10,7 +10,7 @@ import {
   publishTestInvitation,
   publishingMode,
 } from "@/lib/publish/store";
-import { invitationSchema } from "@/lib/invitation-schema";
+import { invitationSchemaForTemplate } from "@/lib/invitation-schema";
 
 const respond = (data: unknown, status = 200) =>
   Response.json(data, {
@@ -51,7 +51,10 @@ export async function POST(
           409,
           "Your draft changed. Reload this page to review it again.",
         );
-      if (!invitationSchema.safeParse(draft.data).success)
+      if (
+        !invitationSchemaForTemplate(draft.templateKey).safeParse(draft.data)
+          .success
+      )
         return failure(
           422,
           "Complete all invitation details before publishing.",

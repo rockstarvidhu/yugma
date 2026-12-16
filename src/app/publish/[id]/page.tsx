@@ -1,3 +1,4 @@
+import { vaathilTitle } from "@/templates/vaathil/content";
 import { isStorefrontTemplate } from "@/lib/storefront-catalogue";
 import { isRetiredTemplate } from "@/lib/template-lifecycle";
 import type { Metadata } from "next";
@@ -15,7 +16,7 @@ import { getCheckoutStatus } from "@/lib/checkout/http";
 import { checkoutState, findTestOrder } from "@/lib/checkout/store";
 import { draftIdSchema } from "@/lib/drafts/contract";
 import { loadDraft, loadOwnedPublishedInvitation } from "@/lib/drafts/store";
-import { invitationSchema } from "@/lib/invitation-schema";
+import { invitationSchemaForTemplate } from "@/lib/invitation-schema";
 import { invitationTitle, publishPath } from "@/lib/publish/contract";
 import {
   loadOwnerPublication,
@@ -101,14 +102,16 @@ export default async function PublishPage({
     );
   if (publication) {
     const saved = await loadOwnedPublishedInvitation(session, id);
-    const invitation = invitationSchema.safeParse(saved?.data);
+    const invitation =
+      saved &&
+      invitationSchemaForTemplate(saved.templateKey).safeParse(saved.data);
     return (
       <StudioShell title="Guest access unavailable">
         <p>
           Only you can see this invitation here. Your share link is reserved
           while guest access is disabled.
         </p>
-        {invitation.success && saved && (
+        {invitation?.success && saved && (
           <InvitationRenderer
             existingInvitation
             templateId={saved.templateKey}
@@ -127,11 +130,15 @@ export default async function PublishPage({
   )
     notFound();
 
-  const invitation = invitationSchema.safeParse(draft.data);
+  const invitation = invitationSchemaForTemplate(draft.templateKey).safeParse(
+    draft.data,
+  );
   const title = invitation.success
-    ? draft.templateKey === "baptism" && invitation.data.babyName
-      ? "Baptism of " + invitation.data.babyName
-      : invitationTitle(invitation.data.couple)
+    ? !("couple" in invitation.data)
+      ? (invitation.data.vaathil.title ?? vaathilTitle)
+      : draft.templateKey === "baptism" && invitation.data.babyName
+        ? "Baptism of " + invitation.data.babyName
+        : invitationTitle(invitation.data.couple)
     : "";
   const edit = (
     <Link className="studio-link" href={`/studio/${id}`} prefetch={false}>

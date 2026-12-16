@@ -4,6 +4,7 @@ import type { CoverPhotoSource } from "@/lib/cover-photo";
 import type {
   entreNousPhotoSlots,
   scribbledPhotoSlots,
+  VaathilInvitation,
 } from "@/lib/invitation-schema";
 import type { Invitation } from "@/types/invitation";
 
@@ -38,10 +39,23 @@ export type TemplateSoundtrack = (
     }
 ) & { readonly startOn?: "open" | "manual" };
 
+export type VaathilTemplateProps = Pick<
+  InvitationTemplateProps,
+  "privateDraftId" | "publishedCover" | "embedded" | "liveRsvpSlug"
+> & { invitation: VaathilInvitation };
+
 export type TemplateDefinition = {
   readonly id: string;
   readonly listing?: StorefrontTemplate;
   readonly draftOnlyName?: string;
   readonly defaultSoundtrack?: TemplateSoundtrack;
-  readonly Component: ComponentType<InvitationTemplateProps>;
-};
+} & (
+  | {
+      readonly format?: undefined;
+      readonly Component: ComponentType<InvitationTemplateProps>;
+    }
+  | {
+      readonly format: "housewarming";
+      readonly Component: ComponentType<VaathilTemplateProps>;
+    }
+);

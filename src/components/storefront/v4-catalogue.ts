@@ -1,6 +1,7 @@
 import { studioTemplateVisible } from "@/lib/mazha-preview";
 import { templateRegistry } from "@/templates/registry";
 import type { StorefrontTemplate } from "@/templates/storefront-listing";
+import { VAATHIL_ID } from "@/lib/invitation-schema";
 import { BAPTISM_ID } from "@/templates/baptism/content";
 
 export type CatalogueItem = StorefrontTemplate & {
@@ -29,6 +30,7 @@ const launchPrices: Readonly<Record<string, number | undefined>> = {
   "temple-vows": 129900,
 };
 const styles: Record<string, string> = {
+  [VAATHIL_ID]: "Photographic",
   [BAPTISM_ID]: "Scrapbook",
   mazha: "Illustrated",
   noor: "Cinematic",
@@ -74,11 +76,13 @@ export function catalogueItems(
         ),
         style: styles[item.templateId] ?? "",
         themes:
-          item.templateId === BAPTISM_ID
-            ? ["Baptism"]
-            : item.templateId === "noor"
-              ? ["Wedding", "Nikah"]
-              : ["Wedding"],
+          item.templateId === VAATHIL_ID
+            ? ["Housewarming"]
+            : item.templateId === BAPTISM_ID
+              ? ["Baptism"]
+              : item.templateId === "noor"
+                ? ["Wedding", "Nikah"]
+                : ["Wedding"],
         languages: [
           "English",
           ...(item.templateId === "noor"

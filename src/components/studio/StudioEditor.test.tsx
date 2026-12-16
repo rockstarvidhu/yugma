@@ -378,6 +378,59 @@ describe("Studio private cover photo", () => {
 });
 
 describe("Studio draft editor", () => {
+  it("saves and reloads a Vaathil draft with the host, date and RSVP preference", async () => {
+    const initial = {
+      ...fixture,
+      templateKey: "vaathil",
+      data: {
+        vaathil: {},
+        timeZone: "Asia/Kolkata",
+        events: [{ id: "housewarming" }],
+      },
+    };
+    let updated: Draft;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation((_url, init) => {
+        const body = JSON.parse(init.body);
+        updated = { ...initial, version: 3, data: body.data };
+        return Promise.resolve(response(updated));
+      }),
+    );
+    const view = render(
+      <StudioEditor initialDraft={initial} templateName="Vaathil" />,
+    );
+    expect(screen.queryByLabelText("Partner 1 name")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Host names"), {
+      target: { value: "Meera" },
+    });
+    fireEvent.change(screen.getByLabelText("Invitation title"), {
+      target: { value: "Our New Home" },
+    });
+    fireEvent.change(screen.getByLabelText("Housewarming date and time"), {
+      target: { value: "2027-02-07T12:00" },
+    });
+    fireEvent.click(
+      screen.getByLabelText("Include the RSVP rehearsal in private preview"),
+    );
+    fireEvent.click(button("Save draft"));
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent("Draft saved"),
+    );
+    expect(updated!.data).toMatchObject({
+      hosts: ["Meera"],
+      vaathil: { title: "Our New Home" },
+      events: [{ startsAt: "2027-02-07T06:30:00.000Z" }],
+      rsvp: { enabled: true },
+    });
+    view.unmount();
+    render(<StudioEditor initialDraft={updated!} templateName="Vaathil" />);
+    expect(screen.getByLabelText("Host names")).toHaveValue("Meera");
+    expect(screen.getByLabelText("Housewarming date and time")).toHaveValue(
+      "2027-02-07T12:00",
+    );
+  });
+
   it("loads real draft values, sends a full replacement, waits for confirmation and uses the new version", async () => {
     let finish!: (result: Response) => void;
     const request = vi

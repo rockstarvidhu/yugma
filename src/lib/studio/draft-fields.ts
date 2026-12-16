@@ -1,6 +1,8 @@
 import {
   invitationDraftSchema,
   invitationSchema,
+  VAATHIL_ID,
+  vaathilInvitationSchema,
   timeZoneSchema,
   weddingEventSchema,
   type InvitationDraft,
@@ -120,7 +122,20 @@ export function readEditorSnapshot(
     : { issues };
 }
 
-export function prepareStudioPreview(draft: InvitationDraft) {
+export function prepareStudioPreview(
+  draft: InvitationDraft,
+  templateKey?: string,
+) {
+  if (templateKey === VAATHIL_ID) {
+    const parsed = vaathilInvitationSchema.safeParse(draft);
+    return parsed.success
+      ? { invitation: parsed.data, skipped: 0 }
+      : {
+          guidance:
+            "Add at least one host name, a timezone, and the housewarming date and time to preview. You can save your draft before those details are complete.",
+        };
+  }
+
   const events = (draft.events ?? []).flatMap((event) => {
     const parsed = weddingEventSchema.safeParse(event);
     return parsed.success ? [parsed.data] : [];

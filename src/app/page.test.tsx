@@ -110,7 +110,7 @@ describe("YUGMA brand foundations", () => {
       screen.queryByText(/₹|one-time in Test Mode/i),
     ).not.toBeInTheDocument();
   });
-  it("shows the launch price for every catalogue design before checkout opens", async () => {
+  it("shows configured launch prices and lists Vaathil without a price", async () => {
     vi.mocked(readCheckoutPrices).mockResolvedValueOnce({ afterglow: 91200 });
     render(
       await TemplatesPage({
@@ -125,7 +125,7 @@ describe("YUGMA brand foundations", () => {
       }),
     ).toBeVisible();
     const cards = screen.getAllByRole("article");
-    expect(cards).toHaveLength(8);
+    expect(cards).toHaveLength(9);
     for (const slug of [
       "mazha",
       "noor",
@@ -135,6 +135,7 @@ describe("YUGMA brand foundations", () => {
       "vow-in-velvet",
       "temple-vows",
       "baptism",
+      "vaathil",
     ]) {
       expect(
         document.querySelector(`a[href="/templates/${slug}"]`),
@@ -148,6 +149,7 @@ describe("YUGMA brand foundations", () => {
     ).toBeNull();
     expect(screen.getAllByText("₹1,699")).toHaveLength(3);
     expect(screen.getAllByText("₹1,299")).toHaveLength(5);
+    expect(screen.getByText("Demo available")).toBeVisible();
     expect(screen.queryByText(/one-time|launch price/i)).toBeNull();
     expect(catalogueMetadata.alternates?.canonical).toBe("/templates");
   });

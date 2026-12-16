@@ -1,3 +1,4 @@
+import { VAATHIL_ID } from "@/lib/invitation-schema";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AccountShell } from "@/components/account/AccountShell";
@@ -141,9 +142,11 @@ export default async function StudioPage({
               : "Payment status unavailable";
           const paid = status === "Paid";
           const title =
-            [draft.data.couple?.partnerOne, draft.data.couple?.partnerTwo]
-              .filter(Boolean)
-              .join(" & ") || "invitation";
+            (draft.templateKey === VAATHIL_ID
+              ? (draft.data.vaathil?.title ?? draft.data.hosts?.join(" · "))
+              : [draft.data.couple?.partnerOne, draft.data.couple?.partnerTwo]
+                  .filter(Boolean)
+                  .join(" & ")) || "invitation";
           return (
             <InvitationSummary
               key={draft.id}

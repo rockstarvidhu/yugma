@@ -14,7 +14,7 @@ import { readCheckoutPrices } from "@/lib/checkout/catalogue";
 import { listCartOrders } from "@/lib/checkout/store";
 import { draftIdSchema } from "@/lib/drafts/contract";
 import { listDrafts } from "@/lib/drafts/store";
-import { invitationSchema } from "@/lib/invitation-schema";
+import { invitationSchemaForTemplate } from "@/lib/invitation-schema";
 import { isStorefrontTemplate } from "@/lib/storefront-catalogue";
 
 export const metadata: Metadata = {
@@ -55,7 +55,9 @@ export default async function CartPage({ searchParams }: PageProps<"/cart">) {
       const state = order ? orderDisplayStatus(order) : "Ready for checkout";
       if (["Paid", "Refunded or revoked", "On hold"].includes(state)) return [];
       const canCheckout =
-        Boolean(order) || invitationSchema.safeParse(draft.data).success;
+        Boolean(order) ||
+        invitationSchemaForTemplate(draft.templateKey).safeParse(draft.data)
+          .success;
       return [
         {
           draft,

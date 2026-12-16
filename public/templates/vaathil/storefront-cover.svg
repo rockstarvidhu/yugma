@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 900">
+  <defs>
+    <radialGradient id="paper" cx="0" cy="0" r="1.25">
+      <stop stop-color="#fffbf1"/>
+      <stop offset="1" stop-color="#e5d7be"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#paper)" d="M0 0h720v900H0z"/>
+  <path fill="none" stroke="#68734d" stroke-width="2" d="M100 780V320a260 260 0 0 1 520 0v460z M123 755V320a237 237 0 0 1 474 0v435z"/>
+  <text x="360" y="375" text-anchor="middle" fill="#303d35" font-family="Georgia, serif" font-style="italic" font-size="122">Vaathil</text>
+  <path d="M325 431h70" stroke="#a85d43" stroke-width="2"/>
+  <text x="360" y="491" text-anchor="middle" fill="#303d35" font-family="sans-serif" font-size="19" letter-spacing="5">HOUSEWARMING</text>
+</svg>

@@ -16,7 +16,10 @@ import {
 } from "@/lib/checkout/store";
 import { draftIdSchema } from "@/lib/drafts/contract";
 import { loadDraft } from "@/lib/drafts/store";
-import { invitationSchema } from "@/lib/invitation-schema";
+import {
+  invitationSchemaForTemplate,
+  VAATHIL_ID,
+} from "@/lib/invitation-schema";
 import { publishPath } from "@/lib/publish/contract";
 import { loadOwnerPublication, publishingMode } from "@/lib/publish/store";
 import { PolicyLinks } from "@/components/storefront/PolicyLinks";
@@ -72,7 +75,9 @@ export default async function CheckoutPage({
     : null;
   const accountEmail = user.email;
   const complete =
-    mode === "test" || invitationSchema.safeParse(draft.data).success;
+    mode === "test" ||
+    invitationSchemaForTemplate(draft.templateKey).safeParse(draft.data)
+      .success;
   const keyId = eligible && complete ? getCheckoutKey() : undefined;
   const amount = payment?.order?.amount_paise ?? eligible?.amount;
   const currency =
@@ -93,10 +98,12 @@ export default async function CheckoutPage({
     minimumFractionDigits: amount % 100 ? 2 : 0,
     maximumFractionDigits: 2,
   });
-  const names = [
-    draft.data.couple?.partnerOne,
-    draft.data.couple?.partnerTwo,
-  ].filter(Boolean);
+  const vaathil = draft.templateKey === VAATHIL_ID;
+  const names = vaathil
+    ? (draft.data.hosts ?? [])
+    : [draft.data.couple?.partnerOne, draft.data.couple?.partnerTwo].filter(
+        Boolean,
+      );
   const ceremonies = draft.data.events ?? [];
   const showPolicies = process.env.CHECKOUT_STAGING_POLICIES === "true";
 
@@ -145,11 +152,11 @@ export default async function CheckoutPage({
           </div>
           <dl>
             <div>
-              <dt>Names</dt>
-              <dd>{names.join(" & ") || "To be added"}</dd>
+              <dt>{vaathil ? "Hosts" : "Names"}</dt>
+              <dd>{names.join(vaathil ? " · " : " & ") || "To be added"}</dd>
             </div>
             <div>
-              <dt>Ceremonies</dt>
+              <dt>{vaathil ? "Housewarming events" : "Ceremonies"}</dt>
               <dd>{ceremonies.length || "To be added"}</dd>
             </div>
           </dl>
@@ -172,7 +179,7 @@ export default async function CheckoutPage({
               <p>
                 Preview your design before paying. Purchases are final for a
                 change of mind. Your guest link stays open for three months
-                after your wedding date.
+                after your {vaathil ? "housewarming" : "wedding"} date.
               </p>
               <PolicyLinks />
             </>
