@@ -11,6 +11,7 @@ import {
   entreNousPhotoSlots,
   focalPositionSchema,
   invitationSchema,
+  invitationSchemaForTemplate,
   MAX_GALLERY_IMAGES,
   scribbledPhotoSlots,
 } from "@/lib/invitation-schema";
@@ -161,7 +162,7 @@ const namedPhotoSlot = z.enum([...scribbledPhotoSlots, ...entreNousPhotoSlots]);
 const galleryPhotoSlot = z.string().regex(/^(gallery|noor)-(0|[1-9][0-9]?)$/);
 
 const guestContentRow = z.object({
-  content: invitationSchema,
+  content: z.unknown(),
   media: z
     .array(
       z.object({
@@ -177,7 +178,13 @@ const guestContentRow = z.object({
     .max(MAX_GALLERY_IMAGES),
 });
 
-export async function loadCheckoutGuestContent(slug: string) {
+export async function loadCheckoutGuestContent(
+  slug: string,
+  templateKey?: string,
+) {
+  const registryKey =
+    templateKey ?? (await loadTestPublication(slug))?.registry_key;
+  if (!registryKey) return null;
   const mode = publishingMode();
   if (!mode || !shareSlugSchema.safeParse(slug).success) return null;
   const { data, error } = await createServiceClient()
@@ -185,7 +192,13 @@ export async function loadCheckoutGuestContent(slug: string) {
     .maybeSingle();
   if (error) throw error;
   const parsed = guestContentRow.safeParse(data);
-  return parsed.success ? parsed.data : null;
+  if (!parsed.success) return null;
+  const content = invitationSchemaForTemplate(registryKey).safeParse(
+    parsed.data.content,
+  );
+  return content.success
+    ? { content: content.data, media: parsed.data.media }
+    : null;
 }
 
 export function guestPhotoPath(slug: string, slot: string) {
@@ -198,7 +211,7 @@ export async function loadPublicInvitation(slug: string) {
   if (test) {
     const { registry_key, title, data, cover } = test;
     if (isStorefrontTemplate(registry_key)) {
-      const guest = await loadCheckoutGuestContent(slug);
+      const guest = await loadCheckoutGuestContent(slug, registry_key);
       return guest
         ? {
             registry_key,

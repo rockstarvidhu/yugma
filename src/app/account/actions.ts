@@ -8,7 +8,7 @@ import { draftIdSchema } from "@/lib/drafts/contract";
 import { loadDraft } from "@/lib/drafts/store";
 import { loadCheckoutDraft } from "@/lib/checkout/store";
 import { getCheckoutKey } from "@/lib/checkout/gateway";
-import { invitationSchema } from "@/lib/invitation-schema";
+import { invitationSchemaForTemplate } from "@/lib/invitation-schema";
 
 export async function changeCart(_state: string | null, data: FormData) {
   const id = draftIdSchema.safeParse(data.get("draft"));
@@ -27,7 +27,10 @@ export async function changeCart(_state: string | null, data: FormData) {
       ]);
       if (!eligible || !draft || !getCheckoutKey())
         return "This invitation is unavailable for checkout.";
-      if (!invitationSchema.safeParse(draft.data).success)
+      if (
+        !invitationSchemaForTemplate(draft.templateKey).safeParse(draft.data)
+          .success
+      )
         return "Complete and save your invitation before adding it to the cart.";
       const { error } = await table
         .delete()

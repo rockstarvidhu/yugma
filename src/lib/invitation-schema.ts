@@ -354,6 +354,40 @@ export const invitationSchema = z
     }
   });
 
+export const VAATHIL_ID = "vaathil";
+
+const vaathilDetailsSchema = z.strictObject({
+  title: optionalText("Invitation title", 100),
+  photoFit: z.enum(["contain", "cover"]).optional(),
+});
+
+export const vaathilInvitationSchema = z.object({
+  vaathil: vaathilDetailsSchema.default({}),
+  hosts: invitationSchema.shape.hosts.unwrap().min(1, "Add a host name."),
+  timeZone: timeZoneSchema,
+  welcomeNote: invitationSchema.shape.welcomeNote,
+  closingNote: invitationSchema.shape.closingNote,
+  coverImage: invitationSchema.shape.coverImage,
+  rsvp: invitationSchema.shape.rsvp,
+  events: z.tuple([
+    weddingEventSchema.pick({ id: true, startsAt: true }).extend({
+      venue: weddingVenueSchema
+        .pick({ name: true, address: true, mapsUrl: true })
+        .partial()
+        .optional(),
+    }),
+  ]),
+});
+
+export type VaathilInvitation = z.infer<typeof vaathilInvitationSchema>;
+export type RenderableInvitation = Invitation | VaathilInvitation;
+
+export function invitationSchemaForTemplate(templateKey: string) {
+  return templateKey === VAATHIL_ID
+    ? vaathilInvitationSchema
+    : invitationSchema;
+}
+
 const draftEventSchema = weddingEventSchema
   .extend({ venue: weddingVenueSchema.partial().strict() })
   .partial()
@@ -367,6 +401,7 @@ const draftImageSchema = invitationImageSchema
 export const invitationDraftSchema = z
   .strictObject({
     ...invitationSchema.shape,
+    vaathil: vaathilDetailsSchema,
     couple: coupleSchema.partial().strict(),
     coverImage: draftImageSchema,
     gallery: z.array(draftImageSchema).max(MAX_GALLERY_IMAGES),

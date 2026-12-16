@@ -10,6 +10,7 @@ import {
   BAPTISM_ALBUM_LIMIT,
   baptismCopyFields,
 } from "@/templates/baptism/content";
+import { vaathilTitle } from "@/templates/vaathil/content";
 import { Cover } from "@/components/invitation/Cover";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { InvitationRenderer } from "@/invitations/renderer/InvitationRenderer";
@@ -42,7 +43,8 @@ import {
   entreNousPhotoSlots,
   scribbledPhotoSlots,
   timeZoneSchema,
-  type Invitation,
+  type RenderableInvitation,
+  VAATHIL_ID,
   MAX_GALLERY_IMAGES,
   type InvitationDraft,
 } from "@/lib/invitation-schema";
@@ -147,6 +149,7 @@ export function StudioEditor({
   const scrapbook = saved.templateKey === "scribbled-with-love";
   const terrace = saved.templateKey === THE_TERRACE_ID;
   const velvet = saved.templateKey === VOW_IN_VELVET_ID;
+  const vaathil = saved.templateKey === VAATHIL_ID;
   const baptism = saved.templateKey === BAPTISM_ID;
   const entreNous = saved.templateKey === NAYANAKAVYA_ID;
   const temple = saved.templateKey === TEMPLE_ID;
@@ -163,11 +166,16 @@ export function StudioEditor({
   const design = templateRegistry.get(saved.templateKey);
   const [section, setSection] = useState<string>();
   const soundtrack = design?.defaultSoundtrack;
-  const showsRsvp = (scrapbook && rsvpAvailable) || mazha || noor || entreNous;
+  const showsRsvp =
+    (scrapbook && rsvpAvailable) || mazha || noor || entreNous || vaathil;
   const sections = [
     {
       id: "couple",
-      label: baptism ? "Baby and parents" : "Couple details",
+      label: vaathil
+        ? "Hosts and title"
+        : baptism
+          ? "Baby and parents"
+          : "Couple details",
       hint: "Names for your opening scene",
       icon: "users",
     },
@@ -179,7 +187,11 @@ export function StudioEditor({
     },
     {
       id: "celebrations",
-      label: baptism ? "Baptism ceremony" : "Celebrations",
+      label: vaathil
+        ? "Housewarming"
+        : baptism
+          ? "Baptism ceremony"
+          : "Celebrations",
       hint: "Ceremony names, dates and times",
       icon: "calendar",
     },
@@ -222,7 +234,11 @@ export function StudioEditor({
     {
       id: "settings",
       label: "Settings",
-      hint: baptism ? "Ceremony timezone" : "Wedding timezone",
+      hint: vaathil
+        ? "Housewarming timezone"
+        : baptism
+          ? "Ceremony timezone"
+          : "Wedding timezone",
       icon: "settings",
     },
   ];
@@ -244,7 +260,7 @@ export function StudioEditor({
   const [problem, setProblem] = useState<Problem>();
   const [confirmReload, setConfirmReload] = useState(false);
   const [preview, setPreview] = useState<{
-    invitation: Invitation;
+    invitation: RenderableInvitation;
     skipped: number;
   }>();
   const running = useRef(false);
@@ -256,6 +272,18 @@ export function StudioEditor({
   const newEvent = useRef<string | null>(null);
   const restoreFocus = useRef(false);
   const savedHostsText = saved.data.hosts?.join("\n") ?? "";
+  const hostEntries =
+    hosts === savedHostsText
+      ? saved.data.hosts
+      : hosts
+          .split("\n")
+          .map((host) => host.trim())
+          .filter(Boolean);
+  const hostData =
+    hosts === savedHostsText || hostEntries?.length ? hostEntries : undefined;
+  const vaathilEvent = draft.events?.[0] ?? { id: "housewarming" };
+  const updateVaathilEvent = (patch: Partial<DraftEvent>) =>
+    update({ events: [{ ...vaathilEvent, ...patch }] });
   const dirty =
     JSON.stringify(draft) !== JSON.stringify(saved.data) ||
     Object.keys(dates).length > 0 ||
@@ -402,20 +430,8 @@ export function StudioEditor({
     );
     if (invalidDates.length) return { issues: invalidDates };
 
-    // A host name can already contain a newline in a saved API draft.
-    const entries =
-      hosts === savedHostsText
-        ? saved.data.hosts
-        : hosts
-            .split("\n")
-            .map((host) => host.trim())
-            .filter(Boolean);
     return readEditorSnapshot(
-      {
-        ...draft,
-        hosts:
-          hosts === savedHostsText || entries?.length ? entries : undefined,
-      },
+      { ...draft, hosts: hostData },
       dates,
       endDates,
       pins,
@@ -437,7 +453,14 @@ export function StudioEditor({
   function revealIssue(issues?: FieldIssue[]) {
     const path = issues?.[0]?.path.replace(/^data\./, "");
     if (!path) return;
-    if (path.startsWith("events."))
+    if (
+      path === "hosts" ||
+      path.startsWith("hosts.") ||
+      path === "vaathil.title"
+    )
+      setSection(vaathil ? "couple" : "content");
+    else if (path === "vaathil.photoFit") setSection("photos");
+    else if (path.startsWith("events."))
       setSection(
         /\.venue\b|\.location\b/.test(path) ? "venue" : "celebrations",
       );
@@ -541,7 +564,7 @@ export function StudioEditor({
       }
       return;
     }
-    const next = prepareStudioPreview(parsed.snapshot);
+    const next = prepareStudioPreview(parsed.snapshot, saved.templateKey);
     if (next.invitation) {
       lastScroll.current = window.scrollY;
       setPreview({ invitation: next.invitation, skipped: next.skipped });
@@ -594,8 +617,14 @@ export function StudioEditor({
       </div>
     );
 
-  const current = readEditorSnapshot(draft, dates, endDates, pins).snapshot;
-  const cover = current && prepareStudioPreview(current).invitation;
+  const current = readEditorSnapshot(
+    { ...draft, hosts: hostData },
+    dates,
+    endDates,
+    pins,
+  ).snapshot;
+  const cover =
+    current && prepareStudioPreview(current, saved.templateKey).invitation;
   return (
     <StudioShell
       editor
@@ -818,30 +847,71 @@ export function StudioEditor({
                   </label>
                 </div>
               )}
-              <div className="studio-grid" data-editor-panel="couple">
-                <StudioField
-                  path="couple.partnerOne"
-                  label={baptism ? "Parent 1 name" : "Partner 1 name"}
-                  value={draft.couple?.partnerOne}
-                  onChange={(partnerOne) =>
-                    update({ couple: { ...draft.couple, partnerOne } })
-                  }
-                  issues={fieldErrors}
-                />
-                <StudioField
-                  path="couple.partnerTwo"
-                  label={baptism ? "Parent 2 name" : "Partner 2 name"}
-                  value={draft.couple?.partnerTwo}
-                  onChange={(partnerTwo) =>
-                    update({ couple: { ...draft.couple, partnerTwo } })
-                  }
-                  issues={fieldErrors}
-                />
-              </div>
+              {vaathil ? (
+                <div className="studio-grid" data-editor-panel="couple">
+                  <StudioField
+                    path="vaathil.title"
+                    label="Invitation title"
+                    value={draft.vaathil?.title}
+                    hint={`Leave blank to use “${vaathilTitle}”.`}
+                    onChange={(title) =>
+                      update({ vaathil: { ...draft.vaathil, title } })
+                    }
+                    issues={fieldErrors}
+                  />
+                  <StudioField
+                    path="hosts"
+                    label="Host names"
+                    multiline
+                    value={hosts}
+                    onChange={(value) => {
+                      setHosts(value);
+                      markEdited();
+                    }}
+                    hint="Enter one host name per line."
+                    issues={{
+                      ...fieldErrors,
+                      hosts:
+                        fieldErrors.hosts ??
+                        Object.entries(fieldErrors).find(([key]) =>
+                          key.startsWith("hosts."),
+                        )?.[1] ??
+                        "",
+                    }}
+                  />
+                </div>
+              ) : (
+                <div className="studio-grid" data-editor-panel="couple">
+                  <StudioField
+                    path="couple.partnerOne"
+                    label={baptism ? "Parent 1 name" : "Partner 1 name"}
+                    value={draft.couple?.partnerOne}
+                    onChange={(partnerOne) =>
+                      update({ couple: { ...draft.couple, partnerOne } })
+                    }
+                    issues={fieldErrors}
+                  />
+                  <StudioField
+                    path="couple.partnerTwo"
+                    label={baptism ? "Parent 2 name" : "Partner 2 name"}
+                    value={draft.couple?.partnerTwo}
+                    onChange={(partnerTwo) =>
+                      update({ couple: { ...draft.couple, partnerTwo } })
+                    }
+                    issues={fieldErrors}
+                  />
+                </div>
+              )}
               <div data-editor-panel="settings">
                 <StudioField
                   path="timeZone"
-                  label={baptism ? "Ceremony timezone" : "Wedding timezone"}
+                  label={
+                    vaathil
+                      ? "Housewarming timezone"
+                      : baptism
+                        ? "Ceremony timezone"
+                        : "Wedding timezone"
+                  }
                   value={draft.timeZone}
                   onChange={(timeZone) => update({ timeZone })}
                   hint="Use a timezone such as Asia/Kolkata or Europe/London. Dates and times below use this timezone."
@@ -1059,7 +1129,7 @@ export function StudioEditor({
                   onChange={(closingNote) => update({ closingNote })}
                   issues={fieldErrors}
                 />
-                {!baptism && (
+                {!baptism && !vaathil && (
                   <StudioField
                     path="hosts"
                     label={mazha ? "Parents and hosts" : "Hosts"}
@@ -1090,9 +1160,11 @@ export function StudioEditor({
                   label={
                     baptism
                       ? "Baby portrait"
-                      : mazha || noor
-                        ? "Venue photo"
-                        : undefined
+                      : vaathil
+                        ? "House photograph"
+                        : mazha || noor
+                          ? "Venue photo"
+                          : undefined
                   }
                   photo={draft.coverImage}
                   available={mediaAvailable}
@@ -1101,6 +1173,29 @@ export function StudioEditor({
                   onChange={(coverImage) => update({ coverImage })}
                   onBusy={trackPhotoUpload}
                 />
+              )}
+              {vaathil && mediaAvailable && (
+                <label className="studio-field">
+                  Photo framing
+                  <select
+                    value={draft.vaathil?.photoFit ?? "contain"}
+                    disabled={Boolean(busy)}
+                    onChange={(event) =>
+                      update({
+                        vaathil: {
+                          ...draft.vaathil,
+                          photoFit:
+                            event.target.value === "cover"
+                              ? "cover"
+                              : "contain",
+                        },
+                      })
+                    }
+                  >
+                    <option value="contain">Show the full photograph</option>
+                    <option value="cover">Fill frame using focal point</option>
+                  </select>
+                </label>
               )}
               {(baptism || mazha || temple || noor) && (
                 <section aria-label="Gallery photographs">
@@ -1218,149 +1313,213 @@ export function StudioEditor({
                 />
               ))}
             </div>
-            <section
-              className="studio-events"
-              data-editor-panel="events"
-              aria-labelledby="studio-ceremonies"
-            >
-              <h2
-                id="studio-ceremonies"
-                className="font-editorial text-2xl"
-                ref={eventHeading}
-                tabIndex={-1}
-              >
-                {baptism
-                  ? "Baptism ceremony"
-                  : terrace || entreNous
-                    ? "Wedding events"
-                    : "Wedding ceremonies"}
-              </h2>
-              <p className="text-sm" data-ceremony-only>
-                {baptism
-                  ? "The first ceremony sets the countdown. Add the date, time and venue guests should use."
-                  : entreNous
-                    ? `Add up to ${MAX_EVENTS} events. Each event can have its own map link.`
-                    : terrace
-                      ? `Add up to ${MAX_EVENTS} events. Each event has its own venue and time in the wedding timezone. The main ceremony sets the cover date and countdown.`
-                      : "Set the wedding date and time on the main ceremony. A date and time you enter is interpreted in the wedding timezone."}
-              </p>
-              {temple ? (
-                <TempleProgrammeEditor
-                  draft={draft}
-                  change={(change) => {
-                    setDraft(change);
-                    markEdited();
-                  }}
-                  dates={dates}
-                  updateDate={(id, value) => {
-                    setDates((current) => ({ ...current, [id]: value }));
-                    markEdited();
-                  }}
-                  zone={displayZone}
-                  issues={fieldErrors}
+            {vaathil ? (
+              <div className="studio-events" data-editor-panel="events">
+                <fieldset data-ceremony-only disabled={Boolean(busy)}>
+                  <StudioField
+                    path="events.0.startsAt"
+                    label="Housewarming date and time"
+                    type="datetime-local"
+                    value={
+                      dates[vaathilEvent.id] ??
+                      (vaathilEvent.startsAt
+                        ? localEventTime(vaathilEvent.startsAt, displayZone)
+                        : "")
+                    }
+                    issues={fieldErrors}
+                    onChange={(value) => {
+                      if (!draft.events?.length) updateVaathilEvent({});
+                      setDates((current) => ({
+                        ...current,
+                        [vaathilEvent.id]: value,
+                      }));
+                      markEdited();
+                    }}
+                  />
+                </fieldset>
+                <fieldset
+                  className="studio-grid"
+                  data-venue-only
                   disabled={Boolean(busy)}
-                />
-              ) : (
-                <>
-                  {draft.events?.map((event, index) => (
-                    <StudioEventFields
-                      key={event.id}
-                      arabicTitleEnabled={noor}
-                      event={event}
-                      index={index}
-                      eventLabel={terrace || entreNous ? "Event" : "Ceremony"}
+                >
+                  <legend>House and directions</legend>
+                  {(
+                    [
+                      ["name", "House name"],
+                      ["address", "Address"],
+                      ["mapsUrl", "Map link"],
+                    ] as const
+                  ).map(([field, label]) => (
+                    <StudioField
+                      key={field}
+                      path={`events.0.venue.${field}`}
+                      label={`${label} (optional)`}
+                      type={field === "mapsUrl" ? "url" : undefined}
+                      value={vaathilEvent.venue?.[field]}
+                      hint={
+                        field === "mapsUrl"
+                          ? "Use an HTTPS maps link. Editing the location clears a previously entered link."
+                          : undefined
+                      }
                       issues={fieldErrors}
-                      disabled={Boolean(busy)}
-                      localDate={
-                        Object.hasOwn(dates, event.id)
-                          ? dates[event.id]
-                          : event.startsAt
-                            ? localEventTime(event.startsAt, displayZone)
-                            : ""
+                      onChange={(value) =>
+                        updateVaathilEvent({
+                          venue: {
+                            ...vaathilEvent.venue,
+                            mapsUrl: undefined,
+                            [field]: value,
+                          },
+                        })
                       }
-                      order={
-                        scrapbook || mazha || noor || entreNous
-                          ? {
-                              moveUp:
-                                index > 0
-                                  ? () => moveEvent(index, -1)
-                                  : undefined,
-                              moveDown:
-                                index + 1 < (draft.events?.length ?? 0)
-                                  ? () => moveEvent(index, 1)
-                                  : undefined,
-                            }
-                          : undefined
-                      }
-                      details={
-                        scrapbook || mazha || noor
-                          ? {
-                              localEnd:
-                                endDates[event.id] ??
-                                (event.endsAt
-                                  ? localEventTime(event.endsAt, displayZone)
-                                  : ""),
-                              updateEnd: (value) => {
-                                setEndDates((current) => ({
-                                  ...current,
-                                  [event.id]: value,
-                                }));
-                                markEdited();
-                              },
-                              coordinateInput:
-                                pins[event.id] ??
-                                (event.venue?.coordinates
-                                  ? event.venue.coordinates.latitude +
-                                    ", " +
-                                    event.venue.coordinates.longitude
-                                  : ""),
-                              updateCoordinates: (value) => {
-                                setPins((current) => ({
-                                  ...current,
-                                  [event.id]: value,
-                                }));
-                                markEdited();
-                              },
-                              motifLabels: noor
-                                ? {
-                                    mehendi: "Emerald Mehendi",
-                                    "wedding-rings": "Ivory blossoms",
-                                    reception: "Espresso brass",
-                                    celebration: "Neutral",
-                                    none: "None",
-                                  }
-                                : mazha
-                                  ? mazhaMotifLabels
-                                  : undefined,
-                            }
-                          : undefined
-                      }
-                      update={(patch) => updateEvent(event.id, patch)}
-                      remove={() => removeEvent(event.id)}
-                      updateDate={(value) => {
-                        setDates((current) => ({
-                          ...current,
-                          [event.id]: value,
-                        }));
-                        markEdited();
-                      }}
                     />
                   ))}
-                  <div data-ceremony-only>
-                    <Button
-                      variant="secondary"
-                      disabled={
-                        Boolean(busy) ||
-                        (draft.events?.length ?? 0) >= MAX_EVENTS
-                      }
-                      onClick={addEvent}
-                    >
-                      {terrace || entreNous ? "Add event" : "Add ceremony"}
-                    </Button>
-                  </div>
-                </>
-              )}
-            </section>
+                </fieldset>
+              </div>
+            ) : (
+              <section
+                className="studio-events"
+                data-editor-panel="events"
+                aria-labelledby="studio-ceremonies"
+              >
+                <h2
+                  id="studio-ceremonies"
+                  className="font-editorial text-2xl"
+                  ref={eventHeading}
+                  tabIndex={-1}
+                >
+                  {baptism
+                    ? "Baptism ceremony"
+                    : terrace || entreNous
+                      ? "Wedding events"
+                      : "Wedding ceremonies"}
+                </h2>
+                <p className="text-sm" data-ceremony-only>
+                  {baptism
+                    ? "The first ceremony sets the countdown. Add the date, time and venue guests should use."
+                    : entreNous
+                      ? `Add up to ${MAX_EVENTS} events. Each event can have its own map link.`
+                      : terrace
+                        ? `Add up to ${MAX_EVENTS} events. Each event has its own venue and time in the wedding timezone. The main ceremony sets the cover date and countdown.`
+                        : "Set the wedding date and time on the main ceremony. A date and time you enter is interpreted in the wedding timezone."}
+                </p>
+                {temple ? (
+                  <TempleProgrammeEditor
+                    draft={draft}
+                    change={(change) => {
+                      setDraft(change);
+                      markEdited();
+                    }}
+                    dates={dates}
+                    updateDate={(id, value) => {
+                      setDates((current) => ({ ...current, [id]: value }));
+                      markEdited();
+                    }}
+                    zone={displayZone}
+                    issues={fieldErrors}
+                    disabled={Boolean(busy)}
+                  />
+                ) : (
+                  <>
+                    {draft.events?.map((event, index) => (
+                      <StudioEventFields
+                        key={event.id}
+                        arabicTitleEnabled={noor}
+                        event={event}
+                        index={index}
+                        eventLabel={terrace || entreNous ? "Event" : "Ceremony"}
+                        issues={fieldErrors}
+                        disabled={Boolean(busy)}
+                        localDate={
+                          Object.hasOwn(dates, event.id)
+                            ? dates[event.id]
+                            : event.startsAt
+                              ? localEventTime(event.startsAt, displayZone)
+                              : ""
+                        }
+                        order={
+                          scrapbook || mazha || noor || entreNous
+                            ? {
+                                moveUp:
+                                  index > 0
+                                    ? () => moveEvent(index, -1)
+                                    : undefined,
+                                moveDown:
+                                  index + 1 < (draft.events?.length ?? 0)
+                                    ? () => moveEvent(index, 1)
+                                    : undefined,
+                              }
+                            : undefined
+                        }
+                        details={
+                          scrapbook || mazha || noor
+                            ? {
+                                localEnd:
+                                  endDates[event.id] ??
+                                  (event.endsAt
+                                    ? localEventTime(event.endsAt, displayZone)
+                                    : ""),
+                                updateEnd: (value) => {
+                                  setEndDates((current) => ({
+                                    ...current,
+                                    [event.id]: value,
+                                  }));
+                                  markEdited();
+                                },
+                                coordinateInput:
+                                  pins[event.id] ??
+                                  (event.venue?.coordinates
+                                    ? event.venue.coordinates.latitude +
+                                      ", " +
+                                      event.venue.coordinates.longitude
+                                    : ""),
+                                updateCoordinates: (value) => {
+                                  setPins((current) => ({
+                                    ...current,
+                                    [event.id]: value,
+                                  }));
+                                  markEdited();
+                                },
+                                motifLabels: noor
+                                  ? {
+                                      mehendi: "Emerald Mehendi",
+                                      "wedding-rings": "Ivory blossoms",
+                                      reception: "Espresso brass",
+                                      celebration: "Neutral",
+                                      none: "None",
+                                    }
+                                  : mazha
+                                    ? mazhaMotifLabels
+                                    : undefined,
+                              }
+                            : undefined
+                        }
+                        update={(patch) => updateEvent(event.id, patch)}
+                        remove={() => removeEvent(event.id)}
+                        updateDate={(value) => {
+                          setDates((current) => ({
+                            ...current,
+                            [event.id]: value,
+                          }));
+                          markEdited();
+                        }}
+                      />
+                    ))}
+                    <div data-ceremony-only>
+                      <Button
+                        variant="secondary"
+                        disabled={
+                          Boolean(busy) ||
+                          (draft.events?.length ?? 0) >= MAX_EVENTS
+                        }
+                        onClick={addEvent}
+                      >
+                        {terrace || entreNous ? "Add event" : "Add ceremony"}
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </section>
+            )}
           </form>
           {checkoutUrl &&
             !dirty &&
@@ -1380,7 +1539,7 @@ export function StudioEditor({
           aria-label="Live cover preview"
         >
           <h2>Live preview</h2>
-          {cover && saved.templateKey === "afterglow" ? (
+          {cover && "couple" in cover && saved.templateKey === "afterglow" ? (
             <div className="afterglow-invitation studio-live-cover">
               <Cover
                 invitation={cover}
@@ -1413,16 +1572,20 @@ export function StudioEditor({
               )}
               <div>
                 <em>
-                  {[draft.couple?.partnerOne, draft.couple?.partnerTwo]
-                    .filter(Boolean)
-                    .join(" & ") || templateName}
+                  {(vaathil
+                    ? hostData?.join(" · ")
+                    : [draft.couple?.partnerOne, draft.couple?.partnerTwo]
+                        .filter(Boolean)
+                        .join(" & ")) || templateName}
                 </em>
                 <p>
                   {cover
                     ? "Open the private preview to see the full invitation."
-                    : baptism
-                      ? "Add the parents’ names and a complete ceremony to see your invitation."
-                      : "Add both names and a complete ceremony to see your cover."}
+                    : vaathil
+                      ? "Add a host name and the housewarming date to see your cover."
+                      : baptism
+                        ? "Add the parents’ names and a complete ceremony to see your invitation."
+                        : "Add both names and a complete ceremony to see your cover."}
                 </p>
               </div>
             </div>

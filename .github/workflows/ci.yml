@@ -82,6 +82,7 @@ jobs:
           docker exec -i "$DB_CONTAINER" psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/verified_test_fulfilment.sql
           docker exec -i "$DB_CONTAINER" psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/test_publication_entitlement.sql
           docker exec -i "$DB_CONTAINER" psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/test_payment_attempts.sql
+          docker exec -i "$DB_CONTAINER" psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/vaathil_private_drafts.sql
           bash supabase/tests/verified_test_fulfilment_concurrency.sh
       - name: Exercise the Day 6 payment upgrade with legacy data
         env:

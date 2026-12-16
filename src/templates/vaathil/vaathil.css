@@ -1,0 +1,298 @@
+.vaathil {
+  --va-ivory: #f2e9d8;
+  --va-olive: #68734d;
+  --va-forest: #303d35;
+  --va-terracotta: #a85d43;
+  color: var(--va-forest);
+  background: var(--va-ivory);
+  font-family: var(--font-inter), Arial, sans-serif;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.vaathil-scene {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at 92% 10%, #fff9eb 0, transparent 55%),
+    radial-gradient(ellipse at 4% 100%, #dfc8a780, transparent 63%),
+    var(--va-ivory);
+}
+
+.vaathil-hero {
+  align-content: stretch;
+  grid-template-rows: auto 1fr;
+}
+
+.vaathil-intro,
+.vaathil-copy {
+  display: grid;
+  justify-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: clamp(3rem, 8vw, 7rem) clamp(1.25rem, 5vw, 5.5rem);
+}
+
+.vaathil-intro {
+  align-self: center;
+  container-type: inline-size;
+  animation: vaathil-reveal 650ms ease-out both;
+}
+
+@keyframes vaathil-reveal {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.vaathil h1,
+.vaathil h2,
+.vaathil-house-name {
+  font-family: var(--font-editorial), Georgia, serif;
+  font-weight: 400;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.vaathil h1 {
+  max-width: 9em;
+  font-size: clamp(2rem, 14cqw, 6.2rem);
+  overflow-wrap: break-word;
+  font-style: italic;
+}
+
+.vaathil h2 {
+  max-width: 14em;
+  font-size: clamp(2.45rem, 5vw, 5.4rem);
+}
+
+.vaathil-kicker {
+  margin-bottom: 1.15rem;
+  font-size: 0.69rem;
+  font-weight: 600;
+  letter-spacing: 0.21em;
+  text-transform: uppercase;
+}
+
+.vaathil-rule {
+  width: 3rem;
+  border-top: 1px solid var(--va-terracotta);
+  margin-top: clamp(1.4rem, 3vw, 2.2rem);
+}
+
+.vaathil-photo {
+  position: relative;
+  width: 100%;
+  min-height: 45svh;
+  align-self: stretch;
+  background: #dbd1be;
+  display: grid;
+  place-items: center;
+}
+
+.vaathil-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.vaathil-photo-placeholder {
+  margin: 1rem;
+  font-size: 0.78rem;
+  color: var(--va-forest);
+}
+
+.vaathil-photo-placeholder span {
+  display: block;
+  width: clamp(5rem, 17vw, 11rem);
+  aspect-ratio: 3 / 4;
+  margin: 0 auto 1rem;
+  border: 1px solid #68734d;
+  border-radius: 50% 50% 0 0 / 37% 37% 0 0;
+  box-shadow: inset 0 0 0 7px #e9e1d1;
+  background: #e3dac7;
+}
+
+.vaathil-details {
+  background:
+    linear-gradient(119deg, #68734d26, transparent 36%),
+    radial-gradient(ellipse at 82% 20%, #fffaf0, transparent 58%),
+    var(--va-ivory);
+}
+
+.vaathil-note {
+  max-width: 36ch;
+  margin: 1.3rem 0 0;
+  font:
+    italic clamp(1.12rem, 2vw, 1.52rem)/1.55 var(--font-editorial),
+    Georgia,
+    serif;
+  white-space: pre-line;
+}
+
+.vaathil dl {
+  display: grid;
+  gap: 1rem;
+  width: min(100%, 26rem);
+  margin: 1.7rem auto 0;
+  text-align: left;
+}
+
+.vaathil dl div {
+  display: grid;
+  grid-template-columns: 1.3rem minmax(0, 1fr);
+  gap: 0.5rem;
+  border-bottom: 1px solid #68734d46;
+  padding-bottom: 0.75rem;
+}
+
+.vaathil dt {
+  padding-top: 0.15em;
+}
+
+.vaathil dd {
+  font-family: var(--font-editorial), Georgia, serif;
+  font-size: clamp(1.04rem, 1.4vw, 1.3rem);
+}
+
+.vaathil dd small {
+  display: block;
+  margin-top: 0.2rem;
+  font-family: var(--font-inter), Arial, sans-serif;
+  font-size: 0.75rem;
+}
+
+.vaathil-pin {
+  margin: 2rem 0 1rem;
+  color: var(--va-terracotta);
+}
+.vaathil-house-name {
+  font-size: clamp(1.4rem, 3vw, 2.1rem);
+}
+.vaathil address {
+  margin: 0.6rem 0 0;
+  font-style: normal;
+}
+
+.vaathil-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.6rem 1.4rem;
+  border: 1px solid var(--va-olive);
+  border-radius: 99px;
+  color: var(--va-forest);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.vaathil a.vaathil-action {
+  margin-top: 1.5rem;
+}
+.vaathil-action:hover {
+  background: #68734d1c;
+}
+.vaathil :focus-visible {
+  outline: 2px solid var(--va-terracotta);
+  outline-offset: 4px;
+}
+
+.vaathil-closing {
+  background:
+    radial-gradient(ellipse at 95% 95%, #68734d37, transparent 52%),
+    radial-gradient(ellipse at 45% 16%, #fffaed, transparent 60%),
+    var(--va-ivory);
+}
+
+.vaathil-response {
+  width: min(100%, 28rem);
+  margin-top: 1.6rem;
+}
+
+.vaathil-response summary {
+  background: var(--va-olive);
+  color: #fffdf6;
+}
+
+.vaathil-response summary:hover {
+  background: var(--va-forest);
+}
+.vaathil-response summary::-webkit-details-marker {
+  display: none;
+}
+.vaathil-response form {
+  display: grid;
+  gap: 1rem;
+  text-align: left;
+  margin-top: 1.25rem;
+}
+.vaathil-response form fieldset,
+.vaathil-response .mazha-rsvp-fields,
+.vaathil-response .mazha-rsvp-fields label {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+}
+.vaathil-response input:not([type="radio"]),
+.vaathil-response textarea,
+.vaathil-response select {
+  width: 100%;
+  border: 1px solid var(--va-olive);
+  background: #fffaf0;
+  padding: 0.55rem;
+}
+.vaathil-response button {
+  justify-self: start;
+  border: 1px solid var(--va-olive);
+  padding: 0.6rem 1rem;
+  cursor: pointer;
+}
+.vaathil-response .mazha-rsvp-success {
+  margin-top: 1rem;
+}
+
+.vaathil[data-embedded] .vaathil-scene {
+  min-height: auto;
+}
+.vaathil[data-embedded] .vaathil-photo {
+  min-height: 12rem;
+}
+.vaathil[data-embedded] h1,
+.vaathil[data-embedded] h2 {
+  font-size: 2rem;
+}
+.vaathil[data-embedded] .vaathil-intro,
+.vaathil[data-embedded] .vaathil-copy {
+  padding: 2rem 1rem;
+}
+
+@media (min-width: 800px) {
+  .vaathil-hero:not([data-embedded] *) {
+    grid-template-columns: minmax(0, 57fr) minmax(0, 43fr);
+    grid-template-rows: minmax(100svh, auto);
+  }
+  .vaathil-hero:not([data-embedded] *) .vaathil-photo {
+    grid-area: 1 / 1;
+  }
+  .vaathil-details:not([data-embedded] *) {
+    grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+  }
+  .vaathil-details:not([data-embedded] *) .vaathil-copy {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vaathil-intro {
+    animation: none;
+  }
+}

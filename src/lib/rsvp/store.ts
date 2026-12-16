@@ -1,4 +1,5 @@
 import "server-only";
+import { VAATHIL_ID } from "@/lib/invitation-schema";
 import { z } from "zod";
 import { canCreatePrivateDraft, createServiceClient } from "@/lib/auth/service";
 import type { getServerAuth } from "@/lib/auth/server";
@@ -36,6 +37,7 @@ export function invitationRsvpMode() {
 }
 
 const rsvpTemplateKeys = [
+  VAATHIL_ID,
   "noor",
   "scribbled-with-love",
   "mazha",

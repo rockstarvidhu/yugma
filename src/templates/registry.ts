@@ -1,3 +1,6 @@
+import { VAATHIL_ID } from "@/lib/invitation-schema";
+import { Vaathil } from "./vaathil/Vaathil";
+import { vaathilListing } from "./vaathil/content";
 import { baptismSoundtrack, BAPTISM_ID } from "./baptism/content";
 import { Baptism } from "./baptism/Baptism";
 import { baptismListing } from "./baptism/listing";
@@ -93,5 +96,11 @@ export const templateRegistry = createTemplateRegistry([
     Component: Baptism,
     listing: baptismListing,
     defaultSoundtrack: baptismSoundtrack,
+  },
+  {
+    id: VAATHIL_ID,
+    format: "housewarming",
+    Component: Vaathil,
+    listing: vaathilListing,
   },
 ]);
