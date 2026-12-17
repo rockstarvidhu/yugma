@@ -901,6 +901,23 @@ export function StudioEditor({
                 )}
                 {mazha && (
                   <>
+                    {draft.mazha?.edition === "backwaters" && (
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={draft.mazha.countdown !== false}
+                          onChange={(e) =>
+                            update({
+                              mazha: {
+                                ...draft.mazha,
+                                countdown: e.target.checked,
+                              },
+                            })
+                          }
+                        />{" "}
+                        Show wedding countdown
+                      </label>
+                    )}
                     <StudioField
                       path="mazha.heading"
                       label="Invitation heading"

@@ -178,6 +178,9 @@ const noorDetailsSchema = z.strictObject({
   showBlessing: z.boolean().optional(),
 });
 const mazhaDetailsSchema = z.strictObject({
+  // Absent on existing drafts and published invitations. Never default on read.
+  edition: z.literal("backwaters").optional(),
+  countdown: z.boolean().optional(),
   heading: optionalText("Invitation heading", 160),
   blessing: optionalText("Family blessing", 500),
   mainEventId: optionalText("Main event ID", 100),

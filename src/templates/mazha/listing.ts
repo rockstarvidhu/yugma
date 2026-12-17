@@ -5,20 +5,20 @@ export const mazhaListing: StorefrontTemplate = {
   templateId: MAZHA_ID,
   name: MAZHA_NAME,
   description:
-    "A Kerala monsoon wedding invitation with an interactive charcoal umbrella, a Malayalam title and illustrated backwaters. Scroll through the ceremonies, venue, photo gallery, countdown and RSVP rehearsal.",
-  paletteLabel: "Monsoon green, charcoal & textured ivory",
+    "A Kerala monsoon wedding invitation with an open umbrella, a Malayalam title and illustrated backwaters. Scroll through the ceremonies, venue, photo gallery, countdown and RSVP rehearsal.",
+  paletteLabel: "Emerald, teal & warm ivory",
   demoUrl: "/demo/mazha",
   demoLabel: "Open Invitation",
   preview: {
-    src: "/templates/mazha/revealed-hero.webp",
-    alt: "The Malayalam title മഴ above a couple overlooking the Kerala backwaters beneath an umbrella",
-    width: 720,
-    height: 1227,
+    src: "/invitations/mazha/lake/hero.webp",
+    alt: "A couple overlooking the Kerala backwaters beneath an umbrella",
+    width: 1089,
+    height: 1445,
   },
   features: [
     [
-      "Umbrella opening",
-      "Open the umbrella to reveal the Malayalam title and animated monsoon landscape.",
+      "Monsoon embrace",
+      "Meet the couple beneath an umbrella in the rain over the backwaters.",
     ],
     [
       "Illustrated festivities",

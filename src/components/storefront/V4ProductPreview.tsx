@@ -20,13 +20,16 @@ const photographs: Record<string, Scene[]> = {
     },
   ],
   mazha: [
-    { src: "/invitations/mazha/mehendi.webp", label: "Mehendi illustration" },
     {
-      src: "/invitations/mazha/wedding-nilavilakku-kasavu.webp",
+      src: "/invitations/mazha/lake/mehendi.webp",
+      label: "Mehendi illustration",
+    },
+    {
+      src: "/invitations/mazha/lake/wedding.webp",
       label: "Wedding ceremony illustration",
     },
     {
-      src: "/invitations/mazha/canoe-jasmine.webp",
+      src: "/invitations/mazha/lake/boat.webp",
       label: "Jasmine canoe farewell",
     },
   ],

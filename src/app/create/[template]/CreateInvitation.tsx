@@ -49,7 +49,10 @@ export function CreateInvitation({ templateKey }: { templateKey: string }) {
             : templateKey === TEMPLE_ID
               ? templeDraftDefaults
               : templateKey === MAZHA_ID
-                ? { timeZone: "Asia/Kolkata" }
+                ? {
+                    timeZone: "Asia/Kolkata",
+                    mazha: { edition: "backwaters" as const },
+                  }
                 : templateKey === NAYANAKAVYA_ID
                   ? entreNousDraftDefaults
                   : undefined,

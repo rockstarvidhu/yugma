@@ -10,6 +10,7 @@ export const mazhaSample = invitationSchema.parse({
   couple: { partnerOne: "Anand", partnerTwo: "Meera" },
   timeZone: "Asia/Kolkata",
   mazha: {
+    edition: "backwaters",
     blessing: "With the blessings of our families",
     mainEventId: "wedding",
   },

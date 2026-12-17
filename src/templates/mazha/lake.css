@@ -1,0 +1,780 @@
+@font-face {
+  font-family: "Mazha Script";
+  src: url("/invitations/mazha/lake/script.woff2") format("woff2");
+  font-display: swap;
+}
+.lake {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  text-align: center;
+  color: #fff2d1;
+  background: #034632;
+  font:
+    normal clamp(16px, 2.15svh, 24px)/1.36 Georgia,
+    serif;
+  overflow-wrap: anywhere;
+  text-shadow:
+    0 1px 5px #003127,
+    0 0 12px #003127;
+}
+.lake section {
+  position: relative;
+  isolation: isolate;
+  mask-image: linear-gradient(transparent, #000 4%, #000 96%, transparent);
+}
+.lake section:first-of-type {
+  mask-image: linear-gradient(#000 96%, transparent);
+}
+.lake section:last-of-type {
+  mask-image: linear-gradient(transparent, #000 4%);
+}
+.lake section + section {
+  margin-top: -2svh;
+}
+.lake :is(p, h1, h2, h3, figure, ol) {
+  margin: 0;
+}
+.lake p:empty {
+  display: none;
+}
+.lake address {
+  font-style: normal;
+}
+.lake button,
+.lake summary {
+  cursor: pointer;
+}
+.lake :focus-visible,
+.lake .mazha-rsvp-choice:has(:focus-visible) {
+  outline: 3px solid white;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px #123525;
+}
+.lake .lake-label,
+.lake-steps > p,
+.lake-end a {
+  font:
+    600 clamp(10px, 1.4svh, 16px)/1.65 Arial,
+    sans-serif;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+.lake .lake-script {
+  font:
+    400 clamp(36px, min(9vw, 6.7svh), 82px)/1.23 "Mazha Script",
+    "Mazha Chilanka",
+    Georgia,
+    serif;
+}
+.lake-hero,
+.lake-scene {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  min-height: 100svh;
+  overflow: clip;
+}
+.lake-hero {
+  background: linear-gradient(#075132, #004f3d);
+  align-items: start;
+}
+.lake-couple {
+  position: absolute;
+  z-index: -1;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+}
+.lake-intro {
+  width: min(92%, 68svh);
+  padding: max(10svh, env(safe-area-inset-top)) 0 58svh;
+}
+.lake-title {
+  position: relative;
+  margin: 1.5svh auto 0;
+  width: min(82%, 43svh);
+}
+.lake-title img:first-child {
+  width: 100%;
+}
+.lake-title img + img {
+  position: absolute;
+  width: 7%;
+  top: 31%;
+  left: 14%;
+}
+.lake-title img:nth-child(3) {
+  width: 6%;
+  left: 86%;
+  top: 21%;
+}
+.lake-title img:nth-child(4) {
+  width: 4%;
+  left: 91%;
+  top: 14%;
+}
+.lake-intro h1 {
+  margin: 0.6svh 0;
+}
+.lake-hero picture {
+  display: contents;
+}
+@media (max-aspect-ratio: 6/5) {
+  .lake-couple {
+    height: auto;
+    width: min(157vw, 76svh);
+    max-width: none;
+    mask-image: linear-gradient(transparent, #000 5%);
+  }
+  .lake-hero {
+    background: linear-gradient(#004530, #00503d);
+    align-items: end;
+  }
+  .lake-intro {
+    padding-top: max(8svh, env(safe-area-inset-top));
+    padding-bottom: min(119vw, 57svh);
+  }
+  .lake-title {
+    width: min(76%, 39svh);
+  }
+}
+@media (min-aspect-ratio: 6/5) {
+  .lake-hero {
+    background:
+      linear-gradient(#003a2ccc, transparent 70%),
+      url("/invitations/mazha/lake/hero-lake.webp") center/cover;
+    align-items: center;
+  }
+  .lake-couple {
+    left: auto;
+    right: 0;
+    width: min(64%, 145svh);
+    transform: none;
+    mask-image: linear-gradient(90deg, transparent, #000 24%);
+    object-position: 45% center;
+  }
+  .lake-intro {
+    margin-right: 54%;
+    width: 42%;
+    padding: 10svh 0 31svh;
+  }
+  .lake-title {
+    width: min(82%, 60svh);
+    margin-block: 2svh;
+  }
+  .lake-intro .lake-script {
+    font-size: clamp(36px, 5.4vw, 110px);
+  }
+}
+.lake-panel {
+  position: relative;
+  isolation: isolate;
+  width: 75.36svh;
+  max-width: 100%;
+  min-height: 100svh;
+  container-type: inline-size;
+}
+.lake-plate,
+.lake-wing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+}
+.lake-wing {
+  width: 50.1%;
+  object-position: left center;
+}
+.lake-right {
+  left: auto;
+  object-position: right center;
+}
+.lake-plate {
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 12%,
+    #000 88%,
+    transparent
+  );
+}
+.lake-copy {
+  position: relative;
+  padding: 24svh 8% 38svh;
+  display: grid;
+  justify-items: center;
+  gap: 1.35svh;
+}
+.lake-copy:before,
+.lake-steps li div:before {
+  content: "";
+  position: absolute;
+  inset: 14svh 0 27svh;
+  z-index: -1;
+  background: radial-gradient(ellipse, #00332999, transparent 72%);
+}
+.lake-formal .lake-copy {
+  padding-top: 17svh;
+}
+.lake-formal time {
+  font-weight: bold;
+}
+.lake-venue .lake-copy {
+  padding-top: 35svh;
+}
+.lake-copy h2:not(.lake-script) {
+  font-size: clamp(25px, 6.5cqi, 52px);
+  line-height: 1.12;
+}
+.lake-cover img {
+  max-height: 26svh;
+  border-radius: 1rem;
+}
+.lake .lake-action,
+.lake .mazha-rsvp-choice,
+.lake dialog button,
+.lake .mazha-rsvp-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffedbe;
+  color: #05412f;
+  text-shadow: none;
+  border: 0;
+  border-radius: 3rem;
+  min-height: 44px;
+  padding: 0.5em 1.25em;
+  font:
+    italic 500 1em Georgia,
+    serif;
+}
+.lake-action:hover,
+.lake dialog button:hover {
+  background: #fff8dd;
+}
+.lake-steps {
+  background:
+    linear-gradient(#02443566, #063c31aa),
+    url("/invitations/mazha/lake/shared-environment.webp") center/cover;
+  padding-top: 1svh;
+}
+.lake-steps > img {
+  width: min(100%, 80svh);
+  margin: auto;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 12%,
+    #000 88%,
+    transparent
+  );
+}
+
+.lake-steps > img:last-child {
+  margin-top: -7svh;
+  position: relative;
+  z-index: -1;
+}
+@media (max-width: 600px) {
+  .mazha-demo-surface .lake-steps ol {
+    padding-right: 25px;
+  }
+}
+.lake-steps ol {
+  width: min(100%, 100svh);
+  margin: 1svh auto 0;
+  padding: 0;
+}
+.lake-steps li {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 19svh;
+  padding: 1svh 3%;
+  gap: 2%;
+}
+
+/* Extend the lower edge of each independent offering into the next step.
+The lantern hangs on the opposite bank. */
+.lake-steps li:has([data-art="reception"]) {
+  flex-direction: row-reverse;
+}
+.lake-steps li img {
+  width: 43%;
+  max-height: 23svh;
+  object-fit: contain;
+}
+.lake-steps
+  li:has(
+    :is([data-art="haldi"], [data-art="mehendi"], [data-art="wedding"])
+  ):before {
+  position: absolute;
+  content: "";
+  z-index: -1;
+  left: 0;
+  top: 58%;
+  bottom: -60%;
+  width: 38%;
+  background:
+    linear-gradient(90deg, #001d1f66, transparent),
+    url("/invitations/mazha/lake/moss-face.webp") left top/cover;
+  border-top-right-radius: 10%;
+  mask-image:
+    linear-gradient(transparent, #000 11%, #000 68%, transparent),
+    linear-gradient(90deg, transparent, #000 15%, #000 75%, transparent);
+  mask-composite: intersect;
+}
+.lake-steps li:nth-child(2):has(img:not([data-art="reception"])) {
+  padding-left: 11%;
+}
+.lake-steps li:nth-child(n + 3):has(img:not([data-art="reception"])) {
+  padding-left: 15%;
+}
+.lake-steps li:nth-child(2):before {
+  width: 44%;
+}
+.lake-steps li:nth-child(n + 3):before {
+  width: 49%;
+}
+.lake-steps li:last-child:before {
+  bottom: -14%;
+}
+.lake-steps li:only-child {
+  min-height: 42svh;
+}
+.lake-steps li:only-child img {
+  max-height: 34svh;
+  width: 45%;
+}
+.lake-steps li div {
+  position: relative;
+  width: 54%;
+  font-size: clamp(14px, 1.95svh, 22px);
+}
+.lake-steps li div:before {
+  inset: -10% -15%;
+}
+.lake-steps li div:only-child {
+  width: 80%;
+}
+.lake-steps h3 {
+  font:
+    italic 500 clamp(29px, min(8vw, 5.6svh), 70px)/1.12 "Mazha Cormorant",
+    Georgia,
+    serif;
+}
+.lake-steps summary {
+  padding: 10px 0;
+  min-height: 44px;
+}
+.lake-steps .lake-action {
+  margin-top: 0.5em;
+}
+.lake-story .lake-copy {
+  padding: 16svh 2% 15svh;
+  gap: 1svh;
+}
+.lake-story .lake-copy h2 {
+  font:
+    italic 500 clamp(44px, 12cqi, 90px)/1 "Mazha Cormorant",
+    Georgia,
+    serif;
+}
+.lake-line {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: start;
+  position: relative;
+  margin: 5svh 0;
+}
+.lake-line:before {
+  content: "";
+  position: absolute;
+  inset: -10% -20% auto;
+  height: 24%;
+  border-bottom: 3px solid #bf965e;
+  border-radius: 50%;
+}
+.lake-photo {
+  position: relative;
+  width: 32%;
+  aspect-ratio: 388/531;
+  transform-origin: 50% 12%;
+  rotate: -1deg;
+}
+.lake-photo:nth-child(2) {
+  rotate: -18deg;
+  margin-top: 3%;
+}
+.lake-photo:last-child:not(:only-child) {
+  rotate: -25deg;
+}
+.lake-photo:only-child {
+  width: 54%;
+  rotate: -9deg;
+}
+.lake-photo:first-child:nth-last-child(2),
+.lake-photo:nth-child(2):last-child {
+  width: 43%;
+}
+.lake-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lake-photo img:first-child {
+  object-fit: cover;
+  inset: 22% 12% 15%;
+  width: 76%;
+  height: 63%;
+  rotate: 12deg;
+}
+.lake-story dialog {
+  margin: auto;
+  background: #053c32;
+  color: inherit;
+  max-width: 94vw;
+  padding: 1rem;
+  border-radius: 1rem;
+}
+.lake-story dialog::backdrop {
+  background: #00211dec;
+}
+.lake-story dialog button {
+  margin: 0.3em;
+}
+.lake-story dialog img {
+  max-height: 62svh;
+  object-fit: contain;
+  margin: auto;
+}
+.lake-count .lake-copy {
+  padding: 40svh 2% 23svh;
+}
+.lake-count [role="timer"] {
+  display: flex;
+  width: 100%;
+  justify-content: space-evenly;
+  gap: 1%;
+  font:
+    600 clamp(9px, 2.5cqi, 16px) Arial,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.lake-count strong {
+  display: block;
+  font:
+    normal 8cqi Georgia,
+    serif;
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
+}
+.lake-count button {
+  margin-top: 3svh;
+}
+.lake-reply .lake-copy {
+  padding: 46svh 8% 19svh;
+}
+.lake .mazha-rsvp,
+.lake .mazha-rsvp .mazha-rsvp-privacy,
+.lake .mazha-rsvp-success {
+  color: inherit;
+  text-align: center;
+  font-size: 1rem;
+  margin: 0;
+}
+.lake .mazha-rsvp legend {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.lake .mazha-rsvp-options {
+  grid-template-columns: 1fr 1fr;
+}
+.lake .mazha-rsvp-choice {
+  padding: 0.65em;
+  font-size: clamp(14px, 3.7cqi, 21px);
+}
+.lake .mazha-rsvp-choice:has(:checked) {
+  background: #085434;
+  box-shadow: 0 0 0 2px ivory;
+  color: white;
+}
+.lake
+  .mazha-rsvp:not(:has(:checked))
+  :is(.mazha-rsvp-fields, .mazha-rsvp-send) {
+  display: none;
+}
+.lake .mazha-rsvp-fields {
+  background: #043d32f2;
+  border-radius: 12px;
+  padding: 1em;
+  text-align: left;
+}
+.lake .mazha-rsvp-fields :is(input, select, textarea) {
+  background: #fff2d1;
+  color: #133429;
+  text-shadow: none;
+}
+.lake .mazha-rsvp-send {
+  justify-self: center;
+}
+.lake-end .lake-copy {
+  padding: 90svh 9% max(6svh, env(safe-area-inset-bottom));
+}
+.lake-boat {
+  position: absolute;
+  width: 41.965%;
+  top: 73.095cqi;
+  left: 28.467%;
+}
+
+.lake-panel > .lake-plate {
+  height: auto;
+  object-position: center top;
+}
+
+.lake-steps > p {
+  position: relative;
+  margin-top: 3svh;
+}
+.lake-wing {
+  mask-image: linear-gradient(to right, #000 56%, transparent);
+}
+.lake-right {
+  mask-image: linear-gradient(to left, #000 56%, transparent);
+}
+.lake-scene {
+  background: linear-gradient(#075036, #014f3d);
+}
+.lake-steps > img:first-child {
+  margin-bottom: -2svh;
+}
+.lake-steps li div:before {
+  background: radial-gradient(ellipse, #003423d9, transparent 75%);
+}
+.lake .lake-reply .lake-copy:before,
+.lake .lake-count .lake-copy:before,
+.lake .lake-venue .lake-copy:before {
+  inset: 36svh 0 15svh;
+}
+.lake .lake-end .lake-copy:before {
+  inset: 78svh 0 0;
+}
+.lake-end .lake-copy {
+  padding-top: 85svh;
+}
+@media (max-aspect-ratio: 3/4) {
+  .lake-panel,
+  .lake-scene {
+    width: 100%;
+    min-height: min(100svh, 165vw);
+  }
+  .lake-panel > .lake-plate {
+    width: min(124%, 75.36svh);
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: none;
+    mask-image: linear-gradient(#000 92%, transparent);
+  }
+  .lake-wing {
+    display: none;
+  }
+  .lake-venue .lake-copy {
+    padding-top: min(58cqi, 36svh);
+  }
+  .lake-count .lake-copy {
+    padding-top: min(66cqi, 41svh);
+  }
+  .lake-reply .lake-copy {
+    padding-top: min(77cqi, 47svh);
+  }
+  .lake-end .lake-copy {
+    padding-top: min(137cqi, 84svh);
+  }
+  .lake-boat {
+    width: min(52%, 31.62svh);
+    left: max(24%, calc(50% - 16.23svh));
+    top: min(90.64cqi, 55.09svh);
+  }
+  .lake-story .lake-copy {
+    padding-top: 21cqi;
+  }
+  .lake-line {
+    margin: 12cqi 0;
+    width: 91%;
+  }
+  .lake .lake-end .lake-copy:before {
+    inset: 75% 0 0;
+  }
+  .lake-formal .lake-copy {
+    padding-block: 22cqi 32cqi;
+  }
+}
+@media (min-aspect-ratio: 6/5) {
+  .lake-story .lake-panel {
+    width: min(98%, 140svh);
+  }
+  .lake-story .lake-plate {
+    mask-image: radial-gradient(ellipse, #000 30%, transparent 71%);
+  }
+  .lake-line {
+    width: 85%;
+  }
+  .lake-photo {
+    max-width: 32svh;
+  }
+  .lake-story .lake-copy {
+    padding-top: 10svh;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lake:after {
+    content: "";
+    position: fixed;
+    inset: -320px 0 0;
+    pointer-events: none;
+    background: url("/invitations/mazha/lake/rain.svg");
+    opacity: 0.55;
+    transition: opacity 2s;
+    animation: lake-rain 1s linear infinite;
+  }
+  .lake[data-evening]:after {
+    opacity: 0.17;
+  }
+  .lake [data-ink][data-seen],
+  .lake-intro h1 span {
+    animation: lake-rise 0.8s ease both;
+  }
+  .lake-intro h1 span {
+    animation-name: lake-word;
+  }
+  .lake [data-art="reception"],
+  .lake-photo,
+  .lake-title img + img {
+    animation: lake-sway 7s ease-in-out infinite alternate;
+  }
+  .lake-photo:nth-child(2) {
+    animation-delay: -3s;
+  }
+  .lake
+    section[data-visible]:is(.lake-venue, .lake-count, .lake-story, .lake-end)
+    .lake-panel:after {
+    content: "";
+    position: absolute;
+    bottom: 14%;
+    right: 24%;
+    width: 19%;
+    aspect-ratio: 3;
+    pointer-events: none;
+    background: url("/invitations/mazha/lake/ripples.svg") center/contain
+      no-repeat;
+    animation: lake-ripple 4s ease-out infinite;
+  }
+  .lake-formal [data-seen] > * {
+    animation: lake-word 0.75s ease both;
+  }
+  .lake-formal [data-seen] > :nth-child(2) {
+    animation-delay: 75ms;
+  }
+  .lake-formal [data-seen] > :nth-child(3) {
+    animation-delay: 150ms;
+  }
+  .lake-formal [data-seen] > :nth-child(n + 4) {
+    animation-delay: 225ms;
+  }
+  .lake-end[data-seen] .lake-boat {
+    animation: lake-drift 14s ease-in-out forwards;
+  }
+  .lake section:not([data-visible]) :is(.lake-photo, [data-art]),
+  .lake[data-paused] *,
+  .lake[data-paused] section[data-visible] .lake-panel:after,
+  .lake[data-paused]:after {
+    animation-play-state: paused !important;
+  }
+}
+@keyframes lake-ripple {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  35% {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+@keyframes lake-rise {
+  from {
+    opacity: 0.15;
+    transform: translateY(9px);
+  }
+}
+@keyframes lake-word {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lake-rain {
+  to {
+    transform: translateY(320px);
+  }
+}
+@keyframes lake-sway {
+  from {
+    transform: rotate(-1deg);
+  }
+  to {
+    transform: rotate(1deg);
+  }
+}
+@keyframes lake-drift {
+  50% {
+    transform: translate(2%, -1%) rotate(0.55deg) scale(0.99);
+  }
+  100% {
+    transform: translate(4%, -2%) scale(0.98);
+  }
+}
+
+/* Share the original umbrella rig only for entry. The lake supplies the reveal. */
+.mazha-invitation[data-lake] {
+  position: relative;
+  isolation: isolate;
+}
+.mazha-invitation[data-lake] > .mazha-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  height: 100%;
+}
+.mazha-invitation[data-lake]:not([data-mazha-stage="open"]) > .lake {
+  height: 100svh;
+  overflow: clip;
+}
+.mazha-invitation[data-lake][data-mazha-stage="sealed"] > .lake {
+  visibility: hidden;
+}
+.mazha-invitation[data-lake]:not([data-mazha-stage="open"]) .lake-intro,
+.mazha-invitation[data-lake]:not([data-mazha-stage="open"])
+  .lake-intro
+  h1
+  span {
+  animation: none;
+}
