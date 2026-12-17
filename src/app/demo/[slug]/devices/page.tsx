@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import {
+  catalogueItems,
+  personaliseHref,
+} from "@/components/storefront/v4-catalogue";
+import { getStudioUser } from "@/lib/auth/server";
+import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
 import { templateRegistry } from "@/templates/registry";
 import { DevicePreview } from "./DevicePreview";
 
@@ -28,9 +34,16 @@ export default async function DeviceDemoPage({
   const listing = findDemo((await params).slug);
   if (!listing) notFound();
 
+  const [drafts, user] = await Promise.all([
+    readDraftTemplateKeys().catch(() => []),
+    getStudioUser().catch(() => null),
+  ]);
+  const [item] = catalogueItems([listing], {}, drafts);
+
   return (
     <DevicePreview
       name={listing.name}
+      editHref={personaliseHref(item, Boolean(user))}
       invitationUrl={`${listing.demoUrl}?view=full`}
     />
   );
