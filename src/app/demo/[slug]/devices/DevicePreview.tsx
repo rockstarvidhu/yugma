@@ -16,9 +16,11 @@ const devices: Device[] = ["phone", "laptop"];
 export function DevicePreview({
   name,
   invitationUrl,
+  editHref,
 }: {
   name: string;
   invitationUrl: string;
+  editHref?: string;
 }) {
   const [selected, setSelected] = useState<Device>("phone");
   const [displayed, setDisplayed] = useState<Device>("phone");
@@ -58,10 +60,17 @@ export function DevicePreview({
           Templates
         </Link>
         <h1 className="demo-preview__title">{name}</h1>
-        <a href={invitationUrl} className="demo-preview__header-link">
-          <span className="demo-preview__full-label">Full screen</span>
-          <V4Icon name="expand" size={17} />
-        </a>
+        <div className="demo-preview__actions">
+          <a href={invitationUrl} className="demo-preview__header-link">
+            <span className="demo-preview__full-label">Full screen</span>
+            <V4Icon name="expand" size={17} />
+          </a>
+          {editHref && (
+            <Link href={editHref} className="demo-preview__personalise">
+              Personalise
+            </Link>
+          )}
+        </div>
       </header>
 
       <div className="demo-preview__showroom">
