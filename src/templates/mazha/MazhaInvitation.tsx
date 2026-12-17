@@ -13,11 +13,21 @@ import {
   sealedFrame,
 } from "./choreography";
 import { fabricPattern, loadRig, paintRain, paintUmbrella } from "./stage";
+import { Backwaters } from "./Backwaters";
 import "./mazha.css";
 
 type Stage = "sealed" | "opening" | "open";
 
-export function MazhaInvitation({
+export type MazhaProps = InvitationTemplateProps &
+  Pick<React.ComponentProps<typeof MazhaSections>, "demoPhotos">;
+export function MazhaInvitation(props: MazhaProps) {
+  return props.invitation.mazha?.edition === "backwaters" ? (
+    <Backwaters {...props} />
+  ) : (
+    <OriginalMazha {...props} />
+  );
+}
+function OriginalMazha({
   invitation,
   embedded,
   privateDraftId,
@@ -27,8 +37,7 @@ export function MazhaInvitation({
   gestureSoundtrack,
   musicPosition,
   demoPhotos,
-}: InvitationTemplateProps &
-  Pick<React.ComponentProps<typeof MazhaSections>, "demoPhotos">) {
+}: MazhaProps) {
   const { couple } = invitation;
   const scene = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);

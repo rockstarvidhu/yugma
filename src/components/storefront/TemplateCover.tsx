@@ -12,6 +12,7 @@ type Props = {
   preview: CoverSource;
   sizes: string;
   hero?: boolean;
+  useListingArt?: boolean;
   priority?: boolean;
 };
 
@@ -41,7 +42,14 @@ function Layer({
   );
 }
 
-export function TemplateCover({ id, preview, sizes, hero, priority }: Props) {
+export function TemplateCover({
+  id,
+  preview,
+  sizes,
+  hero,
+  priority,
+  useListingArt,
+}: Props) {
   const art = id === "mazha" || id === "noor" || id === "scribbled-with-love";
   return (
     <div
@@ -51,7 +59,14 @@ export function TemplateCover({ id, preview, sizes, hero, priority }: Props) {
       role={art && !hero ? "img" : undefined}
       aria-label={art && !hero ? preview.alt : undefined}
     >
-      {id === "mazha" ? (
+      {id === "mazha" && useListingArt ? (
+        <Layer
+          src={preview.src}
+          name="yv4-art-base"
+          sizes={sizes}
+          priority={priority}
+        />
+      ) : id === "mazha" ? (
         <>
           <Layer
             src={mazha + "/hero-backwater-landscape.webp"}

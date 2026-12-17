@@ -44,6 +44,7 @@ export function V4Card({
           <TemplateCover
             id={item.templateId}
             preview={item.preview}
+            useListingArt={variant !== "featured"}
             sizes="(max-width:680px) 44vw, (max-width:1200px) 28vw, 340px"
           />
         </a>
@@ -79,7 +80,7 @@ export function V4Card({
                   item.templateId === "scribbled-with-love"
                 ? "An illustrated opening, handwritten notes and a scrapbook of your story."
                 : item.templateId === "mazha"
-                  ? "Kerala backwaters, an illustrated monsoon and an interactive umbrella."
+                  ? "Kerala backwaters, an illustrated monsoon and an open umbrella."
                   : item.description}
         </p>
         {item.amount !== undefined ? (

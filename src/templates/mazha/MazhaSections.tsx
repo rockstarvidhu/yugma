@@ -46,7 +46,10 @@ function openingDirections(venue: WeddingVenue, label: string) {
   );
 }
 
-function privateSource(photo: Photo | undefined, draftId: string | undefined) {
+export function privateSource(
+  photo: Photo | undefined,
+  draftId: string | undefined,
+) {
   const id = privatePhotoId(photo?.src);
   if (id && photo && draftId)
     return { ...photo, src: draftMediaPath(draftId, id) };
@@ -94,6 +97,19 @@ function Photograph({
   );
 }
 
+export function downloadCalendar(event: WeddingEvent, names: string) {
+  const payload = mazhaCalendar(event, names, new Date());
+  const url = URL.createObjectURL(
+    new Blob([payload], { type: "text/calendar;charset=utf-8" }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "wedding.ics";
+  link.click();
+  // Allow the browser to begin reading the download before releasing its URL.
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function Countdown({ event, names }: { event: WeddingEvent; names: string }) {
   const section = useRef<HTMLElement>(null);
   const [now, setNow] = useState<number>();
@@ -123,19 +139,6 @@ function Countdown({ event, names }: { event: WeddingEvent; names: string }) {
       document.removeEventListener("visibilitychange", update);
     };
   }, []);
-
-  function download() {
-    const payload = mazhaCalendar(event, names, new Date());
-    const url = URL.createObjectURL(
-      new Blob([payload], { type: "text/calendar;charset=utf-8" }),
-    );
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "wedding.ics";
-    link.click();
-    // Allow the browser to begin reading the download before releasing its URL.
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
 
   const values =
     now === undefined ? undefined : remainingWeddingTime(target, now);
@@ -174,7 +177,7 @@ function Countdown({ event, names }: { event: WeddingEvent; names: string }) {
         <button
           type="button"
           className="mazha-link mazha-calendar"
-          onClick={download}
+          onClick={() => downloadCalendar(event, names)}
         >
           Add to Calendar
         </button>

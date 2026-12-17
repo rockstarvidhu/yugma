@@ -1,0 +1,136 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import {
+  invitationDraftSchema,
+  invitationSchema,
+} from "@/lib/invitation-schema";
+import { MazhaInvitation } from "./MazhaInvitation";
+import { mazhaSample as sample, mazhaSamplePhotos as photos } from "./sample";
+
+const disconnect = vi.fn();
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2027-06-20T04:00:00Z"));
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      observe() {}
+      disconnect = disconnect;
+    },
+  );
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+});
+
+it("keeps the edition and countdown choice across draft serialization without upgrading original invitations", () => {
+  const draft = invitationDraftSchema.parse(
+    JSON.parse(
+      JSON.stringify({
+        ...sample,
+        mazha: { ...sample.mazha, countdown: false },
+      }),
+    ),
+  );
+  expect(draft.mazha).toMatchObject({
+    edition: "backwaters",
+    countdown: false,
+  });
+  const { container } = render(
+    <MazhaInvitation invitation={invitationSchema.parse(draft)} />,
+  );
+  expect(container.querySelector(".lake-hero")).toBeTruthy();
+  expect(screen.queryByRole("timer")).toBeNull();
+  expect(
+    invitationSchema.parse({ ...sample, mazha: { mainEventId: "wedding" } })
+      .mazha?.edition,
+  ).toBeUndefined();
+});
+
+it.each([0, 1, 2, 3, 4, 5])(
+  "renders %i ceremonies in selected order without spare artwork",
+  (n) => {
+    const events = [
+      ...sample.events,
+      { ...sample.events[1], id: "brunch", title: "Brunch", motif: undefined },
+    ]
+      .slice(0, n)
+      .reverse();
+    Object.freeze(events);
+    const { container } = render(
+      <MazhaInvitation invitation={{ ...sample, events }} />,
+    );
+    expect(
+      [...container.querySelectorAll("h3")].map((el) => el.textContent),
+    ).toEqual(events.map((e) => e.title));
+    expect(container.querySelectorAll("[data-art]")).toHaveLength(n);
+    expect(!!container.querySelector(".lake-steps")).toBe(n > 0);
+    expect(!!container.querySelector(".lake-venue")).toBe(n > 0);
+    if (n === 5)
+      expect(
+        container.querySelector("[data-art]")?.getAttribute("data-art"),
+      ).toBe("custom-jasmine");
+    expect(screen.queryByRole("link", { name: /Get directions/ })).toBeNull();
+  },
+);
+it("uses the supplied main venue link safely and respects explicit no illustration", () => {
+  const mapsUrl = "https://maps.google.com/?q=Kottayam";
+  const e = sample.events[0];
+  const { container } = render(
+    <MazhaInvitation
+      invitation={{
+        ...sample,
+        events: [{ ...e, motif: "none", venue: { ...e.venue, mapsUrl } }],
+      }}
+    />,
+  );
+  expect(container.querySelector("[data-art]")).toBeNull();
+  const a = container.querySelector(".lake-venue a");
+  expect(a?.getAttribute("href")).toBe(mapsUrl);
+  expect(a?.getAttribute("rel")).toContain("noopener");
+});
+it.each([0, 1, 2, 3, 4, 5])(
+  "shows up to three editable frames for %i photos",
+  (n) => {
+    const gallery = [...photos, ...photos]
+      .slice(0, n)
+      .map((p) => ({ ...p, focalPosition: { x: 0.12, y: 0.9 } }));
+    const { container } = render(
+      <MazhaInvitation invitation={sample} publishedGallery={gallery} />,
+    );
+    expect(container.querySelectorAll(".lake-photo")).toHaveLength(
+      Math.min(3, n),
+    );
+    expect(!!container.querySelector(".lake-story")).toBe(n > 0);
+    if (n)
+      expect(
+        container.querySelector<HTMLImageElement>(".lake-photo img")?.style
+          .objectPosition,
+      ).toBe("12% 90%");
+    expect(container.querySelector(".lake-reply")).toBeNull();
+  },
+);
+it("counts to the selected absolute instant and omits an elapsed clock", () => {
+  const { unmount } = render(<MazhaInvitation invitation={sample} />);
+  expect(screen.getByRole("timer").textContent).toContain("01Days00Hours");
+  unmount();
+  expect(disconnect).toHaveBeenCalled();
+  vi.setSystemTime(new Date("2027-06-21T04:00:00Z"));
+  render(<MazhaInvitation invitation={sample} />);
+  expect(screen.queryByRole("timer")).toBeNull();
+});
+it("rehearses a guest response without network writes", () => {
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  render(<MazhaInvitation invitation={sample} demoPhotos={photos} />);
+  fireEvent.click(screen.getByLabelText(/Yes, I/));
+  fireEvent.change(screen.getByLabelText("Your name"), {
+    target: { value: "Sample Guest" },
+  });
+  fireEvent.click(screen.getByText("Try RSVP"));
+  expect(screen.getByRole("status").textContent).toContain("not sent or saved");
+  expect(fetch).not.toHaveBeenCalled();
+});
