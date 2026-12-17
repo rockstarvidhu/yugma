@@ -40,7 +40,7 @@ it("keeps the edition and countdown choice across draft serialization without up
     countdown: false,
   });
   const { container } = render(
-    <MazhaInvitation invitation={invitationSchema.parse(draft)} />,
+    <MazhaInvitation embedded invitation={invitationSchema.parse(draft)} />,
   );
   expect(container.querySelector(".lake-hero")).toBeTruthy();
   expect(screen.queryByRole("timer")).toBeNull();
@@ -61,7 +61,7 @@ it.each([0, 1, 2, 3, 4, 5])(
       .reverse();
     Object.freeze(events);
     const { container } = render(
-      <MazhaInvitation invitation={{ ...sample, events }} />,
+      <MazhaInvitation embedded invitation={{ ...sample, events }} />,
     );
     expect(
       [...container.querySelectorAll("h3")].map((el) => el.textContent),
@@ -81,6 +81,7 @@ it("uses the supplied main venue link safely and respects explicit no illustrati
   const e = sample.events[0];
   const { container } = render(
     <MazhaInvitation
+      embedded
       invitation={{
         ...sample,
         events: [{ ...e, motif: "none", venue: { ...e.venue, mapsUrl } }],
@@ -99,7 +100,11 @@ it.each([0, 1, 2, 3, 4, 5])(
       .slice(0, n)
       .map((p) => ({ ...p, focalPosition: { x: 0.12, y: 0.9 } }));
     const { container } = render(
-      <MazhaInvitation invitation={sample} publishedGallery={gallery} />,
+      <MazhaInvitation
+        embedded
+        invitation={sample}
+        publishedGallery={gallery}
+      />,
     );
     expect(container.querySelectorAll(".lake-photo")).toHaveLength(
       Math.min(3, n),
@@ -114,18 +119,18 @@ it.each([0, 1, 2, 3, 4, 5])(
   },
 );
 it("counts to the selected absolute instant and omits an elapsed clock", () => {
-  const { unmount } = render(<MazhaInvitation invitation={sample} />);
+  const { unmount } = render(<MazhaInvitation embedded invitation={sample} />);
   expect(screen.getByRole("timer").textContent).toContain("01Days00Hours");
   unmount();
   expect(disconnect).toHaveBeenCalled();
   vi.setSystemTime(new Date("2027-06-21T04:00:00Z"));
-  render(<MazhaInvitation invitation={sample} />);
+  render(<MazhaInvitation embedded invitation={sample} />);
   expect(screen.queryByRole("timer")).toBeNull();
 });
 it("rehearses a guest response without network writes", () => {
   const fetch = vi.fn();
   vi.stubGlobal("fetch", fetch);
-  render(<MazhaInvitation invitation={sample} demoPhotos={photos} />);
+  render(<MazhaInvitation embedded invitation={sample} demoPhotos={photos} />);
   fireEvent.click(screen.getByLabelText(/Yes, I/));
   fireEvent.change(screen.getByLabelText("Your name"), {
     target: { value: "Sample Guest" },
@@ -133,4 +138,34 @@ it("rehearses a guest response without network writes", () => {
   fireEvent.click(screen.getByText("Try RSVP"));
   expect(screen.getByRole("status").textContent).toContain("not sent or saved");
   expect(fetch).not.toHaveBeenCalled();
+});
+
+it("keeps guest controls behind the umbrella until the guest opens or skips", () => {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  vi.stubGlobal("matchMedia", () => ({
+    matches: true,
+    addEventListener() {},
+    removeEventListener() {},
+  }));
+  const ctx = vi
+    .spyOn(HTMLCanvasElement.prototype, "getContext")
+    .mockReturnValue(null);
+  try {
+    const { container } = render(
+      <MazhaInvitation invitation={sample} demoPhotos={photos} />,
+    );
+    expect(container.querySelector(".lake")?.hasAttribute("inert")).toBe(true);
+    fireEvent.click(screen.getByText("Tap to open"));
+    expect(container.querySelector(".mazha-stage")).toBeNull();
+    expect(container.querySelector(".lake")?.hasAttribute("inert")).toBe(false);
+    expect(document.activeElement).toBe(container.querySelector("h1"));
+  } finally {
+    ctx.mockRestore();
+  }
 });

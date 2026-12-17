@@ -752,3 +752,29 @@ The lantern hangs on the opposite bank. */
     transform: translate(4%, -2%) scale(0.98);
   }
 }
+
+/* Share the original umbrella rig only for entry. The lake supplies the reveal. */
+.mazha-invitation[data-lake] {
+  position: relative;
+  isolation: isolate;
+}
+.mazha-invitation[data-lake] > .mazha-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  height: 100%;
+}
+.mazha-invitation[data-lake]:not([data-mazha-stage="open"]) > .lake {
+  height: 100svh;
+  overflow: clip;
+}
+.mazha-invitation[data-lake][data-mazha-stage="sealed"] > .lake {
+  visibility: hidden;
+}
+.mazha-invitation[data-lake]:not([data-mazha-stage="open"]) .lake-intro,
+.mazha-invitation[data-lake]:not([data-mazha-stage="open"])
+  .lake-intro
+  h1
+  span {
+  animation: none;
+}

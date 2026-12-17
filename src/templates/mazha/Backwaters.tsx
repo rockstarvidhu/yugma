@@ -10,7 +10,7 @@ import {
 } from "react";
 import type { WeddingEvent, WeddingVenue } from "@/lib/invitation-schema";
 import { supportedMapLink, venueDirections } from "@/lib/venue-directions";
-import { BackgroundMusic } from "@/invitations/renderer/BackgroundMusic";
+
 import type { MazhaProps } from "./MazhaInvitation";
 import { privateSource, downloadCalendar } from "./MazhaSections";
 import { MazhaRsvp } from "./MazhaRsvp";
@@ -306,11 +306,13 @@ export function Backwaters({
   publishedGallery,
   liveRsvpSlug,
   demoPhotos,
-  gestureSoundtrack,
-  musicPosition,
-  embedded,
-}: MazhaProps) {
-  const root = useRef<HTMLElement>(null);
+  heading,
+  open,
+}: MazhaProps & {
+  heading: React.RefObject<HTMLHeadingElement | null>;
+  open: boolean;
+}) {
+  const root = useRef<HTMLDivElement>(null);
   const hydrated = useSyncExternalStore(
     subscribe,
     () => true,
@@ -354,15 +356,7 @@ export function Backwaters({
     };
   }, [events.length, photos.length, invitation]);
   return (
-    <main ref={root} className="lake">
-      {gestureSoundtrack && invitation.music?.enabled !== false && (
-        <BackgroundMusic
-          src={gestureSoundtrack}
-          manual
-          positionRef={musicPosition}
-          preferenceKey={embedded || privateDraftId ? undefined : "mazha"}
-        />
-      )}
+    <div ref={root} className="lake" inert={hydrated && !open}>
       <section className="lake-hero" aria-label="Wedding invitation">
         <picture>
           <source media="(min-aspect-ratio: 6/5)" srcSet={art("hero-right")} />
@@ -381,7 +375,7 @@ export function Backwaters({
               <img key={s} alt="" src={art(s)} />
             ))}
           </div>
-          <h1 className="lake-script">
+          <h1 className="lake-script" tabIndex={-1} ref={heading}>
             {names.split(" ").map((word, i) => (
               <span
                 key={i}
@@ -447,6 +441,6 @@ export function Backwaters({
           Made with YUGMA
         </Link>
       </Scene>
-    </main>
+    </div>
   );
 }
