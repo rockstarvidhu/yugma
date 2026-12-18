@@ -18,10 +18,10 @@ export const longWayListing = {
   demoUrl: "/demo/the-long-way",
   personalizeUrl: "/demo/the-long-way?personalize=1#preview-editor",
   preview: {
-    src: "/the-long-way/web/villa.webp",
-    alt: "A vintage wedding car in the twilight",
-    width: 910,
-    height: 1728,
+    src: "/the-long-way/web/long-way-cover.webp",
+    alt: "A newlywed couple driving a cherry-red convertible along the Goan coast at sunset",
+    width: 1065,
+    height: 1000,
   },
   availability: "demo-available",
 } satisfies StorefrontTemplate;
