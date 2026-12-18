@@ -1,3 +1,4 @@
+import { LongWay, longWayListing } from "./the-long-way/LongWay";
 import { baptismSoundtrack, BAPTISM_ID } from "./baptism/content";
 import { Baptism } from "./baptism/Baptism";
 import { baptismListing } from "./baptism/listing";
@@ -93,5 +94,10 @@ export const templateRegistry = createTemplateRegistry([
     Component: Baptism,
     listing: baptismListing,
     defaultSoundtrack: baptismSoundtrack,
+  },
+  {
+    id: longWayListing.templateId,
+    Component: LongWay,
+    listing: longWayListing,
   },
 ]);

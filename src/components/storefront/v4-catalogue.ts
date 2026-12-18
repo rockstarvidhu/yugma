@@ -31,6 +31,7 @@ const launchPrices: Readonly<Record<string, number | undefined>> = {
 const styles: Record<string, string> = {
   [BAPTISM_ID]: "Scrapbook",
   mazha: "Illustrated",
+  "the-long-way": "Illustrated",
   noor: "Cinematic",
   "scribbled-with-love": "Scrapbook",
   "temple-vows": "Illustrated",
