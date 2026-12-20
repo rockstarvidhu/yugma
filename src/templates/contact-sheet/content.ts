@@ -3,7 +3,7 @@ import type { InvitationDraft, Invitation } from "@/lib/invitation-schema";
 
 export const sheetListing = {
   templateId: "contact-sheet",
-  name: "The Contact Sheet",
+  name: "In Every Frame",
   description:
     "A swipeable roll of 35mm film, vintage paper and your initials made of photographs.",
   paletteLabel: "Ivory, olive and vermilion",

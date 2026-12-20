@@ -55,7 +55,7 @@ export function ContactSheet(props: Props) {
     <>
       <iframe
         ref={frame}
-        title="The Contact Sheet wedding invitation"
+        title="In Every Frame wedding invitation"
         style={{
           display: "block",
           background: "#f6efdf",
@@ -120,10 +120,12 @@ function Sheet(props: Props & { mount: HTMLElement }) {
   }
   function calendar() {
     const a = mount.ownerDocument.createElement("a");
-    a.download = "The-Contact-Sheet.ics";
+    a.download = "In-Every-Frame.ics";
     a.href =
       "data:text/calendar;charset=utf-8," +
-      encodeURIComponent(albumCalendar(invitation, Date.now()));
+      encodeURIComponent(
+        albumCalendar(invitation, Date.now(), "In Every Frame"),
+      );
     a.click();
   }
   return (
