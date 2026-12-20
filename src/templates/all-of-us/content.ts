@@ -86,12 +86,16 @@ function fold(line: string) {
   }
   return output;
 }
-export function albumCalendar({ couple, events }: Invitation, created: number) {
+export function albumCalendar(
+  { couple, events }: Invitation,
+  created: number,
+  templateName: "All of Us" | "In Every Frame" = "All of Us",
+) {
   const names = couple.partnerOne + " & " + couple.partnerTwo;
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Yugma//All of Us//EN",
+    "PRODID:-//Yugma//" + templateName + "//EN",
     ...events.flatMap((e) => [
       "BEGIN:VEVENT",
       "UID:" +
