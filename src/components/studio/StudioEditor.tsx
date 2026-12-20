@@ -150,7 +150,8 @@ export function StudioEditor({
   const baptism = saved.templateKey === BAPTISM_ID;
   const entreNous = saved.templateKey === NAYANAKAVYA_ID;
   const temple = saved.templateKey === TEMPLE_ID;
-  const album = saved.templateKey === "all-of-us";
+  const sheet = saved.templateKey === "contact-sheet";
+  const album = sheet || saved.templateKey === "all-of-us";
   const noor = saved.templateKey === "noor";
   const mazha = saved.templateKey === MAZHA_ID;
   const mazhaMusicPosition = useRef(0);
@@ -886,7 +887,9 @@ export function StudioEditor({
                           ? "Formal invitation copy"
                           : baptism
                             ? "Message from parents"
-                            : "Welcome message"
+                            : sheet
+                              ? "Our story (optional)"
+                              : "Welcome message"
                     }
                     multiline
                     value={draft.welcomeNote}
@@ -1132,7 +1135,14 @@ export function StudioEditor({
                       uploaded separately.
                     </p>
                   )}
-                  {album && (
+                  {sheet && (
+                    <p>
+                      Add a cover and up to 19 more photos for the filmstrip and
+                      initials. Use the first two gallery photos for individual
+                      portraits.
+                    </p>
+                  )}
+                  {album && !sheet && (
                     <p className="text-sm">
                       Add a cover and up to 17 album photos. Smaller collections
                       repeat across the wall and heart.
@@ -1152,11 +1162,13 @@ export function StudioEditor({
                           ? BAPTISM_ALBUM_LIMIT
                           : temple
                             ? TEMPLE_ALBUM_LIMIT
-                            : album
-                              ? 17
-                              : noor
-                                ? MAX_GALLERY_IMAGES
-                                : MAZHA_STUDIO_GALLERY_LIMIT,
+                            : sheet
+                              ? 19
+                              : album
+                                ? 17
+                                : noor
+                                  ? MAX_GALLERY_IMAGES
+                                  : MAZHA_STUDIO_GALLERY_LIMIT,
                       ),
                     },
                     (_, index) => (

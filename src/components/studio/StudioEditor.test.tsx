@@ -749,33 +749,38 @@ it("saves and reloads a disabled soundtrack through the versioned draft API", as
   ).not.toBeChecked();
 });
 
-it("persists added, edited, reordered and removed All of Us ceremonies", async () => {
-  const initial = { ...fixture, templateKey: "all-of-us" };
-  const request = vi
-    .fn()
-    .mockImplementation((_url, init) =>
+it.each(["all-of-us", "contact-sheet"])(
+  "persists added, edited, reordered and removed %s ceremonies",
+  async (templateKey) => {
+    const initial = { ...fixture, templateKey };
+    const request = vi.fn().mockImplementation((_url, init) =>
       Promise.resolve(
-        response({ ...initial, version: 3, data: JSON.parse(init.body).data }),
+        response({
+          ...initial,
+          version: 3,
+          data: JSON.parse(init.body).data,
+        }),
       ),
     );
-  vi.stubGlobal("fetch", request);
-  edit(initial, true);
-  fireEvent.change(screen.getAllByLabelText("Ceremony name")[0], {
-    target: { value: "Muhurtham" },
-  });
-  fireEvent.click(button("Add ceremony"));
-  fireEvent.change(screen.getAllByLabelText("Ceremony name")[2], {
-    target: { value: "Dinner" },
-  });
-  fireEvent.click(button("Move ceremony 3 up"));
-  fireEvent.click(button("Remove ceremony 3"));
-  fireEvent.click(button("Save draft"));
-  await waitFor(() =>
-    expect(screen.getByRole("status")).toHaveTextContent("Draft saved"),
-  );
-  const { data } = JSON.parse(request.mock.calls[0][1].body);
-  expect(data.events).toMatchObject([
-    { id: "ceremony", title: "Muhurtham" },
-    { title: "Dinner" },
-  ]);
-});
+    vi.stubGlobal("fetch", request);
+    edit(initial, true);
+    fireEvent.change(screen.getAllByLabelText("Ceremony name")[0], {
+      target: { value: "Muhurtham" },
+    });
+    fireEvent.click(button("Add ceremony"));
+    fireEvent.change(screen.getAllByLabelText("Ceremony name")[2], {
+      target: { value: "Dinner" },
+    });
+    fireEvent.click(button("Move ceremony 3 up"));
+    fireEvent.click(button("Remove ceremony 3"));
+    fireEvent.click(button("Save draft"));
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent("Draft saved"),
+    );
+    const { data } = JSON.parse(request.mock.calls[0][1].body);
+    expect(data.events).toMatchObject([
+      { id: "ceremony", title: "Muhurtham" },
+      { title: "Dinner" },
+    ]);
+  },
+);
