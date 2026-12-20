@@ -123,7 +123,9 @@ function Sheet(props: Props & { mount: HTMLElement }) {
     a.download = "In-Every-Frame.ics";
     a.href =
       "data:text/calendar;charset=utf-8," +
-      encodeURIComponent(albumCalendar(invitation, Date.now(), "In Every Frame"));
+      encodeURIComponent(
+        albumCalendar(invitation, Date.now(), "In Every Frame"),
+      );
     a.click();
   }
   return (
