@@ -1,3 +1,5 @@
+import { AllOfUs } from "./all-of-us/AllOfUs";
+import { albumListing } from "./all-of-us/content";
 import { LongWay, longWayListing } from "./the-long-way/LongWay";
 import { baptismSoundtrack, BAPTISM_ID } from "./baptism/content";
 import { Baptism } from "./baptism/Baptism";
@@ -100,4 +102,5 @@ export const templateRegistry = createTemplateRegistry([
     Component: LongWay,
     listing: longWayListing,
   },
+  { id: "all-of-us", Component: AllOfUs, listing: albumListing },
 ]);

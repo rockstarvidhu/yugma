@@ -20,6 +20,7 @@ export function personaliseHref(item: CatalogueItem, signedIn = false) {
 const editorialOrder = ["mazha", "noor", "scribbled-with-love", "nayanakavya"];
 const launchPrices: Readonly<Record<string, number | undefined>> = {
   [BAPTISM_ID]: 129900,
+  "all-of-us": 169900,
   mazha: 169900,
   noor: 169900,
   "scribbled-with-love": 169900,
@@ -30,6 +31,7 @@ const launchPrices: Readonly<Record<string, number | undefined>> = {
 };
 const styles: Record<string, string> = {
   [BAPTISM_ID]: "Scrapbook",
+  "all-of-us": "Photographic",
   mazha: "Illustrated",
   "the-long-way": "Illustrated",
   noor: "Cinematic",

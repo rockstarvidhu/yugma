@@ -150,6 +150,7 @@ export function StudioEditor({
   const baptism = saved.templateKey === BAPTISM_ID;
   const entreNous = saved.templateKey === NAYANAKAVYA_ID;
   const temple = saved.templateKey === TEMPLE_ID;
+  const album = saved.templateKey === "all-of-us";
   const noor = saved.templateKey === "noor";
   const mazha = saved.templateKey === MAZHA_ID;
   const mazhaMusicPosition = useRef(0);
@@ -163,7 +164,8 @@ export function StudioEditor({
   const design = templateRegistry.get(saved.templateKey);
   const [section, setSection] = useState<string>();
   const soundtrack = design?.defaultSoundtrack;
-  const showsRsvp = (scrapbook && rsvpAvailable) || mazha || noor || entreNous;
+  const showsRsvp =
+    album || (scrapbook && rsvpAvailable) || mazha || noor || entreNous;
   const sections = [
     {
       id: "couple",
@@ -1119,7 +1121,7 @@ export function StudioEditor({
                   onBusy={trackPhotoUpload}
                 />
               )}
-              {(baptism || mazha || temple || noor) && (
+              {(baptism || mazha || temple || noor || album) && (
                 <section aria-label="Gallery photographs">
                   <h2 className="font-editorial text-2xl">
                     {baptism ? "Family album" : "Our Moments"}
@@ -1128,6 +1130,12 @@ export function StudioEditor({
                     <p className="text-sm">
                       Add three or four family photos. The baby portrait is
                       uploaded separately.
+                    </p>
+                  )}
+                  {album && (
+                    <p className="text-sm">
+                      Add a cover and up to 17 album photos. Smaller collections
+                      repeat across the wall and heart.
                     </p>
                   )}
                   {noor && (
@@ -1144,9 +1152,11 @@ export function StudioEditor({
                           ? BAPTISM_ALBUM_LIMIT
                           : temple
                             ? TEMPLE_ALBUM_LIMIT
-                            : noor
-                              ? MAX_GALLERY_IMAGES
-                              : MAZHA_STUDIO_GALLERY_LIMIT,
+                            : album
+                              ? 17
+                              : noor
+                                ? MAX_GALLERY_IMAGES
+                                : MAZHA_STUDIO_GALLERY_LIMIT,
                       ),
                     },
                     (_, index) => (
@@ -1255,11 +1265,13 @@ export function StudioEditor({
               <p className="text-sm" data-ceremony-only>
                 {baptism
                   ? "The first ceremony sets the countdown. Add the date, time and venue guests should use."
-                  : entreNous
-                    ? `Add up to ${MAX_EVENTS} events. Each event can have its own map link.`
-                    : terrace
-                      ? `Add up to ${MAX_EVENTS} events. Each event has its own venue and time in the wedding timezone. The main ceremony sets the cover date and countdown.`
-                      : "Set the wedding date and time on the main ceremony. A date and time you enter is interpreted in the wedding timezone."}
+                  : album
+                    ? "Add up to five ceremonies. Choose wedding rings as the motif for the event that sets the cover date."
+                    : entreNous
+                      ? `Add up to ${MAX_EVENTS} events. Each event can have its own map link.`
+                      : terrace
+                        ? `Add up to ${MAX_EVENTS} events. Each event has its own venue and time in the wedding timezone. The main ceremony sets the cover date and countdown.`
+                        : "Set the wedding date and time on the main ceremony. A date and time you enter is interpreted in the wedding timezone."}
               </p>
               {temple ? (
                 <TempleProgrammeEditor
@@ -1296,7 +1308,7 @@ export function StudioEditor({
                             : ""
                       }
                       order={
-                        scrapbook || mazha || noor || entreNous
+                        album || scrapbook || mazha || noor || entreNous
                           ? {
                               moveUp:
                                 index > 0
@@ -1310,7 +1322,7 @@ export function StudioEditor({
                           : undefined
                       }
                       details={
-                        scrapbook || mazha || noor
+                        album || scrapbook || mazha || noor
                           ? {
                               localEnd:
                                 endDates[event.id] ??

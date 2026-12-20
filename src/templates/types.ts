@@ -23,6 +23,7 @@ export type InvitationTemplateProps = {
   publishedGallery?: import("@/lib/invitation-schema").InvitationImage[];
   embedded?: boolean;
   liveRsvpSlug?: string;
+  productionRsvp?: boolean;
   gestureSoundtrack?: TemplateSoundtrack["src"];
   musicPosition?: RefObject<number>;
 };
