@@ -195,6 +195,7 @@ async function withDraftSession(
         "Invalid private cover reference",
         "Invalid Mazha gallery reference",
         "Invalid Temple Vows gallery reference",
+        "Invalid album gallery reference",
         "Invalid Noor gallery reference",
         "Invalid Baptism gallery reference",
         "Invalid private scrapbook photo reference",
@@ -213,6 +214,7 @@ async function withDraftSession(
                 : error.message === "Invalid private Entre Nous photo reference"
                   ? "data.entreNous.photos"
                   : error.message === "Invalid Baptism gallery reference" ||
+                      error.message === "Invalid album gallery reference" ||
                       error.message === "Invalid Noor gallery reference" ||
                       error.message === "Invalid Mazha gallery reference" ||
                       error.message === "Invalid Temple Vows gallery reference"

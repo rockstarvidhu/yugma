@@ -8,6 +8,13 @@ type Atmosphere = {
 };
 
 const environments: Record<string, Atmosphere> = {
+  "all-of-us": {
+    src: "/all-of-us/4.webp",
+    focus: "50% 38%",
+    color: "#380e16",
+    kind: "velvet",
+    intensity: 0.22,
+  },
   mazha: {
     src: "/invitations/mazha/hero-backwater-landscape.webp",
     focus: "50% 58%",

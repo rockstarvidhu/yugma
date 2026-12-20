@@ -36,6 +36,7 @@ export function invitationRsvpMode() {
 }
 
 const rsvpTemplateKeys = [
+  "all-of-us",
   "noor",
   "scribbled-with-love",
   "mazha",
