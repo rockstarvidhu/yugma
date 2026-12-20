@@ -8,6 +8,13 @@ type Atmosphere = {
 };
 
 const environments: Record<string, Atmosphere> = {
+  "contact-sheet": {
+    src: "/contact-sheet/4.webp",
+    focus: "50% 35%",
+    color: "#ede0c8",
+    kind: "paper",
+    intensity: 0.18,
+  },
   "all-of-us": {
     src: "/all-of-us/4.webp",
     focus: "50% 38%",

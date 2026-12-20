@@ -1,3 +1,5 @@
+import { ContactSheet } from "./contact-sheet/ContactSheet";
+import { sheetListing } from "./contact-sheet/content";
 import { AllOfUs } from "./all-of-us/AllOfUs";
 import { albumListing } from "./all-of-us/content";
 import { LongWay, longWayListing } from "./the-long-way/LongWay";
@@ -103,4 +105,5 @@ export const templateRegistry = createTemplateRegistry([
     listing: longWayListing,
   },
   { id: "all-of-us", Component: AllOfUs, listing: albumListing },
+  { id: "contact-sheet", Component: ContactSheet, listing: sheetListing },
 ]);
