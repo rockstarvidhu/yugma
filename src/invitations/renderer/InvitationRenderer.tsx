@@ -14,6 +14,7 @@ export function InvitationRenderer({
   publishedGallery,
   embedded,
   liveRsvpSlug,
+  productionRsvp,
   localSoundtrack = false,
   presentationKey,
   musicPosition,
@@ -56,6 +57,7 @@ export function InvitationRenderer({
         publishedGallery={publishedGallery}
         embedded={embedded}
         liveRsvpSlug={liveRsvpSlug}
+        productionRsvp={productionRsvp}
         gestureSoundtrack={
           permittedTrack?.startOn ? permittedTrack.src : undefined
         }

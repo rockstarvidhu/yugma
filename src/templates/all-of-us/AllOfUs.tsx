@@ -300,7 +300,10 @@ function Album(props: Props & { mount: HTMLElement }) {
           <h2>
             <i>RSVP</i>
           </h2>
-          <MazhaRsvp liveSlug={liveRsvpSlug} />
+          <MazhaRsvp
+            liveSlug={liveRsvpSlug}
+            production={props.productionRsvp}
+          />
         </dialog>
       )}
     </>

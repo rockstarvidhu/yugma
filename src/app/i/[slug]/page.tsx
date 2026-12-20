@@ -5,7 +5,11 @@ import { InvitationRenderer } from "@/invitations/renderer/InvitationRenderer";
 import { invitationDescription, invitationPath } from "@/lib/publish/contract";
 import type { InvitationImage } from "@/lib/invitation-schema";
 import type { PublishedScrapbookPhotos } from "@/templates/types";
-import { rsvpAvailable, templateHasOwnerResponses } from "@/lib/rsvp/store";
+import {
+  invitationRsvpMode,
+  rsvpAvailable,
+  templateHasOwnerResponses,
+} from "@/lib/rsvp/store";
 import { guestPhotoPath, loadPublicInvitation } from "@/lib/publish/store";
 import { brandSocialImage } from "@/lib/site-metadata";
 
@@ -79,6 +83,7 @@ export default async function InvitationPage({
       publishedPhotos={photos}
       publishedGallery={gallery}
       liveRsvpSlug={liveRsvp ? slug : undefined}
+      productionRsvp={liveRsvp && invitationRsvpMode() === "live"}
     />
   );
 }

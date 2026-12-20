@@ -4,7 +4,13 @@ import { useId, useRef, useState, type FormEvent } from "react";
 import { rsvpSubmissionSchema } from "@/lib/rsvp/contract";
 import { sendInvitationRsvp } from "@/lib/rsvp/client";
 
-export function MazhaRsvp({ liveSlug }: { liveSlug?: string }) {
+export function MazhaRsvp({
+  liveSlug,
+  production = false,
+}: {
+  liveSlug?: string;
+  production?: boolean;
+}) {
   const group = useId();
   const name = useRef<HTMLInputElement>(null);
   const pending = useRef(false);
@@ -82,7 +88,9 @@ export function MazhaRsvp({ liveSlug }: { liveSlug?: string }) {
     >
       <p className="mazha-rsvp-privacy">
         {liveSlug
-          ? "Test invitation. Use fictional details. The hosts can read your reply."
+          ? production
+            ? "The hosts can read your reply."
+            : "Test invitation. Use fictional details. The hosts can read your reply."
           : "Demo rehearsal. Use fictional details."}
       </p>
       <fieldset>
