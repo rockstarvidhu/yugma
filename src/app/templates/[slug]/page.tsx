@@ -1,7 +1,7 @@
 import { readAccountHeader } from "@/lib/account/store";
 import { FavouriteButton } from "@/components/storefront/FavouriteButton";
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import { BrowseLink } from "@/components/storefront/BrowseLink";
 import { ProductTransition } from "@/components/storefront/ProductTransition";
 import { StorefrontHeader } from "@/components/storefront/StorefrontHeader";
 import { V4Card } from "@/components/storefront/V4Card";
@@ -86,9 +86,7 @@ export default async function TemplatePage({
       />
       <main id="main" className="yv4-wrap yv4-product">
         <nav className="yv4-breadcrumbs" aria-label="Breadcrumb">
-          {/* A document navigation opts in to a shared artwork transition when supported. */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/templates#catalogue-results">Templates</a>
+          <BrowseLink href="/templates#catalogue-results">Templates</BrowseLink>
           <span aria-hidden="true">/</span>
           <span aria-current="page">{item.name}</span>
         </nav>
@@ -121,21 +119,19 @@ export default async function TemplatePage({
               </p>
             )}
             <div className="yv4-product-actions">
-              <Link
+              <BrowseLink
                 className="yv4-button yv4-button--solid"
                 href={item.demoUrl}
-                prefetch={false}
               >
                 <V4Icon name="play" size={17} /> Live Demo
-              </Link>
+              </BrowseLink>
               {editHref && (
-                <Link
+                <BrowseLink
                   href={editHref}
                   className="yv4-button yv4-button--outline"
-                  prefetch={false}
                 >
                   Personalise <V4Icon name="external" size={16} />
-                </Link>
+                </BrowseLink>
               )}
             </div>
             <details open>

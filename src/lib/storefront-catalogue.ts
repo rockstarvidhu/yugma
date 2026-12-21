@@ -1,9 +1,9 @@
-import { templateRegistry } from "@/templates/registry";
+import { catalogueRegistry } from "@/templates/catalogue";
 export function isStorefrontTemplate(key: string) {
-  return Boolean(templateRegistry.get(key)?.listing);
+  return Boolean(catalogueRegistry.get(key)?.listing);
 }
 
-export function getStorefrontCatalogue(registry = templateRegistry) {
+export function getStorefrontCatalogue(registry = catalogueRegistry) {
   return registry
     .list()
     .flatMap((entry) => (entry.listing ? [entry.listing] : []));

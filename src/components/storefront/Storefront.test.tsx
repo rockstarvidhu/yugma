@@ -306,3 +306,16 @@ it("provides an editor for each public card and composes the five new opening sc
   expect(container.querySelectorAll(".yb-wall img")).toHaveLength(9);
   expect(container.querySelectorAll(".yb-roll img")).toHaveLength(3);
 });
+
+it("brings a side invitation forward without following its product link", () => {
+  render(<Storefront />);
+  const gallery = within(
+    screen.getByRole("group", { name: "Featured invitations" }),
+  );
+  const side = gallery.getByRole("link", { name: /Show Noor/ });
+  expect(fireEvent.click(side)).toBe(false);
+  expect(gallery.getByRole("link", { name: /Explore Noor/ })).toHaveAttribute(
+    "data-place",
+    "center",
+  );
+});

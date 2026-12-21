@@ -8,6 +8,8 @@ export async function readDraftTemplateKeys() {
   if (!canCreatePrivateDraft()) return [];
   const client = await getServerAuth();
   if (!client) return [];
+  // Skip the optional display query for guests. A session never grants draft access.
+  if (!(await client.auth.getSession()).data.session) return [];
   const { data, error } = await client
     .from("templates")
     .select("registry_key")
