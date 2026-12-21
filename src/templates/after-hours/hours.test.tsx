@@ -1,0 +1,64 @@
+import { expect, it } from "vitest";
+import { render, fireEvent, waitFor } from "@testing-library/react";
+import { invitationSchema } from "@/lib/invitation-schema";
+import { hoursDemo, hoursMusic, initial } from "./content";
+import { AfterHours, hoursPhotos } from "./AfterHours";
+import { albumCalendar } from "../all-of-us/content";
+
+it("uses only authorized photos and preserves focal points", () => {
+  const invitation = {
+    ...hoursDemo,
+    coverImage: { src: "https://example.org/private.jpg", alt: "private" },
+  };
+  expect(hoursPhotos({ invitation }).cover.src).toBe("/after-hours/glow.webp");
+  const cover = {
+    src: "/i/test/photos/cover",
+    alt: "couple",
+    focalPosition: { x: 0.2, y: 0.7 },
+  };
+  expect(hoursPhotos({ invitation, publishedCover: cover }).cover).toEqual(
+    cover,
+  );
+  expect(initial(" മീര")).toBe("മീ");
+});
+it("updates the programme, names, links and optional sections", async () => {
+  const invitation = invitationSchema.parse(hoursDemo);
+  const { container, rerender } = render(
+    <AfterHours demo invitation={invitation} gestureSoundtrack={hoursMusic} />,
+  );
+  const frame = container.querySelector("iframe")!;
+  const doc = frame.contentDocument!;
+  doc.open();
+  doc.write('<div id="root"></div>');
+  doc.close();
+  await waitFor(() => expect(doc.readyState).toBe("complete"));
+  fireEvent.load(frame);
+  expect(doc.querySelectorAll("article")).toHaveLength(3);
+  expect(doc.querySelector("#timer")?.getAttribute("data-start")).toBe(
+    invitation.events[0].startsAt,
+  );
+  expect(doc.querySelector("#venue a")?.getAttribute("href")).toBe(
+    invitation.events[0].venue.mapsUrl,
+  );
+  for (const id of ["#attire", "#music", "#rsvp"])
+    expect(doc.querySelector(id)).toBeTruthy();
+  const next = {
+    ...invitation,
+    couple: { partnerOne: "Anjali", partnerTwo: "Dev" },
+    showCountdown: false,
+    events: [invitation.events[1]],
+    rsvp: { enabled: false },
+  };
+  rerender(<AfterHours invitation={next} />);
+  expect(doc.querySelector(".seal")?.textContent).toBe("A&D");
+  expect(doc.querySelector("#reply .signature")?.textContent).toBe(
+    "Anjali & Dev",
+  );
+  expect(doc.querySelectorAll("article")).toHaveLength(1);
+  expect(
+    doc.querySelector("#timer,#music,audio,#attire,#rsvp,#credits"),
+  ).toBeNull();
+  expect(
+    albumCalendar(next, 0, "After Hours").match(/BEGIN:VEVENT/g),
+  ).toHaveLength(1);
+});

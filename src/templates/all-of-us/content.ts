@@ -93,6 +93,7 @@ export function albumCalendar(
     | "All of Us"
     | "In Every Frame"
     | "The Wedding Issue"
+    | "After Hours"
     | "Under the Same Sky" = "All of Us",
 ) {
   const names = couple.partnerOne + " & " + couple.partnerTwo;
