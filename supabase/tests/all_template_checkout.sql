@@ -40,6 +40,7 @@ begin
     ('nayanakavya', 'partnerOnePortrait', true, 'live', 129900),
     ('mazha', 'gallery-0', true, 'live', 169900),
     ('all-of-us', 'gallery-0', true, 'live', 169900),
+    ('under-the-same-sky', 'gallery-0', true, 'test', 179900),
     ('wedding-issue', 'gallery-0', true, 'live', 149900),
     ('contact-sheet', 'gallery-0', true, 'live', 149900),
     ('baptism', 'gallery-0', false, 'test', 129900)
@@ -66,7 +67,7 @@ begin
         'baptismCopy', jsonb_build_object('heroLine', 'of our little son', 'privateField', 'do not publish'),
         'welcomeNote', 'A message from the parents', 'closingNote', 'See you at the baptism',
         'coverImage', photo, 'gallery', jsonb_build_array(photo))
-      when template_key in ('noor','temple-vows','mazha','all-of-us','contact-sheet','wedding-issue') then jsonb_build_object('gallery', jsonb_build_array(photo))
+      when template_key in ('noor','temple-vows','mazha','all-of-us','contact-sheet','wedding-issue','under-the-same-sky') then jsonb_build_object('gallery', jsonb_build_array(photo))
       else jsonb_build_object('scribbled', jsonb_build_object('announcement', 'We are getting married',
         'photos', jsonb_build_object(slot, photo)))
       end;

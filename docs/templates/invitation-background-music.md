@@ -23,3 +23,7 @@ YUGMA_LOCAL_INVITATION_AUDIO=/absolute/private/review.m4a \
 Open `http://127.0.0.1:3491/demo/scribbled-with-love`. The file server accepts a local absolute `.m4a` path and loopback requests in development only. Keep the server bound to loopback. A production build ignores this path and denies the media route. The app applies the approximately 1.5-second fade on browsers that permit programmatic media volume. Devices with system-only volume controls use the device volume. When autoplay is blocked, the first trusted tap, click or Enter/Space activation can start playback. A deliberate pause stays in effect through scrolling and sample edits.
 
 To activate a future soundtrack, obtain and record the necessary rights for the intended use and distribution, provision the approved same-origin media asset, and register its path under `/media/soundtracks/`. Apply `20261202010000_invitation_music_preference.sql` through the normal reviewed migration process so published invitations respect the Studio preference. Verify production media permissions, device behavior and performance in authorised staging. The local review path does not confer rights or enable hosted publication.
+
+## Under the Same Sky
+
+The 48-second loop in `public/media/soundtracks/under-the-same-sky.mp3` was composed and synthesized for Yugma from oscillators with no third-party recordings or samples. It starts only on the guest’s music button. Studio can remove it via the standard music preference. Embedded previews are silent.

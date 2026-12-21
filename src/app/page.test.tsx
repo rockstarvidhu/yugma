@@ -110,7 +110,7 @@ describe("YUGMA brand foundations", () => {
       screen.queryByText(/₹|one-time in Test Mode/i),
     ).not.toBeInTheDocument();
   });
-  it("shows eleven launch prices and the unpriced Long Way demo", async () => {
+  it("shows twelve launch prices and the unpriced Long Way demo", async () => {
     vi.mocked(readCheckoutPrices).mockResolvedValueOnce({ afterglow: 91200 });
     render(
       await TemplatesPage({
@@ -125,7 +125,8 @@ describe("YUGMA brand foundations", () => {
       }),
     ).toBeVisible();
     const cards = screen.getAllByRole("article");
-    expect(cards).toHaveLength(12);
+    expect(cards).toHaveLength(13);
+    expect(screen.getByText("₹1,799")).toBeVisible();
     expect(screen.getAllByText("₹1,499")).toHaveLength(2);
     const vintage = screen
       .getByRole("heading", { name: "The Long Way" })
@@ -147,6 +148,7 @@ describe("YUGMA brand foundations", () => {
       "baptism",
       "the-long-way",
       "all-of-us",
+      "under-the-same-sky",
       "wedding-issue",
       "contact-sheet",
     ]) {

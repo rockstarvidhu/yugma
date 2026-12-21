@@ -1,5 +1,7 @@
+import { UnderTheSameSky } from "./under-the-same-sky/UnderTheSameSky";
 import { WeddingIssue } from "./wedding-issue/WeddingIssue";
 import { ContactSheet } from "./contact-sheet/ContactSheet";
+import { skyListing, skyMusic } from "./under-the-same-sky/content";
 import { issueListing } from "./wedding-issue/content";
 import { sheetListing } from "./contact-sheet/content";
 import { AllOfUs } from "./all-of-us/AllOfUs";
@@ -107,6 +109,12 @@ export const templateRegistry = createTemplateRegistry([
     listing: longWayListing,
   },
   { id: "all-of-us", Component: AllOfUs, listing: albumListing },
+  {
+    id: "under-the-same-sky",
+    Component: UnderTheSameSky,
+    listing: skyListing,
+    defaultSoundtrack: { src: skyMusic, startOn: "open" },
+  },
   { id: "wedding-issue", Component: WeddingIssue, listing: issueListing },
   { id: "contact-sheet", Component: ContactSheet, listing: sheetListing },
 ]);

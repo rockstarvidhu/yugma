@@ -152,7 +152,8 @@ export function StudioEditor({
   const temple = saved.templateKey === TEMPLE_ID;
   const issue = saved.templateKey === "wedding-issue";
   const sheet = issue || saved.templateKey === "contact-sheet";
-  const album = sheet || saved.templateKey === "all-of-us";
+  const sky = saved.templateKey === "under-the-same-sky";
+  const album = sky || sheet || saved.templateKey === "all-of-us";
   const noor = saved.templateKey === "noor";
   const mazha = saved.templateKey === MAZHA_ID;
   const mazhaMusicPosition = useRef(0);
@@ -890,11 +891,13 @@ export function StudioEditor({
                           ? "Formal invitation copy"
                           : baptism
                             ? "Message from parents"
-                            : sheet
-                              ? issue
-                                ? "Invitation letter (optional)"
-                                : "Our story (optional)"
-                              : "Welcome message"
+                            : sky
+                              ? "Invitation letter (optional)"
+                              : sheet
+                                ? issue
+                                  ? "Invitation letter (optional)"
+                                  : "Our story (optional)"
+                                : "Welcome message"
                     }
                     multiline
                     value={draft.welcomeNote}
@@ -1117,9 +1120,11 @@ export function StudioEditor({
                   label={
                     baptism
                       ? "Baby portrait"
-                      : mazha || noor
-                        ? "Venue photo"
-                        : undefined
+                      : sky
+                        ? "Letter portrait"
+                        : mazha || noor
+                          ? "Venue photo"
+                          : undefined
                   }
                   photo={draft.coverImage}
                   available={mediaAvailable}
@@ -1129,7 +1134,22 @@ export function StudioEditor({
                   onBusy={trackPhotoUpload}
                 />
               )}
-              {(baptism || mazha || temple || noor || album) && (
+              {sky && (
+                <StudioPhoto
+                  draftId={saved.id}
+                  field="gallery.0"
+                  label="Photo beside the venue"
+                  photo={draft.gallery?.[0]}
+                  available={mediaAvailable}
+                  disabled={Boolean(busy) || photoBusy}
+                  issues={fieldErrors}
+                  onBusy={trackPhotoUpload}
+                  onChange={(photo) =>
+                    update({ gallery: photo ? [photo] : [] })
+                  }
+                />
+              )}
+              {(baptism || mazha || temple || noor || (album && !sky)) && (
                 <section aria-label="Gallery photographs">
                   <h2 className="font-editorial text-2xl">
                     {baptism ? "Family album" : "Our Moments"}

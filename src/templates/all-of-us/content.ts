@@ -90,7 +90,10 @@ export function albumCalendar(
   { couple, events }: Invitation,
   created: number,
   templateName:
-    "All of Us" | "In Every Frame" | "The Wedding Issue" = "All of Us",
+    | "All of Us"
+    | "In Every Frame"
+    | "The Wedding Issue"
+    | "Under the Same Sky" = "All of Us",
 ) {
   const names = couple.partnerOne + " & " + couple.partnerTwo;
   return [

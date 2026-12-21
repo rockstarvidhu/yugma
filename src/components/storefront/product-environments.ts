@@ -8,6 +8,13 @@ type Atmosphere = {
 };
 
 const environments: Record<string, Atmosphere> = {
+  "under-the-same-sky": {
+    src: "/under-the-same-sky/night.webp",
+    focus: "50% 95%",
+    color: "#112343",
+    kind: "velvet",
+    intensity: 0.14,
+  },
   "wedding-issue": {
     src: "/wedding-issue/cover.webp",
     focus: "50% 45%",
