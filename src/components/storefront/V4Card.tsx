@@ -1,6 +1,6 @@
 import { FavouriteButton } from "@/components/storefront/FavouriteButton";
 import { TemplateCover } from "./TemplateCover";
-import Link from "next/link";
+import { BrowseLink } from "@/components/storefront/BrowseLink";
 import { V4Icon } from "./V4Icon";
 import {
   formatListingPrice,
@@ -31,7 +31,7 @@ export function V4Card({
       data-availability={item.availability}
     >
       <div className="yv4-card-media">
-        <a
+        <BrowseLink
           className="yv4-card-cover"
           href={href}
           aria-label={`Explore ${item.name}`}
@@ -47,16 +47,16 @@ export function V4Card({
             useListingArt={variant !== "featured"}
             sizes="(max-width:680px) 44vw, (max-width:1200px) 28vw, 340px"
           />
-        </a>
+        </BrowseLink>
         {variant === "catalogue" && (
-          <Link
+          <BrowseLink
             className="yv4-card-play"
             href={item.demoUrl}
-            prefetch={false}
+
             aria-label={`Live demo for ${item.name}`}
           >
             <V4Icon name="play" size={19} />
-          </Link>
+          </BrowseLink>
         )}
         {canSave && (
           <FavouriteButton
@@ -69,7 +69,7 @@ export function V4Card({
       </div>
       <div className="yv4-card-copy">
         <h3>
-          <a href={href}>{item.name}</a>
+          <BrowseLink href={href}>{item.name}</BrowseLink>
         </h3>
         <p className="yv4-card-description">
           {variant === "catalogue" && item.templateId === "mazha"
@@ -97,22 +97,21 @@ export function V4Card({
           <p className="yv4-card-status">Demo available</p>
         )}
         <div className="yv4-card-actions">
-          <Link className="yv4-button" href={item.demoUrl} prefetch={false}>
+          <BrowseLink className="yv4-button" href={item.demoUrl}>
             {variant === "catalogue" && <V4Icon name="play" size={15} />}
             Live Demo
             {variant !== "catalogue" && <V4Icon name="external" size={15} />}
-          </Link>
+          </BrowseLink>
           {editHref && (
-            <Link
+            <BrowseLink
               className="yv4-button yv4-button--solid"
               href={editHref}
-              prefetch={false}
             >
               {variant === "featured" && item.studio
                 ? "Create This"
                 : "Personalise"}{" "}
               <V4Icon name="external" size={15} />
-            </Link>
+            </BrowseLink>
           )}
         </div>
       </div>

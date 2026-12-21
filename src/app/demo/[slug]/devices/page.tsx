@@ -6,11 +6,11 @@ import {
 } from "@/components/storefront/v4-catalogue";
 import { getStudioUser } from "@/lib/auth/server";
 import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
-import { templateRegistry } from "@/templates/registry";
+import { catalogueRegistry } from "@/templates/catalogue";
 import { DevicePreview } from "./DevicePreview";
 
 function findDemo(slug: string) {
-  return templateRegistry
+  return catalogueRegistry
     .list()
     .find(({ listing }) => listing?.demoUrl === `/demo/${slug}`)?.listing;
 }
@@ -34,10 +34,8 @@ export default async function DeviceDemoPage({
   const listing = findDemo((await params).slug);
   if (!listing) notFound();
 
-  const [drafts, user] = await Promise.all([
-    readDraftTemplateKeys().catch(() => []),
-    getStudioUser().catch(() => null),
-  ]);
+  const user = await getStudioUser().catch(() => null);
+  const drafts = user ? await readDraftTemplateKeys().catch(() => []) : [];
   const [item] = catalogueItems([listing], {}, drafts);
 
   return (

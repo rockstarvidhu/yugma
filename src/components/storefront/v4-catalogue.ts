@@ -1,5 +1,5 @@
 import { studioTemplateVisible } from "@/lib/mazha-preview";
-import { templateRegistry } from "@/templates/registry";
+import { catalogueRegistry } from "@/templates/catalogue";
 import type { StorefrontTemplate } from "@/templates/storefront-listing";
 import { BAPTISM_ID } from "@/templates/baptism/content";
 
@@ -64,7 +64,7 @@ export function catalogueItems(
     .slice()
     .sort((a, b) => order(a.templateId) - order(b.templateId))
     .map((item) => {
-      const design = templateRegistry.get(item.templateId);
+      const design = catalogueRegistry.get(item.templateId);
       const launchAmount = showLaunchPrices
         ? launchPrices[item.templateId]
         : undefined;

@@ -1,6 +1,7 @@
 import { CatalogueSort } from "@/components/storefront/CatalogueSort";
 import { readAccountHeader } from "@/lib/account/store";
 import type { Metadata } from "next";
+import Form from "next/form";
 import Link from "next/link";
 import { ProductTransition } from "@/components/storefront/ProductTransition";
 import { StorefrontHeader } from "@/components/storefront/StorefrontHeader";
@@ -97,7 +98,7 @@ function Filters({
     },
   ] as const;
   return (
-    <form
+    <Form
       action={action}
       className="yv4-filters"
       aria-label={mobile ? "Mobile filters" : "Filter templates"}
@@ -167,7 +168,7 @@ function Filters({
           Clear all
         </Link>
       )}
-    </form>
+    </Form>
   );
 }
 export const dynamic = "force-dynamic";
@@ -204,7 +205,7 @@ export default async function TemplatesPage({
             <h1>Explore templates</h1>
             <p>{description}</p>
           </div>
-          <form action={action} className="yv4-search">
+          <Form key={query.q} action={action} className="yv4-search">
             <V4Icon name="search" size={18} />
             <label htmlFor="template-search" className="sr-only">
               Search templates
@@ -221,14 +222,18 @@ export default async function TemplatesPage({
             <button aria-label="Search" type="submit">
               <V4Icon name="arrow" size={18} />
             </button>
-          </form>
+          </Form>
         </div>
         <div className="yv4-catalogue-grid">
           <aside className="yv4-catalogue-rail" aria-label="Template filters">
-            <Filters items={collection} query={query} />
+            <Filters
+              key={catalogueHref(query)}
+              items={collection}
+              query={query}
+            />
           </aside>
           <section id="catalogue-results" aria-labelledby="catalogue-count">
-            <details className="yv4-mobile-filters">
+            <details key={catalogueHref(query)} className="yv4-mobile-filters">
               <summary>
                 Filters
                 {(query.style ||
@@ -255,7 +260,7 @@ export default async function TemplatesPage({
                   </Link>
                 ))}
               </nav>
-              <form action={action} className="yv4-sort">
+              <Form action={action} className="yv4-sort">
                 <label htmlFor="template-sort" className="sr-only">
                   Sort templates
                 </label>
@@ -273,7 +278,7 @@ export default async function TemplatesPage({
                     Apply sort
                   </button>
                 </noscript>
-              </form>
+              </Form>
             </div>
             {items.length ? (
               <ul className="yv4-catalogue-cards" role="list">

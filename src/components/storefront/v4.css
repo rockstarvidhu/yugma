@@ -331,7 +331,7 @@
   background: #293929;
   box-shadow: 0 16px 34px #06160c75;
   transition:
-    transform 690ms var(--yv4-ease),
+    transform 320ms var(--yv4-ease),
     opacity 450ms var(--yv4-ease);
   will-change: transform;
   isolation: isolate;
@@ -1193,4 +1193,9 @@
 .yv4-test-price-note {
   font-size: 13px;
   color: var(--yv4-muted);
+}
+
+.yugma-v4 a:has(> .yv4-pending) {
+  cursor: progress;
+  opacity: 0.72;
 }

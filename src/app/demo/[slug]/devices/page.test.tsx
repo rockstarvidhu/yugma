@@ -10,6 +10,7 @@ vi.mock("@/lib/drafts/eligibility", () => ({
 }));
 
 beforeEach(() => {
+  vi.clearAllMocks();
   vi.mocked(getStudioUser).mockResolvedValue(null);
   vi.mocked(readDraftTemplateKeys).mockResolvedValue([]);
 });
@@ -23,6 +24,7 @@ function preview(slug: string) {
 
 it("opens the sample editor directly for Nayanakavya", async () => {
   const { props } = await preview("nayanakavya");
+  expect(readDraftTemplateKeys).not.toHaveBeenCalled();
   expect(props.editHref).toBe("/demo/nayanakavya?personalize=1#preview-editor");
 });
 

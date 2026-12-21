@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { BrowseLink as Link } from "./BrowseLink";
 import { TemplateCover } from "./TemplateCover";
 import { useRef, useState, type CSSProperties } from "react";
 import { V4Icon } from "./V4Icon";
@@ -56,7 +56,11 @@ export function V4Hero({ designs }: { designs: HeroDesign[] }) {
           </h1>
           <p>Artful, immersive and unmistakably yours.</p>
           <div className="yv4-hero-actions">
-            <Link className="yv4-button yv4-button--ivory" href="/templates">
+            <Link
+              className="yv4-button yv4-button--ivory"
+              href="/templates"
+              prefetch={true}
+            >
               Explore Templates <V4Icon name="external" size={16} />
             </Link>
             <a className="yv4-how-link" href="#how-it-works">
@@ -105,7 +109,8 @@ export function V4Hero({ designs }: { designs: HeroDesign[] }) {
             {designs.map((design, index) => {
               const offset = (index - selected + count) % count;
               return (
-                <a
+                <Link
+                  prefetch={offset === 0}
                   className="yv4-hero-card"
                   data-design={design.id}
                   data-place={
@@ -134,7 +139,7 @@ export function V4Hero({ designs }: { designs: HeroDesign[] }) {
                     hero
                     priority={index === 0}
                   />
-                </a>
+                </Link>
               );
             })}
           </div>

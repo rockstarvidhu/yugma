@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { templateRegistry } from "@/templates/registry";
+import { catalogueRegistry } from "@/templates/catalogue";
 import { SampleEditor } from "./SampleEditor";
 
 export const metadata = {
@@ -10,7 +10,7 @@ export default async function PersonalisePage({
   params,
 }: PageProps<"/demo/[slug]/personalise">) {
   const { slug } = await params;
-  const listing = templateRegistry.get(slug)?.listing;
+  const listing = catalogueRegistry.get(slug)?.listing;
   if (
     !listing ||
     listing.personalizeUrl !== `/demo/${slug}/personalise#preview-editor`
