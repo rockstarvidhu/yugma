@@ -31,9 +31,6 @@
   isolation: isolate;
   overflow-wrap: anywhere;
 }
-html:has(.encore) {
-  scrollbar-gutter: stable;
-}
 .encore:before {
   content: "";
   position: fixed;
@@ -120,7 +117,6 @@ html:has(.encore) {
 @media (max-width: 600px) and (orientation: portrait) {
   html:has(.encore) {
     scrollbar-width: none;
-    scrollbar-gutter: auto;
   }
   .encore-stage {
     --art-width: 100%;
