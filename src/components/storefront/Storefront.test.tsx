@@ -207,6 +207,13 @@ describe("Final V4 storefront", () => {
   it.each(["noor", "mazha"])(
     "shows the checkout price for %s when available and its launch price otherwise",
     async (slug) => {
+      vi.mocked(readAccountHeader).mockResolvedValueOnce({
+        name: "Sample",
+        email: "sample@example.test",
+        initials: "S",
+        wishlist: [],
+        collectionsAvailable: true,
+      });
       vi.mocked(readDraftTemplateKeys).mockResolvedValueOnce([slug]);
       vi.mocked(readCheckoutPrices).mockResolvedValueOnce({ [slug]: 91700 });
       const props = {
@@ -232,8 +239,11 @@ describe("Final V4 storefront", () => {
       expect(
         within(
           screen.getByRole("region", { name: new RegExp(slug, "i") }),
-        ).queryByRole("link", { name: "Personalise" }),
-      ).toBeNull();
+        ).getByRole("link", { name: "Personalise" }),
+      ).toHaveAttribute(
+        "href",
+        "/demo/" + slug + "/personalise#preview-editor",
+      );
       expect(screen.queryByText("₹917")).toBeNull();
       expect(
         screen.getByRole("region", { name: new RegExp(slug, "i") }),
@@ -277,4 +287,22 @@ describe("Final V4 storefront", () => {
       ).toBeVisible();
     }
   });
+});
+
+it("provides an editor for each public card and composes the five new opening scenes", async () => {
+  const { container } = render(
+    await TemplatesPage({
+      params: Promise.resolve({}),
+      searchParams: Promise.resolve({}),
+    }),
+  );
+  const cards = screen.getAllByRole("article");
+  expect(cards).toHaveLength(14);
+  for (const card of cards)
+    expect(
+      within(card).getByRole("link", { name: "Personalise" }),
+    ).toHaveAttribute("href", expect.stringMatching(/^\/demo\//));
+  expect(container.querySelectorAll(".yb")).toHaveLength(5);
+  expect(container.querySelectorAll(".yb-wall img")).toHaveLength(9);
+  expect(container.querySelectorAll(".yb-roll img")).toHaveLength(3);
 });

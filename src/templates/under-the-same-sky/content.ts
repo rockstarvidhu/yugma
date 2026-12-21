@@ -8,6 +8,7 @@ export const skyListing = {
     "Your initials written in stars, a moonlit lake and a wedding invitation that unfolds into sunrise.",
   paletteLabel: "Midnight blue, celestial gold and blush",
   demoUrl: "/demo/under-the-same-sky",
+  personalizeUrl: "/demo/under-the-same-sky/personalise#preview-editor",
   preview: {
     src: "/under-the-same-sky/night.webp",
     alt: "A couple admiring the lights of Udaipur beneath the stars",

@@ -8,6 +8,7 @@ export const hoursListing = {
     "A black-tie wedding in photographs, from the first look to the last song.",
   paletteLabel: "Jet black, ivory and champagne",
   demoUrl: "/demo/after-hours",
+  personalizeUrl: "/demo/after-hours/personalise#preview-editor",
   preview: {
     src: "/after-hours/street.webp",
     alt: "A couple smiling beneath an arch of lights",

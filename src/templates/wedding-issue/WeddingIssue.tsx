@@ -12,7 +12,7 @@ type Props = InvitationTemplateProps & { demo?: boolean };
 
 import { sheetPhotos, sheetDirections } from "../contact-sheet/ContactSheet";
 import { layoutFor } from "./content";
-const demoPhotos = [
+export const demoPhotos = [
   "cover",
   "portrait",
   "ride",

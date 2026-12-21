@@ -26,13 +26,35 @@ it("opens the sample editor directly for Nayanakavya", async () => {
   expect(props.editHref).toBe("/demo/nayanakavya?personalize=1#preview-editor");
 });
 
-it("uses the private Studio entry point for eligible templates without a sample editor", async () => {
+it("uses the private Studio entry point for eligible signed-in users", async () => {
+  vi.mocked(getStudioUser).mockResolvedValue({ id: "test" } as NonNullable<
+    Awaited<ReturnType<typeof getStudioUser>>
+  >);
   vi.mocked(readDraftTemplateKeys).mockResolvedValue(["mazha"]);
   const { props } = await preview("mazha");
   expect(props.editHref).toBe("/create/mazha");
 });
 
-it("omits the action when editing is unavailable", async () => {
+it("opens the temporary editor without draft eligibility", async () => {
   const { props } = await preview("mazha");
-  expect(props.editHref).toBeUndefined();
+  expect(props.editHref).toBe("/demo/mazha/personalise#preview-editor");
+});
+
+it.each([
+  "after-hours",
+  "all-of-us",
+  "wedding-issue",
+  "under-the-same-sky",
+  "contact-sheet",
+  "noor",
+  "mazha",
+])("keeps %s editable with or without a private draft", async (slug) => {
+  vi.mocked(readDraftTemplateKeys).mockResolvedValue([slug]);
+  expect((await preview(slug)).props.editHref).toBe(
+    "/demo/" + slug + "/personalise#preview-editor",
+  );
+  vi.mocked(getStudioUser).mockResolvedValue({ id: "test" } as NonNullable<
+    Awaited<ReturnType<typeof getStudioUser>>
+  >);
+  expect((await preview(slug)).props.editHref).toBe("/create/" + slug);
 });

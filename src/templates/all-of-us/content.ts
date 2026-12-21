@@ -8,6 +8,7 @@ export const albumListing = {
     "A moving wall of your photographs, a burgundy wedding album and a heart made of memories.",
   paletteLabel: "Burgundy, ivory and antique gold",
   demoUrl: "/demo/all-of-us",
+  personalizeUrl: "/demo/all-of-us/personalise#preview-editor",
   preview: {
     src: "/all-of-us/4.webp",
     alt: "A couple holding pink water lilies in a boat",
