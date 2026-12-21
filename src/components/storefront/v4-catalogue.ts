@@ -19,6 +19,7 @@ export function personaliseHref(item: CatalogueItem, signedIn = false) {
 
 const editorialOrder = ["mazha", "noor", "scribbled-with-love", "nayanakavya"];
 const launchPrices: Readonly<Record<string, number | undefined>> = {
+  kalyani: 129900,
   [BAPTISM_ID]: 129900,
   "all-of-us": 169900,
   "wedding-gazette": 149900,

@@ -175,13 +175,14 @@ export function Encore({
           showControls={stage !== "closed"}
         />
       )}
-      <div
+      <header
+        data-swl-scene="hero"
         className="encore-stage"
         data-intro={!embedded}
         data-opened={opened}
         data-intro-complete={completedOpening}
       >
-        <header className="encore-arch" data-swl-scene="hero">
+        <div className="encore-arch">
           {!embedded && (
             <button
               data-playing={stage !== "closed"}
@@ -232,13 +233,13 @@ export function Encore({
             </div>
           )}
           {opened && <time dateTime={wedding.startsAt}>{date}</time>}
-        </header>
+        </div>
         {opened && (
           <a className="encore-scroll" href="#encore-story">
             Scroll to explore ↓
           </a>
         )}
-      </div>
+      </header>
       {opened && (
         <div className="encore-pages" ref={pages}>
           <section
