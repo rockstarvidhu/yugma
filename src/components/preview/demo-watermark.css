@@ -1,56 +1,64 @@
+/* A white difference layer darkens paper and lightens dark photography. */
 .yugma-demo-watermark {
-  position: relative;
-  z-index: 20;
-  display: flex;
-  min-height: 2.75rem;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  background: #2e3a2f;
-  color: #ede7db;
-  text-align: center;
-  padding: 0.55rem 1rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  pointer-events: none;
-  text-transform: uppercase;
-}
-.yugma-demo-watermark__label {
-  white-space: nowrap;
-}
-.yugma-demo-watermark__note {
-  border-left: 1px solid #a7b097;
-  padding-left: 0.75rem;
-  font-size: 0.65rem;
-  font-weight: 400;
-  letter-spacing: 0.12em;
-}
-.yugma-demo-badge {
   position: fixed;
-  top: 50%;
-  right: max(3px, env(safe-area-inset-right));
-  transform: translateY(-50%);
-  writing-mode: vertical-rl;
-  z-index: 10;
-  background: #2e3a2f;
-  color: #ede7db;
-  padding: 0.6rem 0.15rem;
-  border: 1px solid #a7b097;
-  border-radius: 2px;
-  font-size: 0.65rem;
+  inset: 0;
+  z-index: 10000;
   pointer-events: none;
+  user-select: none;
+  mix-blend-mode: difference;
+  color: white;
+}
+.yugma-demo-art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  container-type: size;
+  overflow: hidden;
+}
+.yugma-demo-art::before,
+.yugma-demo-art::after {
+  content: "";
+  position: absolute;
+  width: clamp(76px, 26cqw, 152px);
+  aspect-ratio: 4;
+  background: url("/brand/yugma-lockup-horizontal-white.svg") center / contain
+    no-repeat;
+  opacity: 0.12;
+  rotate: -12deg;
+}
+.yugma-demo-art::before {
+  left: 16%;
+  top: 23%;
+}
+.yugma-demo-art::after {
+  right: 16%;
+  bottom: 23%;
+}
+.yugma-demo-art > span {
+  position: absolute;
+  top: 50%;
+  right: max(6px, env(safe-area-inset-right));
+  translate: 0 -50%;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  opacity: 0.22;
+  font:
+    500 clamp(8px, 2.2cqw, 10px)/1.2 Arial,
+    sans-serif;
+  letter-spacing: 0.025em;
+  text-transform: none;
 }
 
-@media (max-width: 420px) {
-  .yugma-demo-watermark {
-    gap: 0.55rem;
-    padding-inline: 0.75rem;
-  }
-
-  .yugma-demo-watermark__note {
-    padding-left: 0.55rem;
-    font-size: 0.58rem;
-    letter-spacing: 0.08em;
-  }
+/* Keep the marks inside the scrolling guest preview, clear of its form. */
+.ux-guest-invitation > .yugma-demo-watermark {
+  position: sticky;
+  inset: 0 auto auto;
+  height: 0;
+}
+.ux-guest-invitation > .yugma-demo-watermark .yugma-demo-art {
+  height: 100cqh;
+}
+.studio-live-phone > .yugma-demo-watermark,
+.studio-live-cover > .yugma-demo-watermark {
+  position: absolute;
 }

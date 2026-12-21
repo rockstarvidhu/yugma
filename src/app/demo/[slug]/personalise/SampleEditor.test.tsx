@@ -30,4 +30,8 @@ it.each([
   expect(screen.queryByRole("alert")).toBeNull();
   fireEvent.click(screen.getByText("Reset to Sample"));
   expect(first().value).toBe(original);
+  fireEvent.click(screen.getByRole("button", { name: "Preview" }));
+  const mark = screen.getByLabelText("Demo preview");
+  expect(mark.closest("#guest-invitation")).toBeTruthy();
+  expect(mark).toHaveTextContent("Personalized preview");
 });

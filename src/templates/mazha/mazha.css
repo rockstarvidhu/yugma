@@ -1662,12 +1662,6 @@
   position: relative;
 }
 
-.mazha-demo-surface > .yugma-demo-watermark {
-  position: absolute;
-  inset: 0 0 auto;
-  background: linear-gradient(rgb(21 36 27 / 85%), rgb(21 36 27 / 35%));
-}
-
 .mazha-gallery:not(:has(.mazha-photograph)) {
   display: none;
 }

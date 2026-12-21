@@ -939,10 +939,6 @@
   }
 }
 
-.noor-preview .yugma-demo-watermark {
-  flex-wrap: wrap;
-}
-
 .noor .yugma-background-music__toggle {
   z-index: 24;
   right: max(12px, env(safe-area-inset-right));

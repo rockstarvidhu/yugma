@@ -53,6 +53,9 @@ it("uses Encore for the guest editor and full preview", () => {
     target: { value: "Dev" },
   });
   fireEvent.click(screen.getByRole("button", { name: "Preview" }));
+  expect(screen.getByLabelText("Demo preview")).toHaveTextContent(
+    "Personalized preview",
+  );
   fireEvent.ended(container.querySelector("video")!);
   expect(
     screen.getByRole("heading", { name: "Dev & Meera", level: 1 }),

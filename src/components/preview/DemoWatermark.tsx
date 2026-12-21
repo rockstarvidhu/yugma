@@ -1,6 +1,6 @@
 import "./demo-watermark.css";
 
-/** Presentation only. Future publishing entitlements must be authorized on the server. */
+/** Preview-only attribution. Never mount this in the published renderer. */
 export function DemoWatermark({
   mode = "sample",
 }: {
@@ -8,14 +8,12 @@ export function DemoWatermark({
 }) {
   return (
     <aside className="yugma-demo-watermark" aria-label="Demo preview">
-      <span className="yugma-demo-watermark__label">
-        YUGMA <span aria-hidden="true">•</span> DEMO
-      </span>
-      <span className="yugma-demo-watermark__note">
+      <span className="sr-only">
+        YUGMA • DEMO —{" "}
         {mode === "personalized" ? "Personalized preview" : "Sample invitation"}
       </span>
-      <span className="yugma-demo-badge" aria-hidden="true">
-        YUGMA • DEMO
+      <span className="yugma-demo-art" aria-hidden="true">
+        <span>© YUGMA · No copying or AI replication</span>
       </span>
     </aside>
   );

@@ -1546,6 +1546,7 @@ export function StudioEditor({
           <h2>Live preview</h2>
           {cover && saved.templateKey === "afterglow" ? (
             <div className="afterglow-invitation studio-live-cover">
+              <DemoWatermark mode="personalized" />
               <Cover
                 invitation={cover}
                 privateDraftId={saved.id}
@@ -1554,6 +1555,7 @@ export function StudioEditor({
             </div>
           ) : cover ? (
             <div className="studio-live-phone" inert aria-hidden="true">
+              <DemoWatermark mode="personalized" />
               <InvitationRenderer
                 existingInvitation
                 templateId={saved.templateKey}

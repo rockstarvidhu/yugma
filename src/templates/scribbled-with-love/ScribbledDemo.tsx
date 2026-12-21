@@ -230,11 +230,14 @@ export function ScribbledDemo({
 
   if (encore)
     return (
-      <Encore
-        invitation={invitation}
-        photos={photos}
-        showPhotoSlots={showPhotoSlots}
-      />
+      <>
+        <DemoWatermark mode={edited ? "personalized" : "sample"} />
+        <Encore
+          invitation={invitation}
+          photos={photos}
+          showPhotoSlots={showPhotoSlots}
+        />
+      </>
     );
   return (
     <div className="swl-demo">

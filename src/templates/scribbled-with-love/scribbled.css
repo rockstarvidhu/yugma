@@ -651,14 +651,6 @@
   background: #f5e9dc;
   color: #38291f;
 }
-.swl-demo .yugma-demo-watermark {
-  flex-wrap: wrap;
-  gap: 0.3rem 0.6rem;
-  overflow-wrap: anywhere;
-}
-.swl-demo .yugma-demo-watermark__label {
-  white-space: normal;
-}
 .swl-demo-nav {
   display: flex;
   flex-wrap: wrap;

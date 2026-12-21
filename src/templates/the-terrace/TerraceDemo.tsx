@@ -1,5 +1,6 @@
 "use client";
 
+import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import Link from "next/link";
 import { GuestStudio } from "@/components/studio/GuestStudio";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -479,6 +480,7 @@ export function TerraceDemo({
 
   return (
     <main className="terrace-demo">
+      <DemoWatermark mode={invitation === sample ? "sample" : "personalized"} />
       <TerraceInvitation
         invitation={invitation}
         publishedCover={photos.coverImage}

@@ -162,7 +162,7 @@
 }
 
 .ux-guest-invitation {
-  container-type: inline-size;
+  container-type: size;
   isolation: isolate;
   position: relative;
   width: min(100%, 300px);

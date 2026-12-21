@@ -1,5 +1,6 @@
 "use client";
 
+import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import Link from "next/link";
 import "@/components/studio/studio.css";
 import { useState, type FormEvent } from "react";
@@ -209,6 +210,9 @@ export function EntreNousDemo({ startEditing }: { startEditing: boolean }) {
     </GuestStudio>
   ) : (
     <main>
+      <DemoWatermark
+        mode={invitation === entreNousSample ? "sample" : "personalized"}
+      />
       <EntreNousInvitation
         invitation={invitation}
         gestureSoundtrack={entreNousSoundtrack.src}

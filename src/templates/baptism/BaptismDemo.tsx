@@ -1,5 +1,6 @@
 "use client";
 
+import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { GuestStudio } from "@/components/studio/GuestStudio";
@@ -30,11 +31,14 @@ const sampleDate = localEventTime(ceremony.startsAt, sample.timeZone);
 
 export function BaptismDemo() {
   return (
-    <Baptism
-      sample
-      invitation={sample}
-      gestureSoundtrack={baptismSoundtrack.src}
-    />
+    <>
+      <DemoWatermark />
+      <Baptism
+        sample
+        invitation={sample}
+        gestureSoundtrack={baptismSoundtrack.src}
+      />
+    </>
   );
 }
 

@@ -175,7 +175,6 @@ export function GuestStudio({
             {fullPreview ? "Back to editing" : "Preview"}
           </button>
         </div>
-        <DemoWatermark mode="personalized" />
         <div
           className="studio-workspace ux-studio-workspace"
           data-mobile-editor={mobileEditor}
@@ -246,6 +245,7 @@ export function GuestStudio({
                   className="ux-guest-invitation"
                   tabIndex={-1}
                 >
+                  <DemoWatermark mode="personalized" />
                   {typeof preview === "function"
                     ? preview(previewInvitation)
                     : phoneData && <GuestInvitation {...phoneData} full />}

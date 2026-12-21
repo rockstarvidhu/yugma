@@ -1,5 +1,6 @@
 "use client";
 
+import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { useEffect, useRef, useState } from "react";
 import { GuestInvitation } from "./GuestInvitation";
 import {
@@ -54,7 +55,12 @@ export function GuestPreviewScreen() {
 
   return (
     <div ref={root} className="ux-guest-preview-screen">
-      {data && <GuestInvitation {...data} />}
+      {data && (
+        <>
+          <DemoWatermark mode="personalized" />
+          <GuestInvitation {...data} />
+        </>
+      )}
     </div>
   );
 }

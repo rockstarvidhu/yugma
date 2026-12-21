@@ -1,4 +1,5 @@
 "use client";
+import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { GuestStudio } from "@/components/studio/GuestStudio";
 import { StudioField } from "@/components/studio/StudioField";
@@ -287,6 +288,9 @@ export function TempleDemo({ startEditing }: { startEditing: boolean }) {
     );
   return (
     <main>
+      <DemoWatermark
+        mode={invitation === templeSample ? "sample" : "personalized"}
+      />
       <TempleInvitation
         invitation={invitation}
         album={album}

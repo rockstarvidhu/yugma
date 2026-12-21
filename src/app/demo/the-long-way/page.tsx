@@ -1,3 +1,4 @@
+import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { LongWay, longWayListing } from "@/templates/the-long-way/LongWay";
 
 export const metadata = {
@@ -8,5 +9,11 @@ export const metadata = {
 export default async function LongWayDemo({
   searchParams,
 }: PageProps<"/demo/the-long-way">) {
-  return <LongWay personalize={(await searchParams).personalize === "1"} />;
+  const personalize = (await searchParams).personalize === "1";
+  return (
+    <>
+      <DemoWatermark mode={personalize ? "personalized" : "sample"} />
+      <LongWay personalize={personalize} />
+    </>
+  );
 }
