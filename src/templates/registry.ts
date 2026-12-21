@@ -1,6 +1,8 @@
+import { AfterHours } from "./after-hours/AfterHours";
 import { UnderTheSameSky } from "./under-the-same-sky/UnderTheSameSky";
 import { WeddingIssue } from "./wedding-issue/WeddingIssue";
 import { ContactSheet } from "./contact-sheet/ContactSheet";
+import { hoursListing, hoursMusic } from "./after-hours/content";
 import { skyListing, skyMusic } from "./under-the-same-sky/content";
 import { issueListing } from "./wedding-issue/content";
 import { sheetListing } from "./contact-sheet/content";
@@ -109,6 +111,12 @@ export const templateRegistry = createTemplateRegistry([
     listing: longWayListing,
   },
   { id: "all-of-us", Component: AllOfUs, listing: albumListing },
+  {
+    id: "after-hours",
+    Component: AfterHours,
+    listing: hoursListing,
+    defaultSoundtrack: { src: hoursMusic, startOn: "manual" },
+  },
   {
     id: "under-the-same-sky",
     Component: UnderTheSameSky,

@@ -153,7 +153,8 @@ export function StudioEditor({
   const issue = saved.templateKey === "wedding-issue";
   const sheet = issue || saved.templateKey === "contact-sheet";
   const sky = saved.templateKey === "under-the-same-sky";
-  const album = sky || sheet || saved.templateKey === "all-of-us";
+  const hours = saved.templateKey === "after-hours";
+  const album = hours || sky || sheet || saved.templateKey === "all-of-us";
   const noor = saved.templateKey === "noor";
   const mazha = saved.templateKey === MAZHA_ID;
   const mazhaMusicPosition = useRef(0);
@@ -891,7 +892,7 @@ export function StudioEditor({
                           ? "Formal invitation copy"
                           : baptism
                             ? "Message from parents"
-                            : sky
+                            : hours || sky
                               ? "Invitation letter (optional)"
                               : sheet
                                 ? issue
@@ -1160,6 +1161,14 @@ export function StudioEditor({
                       uploaded separately.
                     </p>
                   )}
+                  {hours && (
+                    <p>
+                      Choose a cover. Add photos in order for the letter,
+                      closing portrait, sparklers, dress code and each ceremony.
+                      Removing a photo moves the next ones up. Empty slots use
+                      cover or evening details.
+                    </p>
+                  )}
                   {issue && (
                     <p>
                       Choose a portrait cover and up to 19 gallery photos. The
@@ -1175,7 +1184,7 @@ export function StudioEditor({
                       portraits.
                     </p>
                   )}
-                  {album && !sheet && (
+                  {album && !sheet && !hours && (
                     <p className="text-sm">
                       Add a cover and up to 17 album photos. Smaller collections
                       repeat across the wall and heart.
@@ -1195,13 +1204,15 @@ export function StudioEditor({
                           ? BAPTISM_ALBUM_LIMIT
                           : temple
                             ? TEMPLE_ALBUM_LIMIT
-                            : sheet
-                              ? 19
-                              : album
-                                ? 17
-                                : noor
-                                  ? MAX_GALLERY_IMAGES
-                                  : MAZHA_STUDIO_GALLERY_LIMIT,
+                            : hours
+                              ? 4 + MAX_EVENTS
+                              : sheet
+                                ? 19
+                                : album
+                                  ? 17
+                                  : noor
+                                    ? MAX_GALLERY_IMAGES
+                                    : MAZHA_STUDIO_GALLERY_LIMIT,
                       ),
                     },
                     (_, index) => (
@@ -1209,7 +1220,16 @@ export function StudioEditor({
                         key={index}
                         draftId={saved.id}
                         field={`gallery.${index}`}
-                        label={`Gallery photo ${index + 1}`}
+                        label={
+                          hours
+                            ? ([
+                                "Letter photo",
+                                "Closing portrait",
+                                "Evening photo",
+                                "Dress code photo",
+                              ][index] ?? "Ceremony photo " + (index - 3))
+                            : `Gallery photo ${index + 1}`
+                        }
                         photo={draft.gallery?.[index]}
                         available={mediaAvailable}
                         disabled={Boolean(busy) || photoBusy}
@@ -1307,6 +1327,18 @@ export function StudioEditor({
                     ? "Wedding events"
                     : "Wedding ceremonies"}
               </h2>
+              {hours && (
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={draft.showCountdown !== false}
+                    onChange={(e) =>
+                      update({ showCountdown: e.target.checked })
+                    }
+                  />{" "}
+                  Show wedding countdown
+                </label>
+              )}
               {issue && (
                 <section
                   data-venue-only

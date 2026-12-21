@@ -40,6 +40,7 @@ begin
     ('nayanakavya', 'partnerOnePortrait', true, 'live', 129900),
     ('mazha', 'gallery-0', true, 'live', 169900),
     ('all-of-us', 'gallery-0', true, 'live', 169900),
+    ('after-hours', 'gallery-0', true, 'test', 149900),
     ('under-the-same-sky', 'gallery-0', true, 'test', 179900),
     ('wedding-issue', 'gallery-0', true, 'live', 149900),
     ('contact-sheet', 'gallery-0', true, 'live', 149900),
@@ -67,11 +68,14 @@ begin
         'baptismCopy', jsonb_build_object('heroLine', 'of our little son', 'privateField', 'do not publish'),
         'welcomeNote', 'A message from the parents', 'closingNote', 'See you at the baptism',
         'coverImage', photo, 'gallery', jsonb_build_array(photo))
-      when template_key in ('noor','temple-vows','mazha','all-of-us','contact-sheet','wedding-issue','under-the-same-sky') then jsonb_build_object('gallery', jsonb_build_array(photo))
+      when template_key in ('noor','temple-vows','mazha','all-of-us','contact-sheet','wedding-issue','after-hours','under-the-same-sky') then jsonb_build_object('gallery', jsonb_build_array(photo))
       else jsonb_build_object('scribbled', jsonb_build_object('announcement', 'We are getting married',
         'photos', jsonb_build_object(slot, photo)))
       end;
 
+    if template_key = 'after-hours' then
+      details := details || jsonb_build_object('showCountdown',false);
+    end if;
     if template_key = 'wedding-issue' then
       begin
         perform public.save_private_draft(owner_id, draft, 1, base_data || details ||
@@ -128,7 +132,8 @@ begin
     end if;
 
     select * into strict guest from public.get_checkout_guest_content(slug, payment_mode);
-    if guest.content#>>'{events,0,venue,arrivalNote}' is distinct from 'South entrance'
+    if (template_key = 'after-hours' and guest.content->'showCountdown' is distinct from 'false'::jsonb)
+      or guest.content#>>'{events,0,venue,arrivalNote}' is distinct from 'South entrance'
       or guest.content::text like '%media.yugma.invalid%'
       or guest.media#>>'{0,slot}' is distinct from slot
       or guest.media#>>'{0,assetId}' is distinct from photo_id::text
