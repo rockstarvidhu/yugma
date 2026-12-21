@@ -38,6 +38,7 @@ export function invitationRsvpMode() {
 const rsvpTemplateKeys = [
   "all-of-us",
   "after-hours",
+  "wedding-gazette",
   "under-the-same-sky",
   "wedding-issue",
   "contact-sheet",

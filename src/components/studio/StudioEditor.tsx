@@ -154,7 +154,9 @@ export function StudioEditor({
   const sheet = issue || saved.templateKey === "contact-sheet";
   const sky = saved.templateKey === "under-the-same-sky";
   const hours = saved.templateKey === "after-hours";
-  const album = hours || sky || sheet || saved.templateKey === "all-of-us";
+  const gazette = saved.templateKey === "wedding-gazette";
+  const album =
+    gazette || hours || sky || sheet || saved.templateKey === "all-of-us";
   const noor = saved.templateKey === "noor";
   const mazha = saved.templateKey === MAZHA_ID;
   const mazhaMusicPosition = useRef(0);
@@ -892,13 +894,15 @@ export function StudioEditor({
                           ? "Formal invitation copy"
                           : baptism
                             ? "Message from parents"
-                            : hours || sky
-                              ? "Invitation letter (optional)"
-                              : sheet
-                                ? issue
-                                  ? "Invitation letter (optional)"
-                                  : "Our story (optional)"
-                                : "Welcome message"
+                            : gazette
+                              ? "Love story (headline, story and quote on separate lines)"
+                              : hours || sky
+                                ? "Invitation letter (optional)"
+                                : sheet
+                                  ? issue
+                                    ? "Invitation letter (optional)"
+                                    : "Our story (optional)"
+                                  : "Welcome message"
                     }
                     multiline
                     value={draft.welcomeNote}
@@ -1184,7 +1188,13 @@ export function StudioEditor({
                       portraits.
                     </p>
                   )}
-                  {album && !sheet && !hours && (
+                  {gazette && (
+                    <p>
+                      Add a cover and up to six photographs for the story and
+                      gallery. The Gazette prints them in black and white.
+                    </p>
+                  )}
+                  {album && !sheet && !hours && !gazette && (
                     <p className="text-sm">
                       Add a cover and up to 17 album photos. Smaller collections
                       repeat across the wall and heart.
@@ -1204,15 +1214,17 @@ export function StudioEditor({
                           ? BAPTISM_ALBUM_LIMIT
                           : temple
                             ? TEMPLE_ALBUM_LIMIT
-                            : hours
-                              ? 4 + MAX_EVENTS
-                              : sheet
-                                ? 19
-                                : album
-                                  ? 17
-                                  : noor
-                                    ? MAX_GALLERY_IMAGES
-                                    : MAZHA_STUDIO_GALLERY_LIMIT,
+                            : gazette
+                              ? 6
+                              : hours
+                                ? 4 + MAX_EVENTS
+                                : sheet
+                                  ? 19
+                                  : album
+                                    ? 17
+                                    : noor
+                                      ? MAX_GALLERY_IMAGES
+                                      : MAZHA_STUDIO_GALLERY_LIMIT,
                       ),
                     },
                     (_, index) => (
@@ -1327,7 +1339,7 @@ export function StudioEditor({
                     ? "Wedding events"
                     : "Wedding ceremonies"}
               </h2>
-              {hours && (
+              {(gazette || hours) && (
                 <label>
                   <input
                     type="checkbox"

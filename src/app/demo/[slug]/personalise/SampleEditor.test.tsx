@@ -18,6 +18,7 @@ it.each([
   "wedding-issue",
   "under-the-same-sky",
   "after-hours",
+  "wedding-gazette",
 ])("edits and resets the %s guest sample", (slug) => {
   render(<SampleEditor slug={slug} title={slug} />);
   const first = () =>

@@ -1,4 +1,5 @@
 "use client";
+import { GazetteCover } from "./HeroBanner";
 
 import Image, { getImageProps } from "next/image";
 import type { CSSProperties } from "react";
@@ -178,7 +179,9 @@ export function V4ProductPreview({
           data-noor-cover={id === "noor" && active === 0 ? "" : undefined}
           style={{ viewTransitionName: "invitation-" + id }}
         >
-          {scene.video ? (
+          {id === "wedding-gazette" && active === 0 ? (
+            <GazetteCover sizes="(max-width: 680px) 62vw, 316px" priority />
+          ) : scene.video ? (
             <video
               key={scene.label}
               ref={video}

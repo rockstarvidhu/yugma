@@ -1,3 +1,4 @@
+import { gazetteListing } from "./wedding-gazette/content";
 import { hoursListing, hoursMusic } from "./after-hours/content";
 import { skyListing, skyMusic } from "./under-the-same-sky/content";
 import { issueListing } from "./wedding-issue/content";
@@ -85,6 +86,7 @@ export const catalogueDefinitions = [
   },
   { id: "wedding-issue", listing: issueListing },
   { id: "contact-sheet", listing: sheetListing },
+  { id: "wedding-gazette", listing: gazetteListing },
 ] as const satisfies readonly Omit<TemplateDefinition, "Component">[];
 
 const byId = new Map<string, Omit<TemplateDefinition, "Component">>(
