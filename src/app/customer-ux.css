@@ -306,19 +306,11 @@
 }
 .ux-preview-visual {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  align-items: start;
-  gap: 14px;
-  min-width: 0;
-}
-.ux-preview-visual:not(:has(.ux-preview-thumbs)) {
   grid-template-columns: minmax(0, 1fr);
 }
 .ux-preview-stage {
   position: relative;
   isolation: isolate;
-  grid-column: -2/-1;
-  grid-row: 1;
   display: grid;
   place-items: center;
   min-width: 0;
@@ -347,7 +339,6 @@
   background:
     radial-gradient(ellipse at 30% 35%, #f0d9a0 0%, transparent 50%),
     radial-gradient(ellipse at 78% 85%, #253c26 0%, transparent 42%);
-  animation: ux-light 18s ease-in-out infinite alternate paused;
 }
 [data-atmosphere="rain"] .ux-preview-light {
   background:
@@ -358,7 +349,6 @@
       #d9e4ac88 29%,
       transparent 34%
     );
-  animation: ux-rain 12s linear infinite paused;
 }
 [data-atmosphere="paper"] .ux-preview-light,
 [data-atmosphere="leaves"] .ux-preview-light {
@@ -366,33 +356,13 @@
     radial-gradient(ellipse at 12% 10%, #26372190, transparent 46%),
     radial-gradient(ellipse at 82% 82%, #fff2c5, transparent 38%);
 }
-.ux-preview-stage[data-running="true"] .ux-preview-light {
-  animation-play-state: running;
-}
-@keyframes ux-light {
-  from {
-    transform: translate3d(-7%, -5%, 0);
-  }
-  to {
-    transform: translate3d(9%, 7%, 0);
-    opacity: calc(var(--environment-intensity) * 0.67);
-  }
-}
-@keyframes ux-rain {
-  from {
-    transform: translate3d(-3%, -12%, 0);
-  }
-  to {
-    transform: translate3d(5%, 10%, 0);
-  }
-}
 .ux-preview-stage .ux-preview-phone {
   position: relative;
   grid-area: 1 / 1;
   place-self: center;
   width: min(60%, 305px);
   max-width: none;
-  margin: 18px auto;
+  margin: 18px auto 36px;
   aspect-ratio: 9 / 16;
   border: 1px solid #292019;
   border-radius: 16px;
@@ -400,49 +370,9 @@
   box-shadow: 0 14px 36px #1c151655;
   overflow: hidden;
 }
-.ux-preview-stage .ux-preview-phone :is(video, img) {
-  object-fit: cover;
-}
-.ux-preview-thumbs.yv4-product-thumbs {
-  grid-row: 1;
-  grid-column: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  margin: 0;
-  padding: 3px;
-  width: auto;
-  overflow: auto;
-}
-.ux-preview-thumbs.yv4-product-thumbs button {
-  flex: 0 0 auto;
-  width: 54px;
-  height: auto;
-  aspect-ratio: 3 / 4;
-  border-radius: 8px;
-}
-.ux-preview-thumbs.yv4-product-thumbs button[aria-pressed="true"] {
-  outline: 2px solid var(--ux-primary);
-  outline-offset: 2px;
-}
-.ux-preview-arrows {
+.ux-preview-phone > .yv4-cover-art {
   position: absolute;
-  inset: 50% 12px auto;
-  display: flex;
-  justify-content: space-between;
-  pointer-events: none;
-  transform: translateY(-50%);
-}
-.ux-preview-arrows button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  color: var(--ux-forest);
-  background: var(--ux-surface);
-  pointer-events: auto;
-  box-shadow: 0 2px 12px #1a171b25;
+  inset: 0;
 }
 
 .ux-account-nav {
@@ -1161,26 +1091,8 @@
   .yugma-v4 .yv4-signature .yv4-catalogue-cards {
     gap: 12px;
   }
-  .ux-preview-visual {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .ux-preview-stage {
-    width: 100%;
-  }
-  .ux-preview-thumbs.yv4-product-thumbs {
-    flex-direction: row;
-    width: 100%;
-  }
-  .ux-preview-thumbs.yv4-product-thumbs button {
-    width: 45px;
-  }
   .ux-preview-stage .ux-preview-phone {
     width: min(62%, 240px);
-  }
-  .ux-preview-arrows {
-    inset-inline: 7px;
   }
   .ux-favourite {
     inset: 4px 4px auto auto;
@@ -1205,32 +1117,6 @@
   .ux-functional .yv4-catalogue-cards,
   .yugma-v4 .yv4-signature .yv4-catalogue-cards {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ux-preview-stage .ux-preview-light {
-    animation: none;
-  }
-}
-
-.ux-preview-stage[data-manual-pause] .ux-preview-light {
-  animation-play-state: paused;
-}
-.ux-pause-atmosphere {
-  position: absolute;
-  inset: auto 9px 9px auto;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: var(--ux-primary);
-  background: var(--ux-surface);
-  box-shadow: 0 2px 12px #1a171b25;
-}
-@media (prefers-reduced-motion: reduce) {
-  .ux-pause-atmosphere {
-    display: none;
   }
 }
 
