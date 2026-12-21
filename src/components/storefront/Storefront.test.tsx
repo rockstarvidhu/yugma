@@ -319,3 +319,38 @@ it("brings a side invitation forward without following its product link", () => 
     "center",
   );
 });
+
+it("shows just the catalogue artwork on every product page", async () => {
+  const catalogue = render(
+    await TemplatesPage({
+      params: Promise.resolve({}),
+      searchParams: Promise.resolve({}),
+    }),
+  );
+  const covers = Array.from(
+    catalogue.container.querySelectorAll<HTMLElement>("article [data-artwork]"),
+    (node) => ({
+      slug: node.dataset.artwork!,
+      banner: node.querySelector(".yb")?.className,
+    }),
+  );
+  expect(covers).toHaveLength(15);
+  catalogue.unmount();
+  for (const { slug, banner } of covers) {
+    const product = render(
+      await TemplatePage({
+        params: Promise.resolve({ slug }),
+        searchParams: Promise.resolve({}),
+      }),
+    );
+    const stage = product.container.querySelector(".ux-preview-visual")!;
+    expect(stage.querySelectorAll("figure")).toHaveLength(1);
+    expect(stage.querySelector("[data-artwork]")).toHaveAttribute(
+      "data-artwork",
+      slug,
+    );
+    expect(stage.querySelector(".yb")?.className).toBe(banner);
+    expect(stage.querySelector("button, video, [role=status]")).toBeNull();
+    product.unmount();
+  }
+});
