@@ -1,0 +1,17 @@
+html:has(.ux-guest-preview-screen) {
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+
+.ux-guest-preview-screen {
+  min-height: 100svh;
+  --invitation-preview-height: 100svh;
+}
+
+.ux-guest-preview-screen .swl-hero {
+  padding-block-start: 2rem;
+}
+
+.ux-guest-preview-screen :is(.terrace-letter, .bp-scroll, .entre-invitation) {
+  scrollbar-width: none;
+}

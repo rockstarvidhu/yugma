@@ -1,7 +1,14 @@
 "use client";
 
+import { Encore, type EncorePhotos } from "../encore/Encore";
+import {
+  encoreSample,
+  encorePhotos,
+  encoreIllustrations,
+} from "../encore/sample";
 import Link from "next/link";
 import { GuestStudio } from "@/components/studio/GuestStudio";
+import { useGuestPhotoUrls } from "@/components/studio/useGuestPhotoUrls";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { InvitationRenderer } from "@/invitations/renderer/InvitationRenderer";
@@ -21,13 +28,22 @@ import {
   matchesPhotoSignature,
   type PhotoUploadRequest,
 } from "@/lib/media/contract";
-import {
-  ScribbledPreviewContext,
-  slots,
-  type LocalPhotos,
-  type Slot,
-} from "./art";
+import { ScribbledPreviewContext, slots as scrapbookSlots } from "./art";
 import { scribbledSample, scribbledSamplePhotos } from "./sample";
+import { photoZoom } from "./photo-framing";
+
+type Slot = keyof EncorePhotos;
+const encoreSlots = [
+  ...scrapbookSlots,
+  "childhoodOne",
+  "childhoodTwo",
+] as const;
+const previewScenes = {
+  content: '[data-swl-scene="story"]',
+  celebrations: '[data-swl-scene="events"]',
+  venue: ".swl-itinerary li",
+  photos: '[data-swl-scene="gallery"]',
+} as const;
 
 const photoLabels = [
   "Cover photograph",
@@ -36,7 +52,16 @@ const photoLabels = [
   "Gallery portrait",
   "Gallery sunset",
   "Gallery hands",
+  "First partner’s childhood photo",
+  "Second partner’s childhood photo",
 ];
+
+type LivePreview = {
+  invitation?: typeof scribbledSample;
+  photos: EncorePhotos;
+  showSlots: boolean;
+  heroMode: "photo" | "illustration";
+};
 
 type InputProps = {
   label: string;
@@ -45,6 +70,7 @@ type InputProps = {
   type?: "text" | "url" | "date" | "time";
   max?: number;
   ceremonyOnly?: boolean;
+  previewScene?: string;
 };
 function Input({
   label,
@@ -53,9 +79,13 @@ function Input({
   type = "text",
   max,
   ceremonyOnly,
+  previewScene,
 }: InputProps) {
   return (
-    <label data-ceremony-only={ceremonyOnly || undefined}>
+    <label
+      data-ceremony-only={ceremonyOnly || undefined}
+      data-preview-scene={previewScene}
+    >
       {label}
       <input name={name} type={type} defaultValue={initial} maxLength={max} />
     </label>
@@ -63,14 +93,22 @@ function Input({
 }
 
 export function ScribbledDemo({
+  encore = false,
   startEditing = false,
   localSoundtrack = false,
-}: { startEditing?: boolean; localSoundtrack?: boolean } = {}) {
-  const [invitation, setInvitation] = useState(scribbledSample);
-  const [photos, setPhotos] = useState<LocalPhotos>(scribbledSamplePhotos);
+}: {
+  encore?: boolean;
+  startEditing?: boolean;
+  localSoundtrack?: boolean;
+} = {}) {
+  const samplePhotos = encore ? encorePhotos : scribbledSamplePhotos;
+  const sample = encore ? encoreSample : scribbledSample;
+  const [invitation, setInvitation] = useState(sample);
+  const [photos, setPhotos] = useState<EncorePhotos>(samplePhotos);
   const [editing, setEditing] = useState(startEditing);
   const [showPhotoSlots, setShowPhotoSlots] = useState(false);
   const [edited, setEdited] = useState(false);
+  const [live, setLive] = useState<LivePreview>();
   const [formVersion, setFormVersion] = useState(0);
   const urls = useRef(new Map<Slot, string>());
   const editorToggle = useRef<HTMLButtonElement>(null);
@@ -92,48 +130,81 @@ export function ScribbledDemo({
   function reset() {
     for (const url of urls.current.values()) URL.revokeObjectURL(url);
     urls.current.clear();
-    setPhotos(scribbledSamplePhotos);
-    setInvitation(scribbledSample);
+    setPhotos(samplePhotos);
+    setInvitation(sample);
     setEdited(false);
+    setLive(undefined);
     setShowPhotoSlots(false);
     setFormVersion((version) => version + 1);
   }
 
   if (editing) {
+    const current = live?.invitation ?? invitation;
     return (
       <GuestStudio
-        title="Scribbled With Love"
+        title={encore ? "Kalyani" : "Scribbled With Love"}
+        soundAvailable={encore}
+        soundInitiallyEnabled={encore}
         reset={edited ? reset : undefined}
-        invitation={invitation}
+        invitation={
+          live
+            ? {
+                ...current,
+                scribbled: { ...current.scribbled, heroMode: live.heroMode },
+              }
+            : current
+        }
+        previewScenes={
+          encore
+            ? { ...previewScenes, venue: ".encore-events li" }
+            : previewScenes
+        }
         sections={["couple", "content", "celebrations", "venue", "photos"]}
         close={() => {
+          setLive(undefined);
           focusOnClose.current = true;
           setEditing(false);
         }}
-        preview={(data) => (
-          <ScribbledPreviewContext.Provider
-            value={{
-              photos,
-              showPhotoSlots,
-              rehearseRsvp: true,
-              skipOpening: true,
-            }}
-          >
-            <InvitationRenderer
-              templateId="scribbled-with-love"
-              invitation={data}
-            />
-          </ScribbledPreviewContext.Provider>
-        )}
+        preview={
+          encore
+            ? {
+                template: "encore",
+                photos: live?.photos ?? photos,
+                showPhotoSlots: live?.showSlots ?? showPhotoSlots,
+              }
+            : (data) => (
+                <ScribbledPreviewContext.Provider
+                  value={{
+                    photos: live?.photos ?? photos,
+                    showPhotoSlots: live?.showSlots ?? showPhotoSlots,
+                    rehearseRsvp: true,
+                    skipOpening: true,
+                  }}
+                >
+                  <InvitationRenderer
+                    templateId="scribbled-with-love"
+                    invitation={data}
+                  />
+                </ScribbledPreviewContext.Provider>
+              )
+        }
       >
         <Editor
+          encore={encore}
           key={formVersion}
           invitation={invitation}
           photos={photos}
+          livePhotos={live?.photos}
           showPhotoSlots={showPhotoSlots}
+          onLive={(next) =>
+            setLive((previous) => ({
+              ...next,
+              invitation: next.invitation ?? previous?.invitation,
+            }))
+          }
           onApply={(next, nextPhotos, files, showSlots) => {
             setShowPhotoSlots(showSlots);
-            for (const slot of slots) {
+            for (const slot of encore ? encoreSlots : scrapbookSlots) {
               const file = files[slot];
               if (file || nextPhotos[slot] === null) {
                 const old = urls.current.get(slot);
@@ -150,12 +221,21 @@ export function ScribbledDemo({
             setInvitation(next);
             setPhotos(nextPhotos);
             setEdited(true);
+            setLive(undefined);
           }}
         />
       </GuestStudio>
     );
   }
 
+  if (encore)
+    return (
+      <Encore
+        invitation={invitation}
+        photos={photos}
+        showPhotoSlots={showPhotoSlots}
+      />
+    );
   return (
     <div className="swl-demo">
       <DemoWatermark mode={edited ? "personalized" : "sample"} />
@@ -198,17 +278,23 @@ export function ScribbledDemo({
 }
 
 function Editor({
+  encore,
   invitation,
   photos,
+  livePhotos,
   showPhotoSlots,
   onApply,
+  onLive,
 }: {
+  encore: boolean;
   invitation: typeof scribbledSample;
-  photos: LocalPhotos;
+  photos: EncorePhotos;
+  livePhotos?: EncorePhotos;
   showPhotoSlots: boolean;
+  onLive: (preview: LivePreview) => void;
   onApply: (
     invitation: typeof scribbledSample,
-    photos: LocalPhotos,
+    photos: EncorePhotos,
     files: Partial<Record<Slot, File>>,
     showSlots: boolean,
   ) => void;
@@ -224,6 +310,30 @@ function Editor({
   const [customOrder, setCustomOrder] = useState(
     !!invitation.scribbled?.customEventOrder,
   );
+  const [selectedMotifs, setSelectedMotifs] = useState<
+    Partial<Record<string, (typeof eventMotifs)[number]>>
+  >({});
+  const formRef = useRef<HTMLFormElement>(null);
+  const newEventId = useRef<string | null>(null);
+  const slots = encore ? encoreSlots : scrapbookSlots;
+  const defaults: EncorePhotos = encore ? encorePhotos : scribbledSamplePhotos;
+  const photoUrl = useGuestPhotoUrls(MAX_PHOTO_BYTES);
+  const eventLabel = encore ? "celebration" : "ceremony";
+  useEffect(() => {
+    if (!newEventId.current) return;
+    const field = formRef.current?.elements.namedItem(
+      `${newEventId.current}-title`,
+    );
+    if (field instanceof HTMLInputElement) field.focus();
+    newEventId.current = null;
+  }, [events]);
+
+  function addEvent() {
+    if (events.length >= MAX_EVENTS) return;
+    const id = crypto.randomUUID();
+    newEventId.current = id;
+    setEvents([...events, { id }]);
+  }
   function move(index: number, delta: number) {
     const ordered = [...events];
     [ordered[index], ordered[index + delta]] = [
@@ -232,7 +342,14 @@ function Editor({
     ];
     setEvents(ordered);
     setCustomOrder(true);
+    if (formRef.current) showLive(formRef.current, ordered, true);
   }
+  function remove(id: string) {
+    const remaining = events.filter((event) => event.id !== id);
+    setEvents(remaining);
+    if (formRef.current) showLive(formRef.current, remaining);
+  }
+
   const [errors, setErrors] = useState<string[]>([]);
   const [applying, setApplying] = useState(false);
   const errorBlock = useRef<HTMLDivElement>(null);
@@ -240,16 +357,17 @@ function Editor({
     if (errors.length) errorBlock.current?.focus();
   }, [errors]);
 
-  async function apply(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (applying) return;
-    const form = new FormData(event.currentTarget);
+  function readDetails(
+    form: FormData,
+    ordered = events,
+    manualOrder = customOrder,
+  ) {
     const read = (key: string) => String(form.get(key) ?? "").trim();
     const dateFields: DateFields = {};
     const dateOnlyEventIds: string[] = [];
     const issues: string[] = [];
     const zone = timeZoneSchema.safeParse(read("timezone"));
-    const nextEvents = events.map((previous) => {
+    const nextEvents = ordered.map((previous) => {
       const key = previous.id;
       const date = read(`${key}-date`);
       const time = read(`${key}-time`);
@@ -317,10 +435,7 @@ function Editor({
         location: venueChanged ? undefined : previous.location,
       };
     });
-    if (issues.length) {
-      setErrors(issues);
-      return;
-    }
+    if (issues.length) return { issues };
     const snapshot = readEditorSnapshot(
       {
         ...invitation,
@@ -334,7 +449,7 @@ function Editor({
         scribbled: {
           ...invitation.scribbled,
           heroMode: read("heroMode") === "photo" ? "photo" : "illustration",
-          customEventOrder: customOrder || undefined,
+          customEventOrder: manualOrder || undefined,
           annotation: read("annotation"),
           announcement: read("announcement"),
           city: read("city"),
@@ -346,19 +461,71 @@ function Editor({
       },
       dateFields,
     );
-    if (!snapshot.snapshot) {
-      setErrors(
-        snapshot.issues.map(({ path, message }) => `${path}: ${message}`),
-      );
-      return;
-    }
-    const validated = invitationSchema.safeParse(snapshot.snapshot);
-    if (!validated.success) {
-      setErrors(
-        validated.error.issues.map(
-          ({ path, message }) => `${path.join(".")}: ${message}`,
+    if (!snapshot.snapshot)
+      return {
+        issues: snapshot.issues.map(
+          ({ path, message }) => path + ": " + message,
         ),
-      );
+      };
+    const parsed = invitationSchema.safeParse(snapshot.snapshot);
+    if (!parsed.success)
+      return {
+        issues: parsed.error.issues.map(
+          ({ path, message }) => path.join(".") + ": " + message,
+        ),
+      };
+    return { invitation: parsed.data };
+  }
+
+  function photoDetails(form: FormData, slot: Slot) {
+    const read = (key: string) =>
+      String(form.get(slot + "-" + key) ?? "").trim();
+    return {
+      alt: read("alt"),
+      focalPosition: { x: Number(read("x")) / 100, y: Number(read("y")) / 100 },
+      zoom: (Number(read("zoom")) || photoZoom.fit) / 100,
+      caption: read("caption") || undefined,
+    };
+  }
+
+  function showLive(
+    element: HTMLFormElement,
+    ordered = events,
+    manualOrder = customOrder,
+  ) {
+    const form = new FormData(element);
+    const { invitation: current } = readDetails(form, ordered, manualOrder);
+    const currentPhotos = { ...photos };
+    for (const [index, slot] of slots.entries()) {
+      const input = element.elements.namedItem(slot + "-file");
+      const upload =
+        input instanceof HTMLInputElement ? input.files?.[0] : undefined;
+      const src = photoUrl(slot, upload) ?? photos[slot]?.src;
+      if (form.has(slot + "-remove")) currentPhotos[slot] = null;
+      else if (src) {
+        const details = photoDetails(form, slot);
+        currentPhotos[slot] = {
+          ...details,
+          src,
+          alt: details.alt || photoLabels[index],
+        };
+      }
+    }
+    onLive({
+      invitation: current,
+      photos: currentPhotos,
+      showSlots: form.has("showSlots"),
+      heroMode: form.get("heroMode") === "photo" ? "photo" : "illustration",
+    });
+  }
+
+  async function apply(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (applying) return;
+    const form = new FormData(event.currentTarget);
+    const { invitation: current, issues } = readDetails(form);
+    if (!current) {
+      setErrors(issues);
       return;
     }
     setApplying(true);
@@ -368,7 +535,8 @@ function Editor({
       const problems: string[] = [];
       for (const [index, slot] of slots.entries()) {
         const file = form.get(`${slot}-file`);
-        const alt = read(`${slot}-alt`);
+        const details = photoDetails(form, slot);
+        const { alt } = details;
         const existing = photos[slot];
         if (form.has(`${slot}-remove`)) {
           updated[slot] = null;
@@ -385,11 +553,11 @@ function Editor({
             )
           ) {
             problems.push(
-              `${photoLabels[index]} must be a JPEG, PNG or WebP up to 5 MB.`,
+              `${encore && slot === "gallerySunset" ? "Gallery walk" : photoLabels[index]} must be a JPEG, PNG or WebP up to 5 MB.`,
             );
             continue;
           }
-          if (!alt || alt === scribbledSamplePhotos[slot].alt) {
+          if (!alt || alt === defaults[slot]?.alt) {
             problems.push(
               `Add a description for the new ${photoLabels[index].toLowerCase()}.`,
             );
@@ -408,31 +576,18 @@ function Editor({
             );
             continue;
           }
-          const focalPosition = {
-            x: Number(read(`${slot}-x`)) / 100,
-            y: Number(read(`${slot}-y`)) / 100,
-          };
           if (files[slot] || existing)
-            updated[slot] = {
-              src: existing?.src ?? "",
-              alt,
-              focalPosition,
-              caption: read(`${slot}-caption`) || undefined,
-            };
-          else if (validated.data.coverImage)
-            validated.data.coverImage = {
-              ...validated.data.coverImage,
-              alt,
-              caption: read(`${slot}-caption`) || undefined,
-              focalPosition,
-            };
+            updated[slot] = { ...details, src: existing?.src ?? "" };
+          else if (current.coverImage)
+            current.coverImage = { ...current.coverImage, ...details };
         }
       }
       if (problems.length) {
         setErrors(problems);
         return;
       }
-      onApply(validated.data, updated, files, form.has("showSlots"));
+      setErrors([]);
+      onApply(current, updated, files, form.has("showSlots"));
     } catch {
       setErrors([
         "A photo could not be read. Select the file again and retry.",
@@ -443,10 +598,43 @@ function Editor({
   }
 
   return (
-    <form className="swl-editor" onSubmit={apply} autoComplete="off">
+    <form
+      ref={formRef}
+      className="swl-editor"
+      onChange={(event) => {
+        const field = event.target;
+        const artwork = event.currentTarget.elements.namedItem("heroMode");
+        if (field instanceof HTMLInputElement) {
+          const positionSlot = field.dataset.photoPosition;
+          if (positionSlot) {
+            const zoom = event.currentTarget.elements.namedItem(
+              positionSlot + "-zoom",
+            );
+            // A photo at fit has no room to pan on at least one axis.
+            if (
+              zoom instanceof HTMLInputElement &&
+              zoom.valueAsNumber === photoZoom.fit
+            )
+              zoom.valueAsNumber = photoZoom.framing;
+          }
+          const coverUpload =
+            field.name === "cover-file" && photoUrl("cover", field.files?.[0]);
+          if (
+            artwork instanceof HTMLSelectElement &&
+            (coverUpload ||
+              positionSlot === "cover" ||
+              field.name === "cover-zoom")
+          )
+            artwork.value = "photo";
+        }
+        showLive(event.currentTarget);
+      }}
+      onSubmit={apply}
+      autoComplete="off"
+    >
       <div className="swl-editor-grid" data-guest-panel="couple">
         <label>
-          First partner
+          {encore ? "Groom's name" : "First partner"}
           <input
             name="partnerOne"
             defaultValue={invitation.couple.partnerOne}
@@ -455,7 +643,7 @@ function Editor({
           />
         </label>
         <Input
-          label="Second partner"
+          label={encore ? "Bride's name" : "Second partner"}
           name="partnerTwo"
           initial={invitation.couple.partnerTwo}
           max={80}
@@ -474,24 +662,28 @@ function Editor({
           initial={invitation.scribbled?.city}
           max={120}
         />
-        <label>
+        <label data-preview-scene='[data-swl-scene="hero"]'>
           Cover artwork
           <select
             name="heroMode"
             defaultValue={invitation.scribbled?.heroMode ?? "illustration"}
           >
-            <option value="illustration">Illustrated couple</option>
+            <option value="illustration">
+              {encore ? "Painted arch" : "Illustrated couple"}
+            </option>
             <option value="photo">Personal photograph</option>
           </select>
         </label>
         <Input
           label="Cover annotation"
+          previewScene={'[data-swl-scene="hero"]'}
           name="annotation"
           initial={invitation.scribbled?.annotation}
           max={160}
         />
         <Input
           label="Announcement"
+          previewScene={'[data-swl-scene="hero"]'}
           name="announcement"
           initial={invitation.scribbled?.announcement}
           max={120}
@@ -525,14 +717,33 @@ function Editor({
         Opening directions or loading a map shares the selected venue with the
         map provider.
       </p>
+      {encore && (
+        <div data-guest-panel="celebrations">
+          <p>
+            {events.length} of {MAX_EVENTS} celebrations. Add, remove or reorder
+            your wedding events. Keep at least one celebration for the
+            invitation date.
+          </p>
+          <button
+            type="button"
+            disabled={events.length >= MAX_EVENTS}
+            onClick={addEvent}
+          >
+            Add celebration
+          </button>
+        </div>
+      )}
       {events.map((event, index) => {
         const key = event.id;
+        const motif = selectedMotifs[key] ?? event.motif ?? "celebration";
         const local = event.startsAt
           ? localEventTime(event.startsAt, invitation.timeZone)
           : "";
         return (
           <fieldset key={key} data-guest-panel="celebrations venue">
-            <legend>Ceremony {index + 1}</legend>
+            <legend>
+              {encore ? "Celebration" : "Ceremony"} {index + 1}
+            </legend>
             <div className="swl-editor-grid">
               <Input
                 name={`${key}-title`}
@@ -576,6 +787,17 @@ function Editor({
                 <select
                   name={`${key}-motif`}
                   defaultValue={event.motif ?? "celebration"}
+                  onChange={(change) => {
+                    if (!encore) return;
+                    const selected = eventMotifs.find(
+                      (value) => value === change.target.value,
+                    );
+                    if (selected)
+                      setSelectedMotifs((previous) => ({
+                        ...previous,
+                        [key]: selected,
+                      }));
+                  }}
                 >
                   {eventMotifs.map((value) => (
                     <option key={value} value={value}>
@@ -583,8 +805,17 @@ function Editor({
                     </option>
                   ))}
                 </select>
+                {encore && motif !== "none" && (
+                  <span className="encore-motif-preview" aria-hidden="true">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={encoreIllustrations[motif]} alt="" />
+                  </span>
+                )}
               </label>
-              <div className="ux-guest-field-group" data-venue-only>
+              <div
+                className="ux-guest-field-group"
+                data-venue-only={encore ? undefined : true}
+              >
                 <Input
                   name={`${key}-venue`}
                   label="Venue name"
@@ -597,6 +828,8 @@ function Editor({
                   initial={event.venue?.address}
                   max={240}
                 />
+              </div>
+              <div className="ux-guest-field-group" data-venue-only>
                 <Input
                   name={`${key}-map`}
                   label="Directions URL (optional)"
@@ -651,7 +884,7 @@ function Editor({
               disabled={index === 0}
               onClick={() => move(index, -1)}
             >
-              Move ceremony {index + 1} up
+              Move {eventLabel} {index + 1} up
             </button>
             <button
               data-ceremony-only
@@ -659,25 +892,25 @@ function Editor({
               disabled={index === events.length - 1}
               onClick={() => move(index, 1)}
             >
-              Move ceremony {index + 1} down
+              Move {eventLabel} {index + 1} down
             </button>
             {events.length > 1 && (
               <button
                 data-ceremony-only
                 type="button"
-                onClick={() => setEvents(events.filter(({ id }) => id !== key))}
+                onClick={() => remove(key)}
               >
-                Remove ceremony {index + 1}
+                Remove {eventLabel} {index + 1}
               </button>
             )}
           </fieldset>
         );
       })}
-      {events.length < MAX_EVENTS && (
+      {!encore && events.length < MAX_EVENTS && (
         <button
           type="button"
           data-guest-panel="celebrations"
-          onClick={() => setEvents([...events, { id: crypto.randomUUID() }])}
+          onClick={addEvent}
         >
           Add ceremony
         </button>
@@ -697,9 +930,26 @@ function Editor({
             (slot === "cover" && photos.cover !== null
               ? invitation.coverImage
               : undefined);
+          const committedZoom = Math.round((photos[slot]?.zoom ?? 1) * 100);
+          const currentZoom = Math.round(
+            (livePhotos?.[slot]?.zoom ?? photos[slot]?.zoom ?? 1) * 100,
+          );
           return (
-            <fieldset key={slot}>
-              <legend>{photoLabels[index]}</legend>
+            <fieldset
+              key={slot}
+              data-preview-scene={
+                slot === "cover"
+                  ? '[data-swl-scene="hero"]'
+                  : slot.startsWith("childhood")
+                    ? ".encore-lockets"
+                    : ".swl-photo-" + slot
+              }
+            >
+              <legend>
+                {encore && slot === "gallerySunset"
+                  ? "Gallery walk"
+                  : photoLabels[index]}
+              </legend>
               <div className="swl-editor-grid">
                 <label>
                   Choose photograph
@@ -715,17 +965,22 @@ function Editor({
                   initial={meta?.alt}
                   max={240}
                 />
-                <Input
-                  name={`${slot}-caption`}
-                  label="Photo caption (optional)"
-                  initial={meta && "caption" in meta ? meta.caption : undefined}
-                  max={500}
-                />
+                {!slot.startsWith("childhood") && (
+                  <Input
+                    name={`${slot}-caption`}
+                    label="Photo caption (optional)"
+                    initial={
+                      meta && "caption" in meta ? meta.caption : undefined
+                    }
+                    max={500}
+                  />
+                )}
                 {(["x", "y"] as const).map((axis) => (
                   <label key={axis}>
                     {axis === "x" ? "Horizontal" : "Vertical"} focal position
                     <input
                       name={`${slot}-${axis}`}
+                      data-photo-position={slot}
                       type="range"
                       min={0}
                       max={100}
@@ -735,6 +990,18 @@ function Editor({
                     />
                   </label>
                 ))}
+                <label className="swl-editor-zoom">
+                  <span>Zoom</span>
+                  <span aria-hidden="true">{currentZoom}%</span>
+                  <input
+                    name={`${slot}-zoom`}
+                    type="range"
+                    min={photoZoom.fit}
+                    max={photoZoom.max}
+                    defaultValue={committedZoom}
+                    aria-valuetext={currentZoom + "%"}
+                  />
+                </label>
                 <label className="swl-remove">
                   <input type="checkbox" name={`${slot}-remove`} />
                   Remove this photograph

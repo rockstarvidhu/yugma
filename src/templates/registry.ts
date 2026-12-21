@@ -10,6 +10,7 @@ import { Baptism } from "./baptism/Baptism";
 import { LongWay } from "./the-long-way/LongWay";
 import { AllOfUs } from "./all-of-us/AllOfUs";
 import { AfterHours } from "./after-hours/AfterHours";
+import { Encore } from "./encore/Encore";
 import { UnderTheSameSky } from "./under-the-same-sky/UnderTheSameSky";
 import { WeddingIssue } from "./wedding-issue/WeddingIssue";
 import { ContactSheet } from "./contact-sheet/ContactSheet";
@@ -51,6 +52,7 @@ const components: Record<
   "under-the-same-sky": UnderTheSameSky,
   "wedding-issue": WeddingIssue,
   "contact-sheet": ContactSheet,
+  kalyani: Encore,
 };
 export const templateRegistry = createTemplateRegistry(
   catalogueDefinitions.map((entry) => ({

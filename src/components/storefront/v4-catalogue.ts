@@ -35,6 +35,7 @@ const launchPrices: Readonly<Record<string, number | undefined>> = {
   "temple-vows": 129900,
 };
 const styles: Record<string, string> = {
+  kalyani: "Illustrated",
   [BAPTISM_ID]: "Scrapbook",
   "all-of-us": "Photographic",
   "wedding-gazette": "Photographic",

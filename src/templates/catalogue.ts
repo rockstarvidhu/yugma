@@ -1,3 +1,4 @@
+import { kalyaniListing } from "./encore/sample";
 import { gazetteListing } from "./wedding-gazette/content";
 import { hoursListing, hoursMusic } from "./after-hours/content";
 import { skyListing, skyMusic } from "./under-the-same-sky/content";
@@ -87,6 +88,7 @@ export const catalogueDefinitions = [
   { id: "wedding-issue", listing: issueListing },
   { id: "contact-sheet", listing: sheetListing },
   { id: "wedding-gazette", listing: gazetteListing },
+  { id: "kalyani", listing: kalyaniListing },
 ] as const satisfies readonly Omit<TemplateDefinition, "Component">[];
 
 const byId = new Map<string, Omit<TemplateDefinition, "Component">>(

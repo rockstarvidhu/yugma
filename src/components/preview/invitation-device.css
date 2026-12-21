@@ -1,0 +1,160 @@
+.demo-preview__stage,
+.ux-guest-phone-stage {
+  --device-screen-space: clamp(515px, calc(100svh - 227px), 880px);
+}
+
+.demo-preview__device {
+  position: relative;
+}
+
+.demo-preview__device[data-device="phone"] {
+  --rim: 8px;
+  inline-size: min(
+    402px,
+    calc(100% - 28px),
+    calc(
+      (var(--device-screen-space) - 2 * var(--rim)) * 390 / 844 + 2 * var(--rim)
+    )
+  );
+}
+
+.demo-preview__device[data-device="laptop"] {
+  inline-size: min(
+    1160px,
+    calc(100% - 28px),
+    calc((var(--device-screen-space) - 17px) * 1.67)
+  );
+  padding-block-end: min(1.55vw, 17px);
+}
+
+.demo-preview__lid {
+  position: relative;
+  background: linear-gradient(135deg, #343d3a 0%, #0b100f 45%, #242d2a 100%);
+  box-shadow:
+    inset 0 0 0 1px #9da59c,
+    inset 0 0 0 2px #4e5651,
+    0 17px 28px #080f0d80,
+    0 42px 80px #080f0d62;
+}
+
+.demo-preview__screen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--paper, #f7f2e8);
+}
+
+.demo-preview__screen iframe {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+  max-inline-size: none;
+  border: 0;
+  transform: scale(var(--device-scale, 1));
+  transform-origin: top left;
+  outline-offset: -3px;
+}
+
+.demo-preview__screen iframe:focus-visible {
+  outline: 3px solid #d0ad66;
+}
+
+.demo-preview__device[data-device="phone"] .demo-preview__lid {
+  border-radius: 37px;
+  padding: var(--rim);
+}
+
+.demo-preview__device[data-device="phone"] .demo-preview__screen {
+  aspect-ratio: 390 / 844;
+  border-radius: 30px;
+}
+
+.demo-preview__device[data-device="phone"] .demo-preview__lid::after {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc(var(--rim) + 6px);
+  inset-inline-start: 50%;
+  inline-size: 18%;
+  block-size: clamp(11px, 1.55vh, 17px);
+  border-radius: 999px;
+  background: #10131a;
+  box-shadow: inset -5px 0 8px #212835;
+  pointer-events: none;
+  translate: -50%;
+  content: "";
+}
+
+.demo-preview__device[data-device="phone"]::before,
+.demo-preview__device[data-device="phone"]::after {
+  position: absolute;
+  inline-size: 2px;
+  border-radius: 2px;
+  background: #939891;
+  content: "";
+}
+
+.demo-preview__device[data-device="phone"]::before {
+  inset: 18% auto auto -2px;
+  block-size: 5.8%;
+  box-shadow: 0 38px #939891;
+}
+
+.demo-preview__device[data-device="phone"]::after {
+  inset: 24% -2px auto auto;
+  block-size: 8%;
+}
+
+.demo-preview__device[data-device="laptop"] .demo-preview__lid {
+  border-radius: clamp(8px, 1.56vw, 18px) clamp(8px, 1.56vw, 18px) 4px 4px;
+  margin-inline: 3.1%;
+  padding: 1.55% 1.25% 1.15%;
+}
+
+.demo-preview__device[data-device="laptop"] .demo-preview__screen {
+  aspect-ratio: 1280 / 800;
+  border-radius: clamp(3px, 0.65vw, 8px) clamp(3px, 0.65vw, 8px) 2px 2px;
+}
+
+.demo-preview__device[data-device="laptop"] .demo-preview__lid::after {
+  position: absolute;
+  inset: 1.2% auto auto 50%;
+  inline-size: clamp(3px, 0.35vw, 5px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #62777b;
+  translate: -50%;
+  content: "";
+}
+
+.demo-preview__device[data-device="laptop"]::after {
+  position: absolute;
+  inset: auto 0 0;
+  block-size: 2.65%;
+  border-radius: 2px 2px 42% 42% / 2px 2px 65% 65%;
+  background: linear-gradient(#b4bbb2, #707a71 43%, #252d2a 92%);
+  box-shadow: 0 10px 24px #080f0dbe;
+  pointer-events: none;
+  content: "";
+}
+
+.demo-preview__device[data-device="laptop"]::before {
+  position: absolute;
+  z-index: 1;
+  inset: auto 44% 1.1%;
+  block-size: 1.55%;
+  border-radius: 0 0 12px 12px;
+  background: #5b655d;
+  pointer-events: none;
+  content: "";
+}
+
+@media (max-width: 560px) {
+  .demo-preview__stage,
+  .ux-guest-phone-stage {
+    --device-screen-space: clamp(500px, calc(100svh - 193px), 820px);
+  }
+
+  .demo-preview__device[data-device="laptop"] {
+    inline-size: calc(100% - 12px);
+  }
+}

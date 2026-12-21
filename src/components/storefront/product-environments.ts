@@ -8,6 +8,13 @@ type Atmosphere = {
 };
 
 const environments: Record<string, Atmosphere> = {
+  kalyani: {
+    src: "/invitations/encore/sealed.webp",
+    focus: "50% 50%",
+    color: "#370914",
+    kind: "velvet",
+    intensity: 0.34,
+  },
   "after-hours": {
     src: "/after-hours/street.webp",
     focus: "50% 50%",

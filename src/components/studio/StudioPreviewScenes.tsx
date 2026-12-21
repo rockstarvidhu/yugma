@@ -1,6 +1,25 @@
 "use client";
 import { useEffect, useState, type RefObject } from "react";
 
+export function scrollInsidePreview(
+  viewport: HTMLElement,
+  scene: HTMLElement,
+  behavior: ScrollBehavior = "auto",
+) {
+  let scroller = scene.parentElement;
+  while (scroller && scroller !== viewport) {
+    if (/auto|scroll/.test(getComputedStyle(scroller).overflowY)) break;
+    scroller = scroller.parentElement;
+  }
+  const target = scroller ?? viewport;
+  const documentViewport = target === target.ownerDocument.scrollingElement;
+  const top =
+    target.scrollTop +
+    scene.getBoundingClientRect().top -
+    (documentViewport ? 0 : target.getBoundingClientRect().top);
+  target.scrollTo?.({ top: Math.max(0, top), behavior });
+}
+
 export function StudioPreviewScenes({
   viewer,
   contained = false,
@@ -86,21 +105,7 @@ export function StudioPreviewScenes({
             setSelected(index);
             const viewport = viewer.current;
             if (contained && viewport) {
-              let scroller = section.parentElement;
-              while (
-                scroller &&
-                scroller !== viewport &&
-                !/auto|scroll/.test(getComputedStyle(scroller).overflowY)
-              ) {
-                scroller = scroller.parentElement;
-              }
-              const target = scroller ?? viewport;
-              target.scrollTo({
-                top:
-                  target.scrollTop +
-                  section.getBoundingClientRect().top -
-                  target.getBoundingClientRect().top,
-              });
+              scrollInsidePreview(viewport, section);
             } else {
               section.scrollIntoView({ block: "start" });
             }

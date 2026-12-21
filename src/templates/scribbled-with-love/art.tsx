@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { createContext, useId, useState } from "react";
-import type { CoverPhotoSource } from "@/lib/cover-photo";
+import { photoFraming, type ScribbledPhoto } from "./photo-framing";
 import { scribbledPhotoSlots } from "@/lib/invitation-schema";
 import { eventTraces } from "./event-traces";
 import { ornamentPaths } from "./ornament-paths";
@@ -12,9 +12,7 @@ import { art } from "./art-path";
 export { art };
 export const slots = ["cover", ...scribbledPhotoSlots] as const;
 export type Slot = (typeof slots)[number];
-export type LocalPhotos = Partial<
-  Record<Slot, (CoverPhotoSource & { caption?: string }) | null>
->;
+export type LocalPhotos = Partial<Record<Slot, ScribbledPhoto | null>>;
 export const ScribbledPreviewContext = createContext<{
   photos: LocalPhotos;
   rehearseRsvp: boolean;
@@ -120,7 +118,7 @@ export function Polaroid({
   priority = false,
   placeholder = false,
 }: {
-  photo?: CoverPhotoSource;
+  photo?: ScribbledPhoto;
   caption?: string;
   slot: string;
   priority?: boolean;
@@ -161,11 +159,7 @@ export function Polaroid({
               photo.src.startsWith("/api/") ||
               photo.src.startsWith("/i/")
             }
-            style={{
-              objectPosition: photo.focalPosition
-                ? `${photo.focalPosition.x * 100}% ${photo.focalPosition.y * 100}%`
-                : undefined,
-            }}
+            style={photoFraming(photo)}
             onError={() => setFailed(photo.src)}
           />
         ) : (

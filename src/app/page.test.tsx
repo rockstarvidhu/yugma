@@ -110,7 +110,7 @@ describe("YUGMA brand foundations", () => {
       screen.queryByText(/₹|one-time in Test Mode/i),
     ).not.toBeInTheDocument();
   });
-  it("shows thirteen launch prices and the unpriced Long Way demo", async () => {
+  it("shows fourteen launch prices and the unpriced Long Way and Kalyani demos", async () => {
     vi.mocked(readCheckoutPrices).mockResolvedValueOnce({ afterglow: 91200 });
     render(
       await TemplatesPage({
@@ -125,7 +125,7 @@ describe("YUGMA brand foundations", () => {
       }),
     ).toBeVisible();
     const cards = screen.getAllByRole("article");
-    expect(cards).toHaveLength(15);
+    expect(cards).toHaveLength(16);
     expect(screen.getByText("₹1,799")).toBeVisible();
     expect(screen.getAllByText("₹1,499")).toHaveLength(4);
     const vintage = screen
@@ -153,6 +153,7 @@ describe("YUGMA brand foundations", () => {
       "under-the-same-sky",
       "wedding-issue",
       "contact-sheet",
+      "kalyani",
     ]) {
       expect(
         document.querySelector(`a[href="/templates/${slug}"]`),
@@ -166,6 +167,13 @@ describe("YUGMA brand foundations", () => {
     ).toBeNull();
     expect(screen.getAllByText("₹1,699")).toHaveLength(4);
     expect(screen.getAllByText("₹1,299")).toHaveLength(5);
+    const kalyani = screen
+      .getByRole("heading", { name: "Kalyani" })
+      .closest("article")!;
+    expect(within(kalyani).getByText("Demo available")).toBeVisible();
+    expect(
+      within(kalyani).getByRole("link", { name: "Personalise" }),
+    ).toHaveAttribute("href", "/demo/kalyani?personalize=1#preview-editor");
     expect(screen.queryByText(/one-time|launch price/i)).toBeNull();
     expect(catalogueMetadata.alternates?.canonical).toBe("/templates");
   });

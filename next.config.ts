@@ -8,8 +8,8 @@ const nextConfig: NextConfig = {
     return {
       beforeFiles: [
         {
-          // Keep the legacy redirect and direct invitation/editor links.
-          source: "/demo/:slug((?!entre-nous$)[a-z0-9-]+)",
+          // Keep dedicated invitation demos and direct editor links.
+          source: "/demo/:slug((?!entre-nous$|encore$|kalyani$)[a-z0-9-]+)",
           destination: "/demo/:slug/devices",
           missing: [
             { type: "query", key: "view", value: "full" },

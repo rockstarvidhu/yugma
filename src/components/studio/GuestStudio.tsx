@@ -15,6 +15,9 @@ import {
   type Invitation,
 } from "@/lib/invitation-schema";
 import { StudioPreviewScenes } from "./StudioPreviewScenes";
+import { GuestInvitation } from "./GuestInvitation";
+import { GuestPhonePreview } from "./GuestPhonePreview";
+import type { GuestPreviewDesign } from "./guest-preview-data";
 import { StudioFrame } from "./StudioFrame";
 import "./guest-studio.css";
 
@@ -28,14 +31,17 @@ const sections = {
 } as const;
 
 type Section = keyof typeof sections;
+type PreviewScenes = Partial<Record<Section, string>>;
 
 export function GuestStudio({
   title,
   invitation,
   sections: availableSections,
   initialSection,
+  previewScenes,
   close,
   soundAvailable = false,
+  soundInitiallyEnabled = false,
   reset,
   preview,
   children,
@@ -44,10 +50,12 @@ export function GuestStudio({
   invitation: Invitation;
   sections: readonly Section[];
   initialSection?: Section;
+  previewScenes?: PreviewScenes;
   close: () => void;
   soundAvailable?: boolean;
+  soundInitiallyEnabled?: boolean;
   reset?: () => void;
-  preview: (data: Invitation) => ReactNode;
+  preview: ((data: Invitation) => ReactNode) | GuestPreviewDesign;
   children: ReactNode;
 }) {
   const [section, setSection] = useState(
@@ -56,15 +64,42 @@ export function GuestStudio({
   const [mobileEditor, setMobileEditor] = useState(!!initialSection);
   const [fullPreview, setFullPreview] = useState(false);
   const [wide, setWide] = useState(false);
-  const [sound, setSound] = useState(false);
+  const [sound, setSound] = useState(soundInitiallyEnabled);
+  const [location, setLocation] = useState<{
+    scene?: string;
+    navigation: number;
+  }>({ navigation: 0 });
   const [names, setNames] = useState<Couple>();
   const liveNames = useDeferredValue(names);
   const viewer = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const firstInvalid = useRef(false);
+  const previewInvitation = {
+    ...invitation,
+    couple: liveNames ?? invitation.couple,
+    music: { enabled: sound && invitation.music?.enabled !== false },
+  };
+  const phoneData =
+    typeof preview === "function"
+      ? undefined
+      : {
+          design: preview,
+          invitation: {
+            ...previewInvitation,
+            music: { enabled: fullPreview && previewInvitation.music.enabled },
+          },
+          section,
+          scene: location.scene ?? previewScenes?.[section],
+          navigation: location.navigation,
+        };
+
+  function relocate(scene?: string) {
+    setLocation((previous) => ({ scene, navigation: previous.navigation + 1 }));
+  }
 
   function select(next: Section) {
     setSection(next);
+    relocate();
     setMobileEditor(true);
     requestAnimationFrame(() => heading.current?.focus());
   }
@@ -116,6 +151,7 @@ export function GuestStudio({
               onClick={() => {
                 setNames(undefined);
                 reset();
+                relocate();
               }}
             >
               Reset to Sample
@@ -125,7 +161,11 @@ export function GuestStudio({
             className="yv4-button yv4-button--solid"
             type="button"
             aria-expanded={fullPreview}
-            aria-controls="guest-invitation"
+            aria-controls={
+              phoneData && !fullPreview
+                ? "guest-phone-preview"
+                : "guest-invitation"
+            }
             onClick={() => {
               setFullPreview(!fullPreview);
               if (!fullPreview)
@@ -165,7 +205,7 @@ export function GuestStudio({
             aria-label="Live invitation preview"
           >
             <h2>Invitation preview</h2>
-            {!fullPreview && (
+            {!fullPreview && !phoneData && (
               <div className="ux-preview-widths">
                 <button
                   type="button"
@@ -185,7 +225,7 @@ export function GuestStudio({
                 </button>
               </div>
             )}
-            {soundAvailable && (
+            {soundAvailable && (!phoneData || fullPreview) && (
               <button
                 type="button"
                 className="yv4-button ux-guest-sound"
@@ -195,26 +235,47 @@ export function GuestStudio({
                 Preview sound
               </button>
             )}
-            <StudioPreviewScenes viewer={viewer} contained />
-            <div
-              id="guest-invitation"
-              ref={viewer}
-              className="ux-guest-invitation"
-              tabIndex={-1}
-            >
-              {preview({
-                ...invitation,
-                couple: liveNames ?? invitation.couple,
-                music: {
-                  enabled: sound && invitation.music?.enabled !== false,
-                },
-              })}
-            </div>
+            {phoneData && !fullPreview ? (
+              <GuestPhonePreview title={title} data={phoneData} />
+            ) : (
+              <>
+                <StudioPreviewScenes viewer={viewer} contained />
+                <div
+                  id="guest-invitation"
+                  ref={viewer}
+                  className="ux-guest-invitation"
+                  tabIndex={-1}
+                >
+                  {typeof preview === "function"
+                    ? preview(previewInvitation)
+                    : phoneData && <GuestInvitation {...phoneData} full />}
+                </div>
+              </>
+            )}
           </section>
           <section
             className="ux-studio-edit"
             data-guest-section={section}
             onInput={updateNames}
+            onFocus={(event) => {
+              if (!phoneData) return;
+              const scene = event.target.closest<HTMLElement>(
+                "[data-preview-scene]",
+              )?.dataset.previewScene;
+              if (scene && scene !== location.scene) relocate(scene);
+            }}
+            onChange={(event) => {
+              if (
+                !phoneData ||
+                !(event.target instanceof HTMLInputElement) ||
+                event.target.type !== "file"
+              )
+                return;
+              const scene = event.target.closest<HTMLElement>(
+                "[data-preview-scene]",
+              )?.dataset.previewScene;
+              if (scene) relocate(scene);
+            }}
             onInvalidCapture={(event) => {
               const field = event.target as HTMLElement;
               const panels = field
@@ -233,6 +294,7 @@ export function GuestStudio({
                   : panels[0]) as Section,
               );
               setMobileEditor(true);
+              relocate();
               requestAnimationFrame(() => {
                 field.focus();
                 if (

@@ -1261,6 +1261,7 @@
 }
 .swl-portrait-crop {
   position: relative;
+  overflow: hidden;
   aspect-ratio: 298/281;
   mask-image: radial-gradient(
     ellipse 66% 64% at center,

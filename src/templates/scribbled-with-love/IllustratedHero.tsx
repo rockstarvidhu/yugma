@@ -3,13 +3,13 @@ import Image from "next/image";
 import { useId, useState } from "react";
 import { PortraitInkMask } from "./PortraitInkMask";
 import { art } from "./art";
-import type { CoverPhotoSource } from "@/lib/cover-photo";
+import { photoFraming, type ScribbledPhoto } from "./photo-framing";
 
 export function IllustratedHero({
   photo,
   caption,
 }: {
-  photo?: CoverPhotoSource;
+  photo?: ScribbledPhoto;
   caption?: string;
 }) {
   const inkMask = useId();
@@ -30,12 +30,7 @@ export function IllustratedHero({
             }
             loading="eager"
             fetchPriority="high"
-            style={{
-              objectFit: "cover",
-              objectPosition: photo.focalPosition
-                ? `${photo.focalPosition.x * 100}% ${photo.focalPosition.y * 100}%`
-                : undefined,
-            }}
+            style={{ objectFit: "cover", ...photoFraming(photo) }}
             onError={() => setFailed(photo.src)}
           />
         </div>
