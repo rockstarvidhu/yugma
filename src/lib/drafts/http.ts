@@ -192,6 +192,7 @@ async function withDraftSession(
       error.code === "23514" &&
       "message" in error &&
       [
+        "Invalid private venue reference",
         "Invalid private cover reference",
         "Invalid Mazha gallery reference",
         "Invalid Temple Vows gallery reference",
@@ -209,17 +210,21 @@ async function withDraftSession(
         issues: [
           {
             path:
-              error.message === "Invalid private cover reference"
-                ? "data.coverImage.src"
-                : error.message === "Invalid private Entre Nous photo reference"
-                  ? "data.entreNous.photos"
-                  : error.message === "Invalid Baptism gallery reference" ||
-                      error.message === "Invalid album gallery reference" ||
-                      error.message === "Invalid Noor gallery reference" ||
-                      error.message === "Invalid Mazha gallery reference" ||
-                      error.message === "Invalid Temple Vows gallery reference"
-                    ? "data.gallery"
-                    : "data.scribbled.photos",
+              error.message === "Invalid private venue reference"
+                ? "data.issueVenue.src"
+                : error.message === "Invalid private cover reference"
+                  ? "data.coverImage.src"
+                  : error.message ===
+                      "Invalid private Entre Nous photo reference"
+                    ? "data.entreNous.photos"
+                    : error.message === "Invalid Baptism gallery reference" ||
+                        error.message === "Invalid album gallery reference" ||
+                        error.message === "Invalid Noor gallery reference" ||
+                        error.message === "Invalid Mazha gallery reference" ||
+                        error.message ===
+                          "Invalid Temple Vows gallery reference"
+                      ? "data.gallery"
+                      : "data.scribbled.photos",
             message:
               "Choose a photo uploaded to this draft and attach it to its photo slot.",
           },

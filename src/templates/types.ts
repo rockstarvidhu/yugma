@@ -9,7 +9,9 @@ import type { Invitation } from "@/types/invitation";
 
 export type PublishedScrapbookPhotos = Partial<
   Record<
-    (typeof scribbledPhotoSlots)[number] | (typeof entreNousPhotoSlots)[number],
+    | "issueVenue"
+    | (typeof scribbledPhotoSlots)[number]
+    | (typeof entreNousPhotoSlots)[number],
     CoverPhotoSource & { caption?: string }
   >
 >;

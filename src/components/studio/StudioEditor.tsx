@@ -445,6 +445,8 @@ export function StudioEditor({
       setSection(
         /\.venue\b|\.location\b/.test(path) ? "venue" : "celebrations",
       );
+    else if (path.startsWith("issueVenue") || path === "showVenueImage")
+      setSection("venue");
     else if (path === "timeZone") setSection("settings");
     else if (
       path === "babyName" ||
@@ -1141,9 +1143,9 @@ export function StudioEditor({
                   {issue && (
                     <p>
                       Choose a portrait cover and up to 19 gallery photos. The
-                      first four illustrate the letter and photo essay. The next
-                      four illustrate ceremonies and the address. Smaller
-                      collections repeat.
+                      first four illustrate the letter and photo essay. The
+                      following photos illustrate the ceremonies and continue
+                      the essay. Smaller collections repeat.
                     </p>
                   )}
                   {sheet && !issue && (
@@ -1285,6 +1287,52 @@ export function StudioEditor({
                     ? "Wedding events"
                     : "Wedding ceremonies"}
               </h2>
+              {issue && (
+                <section
+                  data-venue-only
+                  aria-label="Venue image"
+                  className="grid gap-3 py-4"
+                >
+                  <label className="flex items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={draft.showVenueImage !== false}
+                      disabled={Boolean(busy) || photoBusy}
+                      onChange={(e) =>
+                        update({ showVenueImage: e.target.checked })
+                      }
+                    />
+                    Show venue image
+                  </label>
+                  <p className="text-sm">
+                    {draft.showVenueImage === false
+                      ? "Guests will see the venue details and directions only. Turn this on to add a photo."
+                      : draft.showVenueImage === undefined && !draft.issueVenue
+                        ? "This invitation uses a gallery photo. Upload a venue photo to replace it."
+                        : "Choose a landscape photograph. The address and directions stay visible without a photo."}
+                  </p>
+                  {(draft.showVenueImage !== false || draft.issueVenue) && (
+                    <StudioPhoto
+                      draftId={saved.id}
+                      field="issueVenue"
+                      label="Venue photo"
+                      photo={draft.issueVenue}
+                      available={mediaAvailable}
+                      disabled={Boolean(busy) || photoBusy}
+                      issues={fieldErrors}
+                      onBusy={trackPhotoUpload}
+                      onChange={(photo) =>
+                        update({
+                          issueVenue: photo,
+                          showVenueImage: photo
+                            ? draft.showVenueImage !== false
+                            : false,
+                        })
+                      }
+                    />
+                  )}
+                </section>
+              )}
               <p className="text-sm" data-ceremony-only>
                 {baptism
                   ? "The first ceremony sets the countdown. Add the date, time and venue guests should use."

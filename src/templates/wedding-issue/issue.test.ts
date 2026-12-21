@@ -1,3 +1,4 @@
+import { venueImage } from "./WeddingIssue";
 import { it, expect } from "vitest";
 import { invitationSchema } from "@/lib/invitation-schema";
 import { issueDemo, layoutFor } from "./content";
@@ -31,4 +32,24 @@ it("keeps the wedding spread with its ceremony after removing, adding, renaming 
       albumCalendar(invitation, 0, "The Wedding Issue").match(/BEGIN:VEVENT/g),
     ).toHaveLength(events.length);
   }
+});
+
+it("preserves legacy postcards and never substitutes a gallery photo for a hidden, removed or missing upload", () => {
+  const legacy = { src: "/gallery-7", alt: "Portrait" };
+  const venue = { src: "/i/example/photos/issueVenue", alt: "Garden" };
+  expect(venueImage({ invitation: issueDemo }, legacy)).toBe(legacy);
+  const props = { invitation: { ...issueDemo, showVenueImage: true } };
+  expect(venueImage(props, legacy)).toBeUndefined();
+  expect(
+    venueImage({ ...props, publishedPhotos: { issueVenue: venue } }, legacy),
+  ).toBe(venue);
+  expect(
+    venueImage(
+      {
+        invitation: { ...issueDemo, showVenueImage: false },
+        publishedPhotos: { issueVenue: venue },
+      },
+      legacy,
+    ),
+  ).toBeUndefined();
 });

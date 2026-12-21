@@ -71,6 +71,16 @@ begin
         'photos', jsonb_build_object(slot, photo)))
       end;
 
+    if template_key = 'wedding-issue' then
+      begin
+        perform public.save_private_draft(owner_id, draft, 1, base_data || details ||
+          jsonb_build_object('issueVenue', jsonb_build_object('src','https://media.yugma.invalid/' || gen_random_uuid())));
+        raise exception 'Unowned venue photo accepted';
+      exception when check_violation then
+        if sqlerrm <> 'Invalid private venue reference' then raise; end if;
+      end;
+      details := details || jsonb_build_object('showVenueImage',true,'issueVenue',photo);
+    end if;
     perform public.save_private_draft(owner_id, draft, 1, base_data || details);
     if exists (select 1 from public.reserve_razorpay_order(other_id, draft, payment_mode))
       or public.publish_checkout_invitation(owner_id, draft, 2, 'Invitation', slug, payment_mode) <> 'unpaid'
@@ -127,6 +137,12 @@ begin
       raise exception '%: incorrect guest content, photos or RSVP', template_key;
     end if;
 
+    if template_key = 'wedding-issue' and (
+        guest.content->>'showVenueImage' is distinct from 'true'
+        or guest.media#>>'{1,slot}' is distinct from 'issueVenue'
+        or guest.media#>>'{1,assetId}' is distinct from photo_id::text) then
+      raise exception 'Missing dedicated venue image';
+    end if;
     if template_key = 'baptism' and (
       guest.content->>'babyName' is distinct from 'Fictional Child'
       or guest.content->>'baptismChild' is distinct from 'son'

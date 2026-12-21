@@ -336,6 +336,8 @@ export const invitationSchema = z
     welcomeNote: optionalText("Welcome note", 500),
     closingNote: optionalText("Closing note", 500),
     hosts: z.array(text("Host name", 80)).max(10).optional(),
+    showVenueImage: z.boolean().optional(),
+    issueVenue: invitationImageSchema.strict().optional(),
     coverImage: invitationImageSchema.optional(),
     gallery: z.array(invitationImageSchema).max(MAX_GALLERY_IMAGES).optional(),
     events: z

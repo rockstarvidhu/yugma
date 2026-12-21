@@ -388,3 +388,21 @@ h1 span {
     font-size: 15vw;
   }
 }
+.venueGrid.textOnly {
+  display: block;
+  text-align: center;
+  padding: clamp(28px, 6vw, 88px) 0;
+}
+.venueGrid.textOnly h2 {
+  max-width: 16ch;
+  font-size: clamp(46px, 11vw, 144px);
+  line-height: 1.02;
+  margin: 0.33em auto;
+}
+.venueGrid.textOnly p {
+  margin: 1em auto;
+  white-space: pre-line;
+}
+.venueGrid.textOnly .line {
+  margin-top: 12px;
+}
