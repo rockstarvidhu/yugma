@@ -1,4 +1,9 @@
 "use client";
+import { WeddingGazette } from "@/templates/wedding-gazette/WeddingGazette";
+import {
+  gazetteDemo,
+  gazettePhotos,
+} from "@/templates/wedding-gazette/content";
 import { useRouter } from "next/navigation";
 import { useState, useDeferredValue, useEffect } from "react";
 import { GuestStudio } from "@/components/studio/GuestStudio";
@@ -43,6 +48,7 @@ import { AfterHours, hoursPhotos } from "@/templates/after-hours/AfterHours";
 import { hoursDemo } from "@/templates/after-hours/content";
 
 const samples: Record<string, Invitation> = {
+  "wedding-gazette": gazetteDemo,
   mazha: mazhaSample,
   noor: noorSample,
   "after-hours": hoursDemo,
@@ -59,6 +65,14 @@ function renderInvitation(
   const props = { invitation, demo: true };
   const local = photos.length ? photos : undefined;
   switch (slug) {
+    case "wedding-gazette":
+      return (
+        <WeddingGazette
+          invitation={invitation}
+          demo
+          publishedGallery={local ?? gazettePhotos}
+        />
+      );
     case "noor":
       return (
         <NoorInvitation
@@ -136,17 +150,19 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
   const [photos, setPhotos] = useState<InvitationImage[]>([]);
   const [photoError, setPhotoError] = useState("");
   const limit =
-    slug === "under-the-same-sky"
-      ? 2
-      : slug === "mazha"
-        ? 3
-        : slug === "noor"
-          ? 2
-          : slug === "after-hours"
-            ? 9
-            : slug === "all-of-us"
-              ? 18
-              : 20;
+    slug === "wedding-gazette"
+      ? 7
+      : slug === "under-the-same-sky"
+        ? 2
+        : slug === "mazha"
+          ? 3
+          : slug === "noor"
+            ? 2
+            : slug === "after-hours"
+              ? 9
+              : slug === "all-of-us"
+                ? 18
+                : 20;
   useEffect(
     () => () => photos.forEach((photo) => URL.revokeObjectURL(photo.src)),
     [photos],
@@ -212,7 +228,11 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
       <div data-guest-panel="content">
         <StudioField
           path="welcomeNote"
-          label="Welcome note"
+          label={
+            slug === "wedding-gazette"
+              ? "Love story (headline, story and quote on separate lines)"
+              : "Welcome note"
+          }
           multiline
           value={draft.welcomeNote}
           issues={errors}
@@ -220,7 +240,29 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
             update({ welcomeNote: welcomeNote || undefined })
           }
         />
-        {slug === "after-hours" && (
+        {slug === "wedding-gazette" && (
+          <>
+            <StudioField
+              path="closingNote"
+              label="Closing message"
+              multiline
+              issues={errors}
+              value={draft.closingNote}
+              onChange={(v) => update({ closingNote: v || undefined })}
+            />
+            <label>
+              <input
+                type="checkbox"
+                checked={!!draft.rsvp?.enabled}
+                onChange={(e) =>
+                  update({ rsvp: { enabled: e.target.checked } })
+                }
+              />{" "}
+              Show RSVP rehearsal
+            </label>
+          </>
+        )}
+        {(slug === "wedding-gazette" || slug === "after-hours") && (
           <label>
             <input
               type="checkbox"

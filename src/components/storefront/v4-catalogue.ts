@@ -21,6 +21,7 @@ const editorialOrder = ["mazha", "noor", "scribbled-with-love", "nayanakavya"];
 const launchPrices: Readonly<Record<string, number | undefined>> = {
   [BAPTISM_ID]: 129900,
   "all-of-us": 169900,
+  "wedding-gazette": 149900,
   "after-hours": 149900,
   "under-the-same-sky": 179900,
   "wedding-issue": 149900,
@@ -36,6 +37,7 @@ const launchPrices: Readonly<Record<string, number | undefined>> = {
 const styles: Record<string, string> = {
   [BAPTISM_ID]: "Scrapbook",
   "all-of-us": "Photographic",
+  "wedding-gazette": "Photographic",
   "after-hours": "Photographic",
   "under-the-same-sky": "Illustrated",
   "wedding-issue": "Photographic",

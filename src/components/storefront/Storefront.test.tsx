@@ -289,7 +289,7 @@ describe("Final V4 storefront", () => {
   });
 });
 
-it("provides an editor for each public card and composes the five new opening scenes", async () => {
+it("provides an editor for each public card and composes the six new opening scenes", async () => {
   const { container } = render(
     await TemplatesPage({
       params: Promise.resolve({}),
@@ -297,12 +297,12 @@ it("provides an editor for each public card and composes the five new opening sc
     }),
   );
   const cards = screen.getAllByRole("article");
-  expect(cards).toHaveLength(14);
+  expect(cards).toHaveLength(15);
   for (const card of cards)
     expect(
       within(card).getByRole("link", { name: "Personalise" }),
     ).toHaveAttribute("href", expect.stringMatching(/^\/demo\//));
-  expect(container.querySelectorAll(".yb")).toHaveLength(5);
+  expect(container.querySelectorAll(".yb")).toHaveLength(6);
   expect(container.querySelectorAll(".yb-wall img")).toHaveLength(9);
   expect(container.querySelectorAll(".yb-roll img")).toHaveLength(3);
 });

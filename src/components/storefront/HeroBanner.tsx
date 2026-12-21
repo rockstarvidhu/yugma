@@ -26,6 +26,8 @@ export function renderHeroBanner({
     );
   }
   switch (id) {
+    case "wedding-gazette":
+      return <GazetteCover sizes={sizes} priority={priority} />;
     case "after-hours":
       return (
         <div className="yb yb-hours" aria-hidden>
@@ -135,4 +137,29 @@ export function renderHeroBanner({
     default:
       return null;
   }
+}
+
+export function GazetteCover({
+  sizes,
+  priority,
+}: {
+  sizes: string;
+  priority?: boolean;
+}) {
+  return (
+    <div className="yb yb-gazette" aria-hidden="true">
+      <div>The Wedding Gazette</div>
+      <b>Maya &amp; Dev</b>
+      <i>are getting married!</i>
+      <span className="yb-shot">
+        <Image
+          fill
+          alt=""
+          src="/all-of-us/9.webp"
+          sizes={sizes}
+          priority={priority}
+        />
+      </span>
+    </div>
+  );
 }

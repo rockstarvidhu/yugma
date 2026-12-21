@@ -286,3 +286,82 @@
     top: 13%;
   }
 }
+@font-face {
+  font-family: YbPress;
+  src: url(/wedding-gazette/unifrakturmaguntia-latin-400-normal.woff2);
+  font-display: swap;
+}
+.yb-gazette {
+  background: #f5e9d6 url(/contact-sheet/paper.webp) center/cover;
+  background-blend-mode: multiply;
+  color: #211911;
+}
+.yb-gazette > div {
+  position: absolute;
+  top: 5%;
+  left: 5%;
+  width: 72%;
+  border-block: 3px double;
+  padding: 1% 0;
+  font:
+    normal min(7.7cqw, 8cqh)/1 YbPress,
+    serif;
+}
+.yb-gazette > b,
+.yb-gazette > i {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  top: 21%;
+  font:
+    normal min(13cqw, 14cqh)/1 YbModa,
+    serif;
+  letter-spacing: -0.06em;
+}
+.yb-gazette > i {
+  top: 36%;
+  font:
+    italic min(6.3cqw, 6.5cqh)/1 Georgia,
+    serif;
+  letter-spacing: -0.03em;
+  color: #942a20;
+}
+.yb-gazette > .yb-shot {
+  inset: 46% 4% 4%;
+  mix-blend-mode: multiply;
+  filter: grayscale(1);
+}
+@container (width < 245px) {
+  .yb-gazette > div {
+    width: calc(100% - 64px);
+    font-size: min(7cqw, calc(10cqw - 6.4px));
+    top: 8%;
+  }
+  .yb-gazette > b {
+    top: max(22%, 52px);
+    font-size: min(13cqw, 12cqh);
+  }
+  .yb-gazette > i {
+    top: max(36%, calc(52px + 13cqh));
+    font-size: min(6.3cqw, 6cqh);
+  }
+  .yb-gazette > .yb-shot {
+    top: max(46%, calc(52px + 21cqh));
+  }
+}
+.ux-preview-phone .yb-gazette > div {
+  width: 90%;
+  font-size: 9.5cqw;
+  top: 5%;
+}
+.ux-preview-phone .yb-gazette > b {
+  top: 17%;
+  font-size: 15cqw;
+}
+.ux-preview-phone .yb-gazette > i {
+  top: 28%;
+  font-size: 8cqw;
+}
+.ux-preview-phone .yb-gazette > .yb-shot {
+  top: 36%;
+}

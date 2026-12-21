@@ -1,3 +1,4 @@
+import { WeddingGazette } from "./wedding-gazette/WeddingGazette";
 import { NoorInvitation } from "./noor/NoorInvitation";
 import { ScribbledWithLove } from "./scribbled-with-love/ScribbledWithLove";
 import { VowInVelvet } from "./vow-in-velvet/VowInVelvet";
@@ -45,6 +46,7 @@ const components: Record<
   baptism: Baptism,
   "the-long-way": LongWay,
   "all-of-us": AllOfUs,
+  "wedding-gazette": WeddingGazette,
   "after-hours": AfterHours,
   "under-the-same-sky": UnderTheSameSky,
   "wedding-issue": WeddingIssue,

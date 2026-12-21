@@ -44,6 +44,7 @@ it("opens the temporary editor without draft eligibility", async () => {
 
 it.each([
   "after-hours",
+  "wedding-gazette",
   "all-of-us",
   "wedding-issue",
   "under-the-same-sky",

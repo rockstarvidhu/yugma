@@ -125,9 +125,9 @@ describe("YUGMA brand foundations", () => {
       }),
     ).toBeVisible();
     const cards = screen.getAllByRole("article");
-    expect(cards).toHaveLength(14);
+    expect(cards).toHaveLength(15);
     expect(screen.getByText("₹1,799")).toBeVisible();
-    expect(screen.getAllByText("₹1,499")).toHaveLength(3);
+    expect(screen.getAllByText("₹1,499")).toHaveLength(4);
     const vintage = screen
       .getByRole("heading", { name: "The Long Way" })
       .closest("article")!;
@@ -149,6 +149,7 @@ describe("YUGMA brand foundations", () => {
       "the-long-way",
       "all-of-us",
       "after-hours",
+      "wedding-gazette",
       "under-the-same-sky",
       "wedding-issue",
       "contact-sheet",

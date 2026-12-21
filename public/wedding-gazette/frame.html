@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>The Wedding Gazette</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#f4e8d5" />
+    <link
+      rel="preload"
+      as="font"
+      href="unifrakturmaguntia-latin-400-normal.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      href="bodoni-moda-latin-800-normal.woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="print.css" />
+    <script defer src="motion.js"></script>
+  </head>
+  <body>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="0"
+      height="0"
+      style="position: absolute"
+      aria-hidden="true"
+    >
+      <defs>
+        <g
+          id="bird"
+          stroke="currentColor"
+          stroke-width="1.3"
+          stroke-linejoin="round"
+          fill="#f4ead9"
+        >
+          <path
+            d="M78 33Q61 19 39 6Q33 9 46 21Q35 14 33 17Q33 21 50 32L42 30Q38 36 57 44"
+          />
+          <path
+            d="M95 31L86 26Q80 17 71 25Q66 34 57 32Q36 29 14 5Q10 7 21 21Q12 14 11 17Q11 21 25 31Q13 25 13 29Q17 35 33 40Q22 38 23 42Q29 47 44 47L24 59L26 65L33 63L31 69L40 68L56 52Q74 53 81 36Q82 29 95 31Z"
+          />
+          <path
+            d="M17 12Q40 38 58 37M18 23Q42 42 53 40M21 32Q34 40 47 42M32 62L49 50M39 63L51 52M54 48Q71 51 77 35M67 44L72 37M61 46L66 41M49 34L42 29M64 27L43 11M58 28L44 20"
+            fill="none"
+            stroke-width=".9"
+          />
+          <circle cx="81" cy="26" r="1.2" fill="currentColor" />
+        </g>
+        <symbol id="birds" viewBox="0 0 210 74">
+          <use href="#bird" />
+          <use href="#bird" transform="translate(210 0) scale(-1 1)" />
+          <path
+            fill="var(--red)"
+            d="M105 46L94 34C88 24 101 21 105 28C110 20 122 25 116 34Z"
+          />
+        </symbol>
+        <symbol id="lotus" viewBox="0 0 100 80">
+          <g stroke="currentColor" fill="none" stroke-width="1.5">
+            <path
+              d="M50 68Q26 30 50 5Q74 30 50 68ZM50 68Q20 67 15 15Q33 21 37 32M50 68Q80 67 85 15Q67 21 63 32M50 68Q14 73 3 37L21 44M50 68Q86 73 97 37L79 44M50 11V67M42 28L49 57M58 28L51 57M22 26L45 64M78 26L55 64M10 45L35 64M90 45L65 64M19 72H81M30 76H70"
+            />
+          </g>
+        </symbol>
+        <symbol id="music" viewBox="0 0 100 80">
+          <g
+            stroke="currentColor"
+            stroke-width="1.6"
+            fill="none"
+            transform="rotate(-10 50 40)"
+          >
+            <path
+              d="M30 59V14L81 8V54M34 57V24L77 19V54M40 16L77 12M40 19L77 15M5 26Q8 39 17 39Q8 42 5 52Q5 42 0 39Q5 36 5 26M57 39Q57 50 65 52Q57 54 57 65Q55 54 49 52Q56 50 57 39"
+            />
+            <g fill="currentColor">
+              <ellipse cx="22" cy="61" rx="12" ry="8" />
+              <ellipse cx="69" cy="56" rx="12" ry="8" />
+            </g>
+          </g>
+        </symbol>
+        <symbol id="lamp" viewBox="0 0 100 80">
+          <g stroke="currentColor" fill="none" stroke-width="1.5">
+            <path
+              d="M16 32H84Q50 59 16 32M20 35H80M28 39H72M42 43H58L53 50V60L69 69H31L47 60V50ZM35 66H65M27 73H73M23 76H77M42 52H58M42 56H58M47 32L50 6L53 32ZM25 31Q14 27 21 12Q21 17 25 20Q32 26 25 31M75 31Q86 27 79 12Q79 17 75 20Q68 26 75 31"
+            />
+            <path
+              d="M21 20L25 30M79 20L75 30M36 40L50 44L64 40M50 44V66"
+              stroke-width="2.5"
+            />
+          </g>
+        </symbol>
+      </defs>
+    </svg>
+    <div id="root"></div>
+  </body>
+</html>

@@ -1,5 +1,6 @@
 "use client";
 
+import { gazetteDefaults } from "@/templates/wedding-gazette/content";
 import { hoursDefaults } from "@/templates/after-hours/content";
 import { skyDefaults } from "@/templates/under-the-same-sky/content";
 import { issueDefaults } from "@/templates/wedding-issue/content";
@@ -41,36 +42,38 @@ export function CreateInvitation({ templateKey }: { templateKey: string }) {
     setError(undefined);
     const result = await createStudioDraft(
       templateKey,
-      templateKey === "after-hours"
-        ? hoursDefaults
-        : templateKey === "under-the-same-sky"
-          ? skyDefaults
-          : templateKey === "wedding-issue"
-            ? issueDefaults
-            : templateKey === "contact-sheet"
-              ? sheetDefaults
-              : templateKey === "all-of-us"
-                ? albumDefaults
-                : templateKey === BAPTISM_ID
-                  ? {
-                      timeZone: "Asia/Kolkata",
-                      baptismChild: "daughter",
-                      events: [{ id: "baptism", title: "Holy Baptism" }],
-                    }
-                  : templateKey === "noor"
-                    ? noorDraftDefaults
-                    : templateKey === THE_TERRACE_ID
-                      ? terraceDraftDefaults
-                      : templateKey === TEMPLE_ID
-                        ? templeDraftDefaults
-                        : templateKey === MAZHA_ID
-                          ? {
-                              timeZone: "Asia/Kolkata",
-                              mazha: { edition: "backwaters" as const },
-                            }
-                          : templateKey === NAYANAKAVYA_ID
-                            ? entreNousDraftDefaults
-                            : undefined,
+      templateKey === "wedding-gazette"
+        ? gazetteDefaults
+        : templateKey === "after-hours"
+          ? hoursDefaults
+          : templateKey === "under-the-same-sky"
+            ? skyDefaults
+            : templateKey === "wedding-issue"
+              ? issueDefaults
+              : templateKey === "contact-sheet"
+                ? sheetDefaults
+                : templateKey === "all-of-us"
+                  ? albumDefaults
+                  : templateKey === BAPTISM_ID
+                    ? {
+                        timeZone: "Asia/Kolkata",
+                        baptismChild: "daughter",
+                        events: [{ id: "baptism", title: "Holy Baptism" }],
+                      }
+                    : templateKey === "noor"
+                      ? noorDraftDefaults
+                      : templateKey === THE_TERRACE_ID
+                        ? terraceDraftDefaults
+                        : templateKey === TEMPLE_ID
+                          ? templeDraftDefaults
+                          : templateKey === MAZHA_ID
+                            ? {
+                                timeZone: "Asia/Kolkata",
+                                mazha: { edition: "backwaters" as const },
+                              }
+                            : templateKey === NAYANAKAVYA_ID
+                              ? entreNousDraftDefaults
+                              : undefined,
     );
     if ("draft" in result && result.draft.templateKey === templateKey) {
       router.replace(`/studio/${result.draft.id}`);
