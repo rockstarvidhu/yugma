@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
       beforeFiles: [
         {
           // Keep dedicated invitation demos and direct editor links.
-          source: "/demo/:slug((?!entre-nous$|encore$|kalyani$)[a-z0-9-]+)",
+          source: "/demo/:slug((?!entre-nous$|encore$)[a-z0-9-]+)",
           destination: "/demo/:slug/devices",
           missing: [
             { type: "query", key: "view", value: "full" },
