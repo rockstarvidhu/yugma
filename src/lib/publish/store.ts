@@ -157,7 +157,11 @@ export async function loadTestPublication(slug: string) {
     : null;
 }
 
-const namedPhotoSlot = z.enum([...scribbledPhotoSlots, ...entreNousPhotoSlots]);
+const namedPhotoSlot = z.enum([
+  "issueVenue",
+  ...scribbledPhotoSlots,
+  ...entreNousPhotoSlots,
+]);
 const galleryPhotoSlot = z.string().regex(/^(gallery|noor)-(0|[1-9][0-9]?)$/);
 
 const guestContentRow = z.object({

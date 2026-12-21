@@ -784,3 +784,57 @@ it.each(["all-of-us", "contact-sheet", "wedding-issue"])(
     ]);
   },
 );
+
+it("keeps a hidden venue upload private in the draft and removes it independently", async () => {
+  vi.stubGlobal("matchMedia", () => ({ matches: false }));
+  mockLocalPhotos();
+  upload.mockResolvedValueOnce(originalAsset);
+  const initial = {
+    ...fixture,
+    templateKey: "wedding-issue",
+    data: {
+      ...fixture.data,
+      showVenueImage: false,
+      gallery: [
+        { src: privatePhotoReference(replacementAsset), alt: "Portrait" },
+      ],
+    },
+  };
+  const request = vi.fn((_url, init) =>
+    Promise.resolve(
+      response({
+        ...initial,
+        version: initial.version + 1,
+        data: JSON.parse(init.body).data,
+      }),
+    ),
+  );
+  vi.stubGlobal("fetch", request);
+  edit(initial, true);
+  fireEvent.click(screen.getByRole("button", { name: /^Venue/ }));
+  const toggle = screen.getByLabelText("Show venue image");
+  expect(toggle).not.toBeChecked();
+  fireEvent.click(toggle);
+  fireEvent.change(screen.getByLabelText("Choose venue photo"), {
+    target: { files: [pngFile()] },
+  });
+  await waitFor(() =>
+    expect(screen.getByLabelText("Replace venue photo")).toBeVisible(),
+  );
+  fireEvent.click(toggle);
+  fireEvent.click(button("Save draft"));
+  expect(await screen.findByText("Draft saved.")).toBeVisible();
+  expect(JSON.parse(request.mock.calls[0][1].body).data).toMatchObject({
+    showVenueImage: false,
+    issueVenue: { src: privatePhotoReference(originalAsset) },
+    gallery: initial.data.gallery,
+  });
+  fireEvent.click(toggle);
+  fireEvent.click(button("Remove venue photo"));
+  expect(toggle).not.toBeChecked();
+  fireEvent.click(button("Save draft"));
+  await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+  const data = JSON.parse(request.mock.calls[1][1].body).data;
+  expect(data.issueVenue).toBeUndefined();
+  expect(data.gallery).toEqual(initial.data.gallery);
+});

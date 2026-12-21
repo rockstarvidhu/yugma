@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import type { InvitationImage } from "@/lib/invitation-schema";
@@ -35,6 +36,21 @@ const demoPhotos = [
     "Jal Mahal at dusk",
   ][i],
 }));
+export function venueImage(
+  { invitation, privateDraftId, publishedPhotos, demo }: Props,
+  legacy?: InvitationImage,
+): InvitationImage | undefined {
+  if (invitation.showVenueImage === false) return;
+  if (publishedPhotos?.issueVenue) return publishedPhotos.issueVenue;
+  const source = invitation.issueVenue;
+  if (source) {
+    const id = privatePhotoId(source.src);
+    return id && privateDraftId
+      ? { ...source, src: draftMediaPath(privateDraftId, id) }
+      : undefined;
+  }
+  if (demo || invitation.showVenueImage === undefined) return legacy;
+}
 export function WeddingIssue(props: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [mount, setMount] = useState<HTMLElement | null>(null);
@@ -94,8 +110,10 @@ function Issue(props: Props & { mount: HTMLElement }) {
       Date.parse(iso),
     );
   function photo(i: number, hero = false) {
-    const im = images[i % images.length],
-      fp = im?.focalPosition;
+    return renderPhoto(images[i % images.length], hero);
+  }
+  function renderPhoto(im: InvitationImage | undefined, hero = false) {
+    const fp = im?.focalPosition;
     return im ? (
       <Image
         unoptimized
@@ -143,7 +161,12 @@ function Issue(props: Props & { mount: HTMLElement }) {
     new Set([day(sorted[0]), day(sorted[sorted.length - 1])]),
   ).join(" — ");
   const postcard = Math.min(5 + events.length, images.length - 1);
-  const extra = images.slice(postcard + 1);
+  const addressPhoto = venueImage(props, images[postcard]);
+  const essayStart =
+    demo || addressPhoto === images[postcard]
+      ? postcard + 1
+      : 5 + events.length;
+  const extra = images.slice(essayStart);
   const number = (i: number) => String(i).padStart(2, "0");
   const maps = (place: typeof venue) => (
     <a
@@ -300,7 +323,7 @@ function Issue(props: Props & { mount: HTMLElement }) {
               {extra.map((im, i) => (
                 <div className="spread" key={im.src + i}>
                   <figure>
-                    <div className="crop">{photo(i + postcard + 1)}</div>
+                    <div className="crop">{photo(i + essayStart)}</div>
                     <figcaption>
                       {number(i + 4)} / {month}
                     </figcaption>
@@ -436,7 +459,7 @@ function Issue(props: Props & { mount: HTMLElement }) {
               <span>04 &nbsp; / &nbsp; The address</span>
               <span>{demo ? "Rajasthan" : day(main.startsAt)}</span>
             </div>
-            <div className="venueGrid">
+            <div className={addressPhoto ? "venueGrid" : "venueGrid textOnly"}>
               <div>
                 <div className="micro">
                   {demo ? "Jaipur / India" : main.title}
@@ -456,11 +479,13 @@ function Issue(props: Props & { mount: HTMLElement }) {
                 {venue.arrivalNote && <p>{venue.arrivalNote}</p>}
                 {maps(venue)}
               </div>
-              {!!images.length && (
+              {addressPhoto && (
                 <figure>
-                  <div className="crop">{photo(postcard)}</div>
+                  <div className="crop">{renderPhoto(addressPhoto)}</div>
                   <figcaption className="micro">
-                    {demo ? "Postcard from Jaipur / Jal Mahal" : names}
+                    {demo
+                      ? "Postcard from Jaipur / Jal Mahal"
+                      : addressPhoto.caption || venue.name}
                   </figcaption>
                 </figure>
               )}

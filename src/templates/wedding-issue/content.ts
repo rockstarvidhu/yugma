@@ -27,6 +27,7 @@ export const issueListing = {
 } satisfies StorefrontTemplate;
 
 export const issueDefaults = {
+  showVenueImage: false,
   timeZone: "Asia/Kolkata",
   events: [
     { id: "mehendi", title: "Mehendi", motif: "mehendi" },
