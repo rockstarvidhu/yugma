@@ -150,7 +150,8 @@ export function StudioEditor({
   const baptism = saved.templateKey === BAPTISM_ID;
   const entreNous = saved.templateKey === NAYANAKAVYA_ID;
   const temple = saved.templateKey === TEMPLE_ID;
-  const sheet = saved.templateKey === "contact-sheet";
+  const issue = saved.templateKey === "wedding-issue";
+  const sheet = issue || saved.templateKey === "contact-sheet";
   const album = sheet || saved.templateKey === "all-of-us";
   const noor = saved.templateKey === "noor";
   const mazha = saved.templateKey === MAZHA_ID;
@@ -888,7 +889,9 @@ export function StudioEditor({
                           : baptism
                             ? "Message from parents"
                             : sheet
-                              ? "Our story (optional)"
+                              ? issue
+                                ? "Invitation letter (optional)"
+                                : "Our story (optional)"
                               : "Welcome message"
                     }
                     multiline
@@ -1135,7 +1138,15 @@ export function StudioEditor({
                       uploaded separately.
                     </p>
                   )}
-                  {sheet && (
+                  {issue && (
+                    <p>
+                      Choose a portrait cover and up to 19 gallery photos. The
+                      first four illustrate the letter and photo essay. The next
+                      four illustrate ceremonies and the address. Smaller
+                      collections repeat.
+                    </p>
+                  )}
+                  {sheet && !issue && (
                     <p>
                       Add a cover and up to 19 more photos for the filmstrip and
                       initials. Use the first two gallery photos for individual
