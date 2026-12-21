@@ -84,6 +84,80 @@
   left: 0;
   right: 0;
 }
+@font-face {
+  font-family: YbKalyani;
+  src: url(/fonts/yugma-v4/baskervville-italic.woff2);
+  font-style: italic;
+  font-display: swap;
+}
+.yb-kalyani {
+  color: #42121a;
+  background: #f7ecda;
+}
+.yb-kalyani .yb-shot img {
+  object-fit: fill;
+}
+.yb-kalyani .yb-type {
+  inset: 24% 18% 21%;
+  justify-content: space-evenly;
+}
+.yb-kalyani .yb-type:before,
+.yb-kalyani .yb-type:after {
+  content: "";
+  position: absolute;
+  width: 44%;
+  height: 29%;
+  top: -22%;
+  left: -16%;
+  background: url(/invitations/mazha/jasmine-branch.webp) center/contain
+    no-repeat;
+  transform: rotate(-14deg);
+}
+.yb-kalyani .yb-type:after {
+  left: auto;
+  right: -16%;
+  transform: scaleX(-1) rotate(-14deg);
+}
+.yb-kalyani b {
+  font:
+    italic min(16cqw, 10cqh)/1.1 YbKalyani,
+    Georgia,
+    serif;
+  letter-spacing: -0.045em;
+}
+.yb-kalyani i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3cqw;
+  font-size: 0.44em;
+  color: #906629;
+}
+.yb-kalyani i:before,
+.yb-kalyani i:after {
+  content: "";
+  width: 9cqw;
+  height: 1px;
+  background: currentColor;
+}
+.yb-kalyani small,
+.yb-kalyani strong,
+.yb-kalyani .yb-date {
+  font:
+    600 min(5.3cqw, 3.3cqh)/1.2 Georgia,
+    serif;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.yb-kalyani small {
+  font-size: min(3.5cqw, 2.2cqh);
+  white-space: normal;
+  text-wrap: balance;
+}
+.yb-kalyani .yb-date {
+  top: 83.3%;
+  bottom: auto;
+}
 .yb-hours:before {
   background: linear-gradient(#000b, transparent 66%, #0009);
 }

@@ -289,7 +289,7 @@ describe("Final V4 storefront", () => {
   });
 });
 
-it("provides an editor for each public card and composes the six new opening scenes", async () => {
+it("provides an editor for each public card and composes the seven opening scenes", async () => {
   const { container } = render(
     await TemplatesPage({
       params: Promise.resolve({}),
@@ -302,9 +302,26 @@ it("provides an editor for each public card and composes the six new opening sce
     expect(
       within(card).getByRole("link", { name: "Personalise" }),
     ).toHaveAttribute("href", expect.stringMatching(/^\/demo\//));
-  expect(container.querySelectorAll(".yb")).toHaveLength(6);
+  expect(container.querySelectorAll(".yb")).toHaveLength(7);
+  expect(container.querySelector(".yb-kalyani")).toHaveTextContent(
+    "Arjun & Meera",
+  );
   expect(container.querySelectorAll(".yb-wall img")).toHaveLength(9);
   expect(container.querySelectorAll(".yb-roll img")).toHaveLength(3);
+});
+
+it("shows Kalyani's revealed invitation and launch price on the product page", async () => {
+  const { container } = render(
+    await TemplatePage({
+      params: Promise.resolve({ slug: "kalyani" }),
+      searchParams: Promise.resolve({}),
+    }),
+  );
+  const product = within(screen.getByRole("region", { name: "Kalyani" }));
+  expect(product.getByText("₹1,299")).toBeVisible();
+  const cover = container.querySelector(".ux-preview-phone .yb-kalyani")!;
+  expect(cover).toHaveTextContent("12.01.27");
+  expect(cover.querySelector("video")).toBeNull();
 });
 
 it("brings a side invitation forward without following its product link", () => {

@@ -31,9 +31,6 @@
   isolation: isolate;
   overflow-wrap: anywhere;
 }
-html:has(.encore) {
-  scrollbar-gutter: stable;
-}
 .encore:before {
   content: "";
   position: fixed;
@@ -80,6 +77,23 @@ html:has(.encore) {
   height: var(--stage-height);
   position: relative;
 }
+/* Continue the velvet beyond the portrait arch without stretching the names or video. */
+.encore-stage[data-opened="true"] {
+  background: #500f1a url(/invitations/encore/sealed.webp) center/100% 100%;
+}
+.encore-stage[data-opened="true"]:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100%, var(--stage-height));
+  background: url(/invitations/encore/arch.webp) center/100% 100%;
+  mask-image: linear-gradient(to right, transparent, black 8% 92%, transparent);
+}
+.encore-stage[data-opened="true"] .encore-arch {
+  background: none;
+  box-shadow: none;
+}
 .encore-stage[data-intro="true"] {
   --hero-intro-delay: var(--curtain-dissolve);
 }
@@ -103,7 +117,6 @@ html:has(.encore) {
 @media (max-width: 600px) and (orientation: portrait) {
   html:has(.encore) {
     scrollbar-width: none;
-    scrollbar-gutter: auto;
   }
   .encore-stage {
     --art-width: 100%;
@@ -259,7 +272,7 @@ html:has(.encore) {
 .encore-scroll {
   position: absolute;
   inset: auto 0 0;
-  width: var(--art-width);
+  width: 100%;
   margin-inline: auto;
   height: calc(42px + env(safe-area-inset-bottom, 0px));
   display: grid;

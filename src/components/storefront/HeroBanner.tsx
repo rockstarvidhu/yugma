@@ -26,6 +26,28 @@ export function renderHeroBanner({
     );
   }
   switch (id) {
+    case "kalyani":
+      return (
+        <div className="yb yb-kalyani" aria-hidden="true">
+          <span className="yb-shot">
+            <Image
+              src="/invitations/encore/arch.webp"
+              alt=""
+              fill
+              sizes={sizes}
+              loading={priority ? "eager" : undefined}
+            />
+          </span>
+          <div className="yb-type">
+            <b>
+              Arjun <i>&amp;</i> Meera
+            </b>
+            <small>Together with our families</small>
+            <strong>Save the Date</strong>
+          </div>
+          <span className="yb-date">12.01.27</span>
+        </div>
+      );
     case "wedding-gazette":
       return <GazetteCover sizes={sizes} priority={priority} />;
     case "after-hours":
