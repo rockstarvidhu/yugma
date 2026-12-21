@@ -8,6 +8,7 @@ export const sheetListing = {
     "A swipeable roll of 35mm film, vintage paper and your initials made of photographs.",
   paletteLabel: "Ivory, olive and vermilion",
   demoUrl: "/demo/contact-sheet",
+  personalizeUrl: "/demo/contact-sheet/personalise#preview-editor",
   preview: {
     src: "/contact-sheet/4.webp",
     alt: "A couple in ivory under a tree",

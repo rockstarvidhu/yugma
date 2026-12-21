@@ -21,6 +21,7 @@ export const noorListing: StorefrontTemplate = {
     ],
   ],
   demoUrl: "/demo/noor",
+  personalizeUrl: "/demo/noor/personalise#preview-editor",
   preview: {
     src: "/templates/noor/storefront-cover.webp",
     alt: "Noor in Arabic and English beneath the Arabic invocation, framed in gold and luminous glass",

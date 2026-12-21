@@ -8,6 +8,7 @@ export const issueListing = {
     "A magazine cover starring the two of you, a photo essay and a celebration on every page.",
   paletteLabel: "Ivory, ink and champagne",
   demoUrl: "/demo/wedding-issue",
+  personalizeUrl: "/demo/wedding-issue/personalise#preview-editor",
   preview: {
     src: "/wedding-issue/cover.webp",
     alt: "A couple beside a vintage Mercedes",

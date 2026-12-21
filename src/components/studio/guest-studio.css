@@ -170,6 +170,11 @@
   transform: translateZ(0);
 }
 
+.ux-guest-invitation > iframe {
+  height: 100% !important;
+  display: block;
+}
+
 .ux-guest-studio [data-width="wide"] .ux-guest-invitation,
 .ux-guest-studio[data-preview="true"] .ux-guest-invitation {
   width: 100%;

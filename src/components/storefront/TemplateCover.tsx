@@ -1,3 +1,4 @@
+import { renderHeroBanner } from "./HeroBanner";
 import Image from "next/image";
 
 type CoverSource = {
@@ -50,6 +51,18 @@ export function TemplateCover({
   priority,
   useListingArt,
 }: Props) {
+  const banner = !hero && renderHeroBanner({ id, sizes, priority });
+  if (banner)
+    return (
+      <div
+        className="yv4-cover-art"
+        data-artwork={id}
+        role="img"
+        aria-label={preview.alt}
+      >
+        {banner}
+      </div>
+    );
   const art = id === "mazha" || id === "noor" || id === "scribbled-with-love";
   return (
     <div

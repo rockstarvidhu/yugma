@@ -9,6 +9,7 @@ export const mazhaListing: StorefrontTemplate = {
   paletteLabel: "Emerald, teal & warm ivory",
   demoUrl: "/demo/mazha",
   demoLabel: "Open Invitation",
+  personalizeUrl: "/demo/mazha/personalise#preview-editor",
   preview: {
     src: "/invitations/mazha/lake/hero.webp",
     alt: "A couple overlooking the Kerala backwaters beneath an umbrella",

@@ -1,0 +1,288 @@
+@font-face {
+  font-family: YbModa;
+  src: url(/after-hours/bodoni.woff2);
+  font-display: swap;
+}
+@font-face {
+  font-family: YbHand;
+  src: url(/under-the-same-sky/script.woff2);
+  font-display: swap;
+}
+@font-face {
+  font-family: YbBook;
+  src: url(/contact-sheet/baskervville.woff2);
+  font-display: swap;
+}
+@font-face {
+  font-family: YbAlbum;
+  src: url(/all-of-us/italiana-latin-400-normal.woff2);
+  font-display: swap;
+}
+.yb {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  isolation: isolate;
+  text-align: center;
+  background: #120e0b;
+  color: #fff5e7;
+  pointer-events: none;
+}
+.yb .yb-shot {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+}
+.yb > .yb-shot {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.yb .yb-shot img {
+  object-fit: cover;
+}
+.yb:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.yb-type {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.yb small {
+  display: block;
+  font:
+    500 min(3.1cqw, 3.3cqh)/1.35 Arial,
+    sans-serif;
+  letter-spacing: 0.21em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.yb b {
+  font:
+    400 min(17cqw, 17cqh)/0.94 YbModa,
+    serif;
+  letter-spacing: -0.065em;
+}
+.yb i {
+  font:
+    italic 0.76em Georgia,
+    serif;
+}
+.yb .yb-date {
+  position: absolute;
+  bottom: 7%;
+  left: 0;
+  right: 0;
+}
+.yb-hours:before {
+  background: linear-gradient(#000b, transparent 66%, #0009);
+}
+.yb-hours .yb-type,
+.yb-issue .yb-type {
+  top: 6%;
+  bottom: auto;
+}
+.yb-hours b:first-of-type {
+  margin: 3cqh 0 0 -12%;
+}
+.yb-hours b + b {
+  margin-left: 10%;
+}
+.yb-hours i {
+  font:
+    normal 0.8em/0.85 YbHand,
+    cursive;
+  color: #f2ce91;
+  margin-right: 0.16em;
+}
+.yb-hours .yb-date {
+  font:
+    400 5cqw YbModa,
+    serif;
+  bottom: 6%;
+}
+.yb-issue:before {
+  background: linear-gradient(#23170c80, transparent 63%, #120f0999);
+}
+.yb-issue .yb-shot img {
+  object-position: 50% 36%;
+}
+.yb-issue b:first-of-type {
+  margin-top: 2cqh;
+  font-size: min(21cqw, 19cqh);
+}
+.yb-issue i {
+  margin-right: 0.11em;
+}
+.yb-issue .yb-date {
+  right: auto;
+  left: 6%;
+  font-size: 2.7cqw;
+  letter-spacing: 0.12em;
+}
+.yb-sky .yb-shot img {
+  object-position: center bottom;
+}
+.yb-sky .yb-type {
+  top: 7%;
+  bottom: auto;
+  color: #fff1ce;
+  text-shadow: 0 1px 5px #061636;
+}
+.yb-sky svg {
+  width: 56%;
+  margin-bottom: 2cqh;
+}
+.yb-sky b {
+  font:
+    400 min(12.5cqw, 13cqh)/1.45 YbHand,
+    cursive;
+  letter-spacing: 0;
+}
+.yb-sky i {
+  font-size: 0.55em;
+}
+.yb-film {
+  background: #f6efdf url(/contact-sheet/paper.webp);
+  color: #25251e;
+}
+.yb-film .yb-type {
+  right: 7%;
+  height: 31%;
+}
+.yb-film b {
+  font:
+    400 14.5cqw/1.32 YbBook,
+    serif;
+  letter-spacing: -0.075em;
+}
+.yb-film i {
+  color: #be4329;
+}
+.yb-roll {
+  position: absolute;
+  inset: 32% -8% 18%;
+  transform: rotate(-3deg);
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr;
+  gap: 1.6cqw;
+  background: #221e18;
+  padding-block: 4.2cqh;
+}
+.yb-roll:before,
+.yb-roll:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2cqh;
+  top: 1cqh;
+  background: repeating-linear-gradient(
+    90deg,
+    #f4ebd8 0 2cqw,
+    transparent 2cqw 5cqw
+  );
+}
+.yb-roll:after {
+  top: auto;
+  bottom: 1cqh;
+}
+.yb-film .yb-date {
+  font:
+    400 4.3cqw YbBook,
+    serif;
+  letter-spacing: 0.07em;
+  bottom: 5%;
+}
+.yb-wall {
+  position: absolute;
+  inset: -9% -10%;
+  display: grid;
+  grid-template-columns: 1fr 1.32fr 1fr;
+  grid-template-rows: 1fr 1.35fr 1fr;
+  gap: 1.25cqw;
+  z-index: -2;
+}
+.yb-wall .yb-shot img {
+  object-position: 50% 35%;
+}
+.yb-album:before {
+  background: linear-gradient(
+    #17070322,
+    #1207059c 37%,
+    #140503a1 60%,
+    #160a0426
+  );
+}
+.yb-album b {
+  font:
+    400 14.5cqw/1.38 YbAlbum,
+    serif;
+  letter-spacing: -0.052em;
+}
+.yb-album .yb-type {
+  text-shadow: 0 1px 6px #1b0907;
+}
+.yb-album small {
+  letter-spacing: 0.17em;
+}
+/* Leave the favourite and play targets clear even in a two-column phone grid. */
+@container (max-width: 225px) {
+  .yb-film .yb-type,
+  .yb-issue .yb-type,
+  .yb-hours .yb-type {
+    right: 27%;
+  }
+  .yb-film b {
+    font-size: 12.5cqw;
+  }
+  .yb-issue b:first-of-type {
+    font-size: 18cqw;
+  }
+  .yb-issue b + b {
+    font-size: 15.5cqw;
+  }
+  .yb-hours .yb-date,
+  .yb-film .yb-date {
+    right: 18%;
+  }
+  .yb-sky svg {
+    margin-right: 25%;
+    width: 50%;
+  }
+  .yb-sky .yb-type {
+    top: 10%;
+  }
+  .yb-sky .yb-type small:first-of-type {
+    margin-right: 18%;
+  }
+}
+@container (max-width: 155px) {
+  .yb-hours .yb-type,
+  .yb-film .yb-type,
+  .yb-issue .yb-type {
+    right: 34%;
+  }
+  .yb-hours b {
+    font-size: 15cqw;
+  }
+  .yb-issue b + b {
+    font-size: 14cqw;
+  }
+  .yb-film b {
+    font-size: 12cqw;
+  }
+  .yb-sky .yb-type {
+    top: 13%;
+  }
+}

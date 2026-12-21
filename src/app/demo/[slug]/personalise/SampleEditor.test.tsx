@@ -1,0 +1,32 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { SampleEditor } from "./SampleEditor";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("@/templates/mazha/MazhaInvitation", () => ({
+  MazhaInvitation: () => null,
+}));
+vi.mock("@/templates/noor/NoorInvitation", () => ({
+  NoorInvitation: () => null,
+}));
+afterEach(cleanup);
+it.each([
+  "mazha",
+  "noor",
+  "all-of-us",
+  "contact-sheet",
+  "wedding-issue",
+  "under-the-same-sky",
+  "after-hours",
+])("edits and resets the %s guest sample", (slug) => {
+  render(<SampleEditor slug={slug} title={slug} />);
+  const first = () =>
+    screen.getByLabelText(/First partner$/) as HTMLInputElement;
+  const original = first().value;
+  expect(original).toBeTruthy();
+  fireEvent.input(first(), { target: { value: "Ananya" } });
+  expect(first().value).toBe("Ananya");
+  expect(screen.queryByRole("alert")).toBeNull();
+  fireEvent.click(screen.getByText("Reset to Sample"));
+  expect(first().value).toBe(original);
+});
