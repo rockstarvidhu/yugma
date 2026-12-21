@@ -749,7 +749,7 @@ it("saves and reloads a disabled soundtrack through the versioned draft API", as
   ).not.toBeChecked();
 });
 
-it.each(["all-of-us", "contact-sheet", "wedding-issue"])(
+it.each(["all-of-us", "contact-sheet", "under-the-same-sky", "wedding-issue"])(
   "persists added, edited, reordered and removed %s ceremonies",
   async (templateKey) => {
     const initial = { ...fixture, templateKey };
