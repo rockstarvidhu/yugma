@@ -1,4 +1,6 @@
+import { WeddingIssue } from "./wedding-issue/WeddingIssue";
 import { ContactSheet } from "./contact-sheet/ContactSheet";
+import { issueListing } from "./wedding-issue/content";
 import { sheetListing } from "./contact-sheet/content";
 import { AllOfUs } from "./all-of-us/AllOfUs";
 import { albumListing } from "./all-of-us/content";
@@ -105,5 +107,6 @@ export const templateRegistry = createTemplateRegistry([
     listing: longWayListing,
   },
   { id: "all-of-us", Component: AllOfUs, listing: albumListing },
+  { id: "wedding-issue", Component: WeddingIssue, listing: issueListing },
   { id: "contact-sheet", Component: ContactSheet, listing: sheetListing },
 ]);

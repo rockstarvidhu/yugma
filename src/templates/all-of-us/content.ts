@@ -89,7 +89,8 @@ function fold(line: string) {
 export function albumCalendar(
   { couple, events }: Invitation,
   created: number,
-  templateName: "All of Us" | "In Every Frame" = "All of Us",
+  templateName:
+    "All of Us" | "In Every Frame" | "The Wedding Issue" = "All of Us",
 ) {
   const names = couple.partnerOne + " & " + couple.partnerTwo;
   return [
