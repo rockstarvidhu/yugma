@@ -110,7 +110,7 @@ describe("YUGMA brand foundations", () => {
       screen.queryByText(/₹|one-time in Test Mode/i),
     ).not.toBeInTheDocument();
   });
-  it("shows fifteen launch prices and the unpriced Long Way demo", async () => {
+  it("shows all sixteen launch prices including The Long Way", async () => {
     vi.mocked(readCheckoutPrices).mockResolvedValueOnce({ afterglow: 91200 });
     render(
       await TemplatesPage({
@@ -131,7 +131,7 @@ describe("YUGMA brand foundations", () => {
     const vintage = screen
       .getByRole("heading", { name: "The Long Way" })
       .closest("article")!;
-    expect(within(vintage).getByText("Demo available")).toBeVisible();
+    expect(within(vintage).getByText("₹1,299")).toBeVisible();
     expect(
       vintage.querySelector(
         'a[href="/demo/the-long-way?personalize=1#preview-editor"]',
@@ -166,7 +166,7 @@ describe("YUGMA brand foundations", () => {
       document.querySelector('a[href*="afterglow"],a[href*="heirloom"]'),
     ).toBeNull();
     expect(screen.getAllByText("₹1,699")).toHaveLength(4);
-    expect(screen.getAllByText("₹1,299")).toHaveLength(6);
+    expect(screen.getAllByText("₹1,299")).toHaveLength(7);
     const kalyani = screen
       .getByRole("heading", { name: "Kalyani" })
       .closest("article")!;
