@@ -2,6 +2,7 @@
 
 import {
   useCallback,
+  useEffect,
   useState,
   useSyncExternalStore,
   type ReactNode,
@@ -10,14 +11,23 @@ import { createPortal } from "react-dom";
 import { InvitationDevice } from "@/components/preview/InvitationDevice";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 
+import { followSection, PhoneSectionProvider } from "./phoneNavigation";
 const subscribe = () => () => {};
 const supportsFrame = () => typeof ResizeObserver !== "undefined";
 
 export function GuestDevicePreview({
   title,
+  templateKey,
+  section = "couple",
+  scene,
+  navigation,
   children,
 }: {
   title: string;
+  templateKey?: string;
+  section?: string;
+  scene?: string;
+  navigation?: number;
   children: ReactNode;
 }) {
   const [target, setTarget] = useState<HTMLElement>();
@@ -45,6 +55,10 @@ export function GuestDevicePreview({
     mount();
     return () => frame.removeEventListener("load", mount);
   }, []);
+  useEffect(() => {
+    if (target && templateKey)
+      return followSection(target, templateKey, section, scene);
+  }, [target, templateKey, section, scene, navigation]);
   const content = (
     <div id="guest-invitation" className="guest-device-content" tabIndex={-1}>
       <DemoWatermark mode="personalized" />
@@ -61,7 +75,16 @@ export function GuestDevicePreview({
         title={title + " mobile preview"}
         frameRef={attachFrame}
       />
-      {target && createPortal(content, target)}
+      {target &&
+        createPortal(
+          <PhoneSectionProvider
+            key={templateKey === "baptism" ? section : undefined}
+            value={section}
+          >
+            {content}
+          </PhoneSectionProvider>,
+          target,
+        )}
     </div>
   );
 }

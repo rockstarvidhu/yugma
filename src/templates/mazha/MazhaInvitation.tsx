@@ -1,5 +1,6 @@
 "use client";
 
+import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { useEffect, useRef, useState } from "react";
 import { preload } from "react-dom";
 import type { InvitationTemplateProps } from "@/templates/types";
@@ -23,7 +24,7 @@ export type MazhaProps = InvitationTemplateProps &
 export function MazhaInvitation(props: MazhaProps) {
   const {
     invitation,
-    embedded,
+    embedded: isEmbedded,
     privateDraftId,
     publishedCover,
     publishedGallery,
@@ -32,6 +33,7 @@ export function MazhaInvitation(props: MazhaProps) {
     musicPosition,
     demoPhotos,
   } = props;
+  const embedded = usePhoneSection() !== null || isEmbedded;
   const lake = invitation.mazha?.edition === "backwaters";
   const { couple } = invitation;
   const scene = useRef<HTMLElement>(null);

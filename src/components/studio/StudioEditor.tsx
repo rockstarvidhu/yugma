@@ -1541,7 +1541,11 @@ export function StudioEditor({
         <aside className="studio-live" aria-label="Live invitation preview">
           <h2>Invitation preview</h2>
           {cover ? (
-            <GuestDevicePreview title={templateName}>
+            <GuestDevicePreview
+              title={templateName}
+              templateKey={saved.templateKey}
+              section={activeSection}
+            >
               <InvitationRenderer
                 existingInvitation
                 templateId={saved.templateKey}

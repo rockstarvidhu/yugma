@@ -1,6 +1,12 @@
 import { NoorInvitation } from "@/templates/noor/NoorInvitation";
 import { noorDemoPhotos, noorSample } from "@/templates/noor/sample";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { GuestDevicePreview } from "./GuestDevicePreview";
 
@@ -64,4 +70,91 @@ it("renders Noor in the phone without waiting for a second load event", () => {
   expect(body?.textContent).toContain(noorSample.couple.partnerOne);
   expect(body?.textContent).toContain(noorSample.couple.partnerTwo);
   expect(body?.querySelector(".nr-scene")).toBeTruthy();
+});
+
+it("scrolls Noor down and back inside the phone without resetting on edits", async () => {
+  class Observer {
+    observe() {}
+    disconnect() {}
+  }
+  vi.stubGlobal("ResizeObserver", Observer);
+  vi.stubGlobal("IntersectionObserver", Observer);
+  vi.stubGlobal("matchMedia", () => ({
+    matches: false,
+    addEventListener() {},
+    removeEventListener() {},
+  }));
+  const device = (section: string, navigation: number, name = "Nina") => (
+    <GuestDevicePreview
+      title="Noor"
+      templateKey="noor"
+      section={section}
+      navigation={navigation}
+    >
+      <NoorInvitation
+        invitation={{
+          ...noorSample,
+          couple: { ...noorSample.couple, partnerOne: name },
+        }}
+        demoPhotos={noorDemoPhotos}
+      />
+    </GuestDevicePreview>
+  );
+  const { rerender } = render(device("couple", 0));
+  const doc = (screen.getByTitle("Noor mobile preview") as HTMLIFrameElement)
+    .contentDocument!;
+  const viewport = doc.querySelector<HTMLElement>(".guest-device-content")!;
+  const scroll = vi.fn();
+  viewport.scrollTo = scroll;
+  const venue = doc.querySelector<HTMLElement>(".nr-venue")!;
+  venue.getBoundingClientRect = () => new DOMRect(0, 1820, 390, 844);
+  rerender(device("venue", 1));
+  await waitFor(() =>
+    expect(scroll).toHaveBeenLastCalledWith({ top: 1820, behavior: "smooth" }),
+  );
+  rerender(device("venue", 1, "Nina Grace"));
+  await new Promise(requestAnimationFrame);
+  expect(scroll).toHaveBeenCalledTimes(1);
+  rerender(device("venue", 2));
+  await waitFor(() => expect(scroll).toHaveBeenCalledTimes(2));
+  rerender(device("couple", 3));
+  await waitFor(() =>
+    expect(scroll).toHaveBeenLastCalledWith({ top: 0, behavior: "smooth" }),
+  );
+});
+
+it("waits for an inner invitation frame and respects reduced motion", async () => {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  vi.stubGlobal("matchMedia", () => ({ matches: true }));
+  render(
+    <GuestDevicePreview
+      title="After Hours"
+      templateKey="after-hours"
+      section="celebrations"
+    >
+      <iframe title="Inner" />
+    </GuestDevicePreview>,
+  );
+  const doc = (
+    screen.getByTitle("After Hours mobile preview") as HTMLIFrameElement
+  ).contentDocument!;
+  const inner = doc.querySelector("iframe")!;
+  const page = inner.contentDocument!;
+  const scroll = vi.fn();
+  page.documentElement.scrollTo = scroll;
+  fireEvent.load(inner);
+  await new Promise(requestAnimationFrame);
+  const scene = page.createElement("section");
+  scene.id = "programme";
+  scene.getBoundingClientRect = () => new DOMRect(0, 930, 390, 844);
+  page.body.append(scene);
+  await waitFor(() =>
+    expect(scroll).toHaveBeenCalledWith({ top: 930, behavior: "instant" }),
+  );
 });

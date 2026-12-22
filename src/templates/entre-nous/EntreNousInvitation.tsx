@@ -1,5 +1,6 @@
 "use client";
 
+import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import Image from "next/image";
 import {
   useEffect,
@@ -233,7 +234,8 @@ export function EntreNousInvitation({
   musicPosition,
   ...props
 }: InvitationTemplateProps & { sample?: boolean }) {
-  const [opened, setOpened] = useState(false);
+  const inPhone = usePhoneSection() !== null;
+  const [opened, setOpened] = useState(inPhone);
   const startMusic = useRef<(() => void) | null>(null);
   const { partnerOne, partnerTwo } = invitation.couple;
 
@@ -260,7 +262,7 @@ export function EntreNousInvitation({
           {...props}
           invitation={invitation}
           embedded={embedded}
-          focusHeading={opened}
+          focusHeading={opened && !inPhone}
         />
       ) : (
         <article className="entre-invitation">

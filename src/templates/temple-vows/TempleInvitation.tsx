@@ -1,5 +1,6 @@
 "use client";
 
+import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { preload } from "react-dom";
 import { BackgroundMusic } from "@/invitations/renderer/BackgroundMusic";
@@ -137,7 +138,7 @@ function EventProgramme({
 
 export function TempleInvitation({
   invitation,
-  embedded,
+  embedded: isEmbedded,
   privateDraftId,
   publishedGallery,
   gestureSoundtrack,
@@ -146,7 +147,7 @@ export function TempleInvitation({
   eventFlowAction,
   eventPageAction,
   albumAction,
-  playIntro = true,
+  playIntro: withIntro = true,
 }: InvitationTemplateProps & {
   album?: readonly InvitationImage[];
   eventFlowAction?: (pageId?: string) => ReactNode;
@@ -154,6 +155,9 @@ export function TempleInvitation({
   albumAction?: ReactNode;
   playIntro?: boolean;
 }) {
+  const inPhone = usePhoneSection() !== null;
+  const embedded = !inPhone && isEmbedded;
+  const playIntro = !inPhone && withIntro;
   const [entered, setEntered] = useState(!playIntro);
   const openedByGuest = useRef(false);
   const startMusic = useRef<(() => void) | null>(null);

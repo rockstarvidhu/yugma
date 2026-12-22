@@ -289,7 +289,6 @@ export function GuestStudio({
                 data-guest-section={section}
                 onInput={updateNames}
                 onFocus={(event) => {
-                  if (!phoneData) return;
                   const scene = event.target.closest<HTMLElement>(
                     "[data-preview-scene]",
                   )?.dataset.previewScene;
@@ -297,7 +296,6 @@ export function GuestStudio({
                 }}
                 onChange={(event) => {
                   if (
-                    !phoneData ||
                     !(event.target instanceof HTMLInputElement) ||
                     event.target.type !== "file"
                   )
@@ -377,7 +375,13 @@ export function GuestStudio({
                   {phoneData ? (
                     <GuestPhonePreview title={title} data={phoneData} />
                   ) : (
-                    <GuestDevicePreview title={title}>
+                    <GuestDevicePreview
+                      title={title}
+                      templateKey={templateKey}
+                      section={section}
+                      scene={location.scene ?? previewScenes?.[section]}
+                      navigation={location.navigation}
+                    >
                       {typeof preview === "function"
                         ? preview(previewInvitation)
                         : null}

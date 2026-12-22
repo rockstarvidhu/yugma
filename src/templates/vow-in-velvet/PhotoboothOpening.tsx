@@ -1,5 +1,6 @@
 "use client";
 
+import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { PhotoboothPhoto, type StripPhoto } from "./PhotoboothPhoto";
@@ -52,16 +53,19 @@ export function PhotoboothOpening({
   music: boolean;
   children: ReactNode;
 }) {
-  const [stage, setStage] = useState<"closed" | "printed" | "open">("closed");
+  const inPhone = usePhoneSection() !== null;
+  const [stage, setStage] = useState<"closed" | "printed" | "open">(
+    inPhone ? "open" : "closed",
+  );
   const [muted, setMuted] = useState(false);
   const soundtrack = useRef<HTMLAudioElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (stage === "closed") return;
+    if (inPhone || stage === "closed") return;
     scroll.current?.scrollTo({ top: 0, behavior: "instant" });
     heading.current?.focus({ preventScroll: true });
-  }, [stage]);
+  }, [stage, inPhone]);
 
   useEffect(() => {
     const track = soundtrack.current;

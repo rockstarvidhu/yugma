@@ -1,5 +1,6 @@
 "use client";
 
+import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { terraceEnvelope, terraceSoundtrack } from "./content";
 
@@ -14,8 +15,9 @@ export function TerraceOpening({
   embedded?: boolean;
   music: boolean;
 }) {
+  const inPhone = usePhoneSection() !== null;
   const [stage, setStage] = useState<OpeningStage>(
-    embedded ? "open" : "sealed",
+    embedded || inPhone ? "open" : "sealed",
   );
   const [paper, setPaper] = useState(false);
   const [filmStarted, setFilmStarted] = useState(false);

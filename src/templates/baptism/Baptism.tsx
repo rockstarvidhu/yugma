@@ -1,5 +1,6 @@
 "use client";
 
+import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { useEffect, useRef, useState } from "react";
 import { BackgroundMusic } from "@/invitations/renderer/BackgroundMusic";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
@@ -222,7 +223,16 @@ export function Baptism({
   sample = false,
   previewSound = false,
 }: InvitationTemplateProps & { sample?: boolean; previewSound?: boolean }) {
-  const [page, setPage] = useState(CLOSED);
+  const section = usePhoneSection();
+  const [page, setPage] = useState(
+    section === "photos"
+      ? 2
+      : section === "celebrations" || section === "venue"
+        ? 3
+        : section === "content"
+          ? FIRST_PAGE
+          : CLOSED,
+  );
   const [turnFrom, setTurnFrom] = useState<number | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);

@@ -1,0 +1,164 @@
+"use client";
+
+import { createContext, useContext } from "react";
+import { scrollInsidePreview } from "./StudioPreviewScenes";
+
+const PhoneSection = createContext<string | null>(null);
+export const PhoneSectionProvider = PhoneSection.Provider;
+export function usePhoneSection() {
+  return useContext(PhoneSection);
+}
+
+// The embedded editor has one continuous invitation. Full previews retain
+// their own opening sequences and navigation.
+const scenes: Record<string, Record<string, string>> = {
+  noor: {
+    content: ".nr-formal",
+    celebrations: ".nr-events",
+    venue: ".nr-venue",
+    photos: ".nr-gallery",
+    rsvp: ".nr-rsvp",
+  },
+  mazha: {
+    content: ".mazha-stationery,.lake-formal",
+    celebrations: ".mazha-festivities,.lake-steps",
+    venue: ".mazha-venue,.lake-venue",
+    photos: ".mazha-gallery,.lake-story",
+    rsvp: ".mazha-rsvp,.lake-reply",
+  },
+  "temple-vows": {
+    content: ".tv-story",
+    celebrations: ".tv-events",
+    venue: ".tv-venue",
+    photos: ".tv-album",
+  },
+  "the-terrace": {
+    couple: ".terrace-hero",
+    content: ".terrace-story",
+    celebrations: ".terrace-celebration",
+    venue: ".terrace-venue",
+    photos: ".terrace-album",
+  },
+  nayanakavya: {
+    couple: "#home",
+    content: "#story",
+    celebrations: "#events",
+    venue: "#events .entre-event-venue",
+    photos: "#gallery",
+    rsvp: "#rsvp",
+  },
+  "vow-in-velvet": {
+    couple: ".bp-announcement",
+    content: ".bp-wishes",
+    celebrations: ".bp-events",
+    venue: ".bp-event .bp-action",
+    photos: ".bp-album",
+  },
+  "scribbled-with-love": {
+    content: '[data-swl-scene="story"]',
+    celebrations: '[data-swl-scene="events"]',
+    venue: ".swl-itinerary li",
+    photos: '[data-swl-scene="gallery"]',
+  },
+  kalyani: {
+    content: ".encore-stage",
+    celebrations: ".encore-events",
+    venue: ".encore-events li",
+    photos: ".encore-lockets",
+    rsvp: ".mazha-rsvp",
+  },
+  "after-hours": {
+    content: "#invitation",
+    celebrations: "#programme",
+    venue: "#venue",
+    photos: "#attire",
+  },
+  "all-of-us": {
+    content: "#letter",
+    celebrations: ".events",
+    venue: "#place",
+    photos: "#album",
+  },
+  "contact-sheet": {
+    content: ".intro",
+    celebrations: "#events",
+    venue: ".place",
+    photos: ".prints",
+  },
+  "under-the-same-sky": {
+    content: "#letter",
+    celebrations: "#celebrations",
+    venue: "#place",
+    photos: "#place",
+  },
+  "wedding-issue": {
+    content: "#letter",
+    celebrations: "#events",
+    venue: "#venue",
+    photos: "#story",
+  },
+  "wedding-gazette": {
+    content: "#story",
+    celebrations: "#weekend",
+    venue: "#weekend .notice",
+    photos: "#album",
+  },
+  "the-long-way": { celebrations: ".day", venue: ".night" },
+};
+
+export function followSection(
+  root: HTMLElement,
+  templateKey: string,
+  section: string,
+  scene?: string,
+) {
+  const viewport = root.querySelector<HTMLElement>(".guest-device-content");
+  if (!viewport || templateKey === "baptism") return;
+  const selector = scene ?? scenes[templateKey]?.[section];
+  if (!selector && section !== "couple") return;
+  const behavior = window.matchMedia?.("(prefers-reduced-motion: reduce)")
+    ?.matches
+    ? "instant"
+    : "smooth";
+  let frame: number;
+  let observer: MutationObserver | undefined;
+  function schedule() {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      if (!viewport) return;
+      const nested =
+        viewport.querySelector<HTMLIFrameElement>(":scope > iframe");
+      const doc = nested?.contentDocument;
+      const scroller = doc
+        ? ((doc.scrollingElement ?? doc.documentElement) as HTMLElement)
+        : viewport;
+      const container = doc ?? viewport;
+      if (!selector) {
+        scroller.scrollTo?.({ top: 0, behavior });
+        return;
+      }
+      const destination = container.querySelector<HTMLElement>(selector);
+      if (destination) {
+        observer?.disconnect();
+        scrollInsidePreview(scroller, destination, behavior);
+      } else if (!observer) {
+        // Framed templates mount their React portal after the inner document loads.
+        observer = new MutationObserver(schedule);
+        observer.observe(container, { childList: true, subtree: true });
+      }
+    });
+  }
+  function loaded(event: Event) {
+    if ((event.target as Element).tagName !== "IFRAME") return;
+    observer?.disconnect();
+    observer = undefined;
+    schedule();
+  }
+  viewport.addEventListener("load", loaded, true);
+  schedule();
+  return () => {
+    viewport.removeEventListener("load", loaded, true);
+    observer?.disconnect();
+    cancelAnimationFrame(frame);
+  };
+}
