@@ -12,7 +12,6 @@ import {
   OpenCheckout,
 } from "@/app/demo/[slug]/devices/DevicePreview";
 import { saveGuestPhotos } from "./guest-purchase";
-import { playPreviewPop } from "./preview-sound";
 
 import { createStudioDraft } from "@/lib/studio/draft-client";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
@@ -22,7 +21,7 @@ import {
   type Couple,
   type Invitation,
 } from "@/lib/invitation-schema";
-import { StudioPreviewScenes } from "./StudioPreviewScenes";
+import { GuestDevicePreview } from "./GuestDevicePreview";
 import { GuestInvitation } from "./GuestInvitation";
 import { GuestPhonePreview } from "./GuestPhonePreview";
 import type { GuestPreviewDesign } from "./guest-preview-data";
@@ -79,7 +78,6 @@ export function GuestStudio({
   );
   const [mobileEditor, setMobileEditor] = useState(!!initialSection);
   const [fullPreview, setFullPreview] = useState(false);
-  const [wide, setWide] = useState(false);
   const [sound, setSound] = useState(soundInitiallyEnabled);
   const [location, setLocation] = useState<{
     scene?: string;
@@ -87,7 +85,6 @@ export function GuestStudio({
   }>({ navigation: 0 });
   const [names, setNames] = useState<Couple>();
   const liveNames = useDeferredValue(names);
-  const viewer = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const firstInvalid = useRef(false);
   const previewInvitation = {
@@ -256,7 +253,7 @@ export function GuestStudio({
                 ref={previewButton}
                 onClick={() => {
                   scroll.current = window.scrollY;
-                  playPreviewPop();
+
                   setFullPreview(true);
                   if (window.scrollY) window.scrollTo(0, 0);
                 }}
@@ -364,30 +361,9 @@ export function GuestStudio({
               {!fullPreview && (
                 <section
                   className="studio-live"
-                  data-width={wide ? "wide" : "phone"}
                   aria-label="Live invitation preview"
                 >
                   <h2>Invitation preview</h2>
-                  {!phoneData && (
-                    <div className="ux-preview-widths">
-                      <button
-                        type="button"
-                        className="yv4-button"
-                        aria-pressed={!wide}
-                        onClick={() => setWide(false)}
-                      >
-                        Phone
-                      </button>
-                      <button
-                        type="button"
-                        className="yv4-button"
-                        aria-pressed={wide}
-                        onClick={() => setWide(true)}
-                      >
-                        Wide
-                      </button>
-                    </div>
-                  )}
                   {soundAvailable && !phoneData && (
                     <button
                       type="button"
@@ -401,20 +377,11 @@ export function GuestStudio({
                   {phoneData ? (
                     <GuestPhonePreview title={title} data={phoneData} />
                   ) : (
-                    <>
-                      <StudioPreviewScenes viewer={viewer} contained />
-                      <div
-                        id="guest-invitation"
-                        ref={viewer}
-                        className="ux-guest-invitation"
-                        tabIndex={-1}
-                      >
-                        <DemoWatermark mode="personalized" />
-                        {typeof preview === "function"
-                          ? preview(previewInvitation)
-                          : null}
-                      </div>
-                    </>
+                    <GuestDevicePreview title={title}>
+                      {typeof preview === "function"
+                        ? preview(previewInvitation)
+                        : null}
+                    </GuestDevicePreview>
                   )}
                 </section>
               )}

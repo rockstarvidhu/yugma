@@ -64,7 +64,6 @@ export function V4ProductPreview({
             priority
           />
         </figure>
-        <span className="yv4-preview-mark">YUGMA · DEMO</span>
       </div>
     </div>
   );

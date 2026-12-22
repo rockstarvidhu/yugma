@@ -1,7 +1,7 @@
 import "./demo-watermark.css";
 
 const rows = Array.from({ length: 3 }, (_, index) => index);
-const stamps = Array.from({ length: 4 }, (_, index) => index);
+const stamps = Array.from({ length: 5 }, (_, index) => index);
 
 /** Preview-only attribution. Never mount this in the published renderer. */
 export function DemoWatermark({

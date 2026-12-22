@@ -10,7 +10,7 @@ import {
   BAPTISM_ALBUM_LIMIT,
   baptismCopyFields,
 } from "@/templates/baptism/content";
-import { Cover } from "@/components/invitation/Cover";
+import { GuestDevicePreview } from "./GuestDevicePreview";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { InvitationRenderer } from "@/invitations/renderer/InvitationRenderer";
 import { NoorFields } from "@/templates/noor/NoorFields";
@@ -65,7 +65,6 @@ import {
   DevicePreview,
   OpenCheckout,
 } from "@/app/demo/[slug]/devices/DevicePreview";
-import { playPreviewPop } from "./preview-sound";
 
 import { CartButton } from "@/components/account/CartButton";
 
@@ -246,7 +245,6 @@ export function StudioEditor({
   const activeSection = section ?? "couple";
 
   const [hosts, setHosts] = useState(initialDraft.data.hosts?.join("\n") ?? "");
-  const [previewWidth, setPreviewWidth] = useState<"phone" | "wide">("phone");
   const panelHeading = useRef<HTMLHeadingElement>(null);
   const mobileNav = useRef<HTMLElement>(null);
   const lastScroll = useRef(0);
@@ -559,7 +557,6 @@ export function StudioEditor({
     }
     const next = prepareStudioPreview(parsed.snapshot);
     if (next.invitation) {
-      playPreviewPop();
       lastScroll.current = window.scrollY;
       setPreview({ invitation: next.invitation, skipped: next.skipped });
     } else setNotice(next.guidance);
@@ -1541,24 +1538,10 @@ export function StudioEditor({
               </Link>
             ))}
         </div>
-        <aside
-          className="studio-live"
-          data-width={previewWidth}
-          aria-label="Live cover preview"
-        >
-          <h2>Live preview</h2>
-          {cover && saved.templateKey === "afterglow" ? (
-            <div className="afterglow-invitation studio-live-cover">
-              <DemoWatermark mode="personalized" />
-              <Cover
-                invitation={cover}
-                privateDraftId={saved.id}
-                nameHeading="h3"
-              />
-            </div>
-          ) : cover ? (
-            <div className="studio-live-phone" inert aria-hidden="true">
-              <DemoWatermark mode="personalized" />
+        <aside className="studio-live" aria-label="Live invitation preview">
+          <h2>Invitation preview</h2>
+          {cover ? (
+            <GuestDevicePreview title={templateName}>
               <InvitationRenderer
                 existingInvitation
                 templateId={saved.templateKey}
@@ -1566,7 +1549,7 @@ export function StudioEditor({
                 privateDraftId={saved.id}
                 embedded
               />
-            </div>
+            </GuestDevicePreview>
           ) : (
             <div className="studio-empty-cover">
               {(design?.listing || noor) && (
@@ -1596,33 +1579,6 @@ export function StudioEditor({
               </div>
             </div>
           )}
-          {cover && (
-            <div
-              className="ux-preview-widths"
-              role="group"
-              aria-label="Preview width"
-            >
-              <button
-                type="button"
-                className="yv4-button"
-                aria-pressed={previewWidth === "phone"}
-                onClick={() => setPreviewWidth("phone")}
-              >
-                Compact
-              </button>
-              <button
-                type="button"
-                className="yv4-button"
-                aria-pressed={previewWidth === "wide"}
-                onClick={() => setPreviewWidth("wide")}
-              >
-                Wide
-              </button>
-            </div>
-          )}
-          <p className="studio-live-caption">
-            Use Preview invitation to interact with the full private invitation.
-          </p>
         </aside>
       </div>
       {checkoutUrl && (dirty || busy || photoBusy) && (

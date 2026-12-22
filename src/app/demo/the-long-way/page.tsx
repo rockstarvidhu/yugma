@@ -1,3 +1,4 @@
+import { SampleEditor } from "../[slug]/personalise/SampleEditor";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { LongWay, longWayListing } from "@/templates/the-long-way/LongWay";
 
@@ -10,10 +11,17 @@ export default async function LongWayDemo({
   searchParams,
 }: PageProps<"/demo/the-long-way">) {
   const personalize = (await searchParams).personalize === "1";
+  if (personalize)
+    return (
+      <SampleEditor
+        slug={longWayListing.templateId}
+        title={longWayListing.name}
+      />
+    );
   return (
     <>
-      <DemoWatermark mode={personalize ? "personalized" : "sample"} />
-      <LongWay personalize={personalize} />
+      <DemoWatermark />
+      <LongWay />
     </>
   );
 }

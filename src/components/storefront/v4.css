@@ -598,22 +598,6 @@
   background: #17291d;
   box-shadow: 0 12px 34px #17291d26;
 }
-.yv4-preview-mark {
-  position: absolute;
-  z-index: 3;
-  bottom: 7px;
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  color: #fff8e9;
-  background: #12251ded;
-  border: 1px solid #fff3d965;
-  border-radius: 4px;
-  padding: 4px 7px;
-  font: 600 9px/1.2 var(--yv4-ui);
-  letter-spacing: 0.1em;
-  pointer-events: none;
-}
 .yv4-sort select {
   min-width: 0;
   min-height: 44px;

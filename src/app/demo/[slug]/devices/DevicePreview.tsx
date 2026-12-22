@@ -154,23 +154,20 @@ export function DevicePreview({
   return (
     <Root className="demo-preview">
       {celebrate && (
-        <div className="preview-party">
-          <span role="status">Your personalized invitation is ready!</span>
-          {Array.from({ length: 96 }, (_, i) => (
+        <div className="preview-glitter">
+          <span className="sr-only" role="status">
+            Your personalized invitation is ready!
+          </span>
+          {Array.from({ length: 54 }, (_, i) => (
             <i
               aria-hidden="true"
               key={i}
               style={{
                 left: ((i * 37) % 100) + "%",
-                backgroundColor: [
-                  "#ffd77d",
-                  "#ef8780",
-                  "#9ae0cb",
-                  "#fff6cf",
-                  "#b8a1ff",
-                ][i % 5],
-                animationDelay: ((i * 83) % 740) + "ms",
-                animationDuration: 1700 + ((i * 97) % 950) + "ms",
+                color: ["#d0a35b", "#fff1ca", "#b78c4b", "#f1d497"][i % 4],
+                width: 4 + ((i * 7) % 9) + "px",
+                animationDelay: ((i * 83) % 630) + "ms",
+                animationDuration: 2200 + ((i * 97) % 650) + "ms",
               }}
             />
           ))}

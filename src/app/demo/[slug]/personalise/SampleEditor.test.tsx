@@ -11,6 +11,7 @@ vi.mock("@/templates/noor/NoorInvitation", () => ({
 }));
 afterEach(cleanup);
 it.each([
+  "the-long-way",
   "mazha",
   "noor",
   "all-of-us",
@@ -21,6 +22,7 @@ it.each([
   "wedding-gazette",
 ])("edits and resets the %s guest sample", (slug) => {
   render(<SampleEditor slug={slug} title={slug} />);
+  expect(screen.queryByRole("button", { name: /^(Phone|Wide)$/ })).toBeNull();
   const first = () =>
     screen.getByLabelText(/First partner$/) as HTMLInputElement;
   const original = first().value;

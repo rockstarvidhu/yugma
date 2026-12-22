@@ -17,7 +17,7 @@
 }
 /* A lightly staggered pattern keeps the central invitation text clear. */
 .yugma-demo-grid {
-  --columns: 2;
+  --columns: 3;
   position: absolute;
   inset: 8% 7% 8% 4%;
   display: grid;
@@ -28,12 +28,13 @@
   min-height: 0;
   align-items: center;
   justify-content: space-around;
-  padding-inline-end: 12%;
+  padding-inline-end: 7%;
 }
 .yugma-demo-row:nth-child(even) {
-  padding-inline: 12% 0;
+  padding-inline: 7% 0;
 }
 .yugma-demo-stamp {
+  min-width: 0;
   flex: 0 0 calc(100% / var(--columns));
   display: grid;
   place-items: center;
@@ -41,21 +42,24 @@
 .yugma-demo-stamp::before {
   content: "";
   display: block;
-  width: min(70%, 112px);
+  width: min(30cqw, 126px);
   aspect-ratio: 4;
   background: url("/brand/yugma-lockup-horizontal-white.svg") center / contain
     no-repeat;
-  opacity: 0.18;
+  opacity: 0.25;
   rotate: -24deg;
 }
-.yugma-demo-stamp:nth-child(n + 3) {
+.yugma-demo-stamp:nth-child(n + 4) {
   display: none;
 }
 @container (min-width: 600px) {
   .yugma-demo-grid {
-    --columns: 4;
+    --columns: 5;
   }
-  .yugma-demo-stamp:nth-child(n + 3) {
+  .yugma-demo-stamp::before {
+    width: min(15cqw, 126px);
+  }
+  .yugma-demo-stamp:nth-child(n + 4) {
     display: grid;
   }
 }

@@ -28,10 +28,7 @@ export const longWayListing = {
 
 export function LongWay({
   invitation,
-  personalize = false,
-}: Partial<Pick<InvitationTemplateProps, "invitation">> & {
-  personalize?: boolean;
-}) {
+}: Partial<Pick<InvitationTemplateProps, "invitation">>) {
   const main =
     invitation?.events.find((e) => /wedding|nikah|marriage/i.test(e.title)) ??
     invitation?.events[0];
@@ -64,11 +61,9 @@ export function LongWay({
   return (
     <iframe
       title="The Long Way wedding invitation"
+      key={JSON.stringify(programme)}
       data-programme={JSON.stringify(programme)}
-      src={
-        "/the-long-way/index.html" +
-        (programme ? "?embedded=1" : personalize ? "?personalize=1" : "")
-      }
+      src={"/the-long-way/index.html" + (programme ? "?embedded=1" : "")}
       style={{ width: "100%", height: "100dvh", border: 0, display: "block" }}
     />
   );

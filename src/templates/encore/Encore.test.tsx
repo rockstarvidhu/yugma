@@ -168,8 +168,8 @@ it("keeps the edits through device changes and creates a private draft only on p
   expect(screen.getByRole("status")).toHaveTextContent(
     "Your personalized invitation is ready!",
   );
-  expect(audio).toHaveBeenCalledWith("/media/party-popper.mp3");
-  expect(play).toHaveBeenCalledTimes(1);
+  expect(audio).not.toHaveBeenCalled();
+  expect(play).not.toHaveBeenCalled();
   expect(screen.queryByText(/Preview sound/)).toBeNull();
   click("Full screen");
   expect(window.location.search).toContain("view=full");
@@ -182,7 +182,7 @@ it("keeps the edits through device changes and creates a private draft only on p
   ).toBeVisible();
   window.history.back();
   await screen.findByRole("button", { name: "Laptop" });
-  expect(play).toHaveBeenCalledTimes(1);
+  expect(play).not.toHaveBeenCalled();
   click("Laptop");
   fireEvent.animationEnd(container.querySelector(".demo-preview__device")!);
   expect(screen.getByTitle("Kalyani interactive invitation")).toHaveAttribute(

@@ -1,4 +1,6 @@
 "use client";
+import { LongWay } from "@/templates/the-long-way/LongWay";
+import { longWaySample } from "@/templates/the-long-way/sample";
 import { WeddingGazette } from "@/templates/wedding-gazette/WeddingGazette";
 import {
   gazetteDemo,
@@ -48,6 +50,7 @@ import { AfterHours, hoursPhotos } from "@/templates/after-hours/AfterHours";
 import { hoursDemo } from "@/templates/after-hours/content";
 
 const samples: Record<string, Invitation> = {
+  "the-long-way": longWaySample,
   "wedding-gazette": gazetteDemo,
   mazha: mazhaSample,
   noor: noorSample,
@@ -65,6 +68,8 @@ function renderInvitation(
   const props = { invitation, demo: true };
   const local = photos.length ? photos : undefined;
   switch (slug) {
+    case "the-long-way":
+      return <LongWay invitation={invitation} />;
     case "wedding-gazette":
       return (
         <WeddingGazette
@@ -195,7 +200,11 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
       title={title}
       invitation={invitation}
       initialSection="couple"
-      sections={["couple", "content", "celebrations", "venue", "photos"]}
+      sections={
+        slug === "the-long-way"
+          ? ["couple", "celebrations", "venue"]
+          : ["couple", "content", "celebrations", "venue", "photos"]
+      }
       reset={reset}
       close={() => router.push("/demo/" + slug)}
       preview={(data) => renderInvitation(slug, data, photos)}
@@ -227,54 +236,56 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
             />
           ))}
       </div>
-      <div data-guest-panel="content">
-        <StudioField
-          path="welcomeNote"
-          label={
-            slug === "wedding-gazette"
-              ? "Love story (headline, story and quote on separate lines)"
-              : "Welcome note"
-          }
-          multiline
-          value={draft.welcomeNote}
-          issues={errors}
-          onChange={(welcomeNote) =>
-            update({ welcomeNote: welcomeNote || undefined })
-          }
-        />
-        {slug === "wedding-gazette" && (
-          <>
-            <StudioField
-              path="closingNote"
-              label="Closing message"
-              multiline
-              issues={errors}
-              value={draft.closingNote}
-              onChange={(v) => update({ closingNote: v || undefined })}
-            />
+      {slug !== "the-long-way" && (
+        <div data-guest-panel="content">
+          <StudioField
+            path="welcomeNote"
+            label={
+              slug === "wedding-gazette"
+                ? "Love story (headline, story and quote on separate lines)"
+                : "Welcome note"
+            }
+            multiline
+            value={draft.welcomeNote}
+            issues={errors}
+            onChange={(welcomeNote) =>
+              update({ welcomeNote: welcomeNote || undefined })
+            }
+          />
+          {slug === "wedding-gazette" && (
+            <>
+              <StudioField
+                path="closingNote"
+                label="Closing message"
+                multiline
+                issues={errors}
+                value={draft.closingNote}
+                onChange={(v) => update({ closingNote: v || undefined })}
+              />
+              <label>
+                <input
+                  type="checkbox"
+                  checked={!!draft.rsvp?.enabled}
+                  onChange={(e) =>
+                    update({ rsvp: { enabled: e.target.checked } })
+                  }
+                />{" "}
+                Show RSVP rehearsal
+              </label>
+            </>
+          )}
+          {(slug === "wedding-gazette" || slug === "after-hours") && (
             <label>
               <input
                 type="checkbox"
-                checked={!!draft.rsvp?.enabled}
-                onChange={(e) =>
-                  update({ rsvp: { enabled: e.target.checked } })
-                }
+                checked={draft.showCountdown !== false}
+                onChange={(e) => update({ showCountdown: e.target.checked })}
               />{" "}
-              Show RSVP rehearsal
+              Show countdown
             </label>
-          </>
-        )}
-        {(slug === "wedding-gazette" || slug === "after-hours") && (
-          <label>
-            <input
-              type="checkbox"
-              checked={draft.showCountdown !== false}
-              onChange={(e) => update({ showCountdown: e.target.checked })}
-            />{" "}
-            Show countdown
-          </label>
-        )}
-      </div>
+          )}
+        </div>
+      )}
       <div data-guest-panel="celebrations venue">
         <p>Times use {sample.timeZone}.</p>
         {events.map((event, index) => (
@@ -316,58 +327,60 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
           </button>
         )}
       </div>
-      <div data-guest-panel="photos">
-        <label>
-          Choose up to {limit} photos
-          <input
-            type="file"
-            multiple
-            accept={IMAGE_TYPES.join(",")}
-            onChange={(e) => {
-              const files = Array.from(e.target.files ?? []);
-              e.target.value = "";
-              if (!files.length) return;
-              if (
-                files.length > limit ||
-                files.some(
-                  (f) =>
-                    !imageTypeSchema.safeParse(f.type).success ||
-                    f.size > MAX_ORIGINAL_PHOTO_MB * 1024 * 1024,
-                )
-              ) {
-                setPhotoError(
-                  "Choose up to " +
-                    limit +
-                    " JPEG, PNG or WebP photos, at most " +
-                    MAX_ORIGINAL_PHOTO_MB +
-                    " MB each.",
+      {slug !== "the-long-way" && (
+        <div data-guest-panel="photos">
+          <label>
+            Choose up to {limit} photos
+            <input
+              type="file"
+              multiple
+              accept={IMAGE_TYPES.join(",")}
+              onChange={(e) => {
+                const files = Array.from(e.target.files ?? []);
+                e.target.value = "";
+                if (!files.length) return;
+                if (
+                  files.length > limit ||
+                  files.some(
+                    (f) =>
+                      !imageTypeSchema.safeParse(f.type).success ||
+                      f.size > MAX_ORIGINAL_PHOTO_MB * 1024 * 1024,
+                  )
+                ) {
+                  setPhotoError(
+                    "Choose up to " +
+                      limit +
+                      " JPEG, PNG or WebP photos, at most " +
+                      MAX_ORIGINAL_PHOTO_MB +
+                      " MB each.",
+                  );
+                  return;
+                }
+                setPhotoError("");
+                setPhotos(
+                  files.map((file, i) => ({
+                    src: URL.createObjectURL(file),
+                    alt: "Preview photo " + (i + 1),
+                  })),
                 );
-                return;
-              }
-              setPhotoError("");
-              setPhotos(
-                files.map((file, i) => ({
-                  src: URL.createObjectURL(file),
-                  alt: "Preview photo " + (i + 1),
-                })),
-              );
-            }}
-          />
-        </label>
-        {photoError && <p role="alert">{photoError}</p>}
-        {photos.length > 0 && (
-          <button
-            type="button"
-            className="yv4-button"
-            onClick={() => {
-              setPhotos([]);
-              setPhotoError("");
-            }}
-          >
-            Restore sample photos
-          </button>
-        )}
-      </div>
+              }}
+            />
+          </label>
+          {photoError && <p role="alert">{photoError}</p>}
+          {photos.length > 0 && (
+            <button
+              type="button"
+              className="yv4-button"
+              onClick={() => {
+                setPhotos([]);
+                setPhotoError("");
+              }}
+            >
+              Restore sample photos
+            </button>
+          )}
+        </div>
+      )}
       {!parsed.success && (
         <p role="alert">
           Complete the highlighted fields to update the preview.{" "}

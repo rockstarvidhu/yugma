@@ -160,12 +160,6 @@
   border-radius: 9px;
   margin-block: 0.35rem;
 }
-.ux-guest-phone-stage {
-  display: grid;
-  width: 100%;
-  place-items: center;
-}
-
 .ux-guest-invitation {
   container-type: size;
   isolation: isolate;
@@ -185,7 +179,6 @@
   display: block;
 }
 
-.ux-guest-studio [data-width="wide"] .ux-guest-invitation,
 .ux-guest-studio[data-preview="true"] .ux-guest-invitation {
   width: 100%;
 }

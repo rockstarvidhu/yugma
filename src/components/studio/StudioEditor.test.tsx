@@ -612,7 +612,9 @@ describe("Studio draft editor", () => {
       expect(screen.getByRole("status")).toHaveTextContent("Draft saved"),
     );
     expect(JSON.parse(request.mock.calls[0][1].body).data.hosts).toEqual(hosts);
-    fireEvent.change(screen.getByLabelText("Hosts"), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText("Hosts", { selector: "textarea" }), {
+      target: { value: "" },
+    });
     fireEvent.click(button("Save draft"));
     await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
     expect(JSON.parse(request.mock.calls[1][1].body).data).not.toHaveProperty(
