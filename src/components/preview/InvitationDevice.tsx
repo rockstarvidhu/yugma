@@ -4,7 +4,7 @@ import {
   useLayoutEffect,
   useRef,
   type AnimationEventHandler,
-  type RefObject,
+  type Ref,
 } from "react";
 import "./invitation-device.css";
 
@@ -26,7 +26,7 @@ export function InvitationDevice({
   device: keyof typeof invitationViewports;
   src: string;
   title: string;
-  frameRef?: RefObject<HTMLIFrameElement | null>;
+  frameRef?: Ref<HTMLIFrameElement>;
   onLoad?: () => void;
   onAnimationEnd?: AnimationEventHandler<HTMLDivElement>;
   exiting?: boolean;
