@@ -94,6 +94,8 @@ export function BaptismPreviewEditor() {
   const event = invitation.events[0];
   return (
     <GuestStudio
+      templateKey="baptism"
+      hasLocalPhotos={!!photo}
       title={BAPTISM_NAME}
       invitation={invitation}
       sections={["content", "celebrations", "photos"]}

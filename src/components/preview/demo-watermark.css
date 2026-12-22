@@ -92,13 +92,17 @@
   }
 }
 /* Keep the marks inside the scrolling guest preview, clear of its form. */
-.ux-guest-invitation > .yugma-demo-watermark {
+.ux-guest-invitation > .yugma-demo-watermark,
+.studio-preview-content > .yugma-demo-watermark {
   position: sticky;
   inset: 0 auto auto;
   height: 0;
 }
 .ux-guest-invitation > .yugma-demo-watermark .yugma-demo-art {
   height: 100cqh;
+}
+.studio-preview-content > .yugma-demo-watermark .yugma-demo-art {
+  height: 100svh;
 }
 .studio-live-phone > .yugma-demo-watermark,
 .studio-live-cover > .yugma-demo-watermark {

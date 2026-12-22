@@ -12,7 +12,7 @@ import {
   focalPositionSchema,
   invitationSchema,
   MAX_GALLERY_IMAGES,
-  scribbledPhotoSlots,
+  kalyaniPhotoSlots,
 } from "@/lib/invitation-schema";
 import { MAX_PHOTO_BYTES } from "@/lib/media/contract";
 import { isRetiredTemplate } from "@/lib/template-lifecycle";
@@ -159,7 +159,7 @@ export async function loadTestPublication(slug: string) {
 
 const namedPhotoSlot = z.enum([
   "issueVenue",
-  ...scribbledPhotoSlots,
+  ...kalyaniPhotoSlots,
   ...entreNousPhotoSlots,
 ]);
 const galleryPhotoSlot = z.string().regex(/^(gallery|noor)-(0|[1-9][0-9]?)$/);

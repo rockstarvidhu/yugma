@@ -803,15 +803,12 @@
 }
 .ux-visual-studio.studio-shell .ux-studio-workspace {
   display: grid;
-  grid-template-columns: minmax(9.5rem, 0.63fr) minmax(0, 1.3fr) minmax(
-      0,
-      1.05fr
-    );
+  grid-template-columns: minmax(10rem, 0.65fr) minmax(0, 2fr) minmax(15rem, 1fr);
   gap: clamp(0.65rem, 1.6vw, 1.8rem);
   align-items: start;
 }
 .ux-visual-studio .ux-studio-edit {
-  grid-column: 3;
+  grid-column: 2;
   grid-row: 1;
   min-width: 0;
   background: var(--ux-surface);
@@ -852,7 +849,7 @@
   color: var(--ux-primary);
 }
 .ux-visual-studio.studio-shell .studio-live {
-  grid-column: 2;
+  grid-column: 3;
   grid-row: 1;
   position: sticky;
   top: 0.65rem;

@@ -142,6 +142,8 @@ export function ScribbledDemo({
     const current = live?.invitation ?? invitation;
     return (
       <GuestStudio
+        templateKey={encore ? "kalyani" : "scribbled-with-love"}
+        namedPhotos={live?.photos ?? photos}
         title={encore ? "Kalyani" : "Scribbled With Love"}
         soundAvailable={encore}
         soundInitiallyEnabled={encore}

@@ -32,7 +32,7 @@
 .ux-guest-studio .ux-studio-edit [data-guest-panel],
 .ux-guest-studio .ux-guest-field-group {
   display: grid;
-  gap: 0.85rem;
+  gap: 1rem;
   min-width: 0;
 }
 
@@ -45,6 +45,11 @@
   background: none;
   color: var(--ux-ink);
   font: 500 0.9rem/1.5 var(--ux-font);
+}
+
+.ux-guest-studio .ux-studio-edit textarea {
+  min-height: 7rem;
+  resize: vertical;
 }
 
 .ux-guest-studio .ux-studio-edit :where(fieldset) {
@@ -62,7 +67,7 @@
 .ux-guest-studio .ux-studio-edit :where(label) {
   min-width: 0;
   color: var(--ux-ink);
-  font: 650 0.875rem/1.4 var(--ux-font);
+  font: 650 1rem/1.5 var(--ux-font);
 }
 
 .ux-guest-studio .ux-studio-edit :where(input, select, textarea) {
@@ -77,11 +82,11 @@
   display: block;
   width: 100%;
   min-width: 0;
-  min-height: 44px;
-  margin-top: 0.3rem;
+  min-height: 52px;
+  margin-top: 0.4rem;
   border: 1px solid #d4cdbf;
   border-radius: 8px;
-  padding: 0.55rem 0.65rem;
+  padding: 0.85rem 1rem;
   background: #fbf8f2;
   color: var(--ux-ink);
 }

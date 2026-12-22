@@ -78,6 +78,12 @@ export const scribbledPhotoSlots = [
   "galleryHands",
 ] as const;
 
+export const kalyaniPhotoSlots = [
+  ...scribbledPhotoSlots,
+  "childhoodOne",
+  "childhoodTwo",
+] as const;
+
 export const eventMotifs = [
   "haldi",
   "mehendi",
@@ -112,6 +118,8 @@ const scribbledDetailsSchema = z.strictObject({
       galleryPortrait: invitationImageSchema.strict().optional(),
       gallerySunset: invitationImageSchema.strict().optional(),
       galleryHands: invitationImageSchema.strict().optional(),
+      childhoodOne: invitationImageSchema.strict().optional(),
+      childhoodTwo: invitationImageSchema.strict().optional(),
     })
     .optional(),
 });

@@ -132,6 +132,8 @@ export function VowInVelvetDemo({
   if (editing) {
     return (
       <GuestStudio
+        templateKey="vow-in-velvet"
+        hasLocalPhotos={Object.keys(photos).length > 0}
         title="Vow in Velvet"
         soundAvailable
         invitation={invitation}

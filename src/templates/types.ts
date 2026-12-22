@@ -3,14 +3,14 @@ import type { ComponentType, RefObject } from "react";
 import type { CoverPhotoSource } from "@/lib/cover-photo";
 import type {
   entreNousPhotoSlots,
-  scribbledPhotoSlots,
+  kalyaniPhotoSlots,
 } from "@/lib/invitation-schema";
 import type { Invitation } from "@/types/invitation";
 
 export type PublishedScrapbookPhotos = Partial<
   Record<
     | "issueVenue"
-    | (typeof scribbledPhotoSlots)[number]
+    | (typeof kalyaniPhotoSlots)[number]
     | (typeof entreNousPhotoSlots)[number],
     CoverPhotoSource & { caption?: string }
   >

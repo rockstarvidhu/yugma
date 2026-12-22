@@ -229,6 +229,8 @@ export function TerraceDemo({
   if (editing) {
     return (
       <GuestStudio
+        templateKey="the-terrace"
+        hasLocalPhotos={Object.keys(photos).length > 0}
         title={TERRACE_NAME}
         soundAvailable
         invitation={invitation}

@@ -89,6 +89,8 @@ function TempleEditor({
   }
   return (
     <GuestStudio
+      templateKey="temple-vows"
+      hasLocalPhotos={photos.length > 0}
       title={TEMPLE_NAME}
       invitation={initial}
       sections={["couple", "content", "celebrations", "photos"]}

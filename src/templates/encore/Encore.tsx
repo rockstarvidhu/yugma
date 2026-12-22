@@ -1,7 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import type { Invitation, WeddingEvent } from "@/lib/invitation-schema";
+import { kalyaniPhotoSlots } from "@/lib/invitation-schema";
+import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
+import type { InvitationTemplateProps } from "../types";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { WeddingEvent } from "@/lib/invitation-schema";
 import { venueDirections } from "@/lib/venue-directions";
 import { BackgroundMusic } from "@/invitations/renderer/BackgroundMusic";
 import { MazhaRsvp } from "../mazha/MazhaRsvp";
@@ -67,16 +70,47 @@ function Countdown({ event, names }: { event: WeddingEvent; names: string }) {
 
 export function Encore({
   invitation,
-  photos = {},
+  photos: previewPhotos,
+  privateDraftId,
+  publishedCover,
+  publishedPhotos,
+  liveRsvpSlug,
+  productionRsvp,
   embedded = false,
   showPhotoSlots = false,
-}: {
-  invitation: Invitation;
+}: InvitationTemplateProps & {
   photos?: EncorePhotos;
   embedded?: boolean;
   showPhotoSlots?: boolean;
 }) {
   const { couple, events, timeZone, scribbled: copy } = invitation;
+  const photos = useMemo<EncorePhotos>(() => {
+    if (previewPhotos) return previewPhotos;
+    const resolved: EncorePhotos = {
+      ...publishedPhotos,
+      cover: publishedCover,
+    };
+    if (privateDraftId) {
+      for (const slot of ["cover", ...kalyaniPhotoSlots] as const) {
+        const photo =
+          slot === "cover" ? invitation.coverImage : copy?.photos?.[slot];
+        const id = privatePhotoId(photo?.src);
+        if (photo && id)
+          resolved[slot] = {
+            ...photo,
+            src: draftMediaPath(privateDraftId, id),
+          };
+      }
+    }
+    return resolved;
+  }, [
+    previewPhotos,
+    publishedPhotos,
+    publishedCover,
+    privateDraftId,
+    invitation.coverImage,
+    copy?.photos,
+  ]);
   const wedding = events.find((e) => e.motif === "wedding-rings") ?? events[0];
   const date = new Intl.DateTimeFormat("en-GB", {
     day: "2-digit",
@@ -358,7 +392,10 @@ export function Encore({
               <>
                 <small>RSVP</small>
                 <h2>Will you join us?</h2>
-                <MazhaRsvp />
+                <MazhaRsvp
+                  liveSlug={liveRsvpSlug}
+                  production={productionRsvp}
+                />
               </>
             )}
             <p>With love</p>

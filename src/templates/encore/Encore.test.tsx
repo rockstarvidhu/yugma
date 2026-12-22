@@ -5,13 +5,20 @@ import {
   screen,
   cleanup,
   within,
+  waitFor,
 } from "@testing-library/react";
 import { Encore } from "./Encore";
 import { encoreIllustrations, encorePhotos, encoreSample } from "./sample";
 import { eventMotifs } from "@/lib/invitation-schema";
 import { ScribbledDemo } from "../scribbled-with-love/ScribbledDemo";
 
-afterEach(cleanup);
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  push.mockClear();
+});
 it("opens onto the wedding date, ceremony details and Indian album", () => {
   const { container } = render(
     <Encore invitation={encoreSample} photos={encorePhotos} />,
@@ -126,4 +133,73 @@ it("starts the soundtrack on the opening gesture before playing the curtain", ()
     vi.unstubAllGlobals();
     play.mockRestore();
   }
+});
+
+it("keeps the edits through device changes and creates a private draft only on purchase", async () => {
+  const id = "11111111-1111-4111-8111-111111111111";
+  const request = vi.fn().mockImplementation(async (_url, init) => {
+    const { data, templateKey, schemaVersion } = JSON.parse(init.body);
+    return Response.json({
+      draft: {
+        id,
+        templateId: id,
+        data,
+        templateKey,
+        schemaVersion,
+        version: 1,
+        updatedAt: new Date().toISOString(),
+      },
+    });
+  });
+  const play = vi.fn().mockResolvedValue(undefined);
+  const audio = vi.fn(function () {
+    return { play };
+  });
+  vi.stubGlobal("Audio", audio);
+  vi.stubGlobal("fetch", request);
+  vi.stubGlobal("matchMedia", () => ({ matches: true }));
+  const { container } = render(<ScribbledDemo encore startEditing />);
+  fireEvent.change(screen.getByLabelText("Groom's name"), {
+    target: { value: "Dev" },
+  });
+  const click = (name: string) =>
+    fireEvent.click(screen.getByRole("button", { name }));
+  click("Preview");
+  expect(screen.getByRole("status")).toHaveTextContent(
+    "Your personalized invitation is ready!",
+  );
+  expect(audio).toHaveBeenCalledWith("/media/party-popper.mp3");
+  expect(play).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText(/Preview sound/)).toBeNull();
+  click("Full screen");
+  expect(window.location.search).toContain("view=full");
+  expect(screen.queryByRole("group", { name: "Preview device" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Purchase Now" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Open invitation" })).toBeVisible();
+  fireEvent.ended(container.querySelector("video")!);
+  expect(
+    screen.getByRole("heading", { name: "Dev & Meera", level: 1 }),
+  ).toBeVisible();
+  window.history.back();
+  await screen.findByRole("button", { name: "Laptop" });
+  expect(play).toHaveBeenCalledTimes(1);
+  click("Laptop");
+  fireEvent.animationEnd(container.querySelector(".demo-preview__device")!);
+  expect(screen.getByTitle("Kalyani interactive invitation")).toHaveAttribute(
+    "width",
+    "1280",
+  );
+  click("Back to editing");
+  expect(screen.getByLabelText("Groom's name")).toHaveValue("Dev");
+  click("Preview");
+  expect(request).not.toHaveBeenCalled();
+  click("Purchase Now");
+  await screen.findByText("Continue to checkout");
+  expect(request).toHaveBeenCalledTimes(1);
+  expect(request.mock.calls[0][0]).toBe("/api/drafts");
+  expect(JSON.parse(request.mock.calls[0][1].body)).toMatchObject({
+    templateKey: "kalyani",
+    data: { couple: { partnerOne: "Dev" } },
+  });
+  await waitFor(() => expect(push).toHaveBeenCalledWith("/checkout/" + id));
 });

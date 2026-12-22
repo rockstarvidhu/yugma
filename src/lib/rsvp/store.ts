@@ -44,6 +44,7 @@ const rsvpTemplateKeys = [
   "contact-sheet",
   "noor",
   "scribbled-with-love",
+  "kalyani",
   "mazha",
   "nayanakavya",
 ];

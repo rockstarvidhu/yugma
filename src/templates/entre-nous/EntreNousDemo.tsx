@@ -82,6 +82,7 @@ export function EntreNousDemo({ startEditing }: { startEditing: boolean }) {
 
   return editing ? (
     <GuestStudio
+      templateKey="nayanakavya"
       title={NAYANAKAVYA_NAME}
       invitation={invitation}
       sections={["couple", "content", "celebrations", "venue"]}

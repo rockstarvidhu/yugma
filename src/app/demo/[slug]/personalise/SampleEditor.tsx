@@ -190,6 +190,8 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
     setDraft((current) => ({ ...current, ...patch }));
   return (
     <GuestStudio
+      templateKey={slug}
+      hasLocalPhotos={photos.length > 0}
       title={title}
       invitation={invitation}
       initialSection="couple"

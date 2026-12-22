@@ -372,3 +372,69 @@
     animation-duration: 1ms;
   }
 }
+
+.demo-preview button.demo-preview__header-link,
+.demo-preview button.demo-preview__personalise {
+  cursor: pointer;
+  white-space: nowrap;
+}
+.demo-preview__title:focus {
+  outline: none;
+}
+.preview-checkout-message {
+  padding: 12px;
+  text-align: center;
+  background: #fff3d9;
+  margin-bottom: 10px;
+}
+.preview-checkout-message a {
+  text-decoration: underline;
+  font-weight: 600;
+}
+.preview-party {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 11000;
+  text-align: center;
+}
+.preview-party span {
+  position: relative;
+  display: inline-block;
+  top: 18%;
+  padding: 12px 20px;
+  border-radius: 32px;
+  background: #fff7df;
+  color: #153529;
+  box-shadow: 0 5px 25px #0003;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.preview-party i {
+  position: absolute;
+  top: -20px;
+  width: 8px;
+  height: 15px;
+  animation: preview-fall linear both;
+}
+.preview-party i:nth-child(even) {
+  border-radius: 50%;
+  height: 8px;
+}
+@keyframes preview-fall {
+  from {
+    transform: translate(-4vw, 0) rotate(0deg);
+  }
+  45% {
+    transform: translate(3vw, 48vh) rotate(330deg) rotateX(220deg);
+  }
+  to {
+    transform: translate(-2vw, 110vh) rotate(740deg) rotateX(540deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .preview-party i {
+    display: none;
+  }
+}

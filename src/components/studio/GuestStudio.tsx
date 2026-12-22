@@ -7,6 +7,14 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import {
+  DevicePreview,
+  OpenCheckout,
+} from "@/app/demo/[slug]/devices/DevicePreview";
+import { saveGuestPhotos } from "./guest-purchase";
+import { playPreviewPop } from "./preview-sound";
+
+import { createStudioDraft } from "@/lib/studio/draft-client";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { V4Icon } from "@/components/storefront/V4Icon";
 import {
@@ -35,6 +43,9 @@ type PreviewScenes = Partial<Record<Section, string>>;
 
 export function GuestStudio({
   title,
+  templateKey,
+  hasLocalPhotos,
+  namedPhotos,
   invitation,
   sections: availableSections,
   initialSection,
@@ -47,6 +58,9 @@ export function GuestStudio({
   children,
 }: {
   title: string;
+  templateKey: string;
+  hasLocalPhotos?: boolean;
+  namedPhotos?: GuestPreviewDesign["photos"];
   invitation: Invitation;
   sections: readonly Section[];
   initialSection?: Section;
@@ -58,6 +72,8 @@ export function GuestStudio({
   preview: ((data: Invitation) => ReactNode) | GuestPreviewDesign;
   children: ReactNode;
 }) {
+  const previewButton = useRef<HTMLButtonElement>(null);
+  const scroll = useRef(0);
   const [section, setSection] = useState(
     initialSection ?? availableSections[0],
   );
@@ -130,205 +146,282 @@ export function GuestStudio({
     setNames(result.success ? result.data : undefined);
   }
 
-  return (
-    <StudioFrame
-      id="preview-editor"
-      title={title}
-      editor
-      back={
-        <button className="yv4-button" type="button" onClick={close}>
-          <V4Icon name="back" size={16} /> Back to demo
-        </button>
+  const uploadPhotos =
+    namedPhotos &&
+    Object.values(namedPhotos).some((photo) => photo?.src.startsWith("blob:"));
+  async function purchase() {
+    const result = await createStudioDraft(templateKey, {
+      ...invitation,
+      couple: names ?? invitation.couple,
+    });
+    if ("draft" in result && result.draft.templateKey === templateKey) {
+      if (namedPhotos && uploadPhotos) {
+        try {
+          await saveGuestPhotos(result.draft, namedPhotos);
+        } catch {
+          return "We couldn't save your photos. Your preview is still here. Check your photos before retrying.";
+        }
       }
-    >
-      <div className="ux-guest-studio" data-preview={fullPreview}>
-        <div className="ux-studio-toolbar ux-guest-toolbar">
-          <p>Temporary preview · Edits and photos stay on this page.</p>
-          {reset && (
-            <button
-              type="button"
-              className="yv4-button"
-              onClick={() => {
-                setNames(undefined);
-                reset();
-                relocate();
-              }}
+      if (hasLocalPhotos)
+        return (
+          <>
+            Your text is saved.{" "}
+            <a
+              href={`/studio/${result.draft.id}`}
+              target="_blank"
+              rel="noopener"
             >
-              Reset to Sample
-            </button>
-          )}
-          <button
-            className="yv4-button yv4-button--solid"
-            type="button"
-            aria-expanded={fullPreview}
-            aria-controls={
-              phoneData && !fullPreview
-                ? "guest-phone-preview"
-                : "guest-invitation"
-            }
-            onClick={() => {
-              setFullPreview(!fullPreview);
-              if (!fullPreview)
-                requestAnimationFrame(() => viewer.current?.focus());
-            }}
-          >
-            {fullPreview ? "Back to editing" : "Preview"}
-          </button>
-        </div>
-        <div
-          className="studio-workspace ux-studio-workspace"
-          data-mobile-editor={mobileEditor}
-        >
-          <nav
-            className="studio-sections ux-editor-sections"
-            aria-label="Invitation sections"
-          >
-            {availableSections.map((key) => (
-              <button
-                key={key}
-                type="button"
-                aria-current={section === key ? "true" : undefined}
-                onClick={() => select(key)}
-              >
-                <span>
-                  {sections[key][0]}
-                  <small>{sections[key][1]}</small>
-                </span>
-                <V4Icon name="arrow" size={16} />
-              </button>
-            ))}
-          </nav>
-          <section
-            className="studio-live"
-            data-width={wide ? "wide" : "phone"}
-            aria-label="Live invitation preview"
-          >
-            <h2>Invitation preview</h2>
-            {!fullPreview && !phoneData && (
-              <div className="ux-preview-widths">
-                <button
-                  type="button"
-                  className="yv4-button"
-                  aria-pressed={!wide}
-                  onClick={() => setWide(false)}
-                >
-                  Phone
-                </button>
-                <button
-                  type="button"
-                  className="yv4-button"
-                  aria-pressed={wide}
-                  onClick={() => setWide(true)}
-                >
-                  Wide
-                </button>
-              </div>
-            )}
-            {soundAvailable && (!phoneData || fullPreview) && (
-              <button
-                type="button"
-                className="yv4-button ux-guest-sound"
-                aria-pressed={sound}
-                onClick={() => setSound(!sound)}
-              >
-                Preview sound
-              </button>
-            )}
-            {phoneData && !fullPreview ? (
-              <GuestPhonePreview title={title} data={phoneData} />
-            ) : (
-              <>
-                <StudioPreviewScenes viewer={viewer} contained />
-                <div
-                  id="guest-invitation"
-                  ref={viewer}
-                  className="ux-guest-invitation"
-                  tabIndex={-1}
-                >
-                  <DemoWatermark mode="personalized" />
-                  {typeof preview === "function"
-                    ? preview(previewInvitation)
-                    : phoneData && <GuestInvitation {...phoneData} full />}
-                </div>
-              </>
-            )}
-          </section>
-          <section
-            className="ux-studio-edit"
-            data-guest-section={section}
-            onInput={updateNames}
-            onFocus={(event) => {
-              if (!phoneData) return;
-              const scene = event.target.closest<HTMLElement>(
-                "[data-preview-scene]",
-              )?.dataset.previewScene;
-              if (scene && scene !== location.scene) relocate(scene);
-            }}
-            onChange={(event) => {
-              if (
-                !phoneData ||
-                !(event.target instanceof HTMLInputElement) ||
-                event.target.type !== "file"
-              )
-                return;
-              const scene = event.target.closest<HTMLElement>(
-                "[data-preview-scene]",
-              )?.dataset.previewScene;
-              if (scene) relocate(scene);
-            }}
-            onInvalidCapture={(event) => {
-              const field = event.target as HTMLElement;
-              const panels = field
-                .closest<HTMLElement>("[data-guest-panel]")
-                ?.dataset.guestPanel?.split(" ");
-              if (
-                !panels ||
-                firstInvalid.current ||
-                field.getClientRects().length
-              )
-                return;
-              firstInvalid.current = true;
-              setSection(
-                (field.closest("[data-venue-only]")
-                  ? "venue"
-                  : panels[0]) as Section,
-              );
-              setMobileEditor(true);
-              relocate();
+              Add your local photos in Studio
+            </a>{" "}
+            before paying. Keep this preview open.
+          </>
+        );
+      return <OpenCheckout href={`/checkout/${result.draft.id}`} />;
+    }
+    if ("status" in result) {
+      if (result.status === 401)
+        return (
+          <>
+            <a href="/sign-in?next=%2Fstudio" target="_blank" rel="noopener">
+              Sign in
+            </a>{" "}
+            in the new tab, then return here and select Purchase Now again.
+          </>
+        );
+      if (result.issues?.length) return result.issues[0].message;
+    }
+    return "Checkout is unavailable for this template right now. Your edits are still here.";
+  }
+
+  return (
+    <>
+      {fullPreview && (
+        <DevicePreview
+          name={title}
+          personalized={{
+            backLabel: "Back to editing",
+            back: () => {
+              setFullPreview(false);
               requestAnimationFrame(() => {
-                field.focus();
-                if (
-                  field instanceof HTMLInputElement ||
-                  field instanceof HTMLTextAreaElement
-                )
-                  field.reportValidity();
-                firstInvalid.current = false;
+                previewButton.current?.focus({ preventScroll: true });
+                if (window.scrollY !== scroll.current)
+                  window.scrollTo(0, scroll.current);
               });
-            }}
-          >
-            <button
-              type="button"
-              className="yv4-button ux-editor-back"
-              onClick={() => {
-                setMobileEditor(false);
-                requestAnimationFrame(() =>
-                  document
-                    .querySelector<HTMLElement>(
-                      ".ux-guest-studio .ux-editor-sections [aria-current]",
-                    )
-                    ?.focus(),
-                );
-              }}
-            >
-              <V4Icon name="back" size={16} /> All sections
+            },
+            purchase,
+            content: (
+              <div id="guest-invitation">
+                <DemoWatermark mode="personalized" />
+                {typeof preview === "function"
+                  ? preview(previewInvitation)
+                  : phoneData && <GuestInvitation {...phoneData} full />}
+              </div>
+            ),
+            hint: uploadPhotos
+              ? "Purchase Now saves your edits and selected photos to a private draft."
+              : undefined,
+          }}
+        />
+      )}
+      <div hidden={fullPreview}>
+        <StudioFrame
+          id="preview-editor"
+          title={title}
+          editor
+          back={
+            <button className="yv4-button" type="button" onClick={close}>
+              <V4Icon name="back" size={16} /> Back to demo
             </button>
-            <h2 className="ux-editor-heading" tabIndex={-1} ref={heading}>
-              {sections[section][0]}
-            </h2>
-            {children}
-          </section>
-        </div>
+          }
+        >
+          <div className="ux-guest-studio" data-preview={fullPreview}>
+            <div className="ux-studio-toolbar ux-guest-toolbar">
+              <p>Your edits stay on this page until you select Purchase Now.</p>
+              {reset && (
+                <button
+                  type="button"
+                  className="yv4-button"
+                  onClick={() => {
+                    setNames(undefined);
+                    reset();
+                    relocate();
+                  }}
+                >
+                  Reset to Sample
+                </button>
+              )}
+              <button
+                className="yv4-button yv4-button--solid"
+                type="button"
+                ref={previewButton}
+                onClick={() => {
+                  scroll.current = window.scrollY;
+                  playPreviewPop();
+                  setFullPreview(true);
+                  if (window.scrollY) window.scrollTo(0, 0);
+                }}
+              >
+                Preview
+              </button>
+            </div>
+            <div
+              className="studio-workspace ux-studio-workspace"
+              data-mobile-editor={mobileEditor}
+            >
+              <nav
+                className="studio-sections ux-editor-sections"
+                aria-label="Invitation sections"
+              >
+                {availableSections.map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-current={section === key ? "true" : undefined}
+                    onClick={() => select(key)}
+                  >
+                    <span>
+                      {sections[key][0]}
+                      <small>{sections[key][1]}</small>
+                    </span>
+                    <V4Icon name="arrow" size={16} />
+                  </button>
+                ))}
+              </nav>
+              <section
+                className="ux-studio-edit"
+                data-guest-section={section}
+                onInput={updateNames}
+                onFocus={(event) => {
+                  if (!phoneData) return;
+                  const scene = event.target.closest<HTMLElement>(
+                    "[data-preview-scene]",
+                  )?.dataset.previewScene;
+                  if (scene && scene !== location.scene) relocate(scene);
+                }}
+                onChange={(event) => {
+                  if (
+                    !phoneData ||
+                    !(event.target instanceof HTMLInputElement) ||
+                    event.target.type !== "file"
+                  )
+                    return;
+                  const scene = event.target.closest<HTMLElement>(
+                    "[data-preview-scene]",
+                  )?.dataset.previewScene;
+                  if (scene) relocate(scene);
+                }}
+                onInvalidCapture={(event) => {
+                  const field = event.target as HTMLElement;
+                  const panels = field
+                    .closest<HTMLElement>("[data-guest-panel]")
+                    ?.dataset.guestPanel?.split(" ");
+                  if (
+                    !panels ||
+                    firstInvalid.current ||
+                    field.getClientRects().length
+                  )
+                    return;
+                  firstInvalid.current = true;
+                  setSection(
+                    (field.closest("[data-venue-only]")
+                      ? "venue"
+                      : panels[0]) as Section,
+                  );
+                  setMobileEditor(true);
+                  relocate();
+                  requestAnimationFrame(() => {
+                    field.focus();
+                    if (
+                      field instanceof HTMLInputElement ||
+                      field instanceof HTMLTextAreaElement
+                    )
+                      field.reportValidity();
+                    firstInvalid.current = false;
+                  });
+                }}
+              >
+                <button
+                  type="button"
+                  className="yv4-button ux-editor-back"
+                  onClick={() => {
+                    setMobileEditor(false);
+                    requestAnimationFrame(() =>
+                      document
+                        .querySelector<HTMLElement>(
+                          ".ux-guest-studio .ux-editor-sections [aria-current]",
+                        )
+                        ?.focus(),
+                    );
+                  }}
+                >
+                  <V4Icon name="back" size={16} /> All sections
+                </button>
+                <h2 className="ux-editor-heading" tabIndex={-1} ref={heading}>
+                  {sections[section][0]}
+                </h2>
+                {children}
+              </section>
+              {!fullPreview && (
+                <section
+                  className="studio-live"
+                  data-width={wide ? "wide" : "phone"}
+                  aria-label="Live invitation preview"
+                >
+                  <h2>Invitation preview</h2>
+                  {!phoneData && (
+                    <div className="ux-preview-widths">
+                      <button
+                        type="button"
+                        className="yv4-button"
+                        aria-pressed={!wide}
+                        onClick={() => setWide(false)}
+                      >
+                        Phone
+                      </button>
+                      <button
+                        type="button"
+                        className="yv4-button"
+                        aria-pressed={wide}
+                        onClick={() => setWide(true)}
+                      >
+                        Wide
+                      </button>
+                    </div>
+                  )}
+                  {soundAvailable && !phoneData && (
+                    <button
+                      type="button"
+                      className="yv4-button ux-guest-sound"
+                      aria-pressed={sound}
+                      onClick={() => setSound(!sound)}
+                    >
+                      Preview sound
+                    </button>
+                  )}
+                  {phoneData ? (
+                    <GuestPhonePreview title={title} data={phoneData} />
+                  ) : (
+                    <>
+                      <StudioPreviewScenes viewer={viewer} contained />
+                      <div
+                        id="guest-invitation"
+                        ref={viewer}
+                        className="ux-guest-invitation"
+                        tabIndex={-1}
+                      >
+                        <DemoWatermark mode="personalized" />
+                        {typeof preview === "function"
+                          ? preview(previewInvitation)
+                          : null}
+                      </div>
+                    </>
+                  )}
+                </section>
+              )}
+            </div>
+          </div>
+        </StudioFrame>
       </div>
-    </StudioFrame>
+    </>
   );
 }

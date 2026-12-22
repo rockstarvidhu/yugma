@@ -41,6 +41,7 @@ import {
   MAX_EVENTS,
   entreNousPhotoSlots,
   scribbledPhotoSlots,
+  kalyaniPhotoSlots,
   timeZoneSchema,
   type Invitation,
   MAX_GALLERY_IMAGES,
@@ -60,9 +61,14 @@ import {
   type DraftEvent,
 } from "@/lib/studio/draft-fields";
 import { StudioShell } from "./StudioShell";
-import { StudioPreviewScenes } from "./StudioPreviewScenes";
+import {
+  DevicePreview,
+  OpenCheckout,
+} from "@/app/demo/[slug]/devices/DevicePreview";
+import { playPreviewPop } from "./preview-sound";
+
 import { CartButton } from "@/components/account/CartButton";
-import { BrandLogo } from "@/components/brand/BrandLogo";
+
 import type { AccountHeaderData } from "@/lib/account/model";
 import { StudioField } from "./StudioField";
 import { StudioEventFields } from "./StudioEventFields";
@@ -144,7 +150,8 @@ export function StudioEditor({
   const [dates, setDates] = useState<DateFields>({});
   const [endDates, setEndDates] = useState<DateFields>({});
   const [pins, setPins] = useState<DateFields>({});
-  const scrapbook = saved.templateKey === "scribbled-with-love";
+  const kalyani = saved.templateKey === "kalyani";
+  const scrapbook = kalyani || saved.templateKey === "scribbled-with-love";
   const terrace = saved.templateKey === THE_TERRACE_ID;
   const velvet = saved.templateKey === VOW_IN_VELVET_ID;
   const baptism = saved.templateKey === BAPTISM_ID;
@@ -160,13 +167,15 @@ export function StudioEditor({
   const noor = saved.templateKey === "noor";
   const mazha = saved.templateKey === MAZHA_ID;
   const mazhaMusicPosition = useRef(0);
-  const photoSlots = scrapbook
-    ? scribbledPhotoSlots
-    : terrace
-      ? TERRACE_DRAFT_PHOTO_SLOTS
-      : velvet
-        ? PHOTOBOOTH_SLOTS
-        : [];
+  const photoSlots = kalyani
+    ? kalyaniPhotoSlots
+    : scrapbook
+      ? scribbledPhotoSlots
+      : terrace
+        ? TERRACE_DRAFT_PHOTO_SLOTS
+        : velvet
+          ? PHOTOBOOTH_SLOTS
+          : [];
   const design = templateRegistry.get(saved.templateKey);
   const [section, setSection] = useState<string>();
   const soundtrack = design?.defaultSoundtrack;
@@ -240,7 +249,6 @@ export function StudioEditor({
   const [previewWidth, setPreviewWidth] = useState<"phone" | "wide">("phone");
   const panelHeading = useRef<HTMLHeadingElement>(null);
   const mobileNav = useRef<HTMLElement>(null);
-  const previewContent = useRef<HTMLDivElement>(null);
   const lastScroll = useRef(0);
   const [busy, setBusy] = useState<"save" | "reload">();
   const [notice, setNotice] = useState("");
@@ -258,7 +266,6 @@ export function StudioEditor({
   const running = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
-  const previewRef = useRef<HTMLHeadingElement>(null);
   const previewButton = useRef<HTMLButtonElement>(null);
   const eventHeading = useRef<HTMLHeadingElement>(null);
   const newEvent = useRef<string | null>(null);
@@ -299,7 +306,6 @@ export function StudioEditor({
   useEffect(() => {
     if (preview) {
       if (window.scrollY) window.scrollTo({ top: 0 });
-      previewRef.current?.focus({ preventScroll: true });
     } else if (restoreFocus.current) {
       restoreFocus.current = false;
       previewButton.current?.focus({ preventScroll: true });
@@ -553,6 +559,7 @@ export function StudioEditor({
     }
     const next = prepareStudioPreview(parsed.snapshot);
     if (next.invitation) {
+      playPreviewPop();
       lastScroll.current = window.scrollY;
       setPreview({ invitation: next.invitation, skipped: next.skipped });
     } else setNotice(next.guidance);
@@ -560,48 +567,40 @@ export function StudioEditor({
 
   if (preview)
     return (
-      <div className="studio-preview-route">
-        <header className="studio-preview-header ux-functional ux-studio-preview-header">
-          <BrandLogo
-            href="/"
-            label="YUGMA home"
-            variant="wordmark"
-            className="ux-studio-wordmark"
-          />
-          <div>
-            <h1 className="studio-heading" ref={previewRef} tabIndex={-1}>
-              Private draft preview
-            </h1>
-            <p className="text-sm">
-              This preview includes your current edits.
-              {preview.skipped > 0 &&
-                " Incomplete ceremonies are hidden until their details are filled in."}
-            </p>
-          </div>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              restoreFocus.current = true;
-              setPreview(undefined);
-            }}
-          >
-            Back to editor
-          </Button>
-        </header>
-        <StudioPreviewScenes viewer={previewContent} />
-        <DemoWatermark mode="personalized" />
-        <div ref={previewContent}>
-          <InvitationRenderer
-            existingInvitation
-            templateId={saved.templateKey}
-            invitation={preview.invitation}
-            embedded={mazha}
-            musicPosition={mazha ? mazhaMusicPosition : undefined}
-            privateDraftId={saved.id}
-            localSoundtrack={localSoundtrack}
-          />
-        </div>
-      </div>
+      <DevicePreview
+        name={templateName}
+        personalized={{
+          backLabel: "Back to editor",
+          back: () => {
+            restoreFocus.current = true;
+            setPreview(undefined);
+          },
+          purchase: checkoutUrl
+            ? async () => {
+                if (dirty || busy || photoBusy)
+                  return "Return to the editor and save your changes before purchasing.";
+                return <OpenCheckout href={checkoutUrl} />;
+              }
+            : undefined,
+          hint: preview.skipped
+            ? "Incomplete ceremonies are hidden until their details are filled in."
+            : undefined,
+          content: (
+            <>
+              <DemoWatermark mode="personalized" />
+              <InvitationRenderer
+                existingInvitation
+                templateId={saved.templateKey}
+                invitation={preview.invitation}
+                embedded={mazha}
+                musicPosition={mazha ? mazhaMusicPosition : undefined}
+                privateDraftId={saved.id}
+                localSoundtrack={localSoundtrack}
+              />
+            </>
+          ),
+        }}
+      />
     );
 
   const current = readEditorSnapshot(draft, dates, endDates, pins).snapshot;
@@ -1292,13 +1291,17 @@ export function StudioEditor({
                   key={slot}
                   field={"scribbled.photos." + slot}
                   label={
-                    velvet
-                      ? "Photo booth photo " + (index + 1)
-                      : terrace && slot !== "storyDetail"
-                        ? TERRACE_PHOTO_LABELS[slot]
-                        : index < 2
-                          ? "Story photo " + (index + 1)
-                          : "Gallery photo " + (index - 1)
+                    slot === "childhoodOne"
+                      ? "First childhood photo"
+                      : slot === "childhoodTwo"
+                        ? "Second childhood photo"
+                        : velvet
+                          ? "Photo booth photo " + (index + 1)
+                          : terrace && slot !== "storyDetail"
+                            ? TERRACE_PHOTO_LABELS[slot]
+                            : index < 2
+                              ? "Story photo " + (index + 1)
+                              : "Gallery photo " + (index - 1)
                   }
                   draftId={saved.id}
                   photo={draft.scribbled?.photos?.[slot]}
