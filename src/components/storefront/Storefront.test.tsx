@@ -204,6 +204,32 @@ describe("Final V4 storefront", () => {
       ).toHaveAttribute("href", target);
     },
   );
+  it("displays The Long Way's ₹1,299 launch price in the catalogue and product details", async () => {
+    const view = render(
+      await TemplatesPage({
+        params: Promise.resolve({}),
+        searchParams: Promise.resolve({}),
+      }),
+    );
+    const card = screen
+      .getByRole("heading", { name: "The Long Way" })
+      .closest("article")!;
+    expect(within(card).getByText("₹1,299")).toBeVisible();
+    view.rerender(
+      await TemplatePage({
+        params: Promise.resolve({ slug: "the-long-way" }),
+        searchParams: Promise.resolve({}),
+      }),
+    );
+    const details = screen.getByRole("region", { name: "The Long Way" });
+    expect(within(details).getByText("₹1,299")).toBeVisible();
+    expect(
+      within(details).getByRole("link", { name: "Personalise" }),
+    ).toHaveAttribute(
+      "href",
+      "/demo/the-long-way?personalize=1#preview-editor",
+    );
+  });
   it.each(["noor", "mazha"])(
     "shows the checkout price for %s when available and its launch price otherwise",
     async (slug) => {

@@ -28,6 +28,7 @@ const launchPrices: Readonly<Record<string, number | undefined>> = {
   "wedding-issue": 149900,
   "contact-sheet": 149900,
   mazha: 169900,
+  "the-long-way": 129900,
   noor: 169900,
   "scribbled-with-love": 169900,
   nayanakavya: 129900,
