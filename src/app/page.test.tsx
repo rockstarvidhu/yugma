@@ -137,24 +137,30 @@ describe("YUGMA brand foundations", () => {
         'a[href="/demo/the-long-way?personalize=1#preview-editor"]',
       ),
     ).toBeInTheDocument();
-    for (const slug of [
+    const featured = [
       "mazha",
-      "noor",
-      "scribbled-with-love",
+      "all-of-us",
+      "under-the-same-sky",
       "nayanakavya",
-      "the-terrace",
+      "the-long-way",
+      "kalyani",
+      "noor",
+      "wedding-issue",
+      "scribbled-with-love",
       "vow-in-velvet",
       "temple-vows",
-      "baptism",
-      "the-long-way",
-      "all-of-us",
       "after-hours",
       "wedding-gazette",
-      "under-the-same-sky",
-      "wedding-issue",
+      "the-terrace",
       "contact-sheet",
-      "kalyani",
-    ]) {
+      "baptism",
+    ];
+    expect(
+      cards.map((card) =>
+        card.querySelector("[data-artwork]")?.getAttribute("data-artwork"),
+      ),
+    ).toEqual(featured);
+    for (const slug of featured) {
       expect(
         document.querySelector(`a[href="/templates/${slug}"]`),
       ).toBeInTheDocument();
