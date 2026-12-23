@@ -45,3 +45,32 @@
 body {
   font-family: var(--font-inter), Arial, sans-serif;
 }
+
+/* Keep native scrolling and keyboard navigation in preview and editor views. */
+html:has(
+  :is(
+    .demo-preview,
+    .yugma-demo-watermark,
+    .ux-studio-workspace,
+    .ux-guest-preview-screen
+  )
+),
+:where(
+  .guest-device-content,
+  .ux-guest-invitation,
+  .ux-studio-edit,
+  .studio-live
+),
+body:has(.yugma-demo-watermark)
+  :is(
+    .terrace-letter,
+    .bp-scroll,
+    .entre-invitation,
+    .lb-page,
+    #invitation-preview
+  ) {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
