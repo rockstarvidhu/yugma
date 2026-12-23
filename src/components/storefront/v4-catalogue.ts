@@ -149,6 +149,28 @@ export function readCatalogueQuery(
     sort: valid(params.sort, ["name", "price"]),
   };
 }
+// Only the catalogue grid uses this order. Preserve related designs and filter order.
+const featuredRank = new Map(
+  [
+    "mazha",
+    "all-of-us",
+    "under-the-same-sky",
+    "nayanakavya",
+    "the-long-way",
+    "kalyani",
+    "noor",
+    "wedding-issue",
+    "scribbled-with-love",
+    "vow-in-velvet",
+    "temple-vows",
+    "after-hours",
+    "wedding-gazette",
+    "the-terrace",
+    "contact-sheet",
+    BAPTISM_ID,
+  ].map((id, index) => [id, index]),
+);
+
 export function filterCatalogue(items: CatalogueItem[], query: CatalogueQuery) {
   const terms = query.q.toLocaleLowerCase("en").split(/\s+/).filter(Boolean);
   const matches = items.filter((item) => {
@@ -178,6 +200,12 @@ export function filterCatalogue(items: CatalogueItem[], query: CatalogueQuery) {
       (a, b) =>
         (a.amount ?? Infinity) - (b.amount ?? Infinity) ||
         a.name.localeCompare(b.name, "en"),
+    );
+  if (!query.sort)
+    matches.sort(
+      (a, b) =>
+        (featuredRank.get(a.templateId) ?? featuredRank.size) -
+        (featuredRank.get(b.templateId) ?? featuredRank.size),
     );
   return matches;
 }
