@@ -35,14 +35,14 @@ export default async function CheckoutPage({
 }: PageProps<"/checkout/[id]">) {
   const { id } = await params;
   const mode = checkoutMode();
-  if (!mode || !draftIdSchema.safeParse(id).success) notFound();
+  if (!draftIdSchema.safeParse(id).success) notFound();
   const user = await requireStudioUser(`/checkout/${id}`);
   const client = await getServerAuth();
   if (!client) notFound();
   const session = { client, ownerId: user.id };
   const loaded = await Promise.all([
     loadDraft(session, id),
-    loadCheckoutDraft(session, id),
+    mode ? loadCheckoutDraft(session, id) : null,
   ]).catch(() => null);
   const edit = (
     <Link href={`/studio/${id}`} className="studio-link" prefetch={false}>
@@ -60,9 +60,22 @@ export default async function CheckoutPage({
     );
   const [draft, eligible] = loaded;
   if (!draft) {
-    if (await loadOwnerPublication(session, id)) redirect(publishPath(id));
+    if (mode && (await loadOwnerPublication(session, id)))
+      redirect(publishPath(id));
     notFound();
   }
+  if (!mode)
+    return (
+      <StudioShell title="Your draft is saved" back={edit}>
+        <p>
+          Checkout is currently closed. You can return to Studio to review your
+          invitation.
+        </p>
+        <Link href={`/studio/${id}`} className="studio-link" prefetch={false}>
+          Return to Studio
+        </Link>
+      </StudioShell>
+    );
   const template = getStorefrontCatalogue().find(
     ({ templateId }) => templateId === draft.templateKey,
   );
