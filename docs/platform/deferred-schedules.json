@@ -1,0 +1,7 @@
+{
+  "crons": [
+    { "path": "/api/internal/reconciliation", "schedule": "2-59/5 * * * *" },
+    { "path": "/api/internal/wedding-retention", "schedule": "*/5 * * * *" },
+    { "path": "/api/internal/payment-receipts", "schedule": "*/5 * * * *" }
+  ]
+}

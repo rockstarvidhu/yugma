@@ -14,7 +14,11 @@ import { createServiceClient } from "@/lib/auth/service";
 import { getCheckoutStatus } from "@/lib/checkout/http";
 import { checkoutState, findTestOrder } from "@/lib/checkout/store";
 import { draftIdSchema } from "@/lib/drafts/contract";
-import { loadDraft, loadOwnedPublishedInvitation } from "@/lib/drafts/store";
+import {
+  loadDraft,
+  loadOwnedPublishedInvitation,
+  weddingLocked,
+} from "@/lib/drafts/store";
 import { invitationSchema } from "@/lib/invitation-schema";
 import { invitationTitle, publishPath } from "@/lib/publish/contract";
 import {
@@ -68,6 +72,10 @@ export default async function PublishPage({
   }
   const verified = state === "verified";
 
+  const published =
+    publication && verified
+      ? await loadOwnedPublishedInvitation(session, id)
+      : null;
   if (publication && verified)
     return (
       <main
@@ -83,6 +91,12 @@ export default async function PublishPage({
           />
           <h1>Your invitation is ready.</h1>
           <p>{publication.test_publication_title}</p>
+          {published?.locksAt && (await weddingLocked(published)) && (
+            <p>
+              Customization is locked. Your guests can still view your
+              invitation until the three-month anniversary.
+            </p>
+          )}
           <a
             className="ready-view"
             href={invitationPath(publication.share_slug)}
@@ -133,11 +147,14 @@ export default async function PublishPage({
       ? "Baptism of " + invitation.data.babyName
       : invitationTitle(invitation.data.couple)
     : "";
-  const edit = (
-    <Link className="studio-link" href={`/studio/${id}`} prefetch={false}>
-      Edit draft
-    </Link>
-  );
+  const edit =
+    verified && draft.locksAt && (await weddingLocked(draft)) ? (
+      <span>Customization is locked</span>
+    ) : (
+      <Link className="studio-link" href={`/studio/${id}`} prefetch={false}>
+        Edit draft
+      </Link>
+    );
 
   return (
     <StudioShell title="Review and publish" back={edit}>

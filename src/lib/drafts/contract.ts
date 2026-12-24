@@ -18,6 +18,7 @@ const content = {
 export const createDraftSchema = z.strictObject({
   ...content,
   templateKey: registryKey,
+  startedOn: z.iso.date().optional(),
 });
 export const saveDraftSchema = z.strictObject({
   ...content,
@@ -33,6 +34,8 @@ export type Draft = {
   templateKey: string;
   schemaVersion: typeof DRAFT_SCHEMA_VERSION;
   version: number;
+  startedOn?: string;
+  locksAt?: string;
   updatedAt: string;
   data: z.output<typeof invitationDraftSchema>;
 };

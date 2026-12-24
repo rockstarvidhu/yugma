@@ -214,6 +214,40 @@ function matchedEvidence(
   );
 }
 
+// A retry never creates an order. Reuse the same evidence validation as interactive checkout.
+export async function reconcileLiveOrders() {
+  if (checkoutMode() !== "live") throw new Error("Live mode required");
+  const db = createServiceClient();
+  const { data, error } = await db.rpc("claim_launch_reconciliation");
+  if (error) throw error;
+  const claims = z
+    .array(z.object({ owner_id: z.uuid(), gateway_order_id: z.string() }))
+    .parse(data);
+  const results = await Promise.allSettled(
+    claims.map(async (claim) => {
+      const order = await findTestOrder(db, claim.owner_id, {
+        gatewayOrderId: claim.gateway_order_id,
+      });
+      if (!order) return;
+      const checkedAt = new Date().toISOString();
+      const attempts = await getOrderEvidence(order);
+      if (attempts.some((a) => !a))
+        throw new Error("Payment evidence mismatch");
+      const { state } = await reconcileTestAttempts(
+        db,
+        order,
+        claim.owner_id,
+        matchedEvidence(attempts),
+        checkedAt,
+      );
+      if (state === "verified") schedulePaymentReceipt(order.id);
+    }),
+  );
+  return {
+    checked: claims.length,
+    failed: results.filter((r) => r.status === "rejected").length,
+  };
+}
 async function checkRetry(
   db: ServiceClient,
   ownerId: string,

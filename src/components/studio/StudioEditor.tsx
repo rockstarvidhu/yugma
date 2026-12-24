@@ -1,4 +1,6 @@
 "use client";
+import { WeddingWindow, useWindow } from "./WeddingWindow";
+import { retentionMessage, weddingIssue, weddingIndex } from "@/lib/wedding";
 
 import Link from "next/link";
 import Image from "next/image";
@@ -277,6 +279,8 @@ export function StudioEditor({
     hosts !== savedHostsText;
   const signIn = `/sign-in?next=${encodeURIComponent(`/studio/${saved.id}`)}`;
   const zone = timeZoneSchema.safeParse(draft.timeZone);
+  const bounds = useWindow(initialDraft.startedOn);
+  const wedding = weddingIndex(saved.templateKey, draft);
   const displayZone = zone.success ? zone.data : "UTC";
   const fieldErrors = Object.fromEntries(
     (problem?.issues ?? []).map(({ path, message }) => [
@@ -422,7 +426,7 @@ export function StudioEditor({
             .split("\n")
             .map((host) => host.trim())
             .filter(Boolean);
-    return readEditorSnapshot(
+    const result = readEditorSnapshot(
       {
         ...draft,
         hosts:
@@ -432,6 +436,15 @@ export function StudioEditor({
       endDates,
       pins,
     );
+    const issue =
+      result.snapshot &&
+      weddingIssue(
+        saved.templateKey,
+        result.snapshot,
+        bounds.start,
+        saved.data,
+      );
+    return issue ? { issues: [issue] } : result;
   }
 
   function accept(current: Draft, message: string) {
@@ -602,7 +615,7 @@ export function StudioEditor({
 
   const current = readEditorSnapshot(draft, dates, endDates, pins).snapshot;
   const cover = current && prepareStudioPreview(current).invitation;
-  return (
+  const editor = (
     <StudioShell
       editor
       account={account}
@@ -730,6 +743,7 @@ export function StudioEditor({
             onSubmit={save}
             noValidate
           >
+            {!baptism && <p className="text-sm">{retentionMessage}</p>}
             {dirty && notice && <p role="status">{notice}</p>}
             {problem && (
               <div
@@ -1060,7 +1074,9 @@ export function StudioEditor({
                     type="checkbox"
                     checked={draft.rsvp?.enabled ?? false}
                     onChange={(event) =>
-                      update({ rsvp: { enabled: event.currentTarget.checked } })
+                      update({
+                        rsvp: { enabled: event.currentTarget.checked },
+                      })
                     }
                   />
                   {rsvpAvailable
@@ -1595,5 +1611,17 @@ export function StudioEditor({
         </p>
       )}
     </StudioShell>
+  );
+  return (
+    <WeddingWindow.Provider
+      value={{
+        ...bounds,
+        index: wedding,
+        id: draft.events?.[wedding]?.id,
+        zone: displayZone,
+      }}
+    >
+      {editor}
+    </WeddingWindow.Provider>
   );
 }

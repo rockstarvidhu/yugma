@@ -1,6 +1,7 @@
 import { isRetiredTemplate } from "@/lib/template-lifecycle";
 import type { Metadata } from "next";
 import Image from "next/image";
+import { retentionMessage } from "@/lib/wedding";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { StudioShell } from "@/components/studio/StudioShell";
@@ -171,8 +172,10 @@ export default async function CheckoutPage({
             <>
               <p>
                 Preview your design before paying. Purchases are final for a
-                change of mind. Your guest link stays open for three months
-                after your wedding date.
+                change of mind.{" "}
+                {draft.templateKey === "baptism"
+                  ? "Your guest link remains open through the day three months after the ceremony."
+                  : retentionMessage}
               </p>
               <PolicyLinks />
             </>

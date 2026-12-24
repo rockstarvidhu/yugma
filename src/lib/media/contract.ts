@@ -8,7 +8,6 @@ export const MAX_PHOTO_PIXELS = 20_000_000;
 export const MAX_PHOTO_EDGE = 2400;
 export const MAX_ORIGINAL_PHOTO_MB = 30;
 export const MAX_ORIGINAL_PHOTO_MEGAPIXELS = 64;
-export const UPLOAD_EXPIRY_SECONDS = 90;
 export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const imageTypeSchema = z.enum(IMAGE_TYPES);
 export const uploadRequestSchema = z.strictObject({
@@ -18,10 +17,7 @@ export const uploadRequestSchema = z.strictObject({
 export const completeUploadSchema = z.strictObject({});
 export const uploadTicketSchema = z.object({
   assetId: draftIdSchema,
-  uploadUrl: z.union([
-    z.url({ protocol: /^https?$/ }),
-    z.string().regex(/^\/api\/drafts\/[a-f0-9-]{36}\/media\/[a-f0-9-]{36}$/),
-  ]),
+  uploadUrl: z.string(),
 });
 export type PhotoUploadRequest = z.infer<typeof uploadRequestSchema>;
 

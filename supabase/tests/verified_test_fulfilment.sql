@@ -2,7 +2,7 @@ begin;
 insert into auth.users (id) values
   ('c1000000-0000-4000-8000-000000000001'), ('c1000000-0000-4000-8000-000000000002');
 insert into public.invitations (id, owner_id, template_id, data)
-select draft_id, 'c1000000-0000-4000-8000-000000000001', id, payload
+select draft_id, 'c1000000-0000-4000-8000-000000000001', id, replace(replace(payload::text,'2028-01-01',((statement_timestamp() at time zone 'Asia/Kolkata')::date+30)::text),'2028-01-02',((statement_timestamp() at time zone 'Asia/Kolkata')::date+31)::text)::jsonb
 from public.templates cross join (values
   ('c2000000-0000-4000-8000-000000000001'::uuid, '{
     "couple":{"partnerOne":"Asha","partnerTwo":"Neel","email":"private@example.test"},

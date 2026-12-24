@@ -7,7 +7,7 @@ values ('e1000000-0000-4000-8000-000000000001'), ('e1000000-0000-4000-8000-00000
 
 select set_config(
   'yugma.test_payload',
-  '{"couple":{"partnerOne":"Tara","partnerTwo":"Neel"},"timeZone":"Asia/Kolkata","events":[{"id":"ceremony","title":"Ceremony","startsAt":"2027-12-12T10:00:00+05:30","venue":{"name":"Sample Venue","address":"Sample Lane","mapsUrl":"https://example.com/maps"}}]}',
+  '{"couple":{"partnerOne":"Tara","partnerTwo":"Neel"},"timeZone":"Asia/Kolkata","events":[{"id":"ceremony","title":"Ceremony","startsAt":"'||((statement_timestamp() at time zone 'Asia/Kolkata')::date+30)::text||'T10:00:00+05:30","venue":{"name":"Sample Venue","address":"Sample Lane","mapsUrl":"https://example.com/maps"}}]}',
   true
 );
 

@@ -7,7 +7,12 @@ import {
 
 export const runtime = "nodejs";
 
-export async function POST(request: Request) {
+async function processReceipts(request: Request) {
+  if (
+    process.env.VERCEL_ENV === "production" &&
+    process.env.YUGMA_RECEIPT_RETRIES !== "enabled"
+  )
+    return new Response(null, { status: 204 });
   const config = paymentReceiptConfig();
   if (checkoutMode() !== "live" || !config)
     return new Response(null, { status: 503 });
@@ -23,9 +28,19 @@ export async function POST(request: Request) {
   let sent = 0;
   try {
     while (sent < 3 && (await sendNextPaymentReceipt())) sent++;
-    return Response.json({ sent });
+    return Response.json(
+      { sent },
+      { headers: { "Cache-Control": "private, no-store" } },
+    );
   } catch {
     console.error("YUGMA payment receipt retry failed");
     return Response.json({ sent }, { status: 503 });
   }
+}
+
+// Vercel Cron uses GET. Keep POST for authenticated operator retries.
+export const GET = processReceipts;
+export const POST = processReceipts;
+export function HEAD() {
+  return new Response(null, { status: 405 });
 }

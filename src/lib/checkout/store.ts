@@ -14,6 +14,7 @@ type ScopedReader = {
 type ServiceClient = ReturnType<typeof createServiceClient>;
 
 const draftForCheckoutSchema = z.object({
+  locks_at: z.iso.datetime({ offset: true }).nullish(),
   template_id: draftIdSchema,
   template: z.object({
     registry_key: z.string(),
@@ -31,7 +32,7 @@ export async function loadCheckoutDraft(
   const { data, error } = await client
     .from("invitations")
     .select(
-      "template_id,template:templates!invitations_template_id_fkey(registry_key,draft_eligible,status,price_in_paise,currency)",
+      "locks_at,template_id,template:templates!invitations_template_id_fkey(registry_key,draft_eligible,status,price_in_paise,currency)",
     )
     .eq("id", draftId)
     .eq("owner_id", ownerId)
@@ -41,6 +42,9 @@ export async function loadCheckoutDraft(
   if (!data) return null;
   const draft = draftForCheckoutSchema.parse(data);
   if (
+    (draft.template.registry_key !== "baptism" &&
+      (draft.locks_at === null ||
+        (draft.locks_at && Date.parse(draft.locks_at) <= Date.now()))) ||
     !isStorefrontTemplate(draft.template.registry_key) ||
     !draft.template.draft_eligible ||
     draft.template.status !== "active" ||

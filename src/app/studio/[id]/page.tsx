@@ -14,7 +14,7 @@ import { getServerAuth, requireStudioUser } from "@/lib/auth/server";
 import { canCreatePrivateDraft } from "@/lib/auth/service";
 import { checkoutMode } from "@/lib/checkout/mode";
 import { draftIdSchema } from "@/lib/drafts/contract";
-import { loadDraft } from "@/lib/drafts/store";
+import { loadDraft, weddingLocked } from "@/lib/drafts/store";
 import { privateMediaConfigured } from "@/lib/media/storage";
 import { publishPath } from "@/lib/publish/contract";
 import { loadOwnerPublication } from "@/lib/publish/store";
@@ -63,6 +63,7 @@ export default async function DraftStudioPage({
     notFound();
   }
   const draft = result.draft;
+  if (draft.locksAt && (await weddingLocked(draft))) redirect(publishPath(id));
 
   const design = templateRegistry.get(draft.templateKey);
   if (design && !studioTemplateVisible(design)) notFound();

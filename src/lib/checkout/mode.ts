@@ -3,7 +3,8 @@ import { configuredSiteOrigin } from "@/lib/site-metadata";
 
 export function checkoutMode() {
   const mode = process.env.YUGMA_PAYMENT_MODE || "test";
-  if (mode === "test") return "test";
+  if (mode === "test")
+    return process.env.VERCEL_ENV === "production" ? null : "test";
   if (
     mode === "live" &&
     configuredSiteOrigin()?.protocol === "https:" &&

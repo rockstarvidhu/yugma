@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { checkoutMode } from "./mode";
 import { createHmac } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getCheckoutKey, getRazorpayTestConfig } from "./gateway";
@@ -151,6 +152,14 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("live checkout configuration", () => {
+  it("blocks default and explicit test checkout on production", () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    for (const value of [undefined, "test", "disabled"]) {
+      vi.stubEnv("YUGMA_PAYMENT_MODE", value);
+      expect(checkoutMode()).toBeNull();
+      expect(getCheckoutKey()).toBeUndefined();
+    }
+  });
   it("requires live keys, the launch configuration and an explicit sales switch", () => {
     const settings = {
       YUGMA_PAYMENT_MODE: "live",
@@ -160,11 +169,11 @@ describe("live checkout configuration", () => {
       VERCEL_ENV: "production",
       STAGING_INVITATION_PUBLISHING: "false",
       CHECKOUT_STAGING_POLICIES: "false",
-      SUPABASE_URL: "https://project.example.test",
+      SUPABASE_URL: "https://dmdmbypjaxbrmjtamogs.supabase.co",
       SUPABASE_PUBLISHABLE_KEY: "sb_publishable_fixture",
       SUPABASE_SECRET_KEY: "sb_secret_fixture",
-      SUPABASE_PRIVATE_MEDIA_BUCKET: "private-fixture",
-      STOREFRONT_SUPPORT_EMAIL: "support@example.test",
+      SUPABASE_PRIVATE_MEDIA_BUCKET: "yugma-production-photos",
+      STOREFRONT_SUPPORT_EMAIL: "yugma.designs@gmail.com",
       YUGMA_LIVE_PRIVACY_URL: "https://policies.example.test/privacy",
       YUGMA_LIVE_TERMS_URL: "https://policies.example.test/terms",
       YUGMA_LIVE_DELIVERY_REFUNDS_URL: "https://policies.example.test/delivery",
@@ -173,7 +182,7 @@ describe("live checkout configuration", () => {
       RAZORPAY_KEY_SECRET: secret,
       RAZORPAY_WEBHOOK_SECRET: webhookSecret,
       RESEND_API_KEY: "re_fixture",
-      YUGMA_RECEIPT_FROM: "orders@example.test",
+      YUGMA_RECEIPT_FROM: "receipts@yugma.co.in",
       YUGMA_RECEIPT_JOB_SECRET: "fixture-receipt-job-secret-123456789",
     };
     for (const [name, value] of Object.entries(settings))
@@ -183,6 +192,9 @@ describe("live checkout configuration", () => {
     for (const [name, value] of [
       ["YUGMA_ENABLE_LIVE_CHECKOUT", "false"],
       ["VERCEL_ENV", "preview"],
+      ["SUPABASE_URL", "https://lwmctunvljdwpxlxmfdl.supabase.co"],
+      ["SUPABASE_PRIVATE_MEDIA_BUCKET", "yugma-staging-photos"],
+      ["YUGMA_RECEIPT_FROM", "other@example.test"],
       ["STAGING_INVITATION_PUBLISHING", "true"],
       ["YUGMA_LIVE_PRIVACY_URL", "http://policies.example.test/privacy"],
       ["RAZORPAY_KEY_ID", keyId],

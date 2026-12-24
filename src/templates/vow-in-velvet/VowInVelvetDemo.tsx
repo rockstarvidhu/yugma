@@ -1,5 +1,6 @@
 "use client";
 
+import { WeddingInput } from "@/components/studio/WeddingWindow";
 import Link from "next/link";
 import { GuestStudio } from "@/components/studio/GuestStudio";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -174,7 +175,7 @@ export function VowInVelvetDemo({
               <legend>{invitation.events[index].title}</legend>
               <label data-ceremony-only>
                 Date
-                <input
+                <WeddingInput
                   type="date"
                   name={`date-${index}`}
                   defaultValue={event.date}
