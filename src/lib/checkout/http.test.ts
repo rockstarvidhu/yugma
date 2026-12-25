@@ -52,6 +52,7 @@ vi.mock("./store", async (importOriginal) => ({
 vi.mock("./gateway", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./gateway")>()),
   getCheckoutGateway: mocks.getTestGateway,
+  fetchWebhookPayment: mocks.fetchGatewayPayment,
 }));
 
 const draftId = "e1000000-0000-4000-8000-000000000001";
@@ -668,6 +669,32 @@ describe("Razorpay payment webhooks", () => {
     });
   }
   beforeEach(() => vi.stubEnv("RAZORPAY_WEBHOOK_SECRET", webhookSecret));
+
+  it("accepts signed replays without allowing new production orders", async () => {
+    const env = {
+      VERCEL_ENV: "production",
+      SITE_URL: "https://www.yugma.co.in",
+      SUPABASE_URL: "https://dmdmbypjaxbrmjtamogs.supabase.co",
+      YUGMA_PAYMENT_MODE: "disabled",
+      YUGMA_ENABLE_LIVE_CHECKOUT: "false",
+      RAZORPAY_KEY_ID: "rzp_live_Fixture",
+      NEXT_PUBLIC_RAZORPAY_KEY_ID: "rzp_live_Fixture",
+      RAZORPAY_KEY_SECRET: secret,
+      RAZORPAY_WEBHOOK_SECRET: webhookSecret,
+      STAGING_INVITATION_PUBLISHING: "false",
+      CHECKOUT_STAGING_POLICIES: "false",
+    };
+    for (const [k, v] of Object.entries(env)) vi.stubEnv(k, v);
+    expect(checkoutMode()).toBeNull();
+    expect(getCheckoutKey()).toBeUndefined();
+    expect((await razorpayWebhook(webhook(raw, ""))).status).toBe(401);
+    mocks.recordedWebhook.mockResolvedValueOnce(true);
+    expect((await razorpayWebhook(webhook(raw))).status).toBe(204);
+    expect(mocks.createGatewayOrder).not.toHaveBeenCalled();
+    expect(mocks.reserveTestOrder).not.toHaveBeenCalled();
+    vi.stubEnv("VERCEL_ENV", "preview");
+    expect((await razorpayWebhook(webhook(raw))).status).toBe(503);
+  });
 
   it("rejects changed bytes and checks the signature before trying to parse JSON", async () => {
     expect((await razorpayWebhook(webhook(raw + "\n", sign(raw)))).status).toBe(

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { customerAccountOrigin } from "@/lib/auth/customer-accounts";
 import { livePolicyLinks, supportMailbox } from "@/lib/customer-support";
 import { privateMediaConfigured } from "@/lib/media/storage";
-import { checkoutMode } from "./mode";
+import { checkoutMode, webhookMode } from "./mode";
 import { paymentReceiptConfig } from "./receipts";
 
 function razorpayConfig(mode: "test" | "live") {
@@ -49,7 +49,12 @@ export function getCheckoutKey() {
 }
 
 export function getCheckoutGateway() {
-  const mode = checkoutMode();
+  return gatewayFor(checkoutMode());
+}
+export function fetchWebhookPayment(id: string) {
+  return gatewayFor(webhookMode()).fetchPayment(id);
+}
+function gatewayFor(mode: ReturnType<typeof checkoutMode>) {
   const config = mode && razorpayConfig(mode);
   if (!config) throw new Error("Razorpay is unavailable");
   const sdk = new Razorpay({

@@ -5,7 +5,7 @@ import type { createServiceClient } from "@/lib/auth/service";
 import { draftIdSchema } from "@/lib/drafts/contract";
 import { isStorefrontTemplate } from "@/lib/storefront-catalogue";
 import { CHECKOUT_CURRENCY, type CheckoutState } from "./contract";
-import { checkoutMode } from "./mode";
+import { checkoutMode, webhookMode } from "./mode";
 
 type ScopedReader = {
   client: NonNullable<Awaited<ReturnType<typeof getServerAuth>>>;
@@ -148,7 +148,7 @@ export async function findTestOrder(
   ownerId: string | null,
   match: { draftId: string } | { gatewayOrderId: string },
 ) {
-  const mode = checkoutMode();
+  const mode = ownerId === null ? webhookMode() : checkoutMode();
   if (!mode || (ownerId === null && "draftId" in match)) return null;
   const query = db
     .from("orders")

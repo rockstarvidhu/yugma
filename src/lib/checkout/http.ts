@@ -9,12 +9,13 @@ import { parseJson, readJsonBodyBytes } from "@/lib/http-json";
 import { invitationSchema } from "@/lib/invitation-schema";
 import type { CheckoutOrder, CheckoutState } from "./contract";
 import {
+  fetchWebhookPayment,
   getCheckoutGateway,
   getCheckoutKey,
   matchesHmac,
   matchesSignature,
 } from "./gateway";
-import { checkoutMode } from "./mode";
+import { checkoutMode, webhookMode } from "./mode";
 import { schedulePaymentReceipt } from "./receipts";
 import {
   attachGatewayTestOrder,
@@ -487,7 +488,7 @@ export async function getCheckoutStatus(draftId: string) {
 
 export async function razorpayWebhook(request: Request) {
   const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
-  if (!checkoutMode() || !secret || secret === process.env.RAZORPAY_KEY_SECRET)
+  if (!webhookMode() || !secret || secret === process.env.RAZORPAY_KEY_SECRET)
     return failure(503, "Webhook unavailable.");
   try {
     const body = await readJsonBodyBytes(request, 256 * 1024);
@@ -547,7 +548,7 @@ export async function razorpayWebhook(request: Request) {
 
     const checkedAt = new Date().toISOString();
     const payment = matchedPayment(
-      providerPayment.parse(await getCheckoutGateway().fetchPayment(entity.id)),
+      providerPayment.parse(await fetchWebhookPayment(entity.id)),
       order,
       entity.id,
     );
@@ -622,7 +623,7 @@ async function handleFinancialWebhook(
   if (held !== "awaiting_verification")
     return failure(503, "Checkout order matching is pending. Retry delivery.");
   const payment = matchedPayment(
-    await getCheckoutGateway().fetchPayment(entity.id),
+    await fetchWebhookPayment(entity.id),
     order,
     entity.id,
   );
