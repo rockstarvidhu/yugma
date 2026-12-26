@@ -1,12 +1,19 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { resetPassword, sendRecoveryEmail } from "./actions";
 
 const inputClass = "w-full rounded-sm border border-current/30 bg-white p-3";
 
-export function PasswordRecoveryForm({ recovering }: { recovering: boolean }) {
+export function PasswordRecoveryForm({
+  recovering,
+  invalidLink,
+}: {
+  recovering: boolean;
+  invalidLink: boolean;
+}) {
+  const [email, setEmail] = useState("");
   const [state, action, pending] = useActionState(
     recovering ? resetPassword : sendRecoveryEmail,
     null,
@@ -45,11 +52,19 @@ export function PasswordRecoveryForm({ recovering }: { recovering: boolean }) {
           <input
             className={inputClass}
             name="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
             type="email"
             autoComplete="username"
             required
           />
         </label>
+      )}
+      {!recovering && invalidLink && !state && !email && (
+        <p role="alert">
+          This reset link couldn’t be used. Request a new link below and use
+          only the latest email.
+        </p>
       )}
       {state && <p role={state.sent ? "status" : "alert"}>{state.message}</p>}
       <Button type="submit" disabled={pending}>
