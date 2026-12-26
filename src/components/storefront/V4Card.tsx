@@ -10,22 +10,26 @@ import {
 
 // Keep the longer listing copy for product details and other card variants.
 const catalogueDescriptions: Readonly<Partial<Record<string, string>>> = {
-  mazha: "Monsoon rain over Kerala’s backwaters.",
-  "all-of-us": "Your photos in a moving wedding album.",
-  "under-the-same-sky": "Your initials in a sky full of stars.",
-  nayanakavya: "Two portraits, one shared glance.",
-  "the-long-way": "A sunset drive along the Goan coast.",
-  kalyani: "Velvet curtains open on a jasmine arch.",
-  noor: "Arabic calligraphy in golden light.",
-  "wedding-issue": "A magazine with you on the cover.",
-  "scribbled-with-love": "A scrapbook of photos and love notes.",
-  "vow-in-velvet": "A vintage photo booth prints your story.",
-  "temple-vows": "Peacocks, jasmine and brass lamps.",
-  "after-hours": "Black-tie portraits after dark.",
-  "wedding-gazette": "Your love story makes the front page.",
-  "the-terrace": "An ivory and olive wedding countdown.",
-  "contact-sheet": "Your favourite moments on 35mm film.",
-  baptism: "A baptism album with family portraits.",
+  mazha: "Two under one umbrella as rain falls on Kerala’s backwaters.",
+  "all-of-us": "A wall of your photos opens into a burgundy wedding album.",
+  "under-the-same-sky":
+    "Stars trace your initials above a lake just before dawn.",
+  nayanakavya: "A pair of portraits opens your story in warm sepia tones.",
+  "the-long-way": "Ride along the Goan coast in a red convertible at sunset.",
+  kalyani: "Velvet curtains part to reveal a painted arch and jasmine.",
+  noor: "Arabic lettering glows against waves of gold and glass.",
+  "wedding-issue": "The two of you on the cover of your own wedding magazine.",
+  "scribbled-with-love":
+    "Handwritten notes and doodles frame your favourite photos.",
+  "vow-in-velvet":
+    "A brass photo booth prints a strip of your favourite moments.",
+  "temple-vows": "Peacocks and brass lamps frame a temple draped in jasmine.",
+  "after-hours": "A black-tie wedding in photos, from first look to last song.",
+  "wedding-gazette":
+    "Your love story makes the front page of a wedding newspaper.",
+  "the-terrace": "An ivory and olive save-the-date with a live countdown.",
+  "contact-sheet": "Swipe through a roll of 35mm film to reveal your initials.",
+  baptism: "Turn the pages of a baptism album filled with family photos.",
 };
 
 export function V4Card({

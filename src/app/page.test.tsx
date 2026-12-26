@@ -131,7 +131,7 @@ describe("YUGMA brand foundations", () => {
     for (const card of cards) {
       const copy = card.querySelector(".yv4-card-description")?.textContent;
       expect(copy).toBeTruthy();
-      expect(copy?.length).toBeLessThanOrEqual(42);
+      expect(copy?.length).toBeLessThanOrEqual(65);
     }
     expect(screen.getByText("₹1,799")).toBeVisible();
     expect(screen.getAllByText("₹1,499")).toHaveLength(4);
