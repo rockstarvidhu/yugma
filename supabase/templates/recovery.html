@@ -1,0 +1,15 @@
+<h2>Reset your YUGMA password</h2>
+<p>Confirm your email address to choose a new password.</p>
+<p>
+  <a href="{{ .SiteURL }}/reset-password/verify#code={{ .Token }}"
+    >Reset password</a
+  >
+</p>
+<p>
+  If the code is missing, enter this one-time code:
+  <strong>{{ .Token }}</strong>
+</p>
+<p>
+  Use only the latest email. Never share your code. If you didn't request a
+  reset, ignore this email.
+</p>

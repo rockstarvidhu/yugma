@@ -1,12 +1,15 @@
+import { RefreshReplies } from "@/components/studio/RefreshReplies";
+import { publishPath } from "@/lib/publish/contract";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getServerAuth, requireStudioUser } from "@/lib/auth/server";
 import { GuestResponses } from "@/components/studio/GuestResponses";
 import { AccountShell } from "@/components/account/AccountShell";
-import { InvitationSummary } from "@/components/account/InvitationSummary";
+import { V4Icon } from "@/components/storefront/V4Icon";
+import { ExportReplies } from "@/components/studio/ExportReplies";
 import { draftIdSchema } from "@/lib/drafts/contract";
-import { loadOwnerPublication } from "@/lib/publish/store";
+import { loadOwnerPublication, publishingMode } from "@/lib/publish/store";
 import { loadOwnedPublishedInvitation } from "@/lib/drafts/store";
 import {
   listRsvps,
@@ -39,36 +42,25 @@ export default async function RsvpPage({
     <AccountShell
       current="/studio"
       title="RSVP responses"
-      description="Review and export guest responses for this invitation."
+      description={
+        publication.test_publication_title +
+        (invitationRsvpMode() === "test" ? " · Test mode" : "")
+      }
       action={
-        responses?.length ? (
-          <a className="yv4-button" href={`/studio/${id}/rsvp/export`} download>
-            Export CSV
-          </a>
-        ) : undefined
+        <div className="reply-actions">
+          <Link className="yv4-button" href="/studio?view=published">
+            <V4Icon name="back" size={16} />
+            Published
+          </Link>
+          {!!responses?.length && <ExportReplies id={id} />}
+        </div>
       }
     >
-      <InvitationSummary
-        draft={draft}
-        title={publication.test_publication_title}
-        status={invitationRsvpMode() === "test" ? "Test Mode" : "Published"}
-        actions={
-          <Link className="yv4-button" href={`/publish/${id}`}>
-            Manage invitation
-          </Link>
-        }
-      >
-        <p>
-          {draft.data.events
-            ?.map((event) => event.title)
-            .filter(Boolean)
-            .join(" · ")}
-        </p>
-      </InvitationSummary>
+      <RefreshReplies />
       {responses ? (
         <GuestResponses
           responses={responses}
-          test={invitationRsvpMode() === "test"}
+          manageHref={publishingMode() ? publishPath(id) : undefined}
         />
       ) : (
         <p role="alert">The responses could not be loaded. Try again.</p>

@@ -18,9 +18,17 @@ const receiptRow = z.object({
 });
 
 export function paymentReceiptConfig() {
+  if (
+    process.env.VERCEL_ENV === "production" &&
+    (process.env.YUGMA_RECEIPT_FROM?.trim() !== "receipts@yugma.co.in" ||
+      supportMailbox() !== "yugma.designs@gmail.com")
+  )
+    return null;
   const key = process.env.RESEND_API_KEY?.trim();
   const sender = process.env.YUGMA_RECEIPT_FROM?.trim();
-  const jobSecret = process.env.YUGMA_RECEIPT_JOB_SECRET?.trim();
+  const jobSecret =
+    process.env.CRON_SECRET?.trim() ||
+    process.env.YUGMA_RECEIPT_JOB_SECRET?.trim();
   const support = supportMailbox();
   return key &&
     sender &&
@@ -107,7 +115,7 @@ export function schedulePaymentReceipt(orderId: string) {
     try {
       await sendNextPaymentReceipt(orderId);
     } catch {
-      console.error("YUGMA payment receipt is pending retry", orderId);
+      console.error("YUGMA payment receipt is pending retry");
     }
   });
 }

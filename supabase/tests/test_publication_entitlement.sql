@@ -4,7 +4,7 @@ insert into auth.users (id) values
 insert into public.invitations (id, owner_id, template_id, data)
 select ('c7100000-0000-4000-8000-00000000000' || n)::uuid,
   'c7000000-0000-4000-8000-000000000001', t.id,
-  '{"couple":{"partnerOne":"Asha","partnerTwo":"Neel"},"timeZone":"Asia/Kolkata"}'
+  jsonb_build_object('events',jsonb_build_array(jsonb_build_object('id','wedding','startsAt',((statement_timestamp() at time zone 'Asia/Kolkata')::date+30)::text||'T10:00:00+05:30'))) || '{"couple":{"partnerOne":"Asha","partnerTwo":"Neel"},"timeZone":"Asia/Kolkata"}'
 from public.templates t cross join generate_series(1, 6) n where t.registry_key = 'afterglow';
 insert into public.orders (invitation_id, owner_id, template_id, amount_paise, gateway_order_id, status)
 select id, owner_id, template_id, 89900, 'order_Entitlement' || right(id::text, 1), 'test_created'

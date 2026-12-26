@@ -34,7 +34,7 @@ export async function GET(
       headers: {
         ...headers,
         "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": `attachment; filename="yugma-rsvp-${id}.csv"`,
+        "Content-Disposition": `attachment; filename="YUGMA-RSVP-${id.slice(0, 8)}.csv"`,
       },
     });
   } catch {

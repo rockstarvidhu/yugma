@@ -25,7 +25,11 @@ export async function changeCart(_state: string | null, data: FormData) {
         loadCheckoutDraft(reader, id.data),
         loadDraft(reader, id.data),
       ]);
-      if (!eligible || !draft || !getCheckoutKey())
+      if (
+        !eligible ||
+        !draft ||
+        !getCheckoutKey(reader.ownerId, reader.confirmedEmail)
+      )
         return "This invitation is unavailable for checkout.";
       if (!invitationSchema.safeParse(draft.data).success)
         return "Complete and save your invitation before adding it to the cart.";

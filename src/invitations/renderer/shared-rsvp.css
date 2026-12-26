@@ -1,0 +1,64 @@
+.studio-rsvp {
+  isolation: isolate;
+  position: relative;
+  background: #f6f1e8;
+  color: #193c2e;
+  padding: clamp(1rem, 5vw, 4rem);
+  font:
+    1rem/1.55 system-ui,
+    sans-serif;
+}
+.studio-rsvp > div {
+  max-width: 32rem;
+  margin: auto;
+  border: 1px solid #b4ac94;
+  padding: clamp(1rem, 4vw, 2rem);
+  background: #fffdf7;
+  border-radius: 1.5rem;
+}
+.studio-rsvp > div > p {
+  letter-spacing: 0.25em;
+  font-size: 0.75rem;
+  text-align: center;
+}
+.studio-rsvp h2 {
+  font:
+    normal clamp(1.7rem, 6vw, 2.5rem)/1.2 Georgia,
+    serif;
+  text-align: center;
+  margin: 0.6rem auto 1.5rem;
+}
+.studio-rsvp .mazha-rsvp,
+.studio-rsvp .mazha-rsvp-fields,
+.studio-rsvp label:not(.mazha-rsvp-choice) {
+  display: grid;
+  gap: 0.8rem;
+}
+.studio-rsvp :is(input:not([type="radio"]), textarea, select) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #b4ac94;
+  border-radius: 0.5rem;
+  background: white;
+  padding: 0.7rem;
+}
+.studio-rsvp .mazha-rsvp-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.studio-rsvp input[type="radio"] {
+  accent-color: #193c2e;
+  margin-right: 0.4rem;
+}
+.studio-rsvp .mazha-rsvp-send {
+  border-radius: 2rem;
+  color: white;
+  background: #193c2e;
+  padding: 0.85rem;
+}
+.studio-rsvp .mazha-rsvp-error {
+  color: #952b20;
+}

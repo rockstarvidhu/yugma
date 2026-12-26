@@ -1,5 +1,6 @@
+import { isStorefrontTemplate } from "@/lib/storefront-catalogue";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { redirect } from "next/navigation";
 import { notFound } from "next/navigation";
 import {
   StudioShell,
@@ -19,10 +20,16 @@ export const metadata: Metadata = {
 
 export default async function CreatePage({
   params,
+  searchParams,
 }: PageProps<"/create/[template]">) {
   const { template } = await params;
   const design = templateRegistry.get(template);
-  if (!design || !studioTemplateVisible(design)) notFound();
+  if (
+    !isStorefrontTemplate(template) ||
+    !design ||
+    !studioTemplateVisible(design)
+  )
+    notFound();
   const user = await requireStudioUser(`/create/${template}`);
   const client = await getServerAuth();
   if (!client || !canCreatePrivateDraft())
@@ -51,29 +58,13 @@ export default async function CreatePage({
   const recent = await findLatestOwnedDraft(
     { client, ownerId: user.id },
     data.id,
-  ).catch(() => null);
+  );
+  if (recent && (await searchParams).new !== "1") redirect("/studio/" + recent);
   const name = design.draftOnlyName ?? design.listing?.name ?? "an invitation";
 
   return (
-    <StudioShell
-      title={`Create ${name}`}
-      back={
-        <Link href="/studio" className="studio-link">
-          Back to Studio
-        </Link>
-      }
-    >
-      {recent && (
-        <p>
-          <Link
-            className="yv4-button yv4-button--solid"
-            href={`/studio/${recent}`}
-          >
-            Resume private draft
-          </Link>
-        </p>
-      )}
-      <CreateInvitation templateKey={template} />
+    <StudioShell title={name}>
+      <CreateInvitation key={template} templateKey={template} />
     </StudioShell>
   );
 }

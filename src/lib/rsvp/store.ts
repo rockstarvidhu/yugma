@@ -1,8 +1,9 @@
+import { sharedRsvpDesigns } from "./designs";
 import "server-only";
 import { z } from "zod";
 import { canCreatePrivateDraft, createServiceClient } from "@/lib/auth/service";
 import type { getServerAuth } from "@/lib/auth/server";
-import { publishingMode } from "@/lib/publish/store";
+import { existingPublicationMode, publishingMode } from "@/lib/publish/store";
 import { draftIdSchema } from "@/lib/drafts/contract";
 import type { RsvpSubmission } from "./contract";
 
@@ -29,13 +30,14 @@ export function stagingRsvpEnabled() {
 
 export function invitationRsvpMode() {
   if (!canCreatePrivateDraft() || !rsvpOrigin()) return null;
-  const mode = publishingMode();
+  const mode = existingPublicationMode();
   return mode === "live" || (mode === "test" && stagingRsvpEnabled())
     ? mode
     : null;
 }
 
 const rsvpTemplateKeys = [
+  ...sharedRsvpDesigns,
   "all-of-us",
   "after-hours",
   "wedding-gazette",
@@ -127,4 +129,26 @@ export async function listRsvps(
     .limit(301);
   if (error) throw error;
   return row.array().parse(data);
+}
+
+export async function responseTotals(
+  client: NonNullable<Awaited<ReturnType<typeof getServerAuth>>>,
+  id: string,
+  owner: string,
+) {
+  const { data, error } = await client
+    .from("invitation_test_rsvps")
+    .select("guest_count")
+    .eq("invitation_id", id)
+    .eq("owner_id", owner)
+    .limit(301);
+  if (error || !data) throw error ?? new Error("Responses unavailable");
+  const counts = z
+    .array(z.object({ guest_count: row.shape.guest_count }))
+    .parse(data);
+  return {
+    replies: counts.length,
+    guests: counts.reduce((sum, r) => sum + r.guest_count, 0),
+    declined: counts.filter((r) => r.guest_count === 0).length,
+  };
 }

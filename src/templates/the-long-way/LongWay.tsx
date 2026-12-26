@@ -24,6 +24,7 @@ export const longWayListing = {
     height: 1000,
   },
   availability: "demo-available",
+  price: { currency: "INR", billing: "one-time" },
 } satisfies StorefrontTemplate;
 
 export function LongWay({

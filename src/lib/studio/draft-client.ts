@@ -16,6 +16,8 @@ const responseSchema = z.object({
     templateKey: z.string(),
     schemaVersion: z.literal(DRAFT_SCHEMA_VERSION),
     version: z.number().int().positive(),
+    startedOn: z.iso.date().optional(),
+    locksAt: z.iso.datetime({ offset: true }).optional(),
     updatedAt: z.iso.datetime({ offset: true }),
     data: invitationDraftSchema,
   }),
@@ -64,11 +66,13 @@ function json(method: "POST" | "PUT", payload: object): RequestInit {
 export function createStudioDraft(
   templateKey: string,
   data: CreateDraftRequest["data"] = {},
+  startedOn?: string,
 ) {
   return requestDraft(
     "/api/drafts",
     json("POST", {
       templateKey,
+      startedOn,
       schemaVersion: DRAFT_SCHEMA_VERSION,
       data,
     }),

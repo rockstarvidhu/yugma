@@ -19,12 +19,14 @@ type DraftReader = {
 };
 
 const ownerColumns =
-  "id,template_id,schema_version,version,updated_at,data,template:templates!invitations_template_id_fkey(registry_key)";
+  "id,template_id,schema_version,version,updated_at,started_on,locks_at,data,template:templates!invitations_template_id_fkey(registry_key)";
 const draftDataRow = z.object({
   id: draftIdSchema,
   template_id: draftIdSchema,
   schema_version: z.literal(DRAFT_SCHEMA_VERSION),
   version: z.number().int().positive(),
+  started_on: z.iso.date().nullish(),
+  locks_at: z.iso.datetime({ offset: true }).nullish(),
   updated_at: z.iso.datetime({ offset: true }),
   data: invitationDraftSchema,
 });
@@ -43,6 +45,8 @@ function toDraft(
     templateKey,
     version: row.version,
     schemaVersion: row.schema_version,
+    ...(row.started_on && { startedOn: row.started_on }),
+    ...(row.locks_at && { locksAt: row.locks_at }),
     updatedAt: row.updated_at,
     data: row.data,
   };
@@ -121,9 +125,11 @@ export async function createDraft(
   ownerId: string,
   templateKey: string,
   draft: InvitationDraft,
+  startedOn?: string,
 ) {
   const { data, error } = await createServiceClient()
-    .rpc("create_private_draft", {
+    .rpc("create_started_draft", {
+      p_start: startedOn ?? null,
       p_owner_id: ownerId,
       p_registry_key: templateKey,
       p_data: draft,
@@ -153,4 +159,13 @@ export async function saveDraft(
   if (!data) return null;
   const row = mutationRow.parse(data);
   return toDraft(row, row.registry_key);
+}
+
+export async function weddingLocked(draft: Draft) {
+  if (!draft.locksAt || Date.parse(draft.locksAt) > Date.now()) return false;
+  const { data, error } = await createServiceClient().rpc("wedding_locked", {
+    p_id: draft.id,
+  });
+  if (error) throw error;
+  return data === true;
 }

@@ -7,6 +7,16 @@ export function getSupabaseConfig() {
   if (!url || !key?.startsWith("sb_publishable_")) return null;
 
   const origin = URL.parse(url);
+  if (
+    process.env.VERCEL_ENV === "preview" &&
+    origin?.origin !== "https://lwmctunvljdwpxlxmfdl.supabase.co"
+  )
+    return null;
+  if (
+    process.env.VERCEL_ENV === "production" &&
+    origin?.origin !== "https://dmdmbypjaxbrmjtamogs.supabase.co"
+  )
+    return null;
   if (!origin || origin.origin !== url.replace(/\/$/, "")) return null;
   const isLocal = ["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname);
   if (origin.protocol !== "https:" && !(isLocal && origin.protocol === "http:"))

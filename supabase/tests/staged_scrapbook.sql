@@ -1,6 +1,6 @@
 begin;
 insert into auth.users(id) values ('ee000000-0000-4000-8000-000000000001'), ('ee000000-0000-4000-8000-000000000002');
-update public.templates set draft_eligible=true where registry_key='scribbled-with-love';
+update public.templates set status='demo', draft_eligible=true where registry_key='scribbled-with-love';
 
 -- Seed an isolated test receipt to exercise guest and RSVP reads downstream.
 -- The checkout and publish RPCs must still reject an unreleased design.
@@ -22,6 +22,7 @@ declare
   guest jsonb;
   photos jsonb;
 begin
+  contents:=replace(replace(contents::text,'2028-01-01',((statement_timestamp() at time zone 'Asia/Kolkata')::date+30)::text),'2028-01-02',((statement_timestamp() at time zone 'Asia/Kolkata')::date+31)::text)::jsonb;
   select d.id into strict target from public.create_private_draft(owner,'scribbled-with-love','{}') d;
   if public.reserve_draft_media(owner,target,asset,'image/png',40) <> 'reserved'
     or not public.register_draft_media(owner,target,asset,20,20,60) then raise exception 'Failed fixture asset setup'; end if;
@@ -60,7 +61,7 @@ begin
   select s.content,s.media into strict guest,photos from public.get_test_scrapbook('scrapbook-fixture') s;
   if guest::text like '%yugma.invalid%' or guest::text like '%"photos"%'
     or guest #>> '{scribbled,storyHeading}' <> 'Fictional history'
-    or guest #>> '{events,0,endsAt}' <> '2028-01-02T01:00:00+05:30'
+    or guest #>> '{events,0,endsAt}' <> (((statement_timestamp() at time zone 'Asia/Kolkata')::date+31)::text||'T01:00:00+05:30')
     or guest #>> '{events,0,venue,arrivalNote}' <> 'Side entrance'
     or photos #>> '{0,slot}' <> 'storyPortrait'
   then raise exception 'Publication projection lost safe data or exposed a private media reference'; end if;

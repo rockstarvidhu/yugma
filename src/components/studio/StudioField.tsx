@@ -1,3 +1,4 @@
+import { WeddingInput } from "@/components/studio/WeddingWindow";
 export function StudioField({
   path,
   label,
@@ -41,7 +42,7 @@ export function StudioField({
           onChange={(event) => onChange(event.target.value)}
         />
       ) : (
-        <input
+        <WeddingInput
           {...control}
           type={type}
           autoComplete="off"

@@ -136,3 +136,34 @@ export function prepareStudioPreview(draft: InvitationDraft) {
     skipped: (draft.events?.length ?? 0) - events.length,
   };
 }
+
+// Missing values are for the editor phone only. Saving and full Preview
+// continue to validate the unmodified customer input.
+export function phoneInvitation(
+  draft: InvitationDraft,
+): import("@/lib/invitation-schema").Invitation {
+  const events: DraftEvent[] = draft.events?.length
+    ? draft.events
+    : [{ id: "example" }];
+  return {
+    ...draft,
+    timeZone: timeZoneSchema.safeParse(draft.timeZone).data ?? "Asia/Kolkata",
+    couple: {
+      partnerOne: draft.couple?.partnerOne?.trim() || "First name",
+      partnerTwo: draft.couple?.partnerTwo?.trim() || "Second name",
+    },
+    music: { enabled: false },
+    events: events.map((e, i) => ({
+      ...e,
+      title:
+        e.title?.trim() || (draft.baptismChild ? "Holy Baptism" : "Wedding"),
+      startsAt:
+        e.startsAt || new Date(Date.UTC(2027, 1, 14 + i, 5)).toISOString(),
+      venue: {
+        ...e.venue,
+        name: e.venue?.name?.trim() || "Your venue",
+        address: e.venue?.address?.trim() || "Venue address",
+      },
+    })),
+  };
+}

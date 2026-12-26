@@ -1,11 +1,12 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import Razorpay from "razorpay";
 import { z } from "zod";
 import { customerAccountOrigin } from "@/lib/auth/customer-accounts";
 import { livePolicyLinks, supportMailbox } from "@/lib/customer-support";
 import { privateMediaConfigured } from "@/lib/media/storage";
-import { checkoutMode } from "./mode";
+import { checkoutMode, webhookMode } from "./mode";
 import { paymentReceiptConfig } from "./receipts";
 
 function razorpayConfig(mode: "test" | "live") {
@@ -30,12 +31,26 @@ export function getRazorpayTestConfig() {
   return razorpayConfig("test");
 }
 
-export function getCheckoutKey() {
+// Server-only pilot restriction. A missing binding never opens general sales.
+// Order creation uses the current confirmed identity from auth.getUser(), never request data.
+function pilotAccount(id?: string, email?: string) {
+  const binding = process.env.YUGMA_CHECKOUT_PILOT_SHA256;
+  if (!id || !email || !binding || !/^[a-f0-9]{64}$/.test(binding))
+    return false;
+  return (
+    createHash("sha256")
+      .update("yugma-pilot-v1:" + id + ":" + email.toLowerCase())
+      .digest("hex") === binding
+  );
+}
+
+export function getCheckoutKey(id?: string, email?: string) {
   const mode = checkoutMode();
   if (!mode) return undefined;
   if (
     mode === "live" &&
     (process.env.YUGMA_ENABLE_LIVE_CHECKOUT !== "true" ||
+      !pilotAccount(id, email) ||
       !customerAccountOrigin() ||
       !privateMediaConfigured() ||
       !supportMailbox() ||
@@ -49,7 +64,12 @@ export function getCheckoutKey() {
 }
 
 export function getCheckoutGateway() {
-  const mode = checkoutMode();
+  return gatewayFor(checkoutMode());
+}
+export function fetchWebhookPayment(id: string) {
+  return gatewayFor(webhookMode()).fetchPayment(id);
+}
+function gatewayFor(mode: ReturnType<typeof checkoutMode>) {
   const config = mode && razorpayConfig(mode);
   if (!config) throw new Error("Razorpay is unavailable");
   const sdk = new Razorpay({

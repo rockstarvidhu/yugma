@@ -92,7 +92,10 @@ export const catalogueDefinitions = [
 ] as const satisfies readonly Omit<TemplateDefinition, "Component">[];
 
 const byId = new Map<string, Omit<TemplateDefinition, "Component">>(
-  catalogueDefinitions.map((entry) => [entry.id, entry]),
+  // Keep the renderer available for previously saved drafts only.
+  catalogueDefinitions
+    .filter((entry) => entry.id !== BAPTISM_ID)
+    .map((entry) => [entry.id, entry]),
 );
 export const catalogueRegistry = {
   list: () => Array.from(byId.values()),

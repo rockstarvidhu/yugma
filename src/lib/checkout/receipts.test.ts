@@ -22,7 +22,7 @@ beforeEach(() => {
   vi.stubEnv("CHECKOUT_STAGING_POLICIES", "false");
   vi.stubEnv("STOREFRONT_SUPPORT_EMAIL", "yugma.designs@gmail.com");
   vi.stubEnv("RESEND_API_KEY", "re_fixture");
-  vi.stubEnv("YUGMA_RECEIPT_FROM", "orders@example.test");
+  vi.stubEnv("YUGMA_RECEIPT_FROM", "receipts@yugma.co.in");
   vi.stubEnv(
     "YUGMA_RECEIPT_JOB_SECRET",
     "fixture-receipt-job-secret-123456789",

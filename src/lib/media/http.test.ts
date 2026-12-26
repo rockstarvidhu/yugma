@@ -17,18 +17,15 @@ const m = vi.hoisted(() => ({
   rpc: vi.fn(),
   lookup: vi.fn(),
   owned: vi.fn(),
-  signUpload: vi.fn(),
-  staging: vi.fn(),
   final: vi.fn(),
   writeFinal: vi.fn(),
-  deleteStaging: vi.fn(),
   deleteFinal: vi.fn(),
-  proxiedUploads: false,
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth/server", () => ({ getVerifiedSession: m.getSession }));
 vi.mock("@/lib/drafts/store", () => ({
   loadDraft: m.loadDraft,
+  weddingLocked: async () => true,
   loadOwnedPublishedInvitation: m.loadOwnedPublishedInvitation,
 }));
 vi.mock("@/lib/auth/service", () => ({
@@ -47,12 +44,8 @@ vi.mock("@/lib/auth/service", () => ({
 vi.mock("./storage", () => ({
   finalKey: (draft: string, id: string) => "draft-media/" + draft + "/" + id,
   openStorage: () => ({
-    proxiedUploads: m.proxiedUploads,
-    signUpload: m.signUpload,
-    staging: m.staging,
     final: m.final,
     writeFinal: m.writeFinal,
-    deleteStaging: m.deleteStaging,
     deleteFinal: m.deleteFinal,
   }),
 }));
@@ -89,16 +82,13 @@ function reserve(bytes: number, expires = "2099-01-01T00:00:00Z") {
 
 beforeEach(() => {
   vi.resetAllMocks();
-  m.proxiedUploads = false;
   const query = { select: () => query, eq: () => query, maybeSingle: m.owned };
   m.getSession.mockResolvedValue({ ownerId, client: { from: () => query } });
   m.loadDraft.mockResolvedValue({ id: draft });
   m.owned.mockResolvedValue({ data: null, error: null });
   m.lookup.mockResolvedValue({ data: null, error: null });
   m.final.mockImplementation(async () => empty(404));
-  m.staging.mockImplementation(async () => empty(404));
   m.writeFinal.mockImplementation(async () => empty(200));
-  m.deleteStaging.mockResolvedValue(undefined);
   m.rpc.mockImplementation(async (name: string) => ({
     data:
       name === "reserve_draft_media"
@@ -108,7 +98,6 @@ beforeEach(() => {
           : [],
     error: null,
   }));
-  m.signUpload.mockResolvedValue("https://private.example/test-grant");
 });
 
 describe("Studio uploads to Supabase Storage", () => {
@@ -119,17 +108,12 @@ describe("Studio uploads to Supabase Storage", () => {
       body: new Uint8Array(input),
     });
 
-  beforeEach(() => {
-    m.proxiedUploads = true;
-  });
-
   it("does not reserve files over the Studio transport limit", async () => {
     const response = await beginMedia(
       startRequest({ type: "image/png", bytes: MAX_STUDIO_UPLOAD_BYTES + 1 }),
       draft,
     );
     expect(response.status).toBe(422);
-    expect(m.signUpload).not.toHaveBeenCalled();
     expect(m.rpc).not.toHaveBeenCalled();
   });
 
@@ -150,9 +134,6 @@ describe("Studio uploads to Supabase Storage", () => {
   it("writes a normalized photo and registers the stored file on completion", async () => {
     const input = await photo("png");
     reserve(input.length);
-    m.signUpload.mockImplementation(async (draft, id) =>
-      draftMediaPath(draft, id),
-    );
     const response = await beginMedia(
       startRequest({ type: "image/png", bytes: input.length }),
       draft,
@@ -170,7 +151,6 @@ describe("Studio uploads to Supabase Storage", () => {
     expect((await completeMedia(completeRequest(), draft, asset)).status).toBe(
       200,
     );
-    expect(m.staging).not.toHaveBeenCalled();
     expect(m.rpc).toHaveBeenCalledWith("register_draft_media", {
       p_owner: ownerId,
       p_draft: draft,
@@ -213,10 +193,9 @@ describe("private draft media HTTP", () => {
   ])("rejects invalid reservation metadata %#", async (payload) => {
     expect((await beginMedia(startRequest(payload), draft)).status).toBe(422);
     expect(m.rpc).not.toHaveBeenCalled();
-    expect(m.signUpload).not.toHaveBeenCalled();
   });
 
-  it("reserves and signs a random key under the verified owner and draft", async () => {
+  it("reserves a random key under the verified owner and draft", async () => {
     const response = await beginMedia(
       startRequest({ type: "image/png", bytes: 48 }),
       draft,
@@ -225,10 +204,7 @@ describe("private draft media HTTP", () => {
     expect(response.status).toBe(201);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(value.assetId).toMatch(/^[0-9a-f-]{36}$/);
-    expect(m.signUpload).toHaveBeenCalledWith(draft, value.assetId, {
-      type: "image/png",
-      bytes: 48,
-    });
+    expect(value.uploadUrl).toBe(draftMediaPath(draft, value.assetId));
     expect(m.rpc).toHaveBeenCalledWith(
       "reserve_draft_media",
       expect.objectContaining({
@@ -263,7 +239,6 @@ describe("private draft media HTTP", () => {
     expect((await completeMedia(completeRequest(), draft, asset)).status).toBe(
       410,
     );
-    expect(m.staging).not.toHaveBeenCalled();
   });
 
   it("reports a failed or missing PUT without registering a photo", async () => {
@@ -277,43 +252,16 @@ describe("private draft media HTTP", () => {
     );
   });
 
-  it("rejects a mislabeled PNG and keeps its staging key occupied until expiry", async () => {
+  it("rejects a mislabeled PNG before storage", async () => {
     const fake = Buffer.from("<svg><script>bad</script></svg>");
     reserve(fake.length);
-    m.staging.mockResolvedValue(photoResponse(fake, "image/png"));
-    expect((await completeMedia(completeRequest(), draft, asset)).status).toBe(
-      422,
-    );
-    expect(m.deleteStaging).not.toHaveBeenCalled();
+    const request = new Request("http://localhost/media", {
+      method: "PUT",
+      headers: { "Content-Type": "image/png" },
+      body: new Uint8Array(fake),
+    });
+    expect((await putMedia(request, draft, asset)).status).toBe(422);
     expect(m.writeFinal).not.toHaveBeenCalled();
-  });
-
-  it("verifies, normalizes and registers an owner photo idempotently", async () => {
-    const input = await photo("png");
-    reserve(input.length);
-    m.staging.mockResolvedValue(photoResponse(input, "image/png"));
-    const first = await completeMedia(completeRequest(), draft, asset);
-    expect(first.status).toBe(200);
-    expect(await first.json()).toEqual({ assetId: asset });
-    const normalized = m.writeFinal.mock.calls[0][2];
-    expect((await sharp(normalized).metadata()).format).toBe("webp");
-    m.owned.mockResolvedValue({
-      data: { size_bytes: normalized.length },
-      error: null,
-    });
-    expect((await completeMedia(completeRequest(), draft, asset)).status).toBe(
-      200,
-    );
-    expect(m.writeFinal).toHaveBeenCalledTimes(1);
-    expect(m.deleteStaging).not.toHaveBeenCalled();
-    expect(m.rpc).toHaveBeenCalledExactlyOnceWith("register_draft_media", {
-      p_owner: ownerId,
-      p_draft: draft,
-      p_id: asset,
-      p_width: 16,
-      p_height: 24,
-      p_size: normalized.length,
-    });
   });
 
   it("reports registration failure and retries using the existing normalized file", async () => {
@@ -370,4 +318,15 @@ describe("photo contents", () => {
       ),
     ).rejects.toBeInstanceOf(InvalidPhoto);
   });
+});
+
+it("blocks new uploads after preservation", async () => {
+  m.loadDraft.mockResolvedValueOnce({
+    id: draft,
+    locksAt: "2026-01-01T00:00:00Z",
+  });
+  expect(
+    (await beginMedia(startRequest({ type: "image/png", bytes: 40 }), draft))
+      .status,
+  ).toBe(423);
 });
