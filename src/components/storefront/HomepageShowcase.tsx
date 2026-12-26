@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+
 import { useContext, useEffect, useRef, useState } from "react";
 import { HomeMotion } from "./StorefrontExperience";
 import { HowItWorksVideo } from "./HowItWorksVideo";
@@ -16,6 +16,8 @@ export function Signature({ cards }: { cards: Card[] }) {
   const [index, setIndex] = useState(0);
   const [busy, setBusy] = useState(false);
   const [hover, setHover] = useState(false);
+  const [touching, setTouching] = useState(false);
+  const [lastTouch, setLastTouch] = useState(0);
   const rail = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const count = cards.length;
@@ -27,6 +29,7 @@ export function Signature({ cards }: { cards: Card[] }) {
     if (
       !node ||
       paused ||
+      touching ||
       busy ||
       hover ||
       count < 2 ||
@@ -37,12 +40,15 @@ export function Signature({ cards }: { cards: Card[] }) {
     let visible = false;
     let timer: number | undefined;
     function sync() {
-      window.clearInterval(timer);
-      if (visible && !document.hidden && !reduce.matches)
-        timer = window.setInterval(
-          () => setIndex((i) => (i + 1) % count),
-          5200,
-        );
+      window.clearTimeout(timer);
+      if (!visible || document.hidden || reduce.matches) return;
+      function advance() {
+        setIndex((i) => (i + 1) % count);
+        // Allow a full reading interval after the one-second slide.
+        timer = window.setTimeout(advance, 5500);
+      }
+      const remaining = lastTouch ? lastTouch + 6000 - performance.now() : 0;
+      timer = window.setTimeout(advance, Math.max(4500, remaining));
     }
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -56,11 +62,11 @@ export function Signature({ cards }: { cards: Card[] }) {
     reduce.addEventListener("change", sync);
     return () => {
       observer.disconnect();
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", sync);
       reduce.removeEventListener("change", sync);
     };
-  }, [paused, busy, hover, count]);
+  }, [paused, busy, hover, count, touching, lastTouch]);
   if (!count) return null;
   const active = cards[index];
   return (
@@ -70,7 +76,16 @@ export function Signature({ cards }: { cards: Card[] }) {
       role="group"
       aria-label="Signature invitations"
       aria-roledescription="carousel"
-      onFocus={() => setBusy(true)}
+      onFocus={(e) => setBusy(e.target.matches(":focus-visible"))}
+      onTouchStart={() => {
+        setBusy(false);
+        setTouching(true);
+      }}
+      onTouchEnd={() => {
+        setLastTouch(performance.now());
+        setTouching(false);
+      }}
+      onTouchCancel={() => setTouching(false)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setBusy(false);
       }}
@@ -82,10 +97,7 @@ export function Signature({ cards }: { cards: Card[] }) {
         if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
           e.preventDefault();
           move(e.key === "ArrowRight" ? 1 : -1);
-          if (e.target instanceof HTMLAnchorElement)
-            rail.current
-              ?.querySelector<HTMLButtonElement>(".hp-next")
-              ?.focus({ preventScroll: true });
+          setBusy(true);
         }
       }}
     >
@@ -110,26 +122,24 @@ export function Signature({ cards }: { cards: Card[] }) {
           const raw = (i - index + count) % count;
           const d = raw > count / 2 ? raw - count : raw;
           return (
-            <li key={id} data-slot={d} aria-hidden={d !== 0}>
-              <Link
-                href={"/templates/" + id}
-                aria-label={name}
-                tabIndex={d === 0 ? 0 : -1}
-                prefetch={false}
-                onClick={(e) => {
-                  if (d) {
-                    e.preventDefault();
-                    move(d);
-                  }
-                }}
-              >
+            <li key={id} data-slot={d}>
+              <div className="hp-cover" aria-hidden="true">
                 <TemplateCover
                   id={id}
                   preview={preview}
                   hero={id === "mazha"}
                   sizes="(max-width: 660px) 60vw, 24vw"
                 />
-              </Link>
+              </div>
+              {d !== 0 && (
+                <button
+                  type="button"
+                  className="hp-select"
+                  aria-label={"Centre " + name}
+                  tabIndex={-1}
+                  onClick={() => move(d)}
+                />
+              )}
             </li>
           );
         })}
@@ -139,8 +149,10 @@ export function Signature({ cards }: { cards: Card[] }) {
           <V4Icon name="back" />
         </button>
         <div aria-live={busy || paused ? "polite" : "off"}>
-          <h3>{active.name}</h3>
-          <p>{active.caption}</p>
+          <div key={active.id} className="hp-caption">
+            <h3>{active.name}</h3>
+            <p>{active.caption}</p>
+          </div>
         </div>
         <button
           className="hp-next"

@@ -114,19 +114,26 @@ describe("Final V4 storefront", () => {
     render(<Storefront />);
     const rail = screen.getByRole("group", { name: "Signature invitations" });
     expect(rail.querySelectorAll("li")).toHaveLength(6);
-    expect(
-      within(rail).getByRole("link", { name: "Under the Same Sky" }),
-    ).toHaveAttribute("href", "/templates/under-the-same-sky");
+    expect(rail.querySelector("a")).toBeNull();
+    const heading = within(rail).getByRole("heading");
+    expect(heading).toHaveTextContent("Under the Same Sky");
+    fireEvent.click(
+      within(rail).getByRole("button", { name: "Centre All of Us" }),
+    );
+    expect(within(rail).getByRole("heading")).toHaveTextContent("All of Us");
+    const centre = rail.querySelector('[data-slot="0"]')!;
+    expect(centre.querySelector("button,a")).toBeNull();
+    fireEvent.click(centre);
+    expect(within(rail).getByRole("heading")).toHaveTextContent("All of Us");
     fireEvent.keyDown(rail, { key: "ArrowLeft" });
-    expect(
-      within(rail).getByRole("link", { name: "The Long Way" }),
-    ).toHaveAttribute("href", "/templates/the-long-way");
+    fireEvent.keyDown(rail, { key: "ArrowLeft" });
+    expect(within(rail).getByRole("heading")).toHaveTextContent("The Long Way");
     fireEvent.click(
       within(rail).getByRole("button", { name: "Next invitation" }),
     );
-    expect(
-      within(rail).getByRole("link", { name: "Under the Same Sky" }),
-    ).toBeVisible();
+    expect(within(rail).getByRole("heading")).toHaveTextContent(
+      "Under the Same Sky",
+    );
     expect(
       screen.getByRole("link", { name: "Explore Invitations" }),
     ).toHaveAttribute("href", "/templates");
