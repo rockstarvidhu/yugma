@@ -9,6 +9,9 @@ import { TemplateCover } from "./TemplateCover";
 import type { HeroDesign } from "./V4Hero";
 import { V4Icon } from "./V4Icon";
 
+const readingMs = 2900;
+const slideMs = 1000;
+
 type Card = Omit<HeroDesign, "href"> & { caption: string };
 
 export function Signature({ cards }: { cards: Card[] }) {
@@ -45,10 +48,10 @@ export function Signature({ cards }: { cards: Card[] }) {
       function advance() {
         setIndex((i) => (i + 1) % count);
         // Allow a full reading interval after the one-second slide.
-        timer = window.setTimeout(advance, 5500);
+        timer = window.setTimeout(advance, readingMs + slideMs);
       }
       const remaining = lastTouch ? lastTouch + 6000 - performance.now() : 0;
-      timer = window.setTimeout(advance, Math.max(4500, remaining));
+      timer = window.setTimeout(advance, Math.max(readingMs, remaining));
     }
     const observer = new IntersectionObserver(
       ([entry]) => {
