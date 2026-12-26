@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { setFavourite } from "@/app/favourites/actions";
 import { V4Icon } from "@/components/storefront/V4Icon";
 
@@ -16,6 +16,7 @@ export function FavouriteButton({
   returnTo: string;
 }) {
   const [pending, startTransition] = useTransition();
+  const [pressed, setPressed] = useOptimistic(saved);
   const [error, setError] = useState("");
   if (saved === undefined)
     return (
@@ -34,16 +35,17 @@ export function FavouriteButton({
         className="ux-favourite"
         type="button"
         aria-label={
-          saved
+          pressed
             ? `Remove ${name} from favourites`
             : `Save ${name} to favourites`
         }
-        aria-pressed={saved}
+        aria-pressed={pressed}
         aria-disabled={pending}
         onClick={() => {
           if (pending) return;
           setError("");
           startTransition(async () => {
+            setPressed(!saved);
             const problem = await setFavourite(templateKey, !saved);
             if (problem) setError(problem);
           });

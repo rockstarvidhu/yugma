@@ -2,7 +2,13 @@ import Link from "next/link";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { PolicyLinks } from "./PolicyLinks";
 
-export function V4Footer({ supportEmail }: { supportEmail?: string }) {
+export function V4Footer({
+  supportEmail,
+  tagline = "Digital wedding invitations for the story only you can tell.",
+}: {
+  supportEmail?: string;
+  tagline?: string;
+}) {
   return (
     <footer id="contact" className="yv4-footer">
       <div className="yv4-wrap">
@@ -14,7 +20,7 @@ export function V4Footer({ supportEmail }: { supportEmail?: string }) {
               label="YUGMA home"
               className="yv4-brand"
             />
-            <p>Digital wedding invitations for the story only you can tell.</p>
+            <p>{tagline}</p>
           </div>
           <nav aria-label="Explore YUGMA">
             <Link href="/templates">Templates</Link>

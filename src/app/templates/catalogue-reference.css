@@ -239,6 +239,21 @@
 .ux-catalogue-page .yv4-card--catalogue .ux-favourite {
   inset: 7px 7px auto auto;
 }
+.ux-catalogue-page .ux-favourite[aria-pressed="true"] svg {
+  color: #d51f3b;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ux-catalogue-page .ux-favourite svg {
+    transition: transform 180ms ease-out;
+  }
+  .ux-catalogue-page .ux-favourite[aria-pressed="true"] svg {
+    transform: scale(1.12);
+    transition: transform 360ms linear(0, 2.3 32%, 0.72 68%, 1);
+  }
+  .ux-catalogue-page .ux-favourite:active svg {
+    scale: 0.9;
+  }
+}
 
 .ux-catalogue-page .yv4-card--catalogue .yv4-card-copy {
   margin: 14px 0 0;

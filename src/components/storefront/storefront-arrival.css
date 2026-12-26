@@ -10,7 +10,7 @@
   place-items: center;
   color: #fff5e2;
   background: #172319;
-  animation: arrival-out 1.35s both;
+  animation: arrival-out 2s both;
 }
 [data-art="review"] .forest-arrival,
 .ready-page[data-art="review"] {
@@ -50,7 +50,7 @@
   width: 26%;
   background: linear-gradient(90deg, transparent, #ffefc8);
   box-shadow: 2px 0 4px #e4ad67;
-  animation: progress-light 0.78s ease-out forwards;
+  animation: progress-light 1.35s ease-out forwards;
 }
 @keyframes progress-light {
   from {
@@ -62,7 +62,7 @@
 }
 @keyframes arrival-out {
   0%,
-  65% {
+  72% {
     opacity: 1;
   }
   100% {

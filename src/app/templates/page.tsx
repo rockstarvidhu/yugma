@@ -309,7 +309,7 @@ export default async function TemplatesPage({
           </section>
         </div>
       </main>
-      <V4Footer />
+      <V4Footer tagline="The joy of letting them know." />
     </div>
   );
 }
