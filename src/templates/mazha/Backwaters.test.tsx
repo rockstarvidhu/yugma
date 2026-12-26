@@ -169,3 +169,26 @@ it("keeps guest controls behind the umbrella until the guest opens or skips", ()
     ctx.mockRestore();
   }
 });
+
+it("keeps a single lake and readable headings across the invitation", () => {
+  const { container } = render(
+    <MazhaInvitation embedded invitation={sample} demoPhotos={photos} />,
+  );
+  expect(container.querySelectorAll(".lake-vista")).toHaveLength(1);
+  expect(container.querySelector(".lake-plate")).toBeNull();
+  expect(container.querySelector(".lake-steps time")?.textContent).toContain(
+    "Sunday, 20 June 2027",
+  );
+  expect(
+    screen.getByRole("heading", { name: "The Celebrations" }),
+  ).toBeVisible();
+  expect(
+    screen.getByRole("heading", { name: "Will you join us?" }),
+  ).toBeVisible();
+  expect(
+    screen.getByRole("heading", { name: "ഇനി ഒരുമിച്ച്" }),
+  ).toHaveAttribute("lang", "ml");
+  expect(
+    container.querySelector(".lake-formal time span:last-child")?.textContent,
+  ).toContain("9:30 am");
+});

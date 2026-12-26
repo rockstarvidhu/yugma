@@ -14,8 +14,7 @@ export const mazhaSample = invitationSchema.parse({
     blessing: "With the blessings of our families",
     mainEventId: "wedding",
   },
-  welcomeNote:
-    "Together with our families, we would be delighted to have you with us on our special day.",
+  welcomeNote: "Come share a meal, a laugh and the start of our life together.",
   closingNote: "We can’t wait to celebrate with you.",
   rsvp: { enabled: true },
   events: [
