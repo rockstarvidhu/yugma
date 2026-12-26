@@ -37,3 +37,20 @@ it.each([
   expect(mark.closest("#guest-invitation")).toBeTruthy();
   expect(mark).toHaveTextContent("Personalized preview");
 });
+
+it("edits Mazha ceremonies, changes the artwork and adds or removes rows", () => {
+  const { container } = render(<SampleEditor slug="mazha" title="Mazha" />);
+  const rows = () => container.querySelectorAll(".studio-events");
+  expect(rows()).toHaveLength(4);
+  fireEvent.click(screen.getByLabelText("Remove ceremony 1"));
+  fireEvent.click(screen.getByLabelText("Remove ceremony 1"));
+  expect(rows()).toHaveLength(2);
+  const title = screen.getAllByLabelText(/Ceremony name/)[0];
+  fireEvent.change(title, { target: { value: "Muhurtham" } });
+  expect(title).toHaveValue("Muhurtham");
+  const illustration = screen.getAllByLabelText(/Illustration/)[0];
+  fireEvent.change(illustration, { target: { value: "sangeet" } });
+  expect(illustration).toHaveValue("sangeet");
+  fireEvent.click(screen.getByText("Add ceremony"));
+  expect(rows()).toHaveLength(3);
+});

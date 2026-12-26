@@ -1,5 +1,4 @@
 import { invitationSchema } from "@/lib/invitation-schema";
-import { scribbledSamplePhotos } from "@/templates/scribbled-with-love/sample";
 
 const venue = {
   name: "River Retreat Hall",
@@ -14,8 +13,7 @@ export const mazhaSample = invitationSchema.parse({
     blessing: "With the blessings of our families",
     mainEventId: "wedding",
   },
-  welcomeNote:
-    "Together with our families, we would be delighted to have you with us on our special day.",
+  welcomeNote: "Come share a meal, a laugh and the start of our life together.",
   closingNote: "We can’t wait to celebrate with you.",
   rsvp: { enabled: true },
   events: [
@@ -46,9 +44,18 @@ export const mazhaSample = invitationSchema.parse({
   ].map((event) => ({ ...event, venue })),
 });
 
-// The existing fictional demo photographs never enter the persisted invitation.
+// Demo only. Source links and credits in public/all-of-us/photo-credits.txt.
 export const mazhaSamplePhotos = [
-  scribbledSamplePhotos.galleryPortrait,
-  scribbledSamplePhotos.gallerySunset,
-  scribbledSamplePhotos.galleryHands,
+  {
+    src: "/all-of-us/1.webp",
+    alt: "Newlyweds embracing among their families in Guruvayur",
+  },
+  {
+    src: "/all-of-us/8.webp",
+    alt: "A couple walking hand in hand at their wedding in Angamaly",
+  },
+  {
+    src: "/all-of-us/2.webp",
+    alt: "Bride and groom in red and ivory beneath the trees",
+  },
 ];

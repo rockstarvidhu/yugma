@@ -25,6 +25,7 @@ import {
   imageTypeSchema,
   MAX_ORIGINAL_PHOTO_MB,
 } from "@/lib/media/contract";
+import { riverMotifLabels } from "@/templates/mazha/content";
 import { MazhaInvitation } from "@/templates/mazha/MazhaInvitation";
 import { mazhaSample, mazhaSamplePhotos } from "@/templates/mazha/sample";
 import { NoorInvitation } from "@/templates/noor/NoorInvitation";
@@ -299,6 +300,7 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
             localDate={dates[event.id] ?? local(event.startsAt)}
             updateDate={(value) => setDates({ ...dates, [event.id]: value })}
             details={{
+              motifLabels: slug === "mazha" ? riverMotifLabels : undefined,
               localEnd: ends[event.id] ?? local(event.endsAt),
               updateEnd: (v) => setEnds({ ...ends, [event.id]: v }),
               coordinateInput: pins[event.id] ?? "",

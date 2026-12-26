@@ -46,7 +46,7 @@ export function MazhaInvitation(props: MazhaProps) {
   const root = useRef<HTMLElement>(null);
   const [view, setView] = useState<Stage>(embedded ? "open" : "sealed");
 
-  if (!embedded) {
+  if (!embedded && !lake) {
     preload(mazhaAssets.opening, { as: "image", fetchPriority: "high" });
     preload(mazhaAssets.folded, { as: "image", fetchPriority: "high" });
   }
@@ -79,7 +79,7 @@ export function MazhaInvitation(props: MazhaProps) {
 
   const finished = lake && view === "open";
   useEffect(() => {
-    if (finished) return;
+    if (lake) return;
     const section = scene.current;
     const surface = canvas.current;
     if (!section || !surface) return;
@@ -119,10 +119,7 @@ export function MazhaInvitation(props: MazhaProps) {
       }
       const opening = stage.current === "opening";
       const elapsed = opening ? now - started.current : 0;
-      if (
-        opening &&
-        (elapsed >= (lake ? 2500 : openingDuration) || reduced.matches)
-      ) {
+      if (opening && (elapsed >= openingDuration || reduced.matches)) {
         stage.current = "open";
         setView("open");
       }
@@ -139,7 +136,7 @@ export function MazhaInvitation(props: MazhaProps) {
           "--mazha-landscape",
           `${frame.landscape * 111 - 11}%`,
         );
-        if (lake) section.style.opacity = String(1 - frame.landscape);
+
         section.style.setProperty("--mazha-title", String(frame.title));
         section.style.setProperty("--mazha-names", String(frame.names));
       }
@@ -236,7 +233,7 @@ export function MazhaInvitation(props: MazhaProps) {
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("scroll", onScroll);
     };
-  }, [finished, lake]);
+  }, [lake]);
 
   const names = `${couple.partnerOne} & ${couple.partnerTwo}`;
 
@@ -272,33 +269,42 @@ export function MazhaInvitation(props: MazhaProps) {
       `}</style>
         </noscript>
       )}
-      {!finished && (
+      {lake && !finished && (
+        <button
+          className="mazha-open lake-open"
+          type="button"
+          onClick={(event) => {
+            if (event.nativeEvent.isTrusted) musicActivation.current?.();
+            reveal(true);
+          }}
+        >
+          <span>Tap to open</span>
+        </button>
+      )}
+      {!lake && (
         <section
           className="mazha-stage"
           ref={scene}
           aria-label="Mazha invitation opening"
         >
           <div className="mazha-night" aria-hidden="true" />
-          {!lake && (
-            <>
-              <div className="mazha-landscape" aria-hidden="true">
-                <div className="mazha-scenery" />
-                <div className="mazha-hills" />
-                {/* These cutouts retain the approved image registration and native aspect ratio. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  className="mazha-couple"
-                  src={mazhaAssets.couple}
-                  width={270}
-                  height={189}
-                  alt=""
-                />
-                <div className="mazha-leaf-left" />
-                <div className="mazha-leaf-right" />
-              </div>
-              <div className="mazha-fallback-canopy" aria-hidden="true" />
-            </>
-          )}
+
+          <div className="mazha-landscape" aria-hidden="true">
+            <div className="mazha-scenery" />
+            <div className="mazha-hills" />
+            {/* These cutouts retain the approved image registration and native aspect ratio. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              className="mazha-couple"
+              src={mazhaAssets.couple}
+              width={270}
+              height={189}
+              alt=""
+            />
+            <div className="mazha-leaf-left" />
+            <div className="mazha-leaf-right" />
+          </div>
+          <div className="mazha-fallback-canopy" aria-hidden="true" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className="mazha-folded"
@@ -309,14 +315,12 @@ export function MazhaInvitation(props: MazhaProps) {
           />
           <canvas ref={canvas} className="mazha-rain" aria-hidden="true" />
 
-          {!lake && (
-            <div className="mazha-hero-text">
-              <h1 ref={heading} tabIndex={-1} className="mazha-title" lang="ml">
-                മഴ
-              </h1>
-              <p className="mazha-names">{names}</p>
-            </div>
-          )}
+          <div className="mazha-hero-text">
+            <h1 ref={heading} tabIndex={-1} className="mazha-title" lang="ml">
+              മഴ
+            </h1>
+            <p className="mazha-names">{names}</p>
+          </div>
           {view !== "open" && (
             <button
               className="mazha-open"
