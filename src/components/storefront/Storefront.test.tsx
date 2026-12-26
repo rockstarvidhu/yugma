@@ -4,6 +4,7 @@ import {
   render,
   screen,
   within,
+  waitFor,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import TemplatePage from "@/app/templates/[slug]/page";
@@ -11,6 +12,7 @@ import TemplatesPage from "@/app/templates/page";
 import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
 import { readCheckoutPrices } from "@/lib/checkout/catalogue";
 import { readAccountHeader } from "@/lib/account/store";
+import { setFavourite } from "@/app/favourites/actions";
 import { Storefront } from "./Storefront";
 
 vi.mock("@/lib/account/store", () => ({
@@ -156,6 +158,11 @@ describe("Final V4 storefront", () => {
         searchParams: Promise.resolve({}),
       }),
     );
+    expect(
+      within(screen.getByRole("contentinfo")).getByText(
+        "The joy of letting them know.",
+      ),
+    ).toBeVisible();
     const navigation = within(
       screen.getByRole("navigation", { name: "Main navigation" }),
     );
@@ -182,6 +189,18 @@ describe("Final V4 storefront", () => {
     expect(
       screen.getByRole("button", { name: /remove Mazha from favourites/i }),
     ).toHaveAttribute("aria-pressed", "true");
+    vi.mocked(setFavourite).mockResolvedValueOnce(
+      "Sign in to save your favourites.",
+    );
+    const heart = screen.getByRole("button", {
+      name: /save All of Us to favourites/i,
+    });
+    fireEvent.click(heart);
+    expect(heart).toHaveAttribute("aria-pressed", "true");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Sign in to save your favourites.",
+    );
+    await waitFor(() => expect(heart).toHaveAttribute("aria-pressed", "false"));
   });
   it.each([false, true])(
     "uses the same Personalise destination from listing and details (signed in: %s)",
