@@ -350,6 +350,65 @@ export function Backwaters({
 }) {
   const root = useRef<HTMLDivElement>(null);
 
+  // Measure against the sticky stage so the embedded editor and the full
+  // invitation use the same coordinates, even after a guest expands an event.
+  useEffect(() => {
+    const lake = root.current;
+    if (!lake || !open || !window.ResizeObserver) return;
+    const stage = lake.querySelector<HTMLElement>(".river-world")!;
+    const hero = lake.querySelector(".lake-hero")!;
+    const venueScene = lake.querySelector(".lake-venue");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    function ease(value: number) {
+      const t = Math.max(0, Math.min(1, value));
+      return t * t * (3 - 2 * t);
+    }
+    const paint = () => {
+      frame = 0;
+      const { top, height } = stage.getBoundingClientRect();
+      if (!height) return;
+      const opening = hero.getBoundingClientRect();
+      const landing = venueScene?.getBoundingClientRect();
+      const travel = (top - opening.top) / height;
+      const arrival = landing ? (top - landing.top) / height : -1;
+      const departure = landing ? (landing.bottom - top) / height : 0;
+      const dusk = ease(1 + arrival * 2) * ease((departure - 0.58) * 2);
+
+      const drift = reduce.matches
+        ? 0
+        : ease((top - opening.top) / Math.max(1, lake.offsetHeight - height));
+      stage.style.setProperty(
+        "--sail",
+        Math.min(1, Math.max(0, travel)) * -height + "px",
+      );
+      stage.style.setProperty(
+        "--horizon",
+        String(Math.min(0.52, Math.max(0, arrival))),
+      );
+      stage.style.setProperty("--night", String(ease(arrival * 2)));
+      stage.style.setProperty("--drift", String(drift));
+      stage.style.setProperty("--dusk", String(dusk));
+      stage.style.setProperty("--day", String(1 - ease(travel / 0.87)));
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+    const size = new ResizeObserver(schedule);
+    size.observe(lake);
+    size.observe(stage);
+    paint();
+    window.addEventListener("scroll", schedule, true);
+    window.addEventListener("resize", schedule);
+    reduce.addEventListener("change", schedule);
+    return () => {
+      size.disconnect();
+      window.removeEventListener("scroll", schedule, true);
+      window.removeEventListener("resize", schedule);
+      reduce.removeEventListener("change", schedule);
+      cancelAnimationFrame(frame);
+    };
+  }, [open, invitation]);
   const hydrated = useSyncExternalStore(
     subscribe,
     () => true,
@@ -396,14 +455,19 @@ export function Backwaters({
   }, [events.length, photos.length, invitation]);
   return (
     <div ref={root} className="lake" inert={hydrated && !open}>
+      <div className="river-world" aria-hidden="true">
+        <div className="river-bank" />
+        <div className="river-night" />
+        {venue && <div className="river-sunset" />}
+        <div className="lake-vista">
+          <div className="lake-weather" />
+        </div>
+      </div>
       <section
         className="lake-hero"
         data-long={names.length > 18 || undefined}
         aria-label="Wedding invitation"
       >
-        <div className="lake-vista">
-          <div className="lake-weather" aria-hidden="true" />
-        </div>
         <div data-ink="" className="lake-intro">
           <h1 className="lake-script" tabIndex={-1} ref={heading}>
             {couple.partnerOne} <em>&amp;</em> <span>{couple.partnerTwo}</span>
