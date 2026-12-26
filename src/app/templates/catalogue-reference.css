@@ -174,19 +174,31 @@
 }
 
 .ux-catalogue-page .yv4-catalogue-cards {
-  gap: clamp(12px, 1.18vw, 20px);
+  gap: 24px;
 }
 
 .ux-catalogue-page .yv4-card--catalogue.yv4-card {
-  padding: 16px clamp(17px, 1.88vw, 32px) 17px;
-  border: 1px solid var(--catalogue-line);
+  container-type: inline-size;
+  padding: 18px clamp(16px, 1.5vw, 24px) 22px;
+  border: 1px solid #eaddce;
   border-radius: 26px;
   background: var(--catalogue-paper);
-  box-shadow: 0 4px 10px #543a2111;
+  box-shadow: 0 2px 6px #543a2108;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ux-catalogue-page .yv4-card--catalogue.yv4-card {
+    transition:
+      translate 200ms ease,
+      box-shadow 200ms ease;
+  }
+  .ux-catalogue-page .yv4-card--catalogue.yv4-card:hover {
+    translate: 0 -3px;
+    box-shadow: 0 9px 22px #543a2115;
+  }
 }
 
 .ux-catalogue-page .yv4-card--catalogue .yv4-card-media {
-  margin-inline: clamp(6px, 0.84vw, 15px);
+  margin-inline: 0;
 }
 
 .ux-catalogue-page .yv4-card--catalogue .yv4-card-cover {
@@ -241,35 +253,39 @@
 }
 
 .ux-catalogue-page .yv4-card--catalogue .yv4-card-copy {
-  margin: 11px 0 0;
+  margin: 18px 0 0;
 }
 
 .ux-catalogue-page .yv4-card--catalogue h3 {
   min-block-size: 0;
   color: #101f1c;
-  font: 700 clamp(19px, 1.52vw, 26px)/1.2 var(--ux-font);
+  font: 600 22px/1.2 var(--ux-font);
 }
 
 .ux-catalogue-page .yv4-card--catalogue .yv4-card-description {
-  margin-top: 3px;
-  min-height: 63px;
+  margin-top: 7px;
+  min-height: 2lh;
   color: #36534a;
-  font: 530 clamp(14px, 1.01vw, 17px)/21px var(--ux-font);
+  font: 500 15px/1.55 var(--ux-font);
 }
 
 .ux-catalogue-page .yv4-card--catalogue :is(.yv4-price, .yv4-card-status) {
-  margin-top: 10px;
+  margin-top: 18px;
+  min-height: 0;
+}
+.yugma-v4.ux-catalogue-page .ux-card.yv4-card--catalogue .yv4-price strong {
+  font: 700 clamp(23px, 11cqi, 28px)/1.15 var(--ux-font);
 }
 
 .ux-catalogue-page .yv4-card--catalogue .yv4-card-actions {
-  margin-top: 10px;
+  margin-top: 16px;
   padding-top: 0;
   gap: 10px;
 }
 
 .ux-catalogue-page .yv4-card--catalogue .yv4-card-actions .yv4-button {
   flex: 1 1 min(120px, 100%);
-  font: 750 15px/1.15 var(--ux-font);
+  font: 600 15px/1.15 var(--ux-font);
   border-color: #56846a;
   color: #0e2d1a;
   min-height: 45px;
@@ -293,9 +309,7 @@
   .ux-catalogue-page .yv4-catalogue-title .yv4-search {
     transform: translateY(7px);
   }
-  .ux-catalogue-page .yv4-card--catalogue .yv4-card-copy {
-    min-block-size: 195px;
-  }
+
   .ux-catalogue-page .yv4-card--catalogue .yv4-card-actions {
     gap: 13px;
   }
@@ -333,24 +347,24 @@
     padding-inline: 12px;
   }
   .ux-catalogue-page .yv4-card--catalogue.yv4-card {
-    padding: 9px;
+    padding: 10px 10px 16px;
     border-radius: 17px;
   }
-  .ux-catalogue-page .yv4-card--catalogue .yv4-card-media {
-    margin: 0;
+  .ux-catalogue-page .yv4-catalogue-cards {
+    gap: 18px 12px;
   }
   .ux-catalogue-page .yv4-card--catalogue .yv4-card-cover {
     border-radius: 12px;
   }
   .ux-catalogue-page .yv4-card--catalogue .yv4-card-copy {
-    margin-top: 10px;
+    margin-top: 14px;
   }
   .ux-catalogue-page .yv4-card--catalogue h3 {
     font-size: 18px;
   }
   .ux-catalogue-page .yv4-card--catalogue .yv4-card-description {
-    font-size: 13px;
-    line-height: 19px;
+    font-size: 14px;
+    line-height: 1.45;
   }
   .ux-catalogue-page .yv4-card--catalogue .yv4-card-actions .yv4-button {
     font-size: 13px;
@@ -376,7 +390,7 @@
   align-items: center;
   gap: 9px;
   white-space: nowrap;
-  font: 600 16px/1.2 var(--ux-font);
+  font: 500 15px/1.2 var(--ux-font);
   font-variant-numeric: tabular-nums;
 }
 .ux-catalogue-page .price-comparison s {
@@ -385,11 +399,26 @@
 }
 .ux-catalogue-page .price-saving {
   display: inline-block;
-  padding: 5px 8px;
+  padding: 4px 8px;
   color: white;
-  background: #d31c36;
+  background: #c82d3e;
   border-radius: 6px;
-  font: 800 12px/1.15 var(--ux-font);
+  font: 700 11px/1.15 var(--ux-font);
   letter-spacing: 0.025em;
-  box-shadow: 0 2px 4px #95162b1a;
+}
+
+@container (max-width: 245px) {
+  .ux-catalogue-page .price-comparison {
+    gap: 6px;
+    font-size: 14px;
+  }
+  .ux-catalogue-page .price-saving {
+    padding-inline: 6px;
+  }
+  .ux-catalogue-page .yv4-card--catalogue .yv4-price:has(.price-comparison) {
+    column-gap: 7px;
+  }
+  .ux-catalogue-page .yv4-card--catalogue .yv4-card-actions .yv4-button {
+    padding-inline: 5px;
+  }
 }

@@ -8,6 +8,31 @@ import {
   type CatalogueItem,
 } from "./v4-catalogue";
 
+// Keep the longer listing copy for product details and other card variants.
+const catalogueDescriptions: Readonly<Partial<Record<string, string>>> = {
+  mazha: "A love story wrapped in Kerala’s monsoon and misty backwaters.",
+  "all-of-us": "A moving wedding album filled with photographs and memories.",
+  "under-the-same-sky": "Your initials written in stars above a moonlit lake.",
+  nayanakavya:
+    "Your story begins with two portraits, eyes meeting across the page.",
+  "the-long-way": "A red convertible and a sunset drive along the Goan coast.",
+  kalyani: "Velvet curtains part to reveal jasmine and a painted arch.",
+  noor: "Arabic lettering glows against a backdrop of gold and glass.",
+  "wedding-issue": "A wedding magazine with the two of you on the cover.",
+  "scribbled-with-love":
+    "A scrapbook of handwritten notes, sketches and photographs.",
+  "vow-in-velvet":
+    "A brass photobooth prints a strip of your favourite moments.",
+  "temple-vows": "Peacocks, jasmine and brass lamps frame your wedding vows.",
+  "after-hours": "A black-tie wedding in photos, from first look to last song.",
+  "wedding-gazette":
+    "Your love story makes the front page of a wedding newspaper.",
+  "the-terrace": "An ivory and olive save-the-date with music and a countdown.",
+  "contact-sheet":
+    "Swipe through a roll of 35mm film to find your initials in photos.",
+  baptism: "A baptism keepsake with turning pages and family portraits.",
+};
+
 export function V4Card({
   item,
   variant = "catalogue",
@@ -72,16 +97,11 @@ export function V4Card({
           <BrowseLink href={href}>{item.name}</BrowseLink>
         </h3>
         <p className="yv4-card-description">
-          {variant === "catalogue" && item.templateId === "mazha"
-            ? "A Kerala monsoon wedding invitation inspired by rain, lush backwaters and the beauty of togetherness."
-            : variant === "catalogue" && item.templateId === "noor"
-              ? "Luminous glass, Arabic typography and a celebration of togetherness."
-              : variant === "catalogue" &&
-                  item.templateId === "scribbled-with-love"
-                ? "An illustrated opening, handwritten notes and a scrapbook of your story."
-                : item.templateId === "mazha"
-                  ? "Kerala backwaters, an illustrated monsoon and an open umbrella."
-                  : item.description}
+          {variant === "catalogue"
+            ? (catalogueDescriptions[item.templateId] ?? item.description)
+            : item.templateId === "mazha"
+              ? "Kerala backwaters, an illustrated monsoon and an open umbrella."
+              : item.description}
         </p>
         {item.amount !== undefined ? (
           <p className="yv4-price">
