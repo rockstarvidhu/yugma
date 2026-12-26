@@ -378,13 +378,33 @@ const transport = createServer(async (req, res) => {
         )[0].n,
       );
     }
-    if (
-      [
-        "/rest/v1/template_favourites",
-        "/rest/v1/invitation_cart_dismissals",
-      ].includes(url.pathname) &&
-      user
-    )
+    if (url.pathname === "/rest/v1/template_favourites" && user) {
+      if (req.method === "POST") {
+        const row = JSON.parse(await bytes(req));
+        assert.equal(row.owner_id, user.id);
+        await query(
+          "insert into public.template_favourites(owner_id,template_key) values ($1,$2) on conflict do nothing",
+          [user.id, row.template_key],
+        );
+        return send(201, []);
+      }
+      assert.equal(eq("owner_id"), user.id);
+      if (req.method === "DELETE") {
+        await query(
+          "delete from public.template_favourites where owner_id=$1 and template_key=$2",
+          [user.id, eq("template_key")],
+        );
+        return send(200, []);
+      }
+      return send(
+        200,
+        await query(
+          "select template_key from public.template_favourites where owner_id=$1",
+          [user.id],
+        ),
+      );
+    }
+    if (["/rest/v1/invitation_cart_dismissals"].includes(url.pathname) && user)
       return send(200, []);
     if (url.pathname === "/rest/v1/invitation_test_rsvps" && user) {
       assert.equal(eq("owner_id"), user.id);
@@ -1012,6 +1032,31 @@ async function verifyLaunch() {
         () => document.documentElement.scrollWidth <= innerWidth + 1,
       ),
     );
+    if (process.argv.includes("--autosave")) {
+      await page.waitForLoadState("networkidle");
+      const center = await page.locator(".studio-heading").evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return r.left + r.width / 2;
+      });
+      assert(Math.abs(center - width / 2) < 2, "centered title " + center);
+      {
+        const name = page.locator("#studio-couple-partnerOne");
+        if (!(await name.isVisible()))
+          await page.locator(".ux-editor-sections button").first().click();
+        await name.fill("Maya");
+        await page
+          .locator(".ux-guest-toolbar")
+          .getByText(/Text saved in this tab/)
+          .waitFor();
+        await page.reload();
+        await page.waitForFunction(
+          () =>
+            document.querySelector("#studio-couple-partnerOne")?.value ===
+            "Maya",
+        );
+      }
+      pass("Guest title and tab save checks " + width);
+    }
     await page.goto(base + "/sign-in");
     await page.getByLabel("Email address").fill(recoveryEmail);
     await page.getByLabel("Password").fill("new-password-fixture");
@@ -1019,6 +1064,47 @@ async function verifyLaunch() {
     await page.waitForURL(
       (url) => url.pathname === "/" || url.pathname === "/studio",
     );
+    if (process.argv.includes("--autosave")) {
+      await page.goto(base + "/templates");
+      await page.waitForLoadState("networkidle");
+      const heart = page
+        .getByRole("button", { name: /save Noor.* to favourites/i })
+        .first();
+      await heart.click();
+      await page
+        .locator('.ux-favourite[aria-pressed="true"][aria-busy="false"]')
+        .first()
+        .waitFor();
+      await page.reload();
+      await page.waitForLoadState("networkidle");
+      await page
+        .getByRole("button", { name: /remove Noor.* from favourites/i })
+        .first()
+        .click();
+      await page
+        .locator(
+          '.ux-favourite[aria-pressed="false"][aria-busy="false"][aria-label*="Noor"]',
+        )
+        .first()
+        .waitFor();
+      await page.reload();
+      await heart.waitFor();
+      pass("Wishlist add and remove survive reload " + width);
+      await page.goto(base + "/create/noor");
+      await page.waitForURL(/\/studio\/[a-f0-9-]+$/);
+      await page.waitForLoadState("networkidle");
+      if (width === 390)
+        await page.locator(".ux-editor-sections button").first().click();
+      const name = page.locator("#studio-couple-partnerOne");
+      const newName = width === 1440 ? "Mira" : "Nila";
+      await name.fill(newName);
+      const status = page.locator(".ux-studio-toolbar [role=status]");
+      await status.filter({ hasText: "Saving" }).waitFor();
+      await status.filter({ hasText: "All changes saved" }).waitFor();
+      await page.reload();
+      assert.equal(await name.inputValue(), newName);
+      pass("Private autosave survives reload " + width);
+    }
     if (width === 1440 && process.argv.includes("--phones"))
       await phones(page, prices.rows);
     const data = {

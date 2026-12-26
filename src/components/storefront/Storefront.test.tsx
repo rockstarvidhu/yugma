@@ -1,3 +1,4 @@
+import { FavouriteButton } from "./FavouriteButton";
 import {
   cleanup,
   fireEvent,
@@ -438,4 +439,36 @@ it("shows just the catalogue artwork on every product page", async () => {
     expect(stage.querySelector("button, video, [role=status]")).toBeNull();
     product.unmount();
   }
+});
+
+it("keeps the confirmed heart state across stale renders and supports removal", async () => {
+  const card = (
+    <FavouriteButton
+      templateKey="noor"
+      name="Noor"
+      saved={false}
+      returnTo="/templates"
+    />
+  );
+  const { rerender } = render(card);
+  const heart = screen.getByRole("button", {
+    name: /save Noor to favourites/i,
+  });
+  vi.mocked(setFavourite).mockResolvedValue(null);
+  fireEvent.click(heart);
+  expect(heart).toHaveAttribute("aria-pressed", "true");
+  await waitFor(() => expect(heart).toHaveAttribute("aria-busy", "false"));
+  rerender(
+    <FavouriteButton
+      templateKey="noor"
+      name="Noor"
+      saved={false}
+      returnTo="/templates"
+    />,
+  );
+  expect(heart).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(heart);
+  await waitFor(() => expect(heart).toHaveAttribute("aria-busy", "false"));
+  expect(setFavourite).toHaveBeenLastCalledWith("noor", false);
+  expect(heart).toHaveAttribute("aria-pressed", "false");
 });

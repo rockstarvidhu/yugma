@@ -403,7 +403,7 @@ describe("Studio draft editor", () => {
       target: { value: "New garden" },
     });
     expect(screen.getByLabelText("Map link")).toHaveValue("");
-    expect(screen.getByRole("status")).toHaveTextContent("Unsaved changes");
+    expect(screen.getByRole("status")).toHaveTextContent("Saving…");
     fireEvent.click(button("Save draft"));
     expect(screen.getByRole("status")).toHaveTextContent("Saving draft");
     expect(button("Save draft")).toBeDisabled();
@@ -845,4 +845,73 @@ it("keeps a hidden venue upload private in the draft and removes it independentl
   const data = JSON.parse(request.mock.calls[1][1].body).data;
   expect(data.issueVenue).toBeUndefined();
   expect(data.gallery).toEqual(initial.data.gallery);
+});
+
+it("autosaves edits in order without replacing typing during a slow save", async () => {
+  vi.useFakeTimers();
+  try {
+    let finish!: (value: Response) => void;
+    const request = vi
+      .fn()
+      .mockImplementationOnce(
+        () =>
+          new Promise<Response>((resolve) => {
+            finish = resolve;
+          }),
+      )
+      .mockImplementationOnce((_url, init) =>
+        Promise.resolve(
+          response({
+            ...fixture,
+            version: 4,
+            data: JSON.parse(init.body).data,
+          }),
+        ),
+      );
+    vi.stubGlobal("fetch", request);
+    edit();
+    fireEvent.change(nameField(), { target: { value: "Ar" } });
+    fireEvent.change(nameField(), { target: { value: "Aria" } });
+    expect(screen.getByRole("status")).toHaveTextContent("Saving…");
+    await act(() => vi.advanceTimersByTimeAsync(710));
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(nameField()).toBeEnabled();
+    fireEvent.change(nameField(), { target: { value: "Aria Rose" } });
+    await act(async () => {
+      finish(
+        response({
+          ...fixture,
+          version: 3,
+          data: JSON.parse(request.mock.calls[0][1].body).data,
+        }),
+      );
+    });
+    expect(nameField()).toHaveValue("Aria Rose");
+    await act(() => vi.advanceTimersByTimeAsync(710));
+    expect(JSON.parse(request.mock.calls[1][1].body)).toMatchObject({
+      expectedVersion: 3,
+      data: { couple: { partnerOne: "Aria Rose" } },
+    });
+    expect(screen.getByRole("status")).toHaveTextContent("All changes saved");
+    await act(() => vi.advanceTimersByTimeAsync(2500));
+    expect(request).toHaveBeenCalledTimes(2);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+it("stops autosaving on a version conflict without losing edits", async () => {
+  vi.useFakeTimers();
+  try {
+    const request = vi.fn().mockResolvedValue(failure(409));
+    vi.stubGlobal("fetch", request);
+    edit();
+    fireEvent.change(nameField(), { target: { value: "Ria" } });
+    await act(() => vi.advanceTimersByTimeAsync(900));
+    expect(screen.getByRole("status")).toHaveTextContent("Unsaved changes");
+    expect(nameField()).toHaveValue("Ria");
+    await act(() => vi.advanceTimersByTimeAsync(3000));
+    expect(request).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.useRealTimers();
+  }
 });

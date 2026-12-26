@@ -33,7 +33,7 @@ export function StudioFrame({
             label="YUGMA home"
             className="studio-brand"
           />
-          {back}
+          {editor ? <div className="studio-header-start">{back}</div> : back}
           {editor && <h1 className="studio-heading">{title}</h1>}
           {accountMenu}
         </header>

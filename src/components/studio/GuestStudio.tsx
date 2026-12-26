@@ -1,4 +1,5 @@
 "use client";
+import { useGuestText } from "./useGuestText";
 import { WeddingWindow, useWindow } from "./WeddingWindow";
 import { retentionMessage, weddingIssue, weddingIndex } from "@/lib/wedding";
 
@@ -73,6 +74,12 @@ export function GuestStudio({
   preview: ((data: Invitation) => ReactNode) | GuestPreviewDesign;
   children: ReactNode;
 }) {
+  const {
+    root: guestRoot,
+    status: guestStatus,
+    clear: clearGuest,
+    change: changeGuest,
+  } = useGuestText(templateKey);
   const previewButton = useRef<HTMLButtonElement>(null);
   const scroll = useRef(0);
   const [section, setSection] = useState(
@@ -251,12 +258,13 @@ export function GuestStudio({
         >
           <div className="ux-guest-studio" data-preview={fullPreview}>
             <div className="ux-studio-toolbar ux-guest-toolbar">
-              <p>Your edits stay on this page until you select Purchase Now.</p>
+              <p role="status">{guestStatus}</p>
               {reset && (
                 <button
                   type="button"
                   className="yv4-button"
                   onClick={() => {
+                    clearGuest();
                     setNames(undefined);
                     reset();
                     relocate();
@@ -312,6 +320,7 @@ export function GuestStudio({
               <section
                 className="ux-studio-edit"
                 data-guest-section={section}
+                ref={guestRoot}
                 onInput={updateNames}
                 onFocus={(event) => {
                   const scene = event.target.closest<HTMLElement>(
@@ -320,6 +329,7 @@ export function GuestStudio({
                   if (scene && scene !== location.scene) relocate(scene);
                 }}
                 onChange={(event) => {
+                  changeGuest(event);
                   if (
                     !(event.target instanceof HTMLInputElement) ||
                     event.target.type !== "file"
