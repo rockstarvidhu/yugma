@@ -366,7 +366,7 @@ it("provides an editor for each public card and composes the seven opening scene
     }),
   );
   const cards = screen.getAllByRole("article");
-  expect(cards).toHaveLength(16);
+  expect(cards).toHaveLength(15);
   for (const card of cards)
     expect(
       within(card).getByRole("link", { name: "Personalise" }),
@@ -419,7 +419,7 @@ it("shows just the catalogue artwork on every product page", async () => {
       banner: node.querySelector(".yb")?.className,
     }),
   );
-  expect(covers).toHaveLength(16);
+  expect(covers).toHaveLength(15);
   catalogue.unmount();
   for (const { slug, banner } of covers) {
     const product = render(

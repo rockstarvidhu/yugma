@@ -1,10 +1,12 @@
 import "server-only";
+import { weddingLocked } from "@/lib/drafts/store";
 import { getVerifiedSession } from "@/lib/auth/server";
 import { createServiceClient } from "@/lib/auth/service";
 import { draftIdSchema } from "@/lib/drafts/contract";
 import { loadDraft, loadOwnedPublishedInvitation } from "@/lib/drafts/store";
 import {
   completeUploadSchema,
+  draftMediaPath,
   MAX_PHOTO_BYTES,
   MAX_STUDIO_UPLOAD_BYTES,
   uploadRequestSchema,
@@ -43,16 +45,15 @@ async function withOwnedDraft(
   try {
     const session = await getVerifiedSession();
     if (!session) return failure(401, "Sign in to access your draft photos.");
-    if (
-      !uuid(draft) ||
-      !(
-        (await loadDraft(session, draft)) ??
-        (readPublished
-          ? await loadOwnedPublishedInvitation(session, draft)
-          : null)
-      )
-    )
-      return missingDraft();
+    if (!uuid(draft)) return missingDraft();
+    const current =
+      (await loadDraft(session, draft)) ??
+      (readPublished
+        ? await loadOwnedPublishedInvitation(session, draft)
+        : null);
+    if (!current) return missingDraft();
+    if (!readPublished && current.locksAt && (await weddingLocked(current)))
+      return failure(423, "Customization is locked.");
     if (asset !== undefined && !uuid(asset)) return missingPhoto();
     const bucket = openStorage();
     if (!bucket)
@@ -115,12 +116,7 @@ async function cleanupExpired(
     data
       .filter(({ id }) => typeof id === "string" && uuid(id))
       .map(async ({ id }) => {
-        if (bucket.proxiedUploads) await bucket.deleteFinal(draft, id);
-        else
-          await Promise.all([
-            bucket.deleteStaging(draft, id),
-            bucket.deleteFinal(draft, id),
-          ]);
+        await bucket.deleteFinal(draft, id);
         await service
           .from("draft_media_uploads")
           .delete()
@@ -152,12 +148,12 @@ export function beginMedia(request: Request, draft: string) {
       await readUploadRequest(request),
     );
     if (!result.success) return invalidPhoto();
-    if (bucket.proxiedUploads && result.data.bytes > MAX_STUDIO_UPLOAD_BYTES)
+    if (result.data.bytes > MAX_STUDIO_UPLOAD_BYTES)
       return failure(422, "The prepared photo exceeds the upload limit.");
 
     const service = createServiceClient();
     const id = crypto.randomUUID();
-    const uploadUrl = await bucket.signUpload(draft, id, result.data);
+    const uploadUrl = draftMediaPath(draft, id);
     const { data, error } = await service.rpc("reserve_draft_media", {
       p_owner: ownerId,
       p_draft: draft,
@@ -183,7 +179,6 @@ export function beginMedia(request: Request, draft: string) {
 
 export function putMedia(request: Request, draft: string, id: string) {
   return withOwnedDraft(draft, id, async ({ ownerId }, bucket) => {
-    if (!bucket.proxiedUploads) return missingPhoto();
     const reservation = await loadUploadReservation(
       createServiceClient(),
       ownerId,
@@ -255,52 +250,8 @@ export function completeMedia(request: Request, draft: string, id: string) {
       return finalMetadata(response);
     }
 
-    let photo = await readFinal();
-    if (!photo) {
-      if (bucket.proxiedUploads) return uploadNotStored();
-      const expected = uploadRequestSchema.parse({
-        type: data.input_type,
-        bytes: data.input_size,
-      });
-      const incoming = await bucket.staging(draft, id);
-      if (incoming.status === 404) {
-        void incoming.body?.cancel().catch(() => undefined);
-        // Another completion may have written the final object and deleted staging.
-        photo = await readFinal();
-        if (!photo) return uploadNotStored();
-      } else {
-        if (!incoming.ok) {
-          void incoming.body?.cancel().catch(() => undefined);
-          throw new Error("Photo staging read failed");
-        }
-        try {
-          if (
-            incoming.headers.get("content-type") !== expected.type ||
-            Number(incoming.headers.get("content-length")) !== expected.bytes
-          ) {
-            void incoming.body?.cancel().catch(() => undefined);
-            throw new InvalidPhoto();
-          }
-          const bytes = await readLimitedBytes(incoming, expected.bytes);
-          if (bytes.length !== expected.bytes) throw new InvalidPhoto();
-          const normalized = await normalizePhoto(bytes, expected.type);
-          const written = await bucket.writeFinal(draft, id, normalized.bytes);
-          void written.body?.cancel().catch(() => undefined);
-          if (written.status === 412) photo = await readFinal();
-          else if (written.ok)
-            photo = {
-              size: normalized.bytes.length,
-              width: normalized.width,
-              height: normalized.height,
-            };
-          if (!photo) throw new Error("Photo write failed");
-        } catch (error) {
-          if (!(error instanceof InvalidPhoto)) throw error;
-          // Keep the key occupied for the lifetime of the write-once grant.
-          return invalidPhoto();
-        }
-      }
-    }
+    const photo = await readFinal();
+    if (!photo) return uploadNotStored();
 
     const { data: registered, error: registrationError } = await service.rpc(
       "register_draft_media",

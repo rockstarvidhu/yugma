@@ -1,3 +1,6 @@
+import { sharedRsvpDesigns } from "@/lib/rsvp/designs";
+import { MazhaRsvp } from "@/templates/mazha/MazhaRsvp";
+import "./shared-rsvp.css";
 import { Afterglow } from "@/templates/afterglow/Afterglow";
 import { isRetiredTemplate } from "@/lib/template-lifecycle";
 import { templateRegistry } from "@/templates/registry";
@@ -63,6 +66,17 @@ export function InvitationRenderer({
         }
         musicPosition={musicPosition}
       />
+      {sharedRsvpDesigns.includes(templateId) &&
+        invitation.rsvp?.enabled &&
+        (liveRsvpSlug || privateDraftId) && (
+          <section className="studio-rsvp" aria-label="RSVP">
+            <div>
+              <p>RSVP</p>
+              <h2>Will you join us?</h2>
+              <MazhaRsvp liveSlug={liveRsvpSlug} production={productionRsvp} />
+            </div>
+          </section>
+        )}
     </>
   );
 }

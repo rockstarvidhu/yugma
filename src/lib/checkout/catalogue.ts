@@ -1,15 +1,21 @@
 import "server-only";
-import { getServerAuth } from "@/lib/auth/server";
+import { getServerAuth, getStudioUser } from "@/lib/auth/server";
 import { canCreatePrivateDraft } from "@/lib/auth/service";
 import { getCheckoutKey } from "./gateway";
 import { checkoutMode } from "./mode";
 import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
 export async function readCheckoutPrices() {
+  const mode = checkoutMode();
   if (
-    (checkoutMode() === "test" &&
-      process.env.CHECKOUT_STAGING_POLICIES !== "true") ||
+    !mode ||
+    (mode === "live" && process.env.YUGMA_ENABLE_LIVE_CHECKOUT !== "true")
+  )
+    return {};
+  const user = mode === "live" ? await getStudioUser() : null;
+  if (
+    (mode === "test" && process.env.CHECKOUT_STAGING_POLICIES !== "true") ||
     !canCreatePrivateDraft() ||
-    !getCheckoutKey()
+    !getCheckoutKey(user?.id, user?.email)
   )
     return {};
   const client = await getServerAuth();

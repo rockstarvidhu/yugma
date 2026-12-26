@@ -25,7 +25,7 @@ declare
   n integer;
 begin
   for n in 1..6 loop
-    select id into strict draft from public.create_private_draft(buyer,'afterglow','{}');
+    select id into strict draft from public.create_private_draft(buyer,'afterglow',jsonb_build_object('events',jsonb_build_array(jsonb_build_object('id','wedding','startsAt',((statement_timestamp() at time zone 'Asia/Kolkata')::date+30)::text||'T10:00:00+05:30'))));
     order_ref := 'order_AttemptMatrix' || n;
     prior := 'pay_PriorMatrix' || n;
     funding := 'pay_FundingMatrix' || n;
@@ -63,7 +63,7 @@ begin
     then raise exception 'A properly funded invitation was denied publication'; end if;
   end loop;
 
-  select id into strict draft from public.create_private_draft(buyer,'afterglow','{}');
+  select id into strict draft from public.create_private_draft(buyer,'afterglow',jsonb_build_object('events',jsonb_build_array(jsonb_build_object('id','wedding','startsAt',((statement_timestamp() at time zone 'Asia/Kolkata')::date+30)::text||'T10:00:00+05:30'))));
   order_ref := 'order_AttemptConflict';
   insert into public.orders(invitation_id,owner_id,template_id,amount_paise,gateway_order_id,status)
     select id,owner_id,template_id,89900,order_ref,'test_created' from public.invitations where id=draft

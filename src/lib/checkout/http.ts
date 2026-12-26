@@ -9,12 +9,13 @@ import { parseJson, readJsonBodyBytes } from "@/lib/http-json";
 import { invitationSchema } from "@/lib/invitation-schema";
 import type { CheckoutOrder, CheckoutState } from "./contract";
 import {
+  fetchWebhookPayment,
   getCheckoutGateway,
   getCheckoutKey,
   matchesHmac,
   matchesSignature,
 } from "./gateway";
-import { checkoutMode } from "./mode";
+import { checkoutMode, webhookMode } from "./mode";
 import { schedulePaymentReceipt } from "./receipts";
 import {
   attachGatewayTestOrder,
@@ -214,6 +215,40 @@ function matchedEvidence(
   );
 }
 
+// A retry never creates an order. Reuse the same evidence validation as interactive checkout.
+export async function reconcileLiveOrders() {
+  if (checkoutMode() !== "live") throw new Error("Live mode required");
+  const db = createServiceClient();
+  const { data, error } = await db.rpc("claim_launch_reconciliation");
+  if (error) throw error;
+  const claims = z
+    .array(z.object({ owner_id: z.uuid(), gateway_order_id: z.string() }))
+    .parse(data);
+  const results = await Promise.allSettled(
+    claims.map(async (claim) => {
+      const order = await findTestOrder(db, claim.owner_id, {
+        gatewayOrderId: claim.gateway_order_id,
+      });
+      if (!order) return;
+      const checkedAt = new Date().toISOString();
+      const attempts = await getOrderEvidence(order);
+      if (attempts.some((a) => !a))
+        throw new Error("Payment evidence mismatch");
+      const { state } = await reconcileTestAttempts(
+        db,
+        order,
+        claim.owner_id,
+        matchedEvidence(attempts),
+        checkedAt,
+      );
+      if (state === "verified") schedulePaymentReceipt(order.id);
+    }),
+  );
+  return {
+    checked: claims.length,
+    failed: results.filter((r) => r.status === "rejected").length,
+  };
+}
 async function checkRetry(
   db: ServiceClient,
   ownerId: string,
@@ -262,7 +297,11 @@ async function withCheckout<T>(
 export function createOrder(request: Request) {
   return withCheckout(request, orderInput, async (session, { draftId }) => {
     const mode = checkoutMode();
-    if (!mode || (mode === "live" && !getCheckoutKey()))
+    if (
+      !mode ||
+      (mode === "live" &&
+        !getCheckoutKey(session.ownerId, session.confirmedEmail))
+    )
       return failure(
         503,
         "Checkout is temporarily unavailable. Your draft is saved.",
@@ -453,7 +492,7 @@ export async function getCheckoutStatus(draftId: string) {
 
 export async function razorpayWebhook(request: Request) {
   const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
-  if (!checkoutMode() || !secret || secret === process.env.RAZORPAY_KEY_SECRET)
+  if (!webhookMode() || !secret || secret === process.env.RAZORPAY_KEY_SECRET)
     return failure(503, "Webhook unavailable.");
   try {
     const body = await readJsonBodyBytes(request, 256 * 1024);
@@ -513,7 +552,7 @@ export async function razorpayWebhook(request: Request) {
 
     const checkedAt = new Date().toISOString();
     const payment = matchedPayment(
-      providerPayment.parse(await getCheckoutGateway().fetchPayment(entity.id)),
+      providerPayment.parse(await fetchWebhookPayment(entity.id)),
       order,
       entity.id,
     );
@@ -588,7 +627,7 @@ async function handleFinancialWebhook(
   if (held !== "awaiting_verification")
     return failure(503, "Checkout order matching is pending. Retry delivery.");
   const payment = matchedPayment(
-    await getCheckoutGateway().fetchPayment(entity.id),
+    await fetchWebhookPayment(entity.id),
     order,
     entity.id,
   );

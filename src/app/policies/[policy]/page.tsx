@@ -27,7 +27,7 @@ const policies = {
       ],
       [
         "How long we keep information",
-        "We keep information for as long as we need it to provide your account and invitations, meet legal obligations, or resolve purchase and support issues. When you contact us about your information, we may ask you to verify your identity before acting on the request.",
+        "We lock customization of purchased wedding invitations four days after the wedding. At midnight India time at the start of the three-month anniversary, the link expires and we delete the invitation, photographs and guest replies. In shorter months we use the last day. Original photos are stored only in private Supabase Storage. Your account remains. We retain payment and reconciliation records for legal obligations and purchase issues. When you contact us about your information, we may ask you to verify your identity before acting on the request.",
       ],
     ],
   },
@@ -46,7 +46,7 @@ const policies = {
       ],
       [
         "Publishing and guest access",
-        "Once payment is verified, you can review your invitation in Studio and publish it to get a shareable guest link. Anyone with the link can open and forward it. Include only details you are comfortable sharing. The standard guest access period runs through the end of the day three calendar months after your wedding date, in the invitation’s time zone.",
+        "Once payment is verified, you can review your invitation in Studio and publish it to get a shareable guest link. Anyone with the link can open and forward it. Include only details you are comfortable sharing. Wedding customization locks at midnight India time four days after the wedding. Guests can still view photos and RSVP until midnight at the start of the three-month anniversary (the last day in shorter months). We then remove the link and delete the invitation, photos and RSVPs. Account and required payment records remain.",
       ],
       [
         "Refunds and payment issues",
@@ -77,7 +77,7 @@ const policies = {
       ],
       [
         "Guest access",
-        "Your guest link stays open through the end of the day three calendar months after your wedding date, in the invitation’s time zone.",
+        "Wedding customization locks at midnight India time four days after the wedding. Guests can still view photos and RSVP until midnight at the start of the three-month anniversary (the last day in shorter months). We then remove the link and delete the invitation, photos and RSVPs. Account and required payment records remain.",
       ],
       [
         "Refunds",

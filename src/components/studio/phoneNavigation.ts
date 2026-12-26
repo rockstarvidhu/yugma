@@ -113,9 +113,24 @@ export function followSection(
   scene?: string,
 ) {
   const viewport = root.querySelector<HTMLElement>(".guest-device-content");
-  if (!viewport || templateKey === "baptism") return;
-  const selector = scene ?? scenes[templateKey]?.[section];
-  if (!selector && section !== "couple") return;
+  if (!viewport) return;
+  if (templateKey === "baptism" && section !== "rsvp") {
+    viewport.scrollTo?.({ top: 0, behavior: "instant" });
+    return;
+  }
+  const selector =
+    scene ??
+    scenes[templateKey]?.[section] ??
+    (section === "rsvp"
+      ? ".studio-rsvp,.mazha-rsvp,[id*=rsvp]"
+      : section === "photos"
+        ? "figure:last-of-type"
+        : undefined);
+  if (
+    !selector &&
+    !["couple", "settings", "music", "content"].includes(section)
+  )
+    return;
   const behavior = window.matchMedia?.("(prefers-reduced-motion: reduce)")
     ?.matches
     ? "instant"
@@ -128,11 +143,15 @@ export function followSection(
       if (!viewport) return;
       const nested =
         viewport.querySelector<HTMLIFrameElement>(":scope > iframe");
-      const doc = nested?.contentDocument;
+      const doc =
+        section === "rsvp" && viewport.querySelector(".studio-rsvp")
+          ? undefined
+          : nested?.contentDocument;
       const scroller = doc
         ? ((doc.scrollingElement ?? doc.documentElement) as HTMLElement)
         : viewport;
       const container = doc ?? viewport;
+      if (nested && doc) viewport.scrollTo?.({ top: 0, behavior });
       if (!selector) {
         scroller.scrollTo?.({ top: 0, behavior });
         return;

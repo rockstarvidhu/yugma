@@ -1,3 +1,5 @@
+import { isStorefrontTemplate } from "@/lib/storefront-catalogue";
+import { RefreshReplies } from "@/components/studio/RefreshReplies";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AccountShell } from "@/components/account/AccountShell";
@@ -14,7 +16,12 @@ import {
   listOwnerPublications,
   loadPublicInvitation,
 } from "@/lib/publish/store";
-import { rsvpPublicationIds, invitationRsvpMode } from "@/lib/rsvp/store";
+import { RsvpOverview } from "@/components/studio/RsvpOverview";
+import {
+  responseTotals,
+  rsvpPublicationIds,
+  invitationRsvpMode,
+} from "@/lib/rsvp/store";
 import { studioTemplateVisible } from "@/lib/mazha-preview";
 import { templateRegistry } from "@/templates/registry";
 
@@ -68,7 +75,7 @@ export default async function StudioPage({
           reader.client,
           reader.ownerId,
           publishedIds,
-        ).catch(() => new Set<string>())
+        ).catch(() => null)
       : new Set<string>();
   const published = await Promise.all(
     (publications ?? []).map(async (publication) => {
@@ -76,7 +83,14 @@ export default async function StudioPage({
         loadOwnedPublishedInvitation(reader, publication.id).catch(() => null),
         loadPublicInvitation(publication.share_slug).catch(() => null),
       ]);
-      return { publication, draft, guest };
+      const totals = rsvpIds?.has(publication.id)
+        ? await responseTotals(
+            reader.client,
+            publication.id,
+            reader.ownerId,
+          ).catch(() => null)
+        : undefined;
+      return { publication, draft, guest, totals };
     }),
   );
 
@@ -91,6 +105,7 @@ export default async function StudioPage({
         </Link>
       }
     >
+      {!!rsvpIds?.size && <RefreshReplies interval={60000} />}
       <nav className="ux-tabs" aria-label="Filter invitations">
         {filters.map(([key, label]) => (
           <Link
@@ -105,7 +120,10 @@ export default async function StudioPage({
       {query.error === "sign-out" && (
         <p role="alert">We couldn’t sign you out. Please try again.</p>
       )}
-      {((view !== "published" && !result) || !publications || !draftOrders) && (
+      {((view !== "published" && !result) ||
+        !publications ||
+        !draftOrders ||
+        !rsvpIds) && (
         <p role="alert">
           Some invitations or payment statuses couldn’t be loaded. Try again.
         </p>
@@ -150,32 +168,43 @@ export default async function StudioPage({
               draft={draft}
               status={status}
               actions={
-                paid ? (
-                  <Link
-                    className="yv4-button yv4-button--solid"
-                    href={publishPath(draft.id)}
-                  >
-                    Review and publish
-                  </Link>
-                ) : (
-                  <>
-                    <StudioDraftLink id={draft.id} title={title} />
-                    {order && (
-                      <Link
-                        className="yv4-button"
-                        href={`/checkout/${draft.id}`}
-                        prefetch={false}
-                      >
-                        Payment details
-                      </Link>
-                    )}
-                  </>
-                )
+                <>
+                  {paid ? (
+                    <Link
+                      className="yv4-button yv4-button--solid"
+                      href={publishPath(draft.id)}
+                    >
+                      Review and publish
+                    </Link>
+                  ) : (
+                    <>
+                      <StudioDraftLink id={draft.id} title={title} />
+                      {order && (
+                        <Link
+                          className="yv4-button"
+                          href={`/checkout/${draft.id}`}
+                          prefetch={false}
+                        >
+                          Payment details
+                        </Link>
+                      )}
+                    </>
+                  )}{" "}
+                  {isStorefrontTemplate(draft.templateKey) && (
+                    <Link
+                      className="yv4-button"
+                      prefetch={false}
+                      href={"/create/" + draft.templateKey + "?new=1"}
+                    >
+                      Start another
+                    </Link>
+                  )}
+                </>
               }
             />
           );
         })}
-        {published.map(({ publication, draft, guest }) => (
+        {published.map(({ publication, draft, guest, totals }) => (
           <InvitationSummary
             key={publication.id}
             draft={draft}
@@ -183,9 +212,14 @@ export default async function StudioPage({
             status={guest ? "Published" : "Guest link unavailable"}
             actions={
               <>
-                <Link className="yv4-button" href={publishPath(publication.id)}>
-                  {guest ? "Manage and share" : "Manage invitation"}
-                </Link>
+                {mode && (
+                  <Link
+                    className="yv4-button"
+                    href={publishPath(publication.id)}
+                  >
+                    {guest ? "Manage and share" : "Manage invitation"}
+                  </Link>
+                )}
                 {guest && (
                   <Link
                     className="yv4-button"
@@ -194,17 +228,17 @@ export default async function StudioPage({
                     View invitation
                   </Link>
                 )}
-                {rsvpIds.has(publication.id) && (
-                  <Link
-                    className="yv4-button"
-                    href={`/studio/${publication.id}/rsvp`}
-                  >
-                    RSVP responses
-                  </Link>
-                )}
               </>
             }
-          />
+          >
+            {totals !== undefined && (
+              <RsvpOverview
+                totals={totals}
+                enabled={!!draft?.data.rsvp?.enabled && !!guest}
+                id={publication.id}
+              />
+            )}
+          </InvitationSummary>
         ))}
       </div>
       {view !== "published" && (cursor.success || result?.nextCursor) && (

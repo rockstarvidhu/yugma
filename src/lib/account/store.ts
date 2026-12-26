@@ -60,7 +60,7 @@ export const readAccountHeader = cache(
             .rpc("account_cart_count", {
               p_mode: mode,
               p_open: Boolean(
-                getCheckoutKey() &&
+                getCheckoutKey(user.id, user.email) &&
                 (mode === "live" ||
                   process.env.CHECKOUT_STAGING_POLICIES === "true"),
               ),

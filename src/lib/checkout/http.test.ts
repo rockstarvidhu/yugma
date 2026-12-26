@@ -1,5 +1,6 @@
 // @vitest-environment node
-import { createHmac } from "node:crypto";
+import { checkoutMode } from "./mode";
+import { createHash, createHmac } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getCheckoutKey, getRazorpayTestConfig } from "./gateway";
 import {
@@ -51,6 +52,7 @@ vi.mock("./store", async (importOriginal) => ({
 vi.mock("./gateway", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./gateway")>()),
   getCheckoutGateway: mocks.getTestGateway,
+  fetchWebhookPayment: mocks.fetchGatewayPayment,
 }));
 
 const draftId = "e1000000-0000-4000-8000-000000000001";
@@ -151,7 +153,19 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("live checkout configuration", () => {
-  it("requires live keys, the launch configuration and an explicit sales switch", () => {
+  it("blocks default and explicit test checkout on production", () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    for (const value of [undefined, "test", "disabled"]) {
+      vi.stubEnv("YUGMA_PAYMENT_MODE", value);
+      expect(checkoutMode()).toBeNull();
+      expect(getCheckoutKey()).toBeUndefined();
+    }
+  });
+  it("requires live keys, the pilot account and an explicit sales switch", async () => {
+    const email = "pilot@example.test";
+    const binding = createHash("sha256")
+      .update("yugma-pilot-v1:" + ownerId + ":" + email)
+      .digest("hex");
     const settings = {
       YUGMA_PAYMENT_MODE: "live",
       YUGMA_ENABLE_LIVE_CHECKOUT: "true",
@@ -160,11 +174,11 @@ describe("live checkout configuration", () => {
       VERCEL_ENV: "production",
       STAGING_INVITATION_PUBLISHING: "false",
       CHECKOUT_STAGING_POLICIES: "false",
-      SUPABASE_URL: "https://project.example.test",
+      SUPABASE_URL: "https://dmdmbypjaxbrmjtamogs.supabase.co",
       SUPABASE_PUBLISHABLE_KEY: "sb_publishable_fixture",
       SUPABASE_SECRET_KEY: "sb_secret_fixture",
-      SUPABASE_PRIVATE_MEDIA_BUCKET: "private-fixture",
-      STOREFRONT_SUPPORT_EMAIL: "support@example.test",
+      SUPABASE_PRIVATE_MEDIA_BUCKET: "yugma-production-photos",
+      STOREFRONT_SUPPORT_EMAIL: "yugma.designs@gmail.com",
       YUGMA_LIVE_PRIVACY_URL: "https://policies.example.test/privacy",
       YUGMA_LIVE_TERMS_URL: "https://policies.example.test/terms",
       YUGMA_LIVE_DELIVERY_REFUNDS_URL: "https://policies.example.test/delivery",
@@ -173,16 +187,59 @@ describe("live checkout configuration", () => {
       RAZORPAY_KEY_SECRET: secret,
       RAZORPAY_WEBHOOK_SECRET: webhookSecret,
       RESEND_API_KEY: "re_fixture",
-      YUGMA_RECEIPT_FROM: "orders@example.test",
+      YUGMA_RECEIPT_FROM: "receipts@yugma.co.in",
       YUGMA_RECEIPT_JOB_SECRET: "fixture-receipt-job-secret-123456789",
     };
     for (const [name, value] of Object.entries(settings))
       vi.stubEnv(name, value);
-    expect(getCheckoutKey()).toBe("rzp_live_Fixture");
+    expect(getCheckoutKey(ownerId, email)).toBeUndefined();
+    vi.stubEnv("YUGMA_CHECKOUT_PILOT_SHA256", "invalid");
+    expect(getCheckoutKey(ownerId, email)).toBeUndefined();
+    vi.stubEnv("YUGMA_CHECKOUT_PILOT_SHA256", binding);
+    expect(getCheckoutKey()).toBeUndefined();
+    expect(getCheckoutKey(ownerId, email.toUpperCase())).toBe(
+      "rzp_live_Fixture",
+    );
+    for (const [id, confirmedEmail] of [
+      [draftId, email],
+      [ownerId, "other@example.test"],
+      [ownerId, undefined],
+    ] as const) {
+      mocks.getVerifiedSession.mockResolvedValueOnce({
+        client: {},
+        ownerId: id,
+        confirmedEmail,
+      });
+      expect((await createOrder(request({ draftId }))).status).toBe(503);
+    }
+    vi.stubEnv("YUGMA_ENABLE_LIVE_CHECKOUT", "false");
+    mocks.getVerifiedSession.mockResolvedValueOnce({
+      client: {},
+      ownerId,
+      confirmedEmail: email,
+    });
+    expect((await createOrder(request({ draftId }))).status).toBe(503);
+    expect(mocks.loadCheckoutDraft).not.toHaveBeenCalled();
+    expect(mocks.getTestGateway).not.toHaveBeenCalled();
+    expect(mocks.reserveTestOrder).not.toHaveBeenCalled();
+    expect(mocks.createGatewayOrder).not.toHaveBeenCalled();
+    vi.stubEnv("YUGMA_ENABLE_LIVE_CHECKOUT", "true");
+    mocks.getVerifiedSession.mockResolvedValueOnce({
+      client: {},
+      ownerId,
+      confirmedEmail: email,
+    });
+    mocks.loadCheckoutDraft.mockResolvedValueOnce(null);
+    expect((await createOrder(request({ draftId }))).status).toBe(404);
+    expect(mocks.loadCheckoutDraft).toHaveBeenCalledTimes(1);
+    expect(mocks.createGatewayOrder).not.toHaveBeenCalled();
 
     for (const [name, value] of [
       ["YUGMA_ENABLE_LIVE_CHECKOUT", "false"],
       ["VERCEL_ENV", "preview"],
+      ["SUPABASE_URL", "https://lwmctunvljdwpxlxmfdl.supabase.co"],
+      ["SUPABASE_PRIVATE_MEDIA_BUCKET", "yugma-staging-photos"],
+      ["YUGMA_RECEIPT_FROM", "other@example.test"],
       ["STAGING_INVITATION_PUBLISHING", "true"],
       ["YUGMA_LIVE_PRIVACY_URL", "http://policies.example.test/privacy"],
       ["RAZORPAY_KEY_ID", keyId],
@@ -192,7 +249,7 @@ describe("live checkout configuration", () => {
       ["YUGMA_RECEIPT_JOB_SECRET", "short"],
     ] as const) {
       vi.stubEnv(name, value);
-      expect(getCheckoutKey()).toBeUndefined();
+      expect(getCheckoutKey(ownerId, email)).toBeUndefined();
       vi.stubEnv(name, settings[name]);
     }
   });
@@ -656,6 +713,32 @@ describe("Razorpay payment webhooks", () => {
     });
   }
   beforeEach(() => vi.stubEnv("RAZORPAY_WEBHOOK_SECRET", webhookSecret));
+
+  it("accepts signed replays without allowing new production orders", async () => {
+    const env = {
+      VERCEL_ENV: "production",
+      SITE_URL: "https://www.yugma.co.in",
+      SUPABASE_URL: "https://dmdmbypjaxbrmjtamogs.supabase.co",
+      YUGMA_PAYMENT_MODE: "disabled",
+      YUGMA_ENABLE_LIVE_CHECKOUT: "false",
+      RAZORPAY_KEY_ID: "rzp_live_Fixture",
+      NEXT_PUBLIC_RAZORPAY_KEY_ID: "rzp_live_Fixture",
+      RAZORPAY_KEY_SECRET: secret,
+      RAZORPAY_WEBHOOK_SECRET: webhookSecret,
+      STAGING_INVITATION_PUBLISHING: "false",
+      CHECKOUT_STAGING_POLICIES: "false",
+    };
+    for (const [k, v] of Object.entries(env)) vi.stubEnv(k, v);
+    expect(checkoutMode()).toBeNull();
+    expect(getCheckoutKey()).toBeUndefined();
+    expect((await razorpayWebhook(webhook(raw, ""))).status).toBe(401);
+    mocks.recordedWebhook.mockResolvedValueOnce(true);
+    expect((await razorpayWebhook(webhook(raw))).status).toBe(204);
+    expect(mocks.createGatewayOrder).not.toHaveBeenCalled();
+    expect(mocks.reserveTestOrder).not.toHaveBeenCalled();
+    vi.stubEnv("VERCEL_ENV", "preview");
+    expect((await razorpayWebhook(webhook(raw))).status).toBe(503);
+  });
 
   it("rejects changed bytes and checks the signature before trying to parse JSON", async () => {
     expect((await razorpayWebhook(webhook(raw + "\n", sign(raw)))).status).toBe(

@@ -1,5 +1,6 @@
 "use client";
 
+import { WeddingInput } from "@/components/studio/WeddingWindow";
 import { Encore, type EncorePhotos } from "../encore/Encore";
 import {
   encoreSample,
@@ -87,7 +88,12 @@ function Input({
       data-preview-scene={previewScene}
     >
       {label}
-      <input name={name} type={type} defaultValue={initial} maxLength={max} />
+      <WeddingInput
+        name={name}
+        type={type}
+        defaultValue={initial}
+        maxLength={max}
+      />
     </label>
   );
 }

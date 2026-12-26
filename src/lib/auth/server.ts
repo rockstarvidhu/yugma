@@ -50,7 +50,11 @@ export async function getVerifiedSession() {
   const { data, error } = await client.auth.getUser();
   const user = data?.user;
   if (!error && user?.role === "authenticated" && !user.is_anonymous)
-    return { client, ownerId: user.id };
+    return {
+      client,
+      ownerId: user.id,
+      confirmedEmail: user.email_confirmed_at ? user.email : undefined,
+    };
   if (error?.status && error.status >= 500) throw error;
   return null;
 }

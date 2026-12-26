@@ -7,16 +7,16 @@ select id as backup_draft_id
 from public.create_private_draft(
   'e4000000-0000-4000-8000-000000000001',
   'afterglow',
-  '{
+  ('{
     "couple":{"partnerOne":"Sample Tara","partnerTwo":"Sample Neel"},
     "timeZone":"Europe/London",
     "events":[
-      {"id":"ceremony","title":"Ceremony","startsAt":"2026-10-25T01:15:00+01:00",
+      {"id":"ceremony","title":"Ceremony","startsAt":"'||((statement_timestamp() at time zone 'Asia/Kolkata')::date+30)::text||'T01:15:00+01:00",
        "venue":{"name":"Sample Hall","address":"1 Fictional Lane"}},
-      {"id":"reception","title":"Reception","startsAt":"2026-10-25T01:15:00Z",
+      {"id":"reception","title":"Reception","startsAt":"'||((statement_timestamp() at time zone 'Asia/Kolkata')::date+30)::text||'T01:15:00Z",
        "venue":{"name":"Sample Garden","address":"2 Fictional Lane"}}
     ]
-  }'::jsonb
+  }')::jsonb
 ) \gset
 
 select saved.version as backup_saved_version
@@ -46,8 +46,8 @@ begin
       and i.data ->> 'timeZone' = 'Europe/London'
       and i.data ->> 'welcomeNote' = 'Fictional restored draft'
       and jsonb_array_length(i.data -> 'events') = 2
-      and i.data #>> '{events,0,startsAt}' = '2026-10-25T01:15:00+01:00'
-      and i.data #>> '{events,1,startsAt}' = '2026-10-25T01:15:00Z'
+      and i.data #>> '{events,0,startsAt}' = ''||((statement_timestamp() at time zone 'Asia/Kolkata')::date+30)::text||'T01:15:00+01:00'
+      and i.data #>> '{events,1,startsAt}' = ''||((statement_timestamp() at time zone 'Asia/Kolkata')::date+30)::text||'T01:15:00Z'
       and i.data #>> '{events,0,venue,address}' = '1 Fictional Lane'
       and i.data #>> '{events,1,venue,address}' = '2 Fictional Lane'
   ) then

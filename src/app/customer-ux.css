@@ -1151,3 +1151,149 @@
 .yugma-v4 .ux-card.yv4-card--catalogue .yv4-price strong {
   font-size: 30px;
 }
+
+/* Keep the account popover above invitation thumbnails and framed previews. */
+.ux-account > .yv4-header,
+.studio-shell.yugma-v4 .studio-header {
+  position: relative;
+  z-index: 80;
+  overflow: visible;
+}
+.ux-account-grid,
+.ux-visual-studio .studio-workspace {
+  isolation: isolate;
+}
+.ux-account .rsvp-overview {
+  display: grid;
+  gap: 0.45rem;
+  max-width: 29rem;
+  text-decoration: none;
+  background: #ecf1e8;
+  border: 1px solid #d4dfcf;
+  border-radius: 1rem;
+  color: #173d2c;
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+  font-size: 0.85rem;
+}
+.ux-account .rsvp-overview:hover,
+.ux-account .rsvp-overview:focus-visible {
+  border-color: #1c5038;
+}
+.reply-title {
+  display: flex;
+  justify-content: space-between;
+  letter-spacing: 0.09em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.rsvp-overview strong {
+  font:
+    normal 1.65rem/1.2 Georgia,
+    serif;
+}
+.reply-meter {
+  background: #d5d9ce;
+  border-radius: 1rem;
+  height: 6px;
+  overflow: hidden;
+}
+.reply-meter span {
+  display: block;
+  height: 100%;
+  background: #236448;
+}
+.ux-visual-studio.studio-shell .studio-live {
+  min-width: 0;
+  gap: 0.4rem;
+  background: linear-gradient(145deg, #edeede, #d5dfd5);
+  align-self: start;
+  overflow: visible;
+}
+.ux-visual-studio .studio-live > h2 {
+  font: 600 0.75rem/1.5 system-ui;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+.ux-visual-studio .studio-live > small {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  max-width: 29ch;
+  margin-bottom: 0.5rem;
+}
+.ux-visual-studio .ux-guest-phone-stage {
+  min-width: 0;
+  --device-screen-space: clamp(390px, calc(100svh - 190px), 720px);
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .ux-visual-studio.studio-shell .ux-studio-workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 32%);
+  }
+  .ux-visual-studio .ux-editor-sections {
+    grid-column: 1/-1;
+    grid-row: 1;
+    display: flex;
+    position: static;
+    overflow: auto;
+    max-width: 100%;
+  }
+  .ux-visual-studio .ux-editor-sections button {
+    flex: none;
+  }
+  .ux-visual-studio .ux-editor-sections small {
+    display: none;
+  }
+  .ux-visual-studio .ux-studio-edit {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .ux-visual-studio.studio-shell .studio-live {
+    display: grid;
+    grid-column: 2;
+    grid-row: 2;
+    padding: 0.7rem;
+  }
+}
+
+@media (max-width: 760px) {
+  .ux-visual-studio.studio-shell .studio-live {
+    display: grid;
+    position: relative;
+    top: auto;
+    margin-top: 1rem;
+    max-width: 100%;
+  }
+  .ux-visual-studio.studio-shell
+    .ux-studio-workspace[data-mobile-editor="true"] {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ux-visual-studio.studio-shell [data-mobile-editor="true"] .studio-live {
+    order: -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-direction: row-reverse;
+    gap: 1rem;
+    padding: 0.75rem;
+    margin: 0;
+    width: 100%;
+    text-align: left;
+  }
+  .ux-visual-studio.studio-shell [data-mobile-editor="true"] .studio-live > h2 {
+    display: none;
+  }
+  .ux-visual-studio [data-mobile-editor="true"] .studio-live small {
+    flex: 1;
+  }
+  .ux-visual-studio [data-mobile-editor="true"] .ux-guest-phone-stage {
+    width: 145px;
+    --device-screen-space: 255px;
+  }
+  .ux-visual-studio [data-mobile-editor="true"] .ux-studio-edit {
+    width: 100%;
+    min-width: 0;
+  }
+}

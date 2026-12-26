@@ -1,5 +1,5 @@
 import "server-only";
-import { isRetiredTemplate } from "@/lib/template-lifecycle";
+import { isStorefrontTemplate } from "@/lib/storefront-catalogue";
 import { getServerAuth } from "@/lib/auth/server";
 import { canCreatePrivateDraft } from "@/lib/auth/service";
 
@@ -17,5 +17,5 @@ export async function readDraftTemplateKeys() {
   if (error) throw error;
   return (data ?? [])
     .map((row) => String(row.registry_key))
-    .filter((key) => !isRetiredTemplate(key));
+    .filter((key) => isStorefrontTemplate(key));
 }

@@ -41,6 +41,22 @@ export function publishingMode() {
     : null;
 }
 
+// Existing paid guest links remain available while new orders and publishing are paused.
+// Database functions still enforce entitlement, expiry and the publication's payment mode.
+export function existingPublicationMode() {
+  const mode = publishingMode();
+  if (mode) return mode;
+  return process.env.VERCEL_ENV === "production" &&
+    process.env.SITE_URL === "https://www.yugma.co.in" &&
+    process.env.SUPABASE_URL === "https://dmdmbypjaxbrmjtamogs.supabase.co" &&
+    process.env.YUGMA_PAYMENT_MODE === "disabled" &&
+    process.env.YUGMA_ENABLE_LIVE_CHECKOUT === "false" &&
+    !stagingPublishingEnabled() &&
+    process.env.CHECKOUT_STAGING_POLICIES !== "true"
+    ? "live"
+    : null;
+}
+
 export function suggestSlug(title: string) {
   const prefix = title
     .normalize("NFKD")
@@ -72,7 +88,7 @@ function ownedPublications(
 }
 
 export async function loadOwnerPublication(reader: Reader, id: string) {
-  const mode = publishingMode();
+  const mode = existingPublicationMode();
   if (!mode) return null;
   const { data, error } = await ownedPublications(
     reader.ownerId,
@@ -84,7 +100,7 @@ export async function loadOwnerPublication(reader: Reader, id: string) {
 }
 
 export async function listOwnerPublications(reader: Reader) {
-  const mode = publishingMode();
+  const mode = existingPublicationMode();
   if (!mode) return [];
   const { data, error } = await ownedPublications(reader.ownerId, mode);
   if (error) throw error;
@@ -143,7 +159,7 @@ const testPublicRow = publicRow.extend({
 });
 
 export async function loadTestPublication(slug: string) {
-  const mode = publishingMode();
+  const mode = existingPublicationMode();
   if (!mode || !shareSlugSchema.safeParse(slug).success) return null;
   const { data, error } = await createServiceClient()
     .rpc("get_checkout_publication", { p_slug: slug, p_mode: mode })
@@ -182,7 +198,7 @@ const guestContentRow = z.object({
 });
 
 export async function loadCheckoutGuestContent(slug: string) {
-  const mode = publishingMode();
+  const mode = existingPublicationMode();
   if (!mode || !shareSlugSchema.safeParse(slug).success) return null;
   const { data, error } = await createServiceClient()
     .rpc("get_checkout_guest_content", { p_slug: slug, p_mode: mode })

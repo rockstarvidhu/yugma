@@ -14,11 +14,10 @@ import { getServerAuth, requireStudioUser } from "@/lib/auth/server";
 import { canCreatePrivateDraft } from "@/lib/auth/service";
 import { checkoutMode } from "@/lib/checkout/mode";
 import { draftIdSchema } from "@/lib/drafts/contract";
-import { loadDraft } from "@/lib/drafts/store";
+import { loadDraft, weddingLocked } from "@/lib/drafts/store";
 import { privateMediaConfigured } from "@/lib/media/storage";
 import { publishPath } from "@/lib/publish/contract";
 import { loadOwnerPublication } from "@/lib/publish/store";
-import { templateHasOwnerResponses } from "@/lib/rsvp/store";
 import { noorReviewAudioFile } from "@/lib/noor-preview";
 import { localInvitationAudioEnabled } from "@/lib/local-invitation-audio";
 import { templateRegistry } from "@/templates/registry";
@@ -63,6 +62,7 @@ export default async function DraftStudioPage({
     notFound();
   }
   const draft = result.draft;
+  if (draft.locksAt && (await weddingLocked(draft))) redirect(publishPath(id));
 
   const design = templateRegistry.get(draft.templateKey);
   if (design && !studioTemplateVisible(design)) notFound();
@@ -70,7 +70,9 @@ export default async function DraftStudioPage({
     design?.draftOnlyName ?? design?.listing?.name ?? "invitation";
 
   const [eligible, order, account, dismissed] = await Promise.all([
-    getCheckoutKey() ? loadCheckoutDraft(session, id).catch(() => null) : null,
+    getCheckoutKey(user.id, user.email)
+      ? loadCheckoutDraft(session, id).catch(() => null)
+      : null,
     canCreatePrivateDraft()
       ? findTestOrder(createServiceClient(), user.id, { draftId: id }).catch(
           () => null,
@@ -90,7 +92,6 @@ export default async function DraftStudioPage({
       cartDismissed={dismissed.includes(id) && Boolean(eligible)}
       templateName={templateName}
       mediaAvailable={privateMediaConfigured() && canCreatePrivateDraft()}
-      rsvpAvailable={templateHasOwnerResponses(draft.templateKey)}
       localSoundtrack={
         draft.templateKey === MAZHA_ID
           ? mazhaAudioRequestAllowed(await headers())

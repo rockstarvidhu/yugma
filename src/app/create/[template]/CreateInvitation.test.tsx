@@ -1,11 +1,5 @@
 import { noorDraftDefaults } from "@/templates/noor/content";
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CreateInvitation } from "./CreateInvitation";
 
@@ -27,11 +21,9 @@ describe("CreateInvitation", () => {
         }),
     );
     vi.stubGlobal("fetch", request);
-    render(<CreateInvitation templateKey="noor" />);
-    const create = screen.getByRole("button", { name: "Create private draft" });
-    const form = create.closest("form")!;
-    fireEvent.submit(form);
-    fireEvent.submit(form);
+    const view = render(<CreateInvitation templateKey="noor" />);
+    view.rerender(<CreateInvitation templateKey="noor" />);
+    expect(screen.queryByText("Create private draft")).toBeNull();
     expect(request).toHaveBeenCalledTimes(1);
     expect(request).toHaveBeenCalledWith(
       "/api/drafts",
@@ -44,7 +36,7 @@ describe("CreateInvitation", () => {
         }),
       }),
     );
-    expect(create).toBeDisabled();
+
     const id = "e1000000-0000-4000-8000-000000000001";
     resolve(
       Response.json(
@@ -74,9 +66,7 @@ describe("CreateInvitation", () => {
       vi.fn().mockResolvedValue(Response.json({}, { status: 401 })),
     );
     render(<CreateInvitation templateKey="noor" />);
-    fireEvent.click(
-      screen.getByRole("button", { name: "Create private draft" }),
-    );
+
     expect(
       await screen.findByRole("link", { name: "Sign in again" }),
     ).toHaveAttribute("href", "/sign-in?next=%2Fcreate%2Fnoor");

@@ -127,7 +127,7 @@ describe("YUGMA brand foundations", () => {
       }),
     ).toBeVisible();
     const cards = screen.getAllByRole("article");
-    expect(cards).toHaveLength(16);
+    expect(cards).toHaveLength(15);
     for (const card of cards) {
       const copy = card.querySelector(".yv4-card-description")?.textContent;
       expect(copy).toBeTruthy();
@@ -160,7 +160,6 @@ describe("YUGMA brand foundations", () => {
       "wedding-gazette",
       "the-terrace",
       "contact-sheet",
-      "baptism",
     ];
     expect(
       cards.map((card) =>
@@ -179,7 +178,7 @@ describe("YUGMA brand foundations", () => {
       document.querySelector('a[href*="afterglow"],a[href*="heirloom"]'),
     ).toBeNull();
     expect(screen.getAllByText("₹1,699")).toHaveLength(4);
-    expect(screen.getAllByText("₹1,299")).toHaveLength(7);
+    expect(screen.getAllByText("₹1,299")).toHaveLength(6);
     const kalyani = screen
       .getByRole("heading", { name: "Kalyani" })
       .closest("article")!;
@@ -190,27 +189,17 @@ describe("YUGMA brand foundations", () => {
     expect(screen.queryByText(/one-time|launch price/i)).toBeNull();
     expect(catalogueMetadata.alternates?.canonical).toBe("/templates");
   });
-  it("filters the catalogue to Heaven's Petal and links to personalisation", async () => {
-    render(
+  it("does not offer the retired baptism design through an old theme filter", async () => {
+    const { container } = render(
       await TemplatesPage({
         params: Promise.resolve({}),
         searchParams: Promise.resolve({ theme: "Baptism" }),
       }),
     );
-    const [card] = screen.getAllByRole("article");
-    expect(screen.getAllByRole("article")).toHaveLength(1);
+    expect(container.querySelector('a[href*="baptism"]')).toBeNull();
     expect(
-      within(card).getByRole("heading", { name: "Heaven's Petal" }),
-    ).toBeVisible();
-    expect(
-      within(card).getByRole("link", { name: "Personalise" }),
-    ).toHaveAttribute("href", "/demo/baptism?personalize=1#preview-editor");
-    expect(
-      within(card).getByRole("link", { name: "Explore Heaven's Petal" }),
-    ).toHaveAttribute("href", "/templates/baptism");
-    expect(
-      within(card).getByRole("link", { name: "Live Demo" }),
-    ).toHaveAttribute("href", "/demo/baptism");
+      screen.queryByRole("heading", { name: "Heaven's Petal" }),
+    ).toBeNull();
   });
   it("excludes decorative logos from the accessible image list", () => {
     const { container } = render(<BrandLogo decorative />);
@@ -260,7 +249,7 @@ it("uses the design’s regular price even if the checkout amount changes", () =
   expect(find(0)).toEqual({ reference: 249900, percent: 32 });
 });
 it.each(["production", "preview"])(
-  "shows approved regular prices on all 16 cards in %s",
+  "shows approved regular prices on all 15 cards in %s",
   async (env) => {
     vi.stubEnv("VERCEL_ENV", env);
     try {
@@ -272,7 +261,7 @@ it.each(["production", "preview"])(
       );
       expect(screen.queryByText(/Design preview only/)).toBeNull();
       const cards = screen.getAllByRole("article");
-      expect(cards).toHaveLength(16);
+      expect(cards).toHaveLength(15);
       for (const card of cards) {
         const value = (selector: string) =>
           Number(card.querySelector(selector)?.textContent?.replace(/\D/g, ""));

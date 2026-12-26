@@ -1,9 +1,6 @@
-import { cookies } from "next/headers";
+import { finishRecovery } from "@/app/reset-password/session";
 import { redirect } from "next/navigation";
-import {
-  customerAccountOrigin,
-  recoveryCookie,
-} from "@/lib/auth/customer-accounts";
+import { customerAccountOrigin } from "@/lib/auth/customer-accounts";
 import { getServerAuth } from "@/lib/auth/server";
 
 export async function GET(request: Request) {
@@ -21,18 +18,7 @@ export async function GET(request: Request) {
       "redirectType" in result.data &&
       result.data.redirectType === "recovery"
     ) {
-      const { data } = await client.auth.getClaims();
-      const sessionId = data?.claims.session_id;
-      if (typeof sessionId === "string") {
-        (await cookies()).set(recoveryCookie, sessionId, {
-          httpOnly: true,
-          secure: process.env.NODE_ENV === "production",
-          sameSite: "lax",
-          path: "/reset-password",
-          maxAge: 15 * 60,
-        });
-        redirect("/reset-password");
-      }
+      await finishRecovery(client);
     }
   }
   redirect("/reset-password?link=invalid");

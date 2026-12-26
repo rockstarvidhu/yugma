@@ -29,7 +29,6 @@ const catalogueDescriptions: Readonly<Partial<Record<string, string>>> = {
     "Your love story makes the front page of a wedding newspaper.",
   "the-terrace": "An ivory and olive save-the-date with a live countdown.",
   "contact-sheet": "Swipe through a roll of 35mm film to reveal your initials.",
-  baptism: "Turn the pages of a baptism album filled with family photos.",
 };
 
 export function V4Card({

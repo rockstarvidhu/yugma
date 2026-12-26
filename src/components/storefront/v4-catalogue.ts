@@ -1,7 +1,6 @@
 import { studioTemplateVisible } from "@/lib/mazha-preview";
 import { catalogueRegistry } from "@/templates/catalogue";
 import type { StorefrontTemplate } from "@/templates/storefront-listing";
-import { BAPTISM_ID } from "@/templates/baptism/content";
 
 export type CatalogueItem = StorefrontTemplate & {
   amount?: number;
@@ -21,7 +20,6 @@ export function personaliseHref(item: CatalogueItem, signedIn = false) {
 const editorialOrder = ["mazha", "noor", "scribbled-with-love", "nayanakavya"];
 const launchPrices: Readonly<Record<string, number | undefined>> = {
   kalyani: 129900,
-  [BAPTISM_ID]: 129900,
   "all-of-us": 169900,
   "wedding-gazette": 149900,
   "after-hours": 149900,
@@ -39,7 +37,6 @@ const launchPrices: Readonly<Record<string, number | undefined>> = {
 };
 const styles: Record<string, string> = {
   kalyani: "Illustrated",
-  [BAPTISM_ID]: "Scrapbook",
   "all-of-us": "Photographic",
   "wedding-gazette": "Photographic",
   "after-hours": "Photographic",
@@ -110,12 +107,7 @@ export function catalogueItems(
           drafts.includes(item.templateId),
         ),
         style: styles[item.templateId] ?? "",
-        themes:
-          item.templateId === BAPTISM_ID
-            ? ["Baptism"]
-            : item.templateId === "noor"
-              ? ["Wedding", "Nikah"]
-              : ["Wedding"],
+        themes: item.templateId === "noor" ? ["Wedding", "Nikah"] : ["Wedding"],
         languages: [
           "English",
           ...(item.templateId === "noor"
@@ -188,7 +180,6 @@ const featuredRank = new Map(
     "wedding-gazette",
     "the-terrace",
     "contact-sheet",
-    BAPTISM_ID,
   ].map((id, index) => [id, index]),
 );
 

@@ -1,7 +1,9 @@
 "use client";
+import { WeddingWindow, useWindow } from "./WeddingWindow";
+import { retentionMessage, weddingIssue, weddingIndex } from "@/lib/wedding";
 
 import Link from "next/link";
-import Image from "next/image";
+
 import { V4Icon } from "@/components/storefront/V4Icon";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
@@ -57,6 +59,7 @@ import {
 } from "@/lib/studio/draft-client";
 import {
   prepareStudioPreview,
+  phoneInvitation,
   readEditorSnapshot,
   type DateFields,
   type DraftEvent,
@@ -132,7 +135,7 @@ export function StudioEditor({
   checkoutUrl,
   checkoutLabel = "Test checkout",
   mediaAvailable = false,
-  rsvpAvailable = false,
+
   localSoundtrack = false,
 }: {
   initialDraft: Draft;
@@ -142,7 +145,6 @@ export function StudioEditor({
   checkoutUrl?: string;
   checkoutLabel?: string;
   mediaAvailable?: boolean;
-  rsvpAvailable?: boolean;
   localSoundtrack?: boolean;
 }) {
   const [saved, setSaved] = useState(initialDraft);
@@ -179,8 +181,7 @@ export function StudioEditor({
   const design = templateRegistry.get(saved.templateKey);
   const [section, setSection] = useState<string>();
   const soundtrack = design?.defaultSoundtrack;
-  const showsRsvp =
-    album || (scrapbook && rsvpAvailable) || mazha || noor || entreNous;
+  const [navigation, navigate] = useState(0);
   const sections = [
     {
       id: "couple",
@@ -216,16 +217,12 @@ export function StudioEditor({
           },
         ]
       : []),
-    ...(showsRsvp
-      ? [
-          {
-            id: "rsvp",
-            label: "RSVP",
-            hint: "Guest response options",
-            icon: "receipt",
-          },
-        ]
-      : []),
+    {
+      id: "rsvp",
+      label: "RSVP",
+      hint: "Guest response options",
+      icon: "receipt",
+    },
     ...(soundtrack
       ? [
           {
@@ -278,6 +275,8 @@ export function StudioEditor({
     hosts !== savedHostsText;
   const signIn = `/sign-in?next=${encodeURIComponent(`/studio/${saved.id}`)}`;
   const zone = timeZoneSchema.safeParse(draft.timeZone);
+  const bounds = useWindow(initialDraft.startedOn);
+  const wedding = weddingIndex(saved.templateKey, draft);
   const displayZone = zone.success ? zone.data : "UTC";
   const fieldErrors = Object.fromEntries(
     (problem?.issues ?? []).map(({ path, message }) => [
@@ -423,7 +422,7 @@ export function StudioEditor({
             .split("\n")
             .map((host) => host.trim())
             .filter(Boolean);
-    return readEditorSnapshot(
+    const result = readEditorSnapshot(
       {
         ...draft,
         hosts:
@@ -433,6 +432,15 @@ export function StudioEditor({
       endDates,
       pins,
     );
+    const issue =
+      result.snapshot &&
+      weddingIssue(
+        saved.templateKey,
+        result.snapshot,
+        bounds.start,
+        saved.data,
+      );
+    return issue ? { issues: [issue] } : result;
   }
 
   function accept(current: Draft, message: string) {
@@ -602,8 +610,21 @@ export function StudioEditor({
     );
 
   const current = readEditorSnapshot(draft, dates, endDates, pins).snapshot;
-  const cover = current && prepareStudioPreview(current).invitation;
-  return (
+  const phone = phoneInvitation({
+    ...(current ?? saved.data),
+    couple: draft.couple,
+    hosts: hosts
+      .split("\n")
+      .map((h) => h.trim())
+      .filter(Boolean),
+  });
+  const example =
+    !current ||
+    !prepareStudioPreview(current).invitation ||
+    current.events?.some(
+      (e) => !e.startsAt || !e.title || !e.venue?.address || !e.venue.name,
+    );
+  const editor = (
     <StudioShell
       editor
       account={account}
@@ -697,6 +718,7 @@ export function StudioEditor({
               aria-current={activeSection === id ? "true" : undefined}
               onClick={() => {
                 setSection(id);
+                navigate((n) => n + 1);
                 if (window.matchMedia("(max-width: 760px)").matches)
                   window.scrollTo({ top: 0 });
               }}
@@ -728,9 +750,14 @@ export function StudioEditor({
             ref={formRef}
             aria-label="Invitation editor"
             className="studio-form"
+            onFocusCapture={(event) => {
+              if (event.target.matches("input,textarea,select"))
+                navigate((n) => n + 1);
+            }}
             onSubmit={save}
             noValidate
           >
+            {!baptism && <p className="text-sm">{retentionMessage}</p>}
             {dirty && notice && <p role="status">{notice}</p>}
             {problem && (
               <div
@@ -1052,23 +1079,25 @@ export function StudioEditor({
                   )}
                 </div>
               )}
-              {showsRsvp && (
-                <label
-                  className="flex items-center gap-2"
-                  data-editor-panel="rsvp"
-                >
+              <div data-editor-panel="rsvp">
+                <label className="flex items-center gap-2">
                   <input
                     type="checkbox"
                     checked={draft.rsvp?.enabled ?? false}
                     onChange={(event) =>
-                      update({ rsvp: { enabled: event.currentTarget.checked } })
+                      update({
+                        rsvp: { enabled: event.currentTarget.checked },
+                      })
                     }
                   />
-                  {rsvpAvailable
-                    ? "Accept RSVP responses on the published invitation"
-                    : "Include the RSVP rehearsal in private preview"}
+                  Accept RSVP responses on the published invitation
                 </label>
-              )}
+                <p className="text-sm">
+                  In Studio, open RSVP responses from All or Published to see
+                  your private guest list, messages and headcount. Only you can
+                  see the replies.
+                </p>
+              </div>
               <div data-editor-panel="content">
                 <StudioField
                   path="closingNote"
@@ -1542,50 +1571,26 @@ export function StudioEditor({
             ))}
         </div>
         <aside className="studio-live" aria-label="Live invitation preview">
-          <h2>Invitation preview</h2>
-          {cover ? (
-            <GuestDevicePreview
-              title={templateName}
-              templateKey={saved.templateKey}
-              section={activeSection}
-            >
-              <InvitationRenderer
-                existingInvitation
-                templateId={saved.templateKey}
-                invitation={{ ...cover, music: { enabled: false } }}
-                privateDraftId={saved.id}
-                embedded
-              />
-            </GuestDevicePreview>
-          ) : (
-            <div className="studio-empty-cover">
-              {(design?.listing || noor) && (
-                <Image
-                  src={
-                    design?.listing?.preview.src ??
-                    "/templates/noor/films/hero-mobile.webp"
-                  }
-                  alt=""
-                  fill
-                  sizes="270px"
-                />
-              )}
-              <div>
-                <em>
-                  {[draft.couple?.partnerOne, draft.couple?.partnerTwo]
-                    .filter(Boolean)
-                    .join(" & ") || templateName}
-                </em>
-                <p>
-                  {cover
-                    ? "Open the private preview to see the full invitation."
-                    : baptism
-                      ? "Add the parents’ names and a complete ceremony to see your invitation."
-                      : "Add both names and a complete ceremony to see your cover."}
-                </p>
-              </div>
-            </div>
+          <h2>Live preview</h2>
+          {example && (
+            <small>
+              Sample details fill empty fields. Only your entries are saved.
+            </small>
           )}
+          <GuestDevicePreview
+            title={templateName}
+            templateKey={saved.templateKey}
+            section={activeSection}
+            navigation={navigation}
+          >
+            <InvitationRenderer
+              existingInvitation
+              templateId={saved.templateKey}
+              invitation={phone}
+              privateDraftId={saved.id}
+              embedded
+            />
+          </GuestDevicePreview>
         </aside>
       </div>
       {checkoutUrl && (dirty || busy || photoBusy) && (
@@ -1598,5 +1603,17 @@ export function StudioEditor({
         </p>
       )}
     </StudioShell>
+  );
+  return (
+    <WeddingWindow.Provider
+      value={{
+        ...bounds,
+        index: wedding,
+        id: draft.events?.[wedding]?.id,
+        zone: displayZone,
+      }}
+    >
+      {editor}
+    </WeddingWindow.Provider>
   );
 }

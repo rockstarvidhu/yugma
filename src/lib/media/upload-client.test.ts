@@ -46,7 +46,7 @@ function prepare() {
     Response.json(
       {
         assetId,
-        uploadUrl: "https://storage.example/fictional-upload-ticket",
+        uploadUrl: `/api/drafts/${draftId}/media/${assetId}`,
       },
       { status: 201 },
     ),
@@ -125,7 +125,7 @@ it("requests a new upload ticket after the storage grant is rejected", async () 
     .mockResolvedValueOnce(
       Response.json({
         assetId,
-        uploadUrl: "https://storage.example/new-ticket",
+        uploadUrl: `/api/drafts/${draftId}/media/${assetId}`,
       }),
     )
     .mockResolvedValueOnce(Response.json({ assetId }));
@@ -162,4 +162,19 @@ it("retries interrupted verification without requesting a second grant or upload
     `/api/drafts/${draftId}/media/${assetId}`,
     `/api/drafts/${draftId}/media/${assetId}`,
   ]);
+});
+
+it("rejects an off-site upload ticket before transmitting a photo", async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValue(
+      Response.json({ assetId, uploadUrl: "https://other.invalid/photo" }),
+    );
+  vi.stubGlobal("fetch", fetch);
+  const transport = vi.fn();
+  vi.stubGlobal("XMLHttpRequest", transport);
+  await expect(
+    uploadPrivatePhoto(draftId, file, new AbortController().signal, vi.fn()),
+  ).rejects.toThrow();
+  expect(transport).not.toHaveBeenCalled();
 });

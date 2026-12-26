@@ -10,7 +10,7 @@ import { BAPTISM_ID } from "@/templates/baptism/content";
 import { noorDraftDefaults } from "@/templates/noor/content";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/Button";
 import {
   TEMPLE_ID,
@@ -34,8 +34,7 @@ export function CreateInvitation({ templateKey }: { templateKey: string }) {
   const [error, setError] = useState<number>();
   const signIn = `/sign-in?next=${encodeURIComponent(`/create/${templateKey}`)}`;
 
-  async function create(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  const create = useCallback(async () => {
     if (locked.current) return;
     locked.current = true;
     setPending(true);
@@ -74,7 +73,7 @@ export function CreateInvitation({ templateKey }: { templateKey: string }) {
                             : templateKey === NAYANAKAVYA_ID
                               ? entreNousDraftDefaults
                               : undefined,
-    );
+    ).catch(() => ({ status: 0 }));
     if ("draft" in result && result.draft.templateKey === templateKey) {
       router.replace(`/studio/${result.draft.id}`);
       return;
@@ -82,14 +81,17 @@ export function CreateInvitation({ templateKey }: { templateKey: string }) {
     setError("status" in result ? result.status : 0);
     setPending(false);
     locked.current = false;
-  }
-
+  }, [router, templateKey]);
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    void create();
+  }, [create]);
+  if (error === undefined || pending)
+    return <p role="status">Opening your invitation…</p>;
   return (
-    <form className="studio-panel" onSubmit={create}>
-      <p>
-        Start a private draft. You can add details and preview the design in
-        Studio.
-      </p>
+    <div className="studio-panel">
       {error !== undefined && (
         <p className="studio-error" role="alert">
           {error === 401 ? (
@@ -114,13 +116,12 @@ export function CreateInvitation({ templateKey }: { templateKey: string }) {
         </p>
       )}
       <div>
-        <Button
-          type="submit"
-          disabled={pending || error === 401 || error === 422}
-        >
-          {pending ? "Creating draft…" : "Create private draft"}
-        </Button>
+        {error !== 401 && error !== 422 && (
+          <Button type="button" onClick={() => void create()}>
+            Try again
+          </Button>
+        )}
       </div>
-    </form>
+    </div>
   );
 }

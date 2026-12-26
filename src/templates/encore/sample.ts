@@ -27,6 +27,7 @@ export const kalyaniListing = {
     ["Your memories", "Personal photographs and a guest RSVP rehearsal."],
   ],
   availability: "demo-available",
+  price: { currency: "INR", billing: "one-time" },
 } satisfies StorefrontTemplate;
 
 type EventMotif = (typeof eventMotifs)[number];

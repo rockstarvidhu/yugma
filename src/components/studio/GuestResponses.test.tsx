@@ -58,3 +58,37 @@ it("renders the same UTC timestamp on the server and in every browser", () => {
     "2027-05-03T14:30:00+05:30",
   );
 });
+
+it("pins messages in signed groups without losing notes on later pages", () => {
+  render(
+    <GuestResponses
+      responses={Array.from({ length: 50 }, (_, i) => ({
+        guest_count: 1,
+        guest_name: "Guest " + i,
+        message: "Wish " + i,
+        created_at: "2027-05-03T09:00:00Z",
+      }))}
+    />,
+  );
+  const board = screen.getByRole("region", {
+    name: /Messages from your loved ones/i,
+  });
+  expect(within(board).getByText("Wish 0")).toBeVisible();
+  expect(within(board).queryByText("Wish 6")).toBeNull();
+  fireEvent.click(within(board).getByRole("button", { name: /Older/ }));
+  expect(within(board).getByText("Wish 6")).toBeVisible();
+  for (let i = 2; i < 9; i++)
+    fireEvent.click(within(board).getByRole("button", { name: /Older/ }));
+  expect(within(board).getByText("Wish 49")).toBeVisible();
+  expect(within(board).getByRole("button", { name: /Older/ })).toBeDisabled();
+});
+
+it("shows only the placeholder until a guest writes a message", () => {
+  render(<GuestResponses responses={[]} />);
+  expect(
+    screen.getByRole("heading", {
+      name: /messages from your loved ones will be here/i,
+    }),
+  ).toBeVisible();
+  expect(document.querySelector(".wish-note")).toBeNull();
+});

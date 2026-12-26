@@ -51,6 +51,7 @@ let walkthroughPage;
 let walkthroughVideo;
 
 const rpc = {
+  create_started_draft: ["p_owner_id", "p_registry_key", "p_data", "p_start"],
   create_private_draft: ["p_owner_id", "p_registry_key", "p_data"],
   save_private_draft: [
     "p_owner_id",
@@ -100,11 +101,23 @@ const rpc = {
     "p_slug",
     "p_mode",
   ],
+  get_checkout_guest_content: ["p_slug", "p_mode"],
+  checkout_rsvp_is_open: ["p_slug", "p_mode"],
+  record_checkout_rsvp: [
+    "p_slug",
+    "p_request",
+    "p_name",
+    "p_guests",
+    "p_message",
+    "p_mode",
+  ],
   get_checkout_publication: ["p_slug", "p_mode"],
   list_checkout_publications: ["p_owner", "p_mode", "p_id"],
   get_published_invitation: ["p_slug"],
 };
 const scalarRpc = new Set([
+  "record_checkout_rsvp",
+  "checkout_rsvp_is_open",
   "reserve_draft_media",
   "register_draft_media",
   "record_razorpay_test_payment",
@@ -164,7 +177,11 @@ const transport = createServer(async (req, res) => {
   };
   const send = (status, value) => {
     res.writeHead(status, { "Content-Type": "application/json" });
-    res.end(JSON.stringify(value));
+    res.end(
+      JSON.stringify(value, (key, v) =>
+        key === "started_on" && typeof v === "string" ? v.slice(0, 10) : v,
+      ),
+    );
   };
   async function query(sql, params) {
     return (await db.query(sql, params)).rows;
@@ -183,7 +200,11 @@ const transport = createServer(async (req, res) => {
             currency: order.currency,
             partial: order.partial_payment,
           },
-          { amount: 89900, currency: "INR", partial: false },
+          {
+            amount: process.argv.includes("--legacy") ? 89900 : 169900,
+            currency: "INR",
+            partial: false,
+          },
         );
         assert.match(order.receipt, /^test_[0-9a-f]{32}$/);
         const id = "order_Day06Fixture" + (providerOrders.size + 1);
@@ -222,24 +243,25 @@ const transport = createServer(async (req, res) => {
       }
       return send(404, {});
     }
-    if (url.pathname.startsWith("/test-media/")) {
-      assert(url.searchParams.has("X-Amz-Signature"));
-      res.setHeader("Access-Control-Allow-Origin", base);
-      res.setHeader(
-        "Access-Control-Allow-Headers",
-        "content-type, if-none-match",
-      );
-      res.setHeader("Access-Control-Allow-Methods", "PUT");
-      if (req.method === "OPTIONS") return res.writeHead(204).end();
-      if (req.method === "PUT") {
-        if (objects.has(url.pathname)) return res.writeHead(412).end();
-        objects.set(url.pathname, {
+    if (url.pathname.startsWith("/storage/v1/object/")) {
+      assert(service);
+      const prefix =
+        req.method === "POST"
+          ? "/storage/v1/object/test-media/"
+          : "/storage/v1/object/authenticated/test-media/";
+      assert(url.pathname.startsWith(prefix + "draft-media/"));
+      const key = url.pathname.slice(prefix.length);
+      if (req.method === "POST") {
+        assert.equal(req.headers["x-upsert"], "false");
+        if (objects.has(key)) return send(409, { code: "KeyAlreadyExists" });
+        objects.set(key, {
           body: await bytes(req),
           type: req.headers["content-type"],
         });
         return res.writeHead(200).end();
       }
-      const photo = objects.get(url.pathname);
+      assert.equal(req.method, "GET");
+      const photo = objects.get(key);
       if (!photo) return res.writeHead(404).end();
       return res
         .writeHead(200, {
@@ -336,17 +358,57 @@ const transport = createServer(async (req, res) => {
       return send(
         200,
         await query(
-          "select draft_eligible from public.templates where registry_key=$1",
+          "select id,draft_eligible from public.templates where registry_key=$1",
           [eq("registry_key")],
         ),
       );
+    if (url.pathname === "/rest/v1/rpc/account_cart_count" && user) {
+      const input = JSON.parse(await bytes(req));
+      await query("select set_config('request.jwt.claim.sub',$1,false)", [
+        user.id,
+      ]);
+      return send(
+        200,
+        (
+          await query("select public.account_cart_count($1,$2,$3) as n", [
+            input.p_mode,
+            input.p_open,
+            input.p_templates,
+          ])
+        )[0].n,
+      );
+    }
+    if (
+      [
+        "/rest/v1/template_favourites",
+        "/rest/v1/invitation_cart_dismissals",
+      ].includes(url.pathname) &&
+      user
+    )
+      return send(200, []);
+    if (url.pathname === "/rest/v1/invitation_test_rsvps" && user) {
+      assert.equal(eq("owner_id"), user.id);
+      return send(
+        200,
+        await query(
+          "select guest_name,guest_count,message,created_at from public.invitation_test_rsvps where owner_id=$1 and invitation_id=$2 order by created_at desc",
+          [user.id, eq("invitation_id")],
+        ),
+      );
+    }
     if (url.pathname === "/rest/v1/invitations" && user)
       return send(
         200,
         await query(
           `select i.*, to_jsonb(t) as template from public.invitations i join public.templates t on t.id=i.template_id
-          where i.owner_id=$1 and ($2::uuid is null or i.id=$2) and i.status=$3 order by i.id`,
-          [user.id, eq("id"), eq("status")],
+          where i.owner_id=$1 and ($2::uuid is null or i.id=$2) and i.status=$3 and ($4::uuid is null or i.template_id=$4) order by i.updated_at desc,i.id limit $5`,
+          [
+            user.id,
+            eq("id"),
+            eq("status"),
+            eq("template_id"),
+            Number(url.searchParams.get("limit") || 100),
+          ],
         ),
       );
     if (url.pathname === "/rest/v1/orders" && service) {
@@ -804,6 +866,382 @@ async function signUp(page, localPart) {
     });
 }
 
+async function phones(page, rows) {
+  const errors = [];
+  const failures = [];
+  page.on("pageerror", (e) => errors.push(e.message.slice(0, 100)));
+  for (const { registry_key: key } of rows) {
+    try {
+      await page.goto(base + "/create/" + key);
+      await page.waitForURL(/\/studio\/[a-f0-9-]+$/, { timeout: 7000 });
+      const url = page.url();
+      await page
+        .locator(".studio-live iframe")
+        .first()
+        .waitFor({ timeout: 4500 });
+      const measure = async () =>
+        page
+          .locator(".studio-live iframe")
+          .first()
+          .evaluate((f) => {
+            const d = f.contentDocument,
+              v = d.querySelector(".guest-device-content");
+            const inner = v?.querySelector(":scope > iframe")?.contentDocument;
+            const elements = [
+              ...(v?.querySelectorAll("*") ?? []),
+              ...(inner?.querySelectorAll("*") ?? []),
+              v,
+            ].filter(Boolean);
+            return Math.max(0, ...elements.map((el) => el.scrollTop || 0));
+          });
+      const go = async (i) => {
+        await page.locator(".ux-editor-sections button").nth(i).click();
+        await page.waitForTimeout(420);
+        return measure();
+      };
+      await page.waitForTimeout(360);
+      const stage = () =>
+        page
+          .frameLocator(".studio-live iframe")
+          .first()
+          .locator(".lb")
+          .getAttribute("data-stage");
+      let before = await measure(),
+        down = await go(2);
+      if (key === "baptism") assert.equal(await stage(), "page");
+      let up = await go(0);
+      if (key === "baptism") assert.equal(await stage(), "closed");
+      else
+        assert(down > up && up === 0, "must scroll to celebrations and back");
+      assert.equal(errors.length, 0);
+      console.log("PHONE", key, before, down, up, errors.splice(0));
+      if (key === "scribbled-with-love" || key === "all-of-us") {
+        await page.screenshot({ path: resolve(evidence, key + ".png") });
+        await page.getByRole("button", { name: "Account menu" }).click();
+        assert(
+          await page.locator(".ux-account-popover").evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            return el.contains(
+              document.elementFromPoint(r.left + r.width / 2, r.bottom - 10),
+            );
+          }),
+        );
+        await page.goto(base + "/create/" + key);
+        await page.waitForURL(url, { timeout: 4000 });
+        pass(key + " resumes same draft and menu stays above preview");
+      }
+    } catch (e) {
+      failures.push(key);
+      console.log(
+        "PHONE ERROR",
+        key,
+        String(e).slice(0, 110),
+        errors.splice(0),
+        (await page.locator("body").innerText()).slice(0, 96),
+      );
+    }
+  }
+  assert.deepEqual(failures, []);
+}
+async function verifyLaunch() {
+  for (const width of [1440, 390]) {
+    const context = await browser.newContext({
+      viewport: { width, height: 900 },
+      reducedMotion: "reduce",
+    });
+    const page = await context.newPage();
+    page.setDefaultTimeout(18000);
+    await page.route("https://checkout.razorpay.com/**", (r) => r.abort());
+    await page.goto(base + "/templates");
+    const links = await page
+      .locator('a[href*="/demo/"]')
+      .evaluateAll((xs) =>
+        Array.from(
+          new Set(
+            xs
+              .map((x) => x.getAttribute("href"))
+              .filter((h) => h.includes("personali")),
+          ),
+        ),
+      );
+    assert.equal(links.length, 15);
+    assert(!links.some((h) => h.includes("baptism")));
+    for (const path of [
+      "/demo/baptism",
+      "/demo/baptism?personalize=1",
+      "/demo/baptism/devices",
+      "/templates/baptism",
+      "/create/baptism",
+    ]) {
+      assert.equal(
+        (await context.request.get(base + path)).status(),
+        404,
+        path,
+      );
+    }
+    pass("Heaven's Petal absent and retired routes closed " + width);
+    const prices = await db.query(
+      "select registry_key,price_in_paise from public.templates where status='active' and draft_eligible and registry_key <> 'baptism'",
+    );
+    assert.equal(prices.rows.length, 15);
+    for (const row of prices.rows) {
+      const link = links.find((l) => l.split(/[/?]/)[2] === row.registry_key);
+      assert(link, row.registry_key);
+      const card = page.locator('a[href="' + link + '"]').first();
+      const label = await card.evaluate(
+        (el) => el.closest("article")?.innerText,
+      );
+      assert(
+        label?.includes(
+          "₹" + (row.price_in_paise / 100).toLocaleString("en-IN"),
+        ),
+        row.registry_key + " price",
+      );
+    }
+    await page.goto(base + "/demo/noor/personalise");
+    await page
+      .getByRole("button", { name: "Preview", exact: true })
+      .first()
+      .waitFor();
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+    );
+    await page.goto(base + "/sign-in");
+    await page.getByLabel("Email address").fill(recoveryEmail);
+    await page.getByLabel("Password").fill("new-password-fixture");
+    await role(page, "button", "Sign in").click();
+    await page.waitForURL(
+      (url) => url.pathname === "/" || url.pathname === "/studio",
+    );
+    if (width === 1440 && process.argv.includes("--phones"))
+      await phones(page, prices.rows);
+    const data = {
+      couple: { partnerOne: "Tara", partnerTwo: "Neel" },
+      timeZone: "Asia/Kolkata",
+      rsvp: { enabled: true },
+      events: [
+        {
+          id: "wedding",
+          title: "Wedding",
+          startsAt: new Date(Date.now() + 864000000).toISOString(),
+          venue: { name: "Synthetic Hall", address: "Test Lane" },
+        },
+      ],
+    };
+    const made = await post(page, "/api/drafts", {
+      templateKey: "noor",
+      schemaVersion: 1,
+      data,
+    });
+    assert.equal(made.status, 201, "draft");
+    const id = made.data.draft.id;
+    const path = "/api/drafts/" + id;
+    await page.goto(base + "/studio/" + id);
+    await page.goto(base + "/cart");
+    const img = await (
+      await import("sharp")
+    )
+      .default({
+        create: { width: 60, height: 60, channels: 3, background: "#daaf80" },
+      })
+      .png()
+      .toBuffer();
+    const ticket = await post(page, path + "/media", {
+      type: "image/png",
+      bytes: img.length,
+    });
+    assert.equal(ticket.status, 201, "upload ticket");
+    const media = path + "/media/" + ticket.data.assetId;
+    const put = await context.request.put(
+      new URL(ticket.data.uploadUrl, base).href,
+      {
+        headers: { "Content-Type": "image/png", "If-None-Match": "*" },
+        data: img,
+      },
+    );
+    assert.equal(put.status(), 204, "upload");
+    assert.equal((await post(page, media, {})).status, 200, "register");
+    data.gallery = [
+      {
+        src: "https://media.yugma.invalid/" + ticket.data.assetId,
+        alt: "Synthetic",
+      },
+    ];
+    const saved = await context.request.put(base + path, {
+      data: { schemaVersion: 1, expectedVersion: 1, data },
+    });
+    assert.equal(saved.status(), 200, "save");
+    assert.equal(
+      (await (await context.request.get(base + path)).json()).draft.data
+        .gallery[0].alt,
+      "Synthetic",
+    );
+    const slug = "launch-check-" + width,
+      body = {
+        expectedVersion: 2,
+        confirmed: true,
+        title: "Tara and Neel",
+        slug,
+      };
+    assert.equal((await post(page, "/api/publish/" + id, body)).status, 403);
+    await page.goto(base + "/checkout/" + id);
+    const order = await post(page, "/api/create-order", { draftId: id });
+    assert.equal(order.status, 200, "order");
+    assert.equal(order.data.amount, 169900);
+    const payment = {
+      id: "pay_Synthetic" + width,
+      order_id: order.data.order_id,
+      amount: 169900,
+      currency: "INR",
+      status: "captured",
+      captured: true,
+      amount_refunded: 0,
+      refund_status: null,
+    };
+    providerPayments.set(payment.id, payment);
+    const verified = await post(
+      page,
+      "/api/verify-payment",
+      paymentConfirmation(payment),
+    );
+    assert.equal(verified.status, 200, "capture");
+    await page.goto(base + "/publish/" + id);
+    const published = await post(page, "/api/publish/" + id, body);
+    assert.equal(published.status, 200, "publish");
+    await page.reload();
+    const guest = await browser.newContext({
+      viewport: { width, height: 880 },
+    });
+    const open = await guest.newPage();
+    const link = base + "/i/" + published.data.slug;
+    assert.equal((await open.goto(link)).status(), 200);
+    assert((await open.content()).includes("Tara"));
+    assert.equal(
+      (await guest.request.get(link + "/photos/noor-0")).status(),
+      200,
+    );
+    assert.equal((await guest.request.get(base + media)).status(), 401);
+    await page.goto(base + "/studio/" + id + "/rsvp");
+    await page.locator(".wish-empty").waitFor();
+    const reply = {
+      requestId: randomUUID(),
+      name: "Fixture" + width,
+      message: "Private note " + width,
+      attendance: { status: "attending", guests: 2 },
+    };
+    for (let n = 0; n < 2; n++)
+      assert.equal(
+        (await post(open, "/api/invitations/" + slug + "/rsvp", reply)).status,
+        200,
+        "RSVP",
+      );
+    assert.equal(
+      (
+        await db.query(
+          "select count(*)::int n from public.invitation_test_rsvps where invitation_id=$1",
+          [id],
+        )
+      ).rows[0].n,
+      1,
+    );
+    await page
+      .locator(".wish-note")
+      .filter({ hasText: reply.message })
+      .waitFor({ timeout: 35000 });
+    pass("Empty board to automatic refresh " + width);
+    await open.reload();
+    await page.goto(base + "/studio?view=drafts");
+    await page.getByRole("heading", { name: "My invitations" }).waitFor();
+    assert.equal(await page.locator(".rsvp-overview").count(), 0);
+    const summary = page.locator(
+      'a.rsvp-overview[href="/studio/' + id + '/rsvp"]',
+    );
+    for (const suffix of ["", "?view=published"]) {
+      await page.goto(base + "/studio" + suffix);
+      await summary.waitFor({ state: "visible" });
+      assert((await summary.innerText()).includes("2 guests attending"));
+    }
+    await summary.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(400);
+    await page.screenshot({
+      fullPage: true,
+      path: resolve(evidence, "owner-" + width + ".png"),
+    });
+    await summary.click();
+    await page.getByText(reply.name, { exact: true }).first().waitFor();
+    await page
+      .locator(".wish-note")
+      .filter({ hasText: reply.message })
+      .waitFor();
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Export CSV" }).click();
+    const downloaded = await downloadPromise;
+    assert.equal(
+      downloaded.suggestedFilename(),
+      "YUGMA-RSVP-" + id.slice(0, 8) + ".csv",
+    );
+    const exported = await readFile(await downloaded.path(), "utf8");
+    assert(
+      exported.startsWith(
+        "\uFEFFGuest,Attendance,Guest count,Message,Received at (UTC)",
+      ) && exported.includes(reply.message),
+    );
+    pass("RSVP in All and Published, hidden in Drafts, CSV download " + width);
+    assert.equal(
+      (
+        await guest.request.get(base + "/studio/" + id + "/rsvp/export", {
+          maxRedirects: 0,
+        })
+      ).ok(),
+      false,
+    );
+    assert(
+      !(await page.locator("body").innerText()).includes(
+        "Fixture" + (width === 390 ? 1440 : 390),
+      ),
+    );
+    assert(!(await open.content()).includes("Private note " + width));
+    const csv = await context.request.get(
+      base + "/studio/" + id + "/rsvp/export",
+    );
+    assert(csv.ok() && (await csv.text()).includes("Private note " + width));
+    const previous = recoveryUser;
+    recoveryUser = {
+      ...previous,
+      id: randomUUID(),
+      email: "other" + width + "@example.test",
+    };
+    await db.query("insert into auth.users(id) values ($1)", [recoveryUser.id]);
+    await open.goto(base + "/sign-in");
+    await open.getByLabel("Email address").fill(recoveryEmail);
+    await open.getByLabel("Password").fill("new-password-fixture");
+    await role(open, "button", "Sign in").click();
+    await open.waitForURL(
+      (url) => url.pathname === "/" || url.pathname === "/studio",
+    );
+    const foreign = await guest.request.get(
+      base + "/studio/" + id + "/rsvp/export",
+      { maxRedirects: 0 },
+    );
+    assert.equal(foreign.status(), 404);
+    await open.goto(base + "/studio/" + id + "/rsvp");
+    assert(!(await open.content()).includes("Private note " + width));
+    recoveryUser = previous;
+    pass(
+      "owner RSVP summary and export, public and second-account isolation " +
+        width,
+    );
+    await guest.close();
+    await context.close();
+    pass(
+      width +
+        "px: all prices, Noor editor, login, Studio, cart, synthetic photo, saved draft, checkout, verified capture, publication, private media isolation, guest viewing and RSVP deduplication",
+    );
+  }
+}
+
 async function verifyCustomerAccounts() {
   const context = await browser.newContext();
   const clean = await browser.newContext();
@@ -822,7 +1260,7 @@ async function verifyCustomerAccounts() {
       .filter({ hasText: "Check your email" })
       .waitFor();
     await page.goto(authLinks.get("/auth/confirm"));
-    await page.waitForURL("**/studio");
+    await page.waitForURL(base + "/");
 
     await context.clearCookies();
     await page.goto(base + "/sign-in");
@@ -863,7 +1301,7 @@ async function verifyCustomerAccounts() {
       .fill("new-password-fixture");
     await page.getByLabel("Confirm new password").fill("new-password-fixture");
     await role(page, "button", "Save new password").click();
-    await page.waitForURL("**/studio");
+    await page.waitForURL("**/templates");
     await page.goto(base + "/reset-password");
     await role(page, "heading", "Reset your password").waitFor();
 
@@ -877,7 +1315,7 @@ async function verifyCustomerAccounts() {
       .waitFor();
     await cleanPage.getByLabel("Password").fill("new-password-fixture");
     await role(cleanPage, "button", "Sign in").click();
-    await cleanPage.waitForURL("**/studio");
+    await cleanPage.waitForURL(base + "/");
     pass(
       "Verified signup confirmation, browser-bound password recovery, confirmation mismatch, consumed reset context and sign-in with the new password.",
     );
@@ -924,11 +1362,7 @@ try {
         SUPABASE_URL: dataOrigin,
         SUPABASE_PUBLISHABLE_KEY: publishableKey,
         SUPABASE_SECRET_KEY: serviceKey,
-        R2_ACCOUNT_ID: "0".repeat(32),
-        R2_ACCESS_KEY_ID: "fixture-key",
-        R2_SECRET_ACCESS_KEY: "fixture-secret",
-        R2_PRIVATE_BUCKET: "test-media",
-        R2_LOCAL_ENDPOINT: dataOrigin,
+        SUPABASE_PRIVATE_MEDIA_BUCKET: "test-media",
         RAZORPAY_KEY_ID: "rzp_test_Day06Fixture",
         NEXT_PUBLIC_RAZORPAY_KEY_ID: "rzp_test_Day06Fixture",
         RAZORPAY_KEY_SECRET: checkoutSecret,
@@ -936,6 +1370,7 @@ try {
         RAZORPAY_WEBHOOK_SECRET: webhookSecret,
         CHECKOUT_STAGING_POLICIES: "true",
         STAGING_INVITATION_PUBLISHING: "true",
+        STAGING_INVITATION_RSVP: "true",
         YUGMA_PAYMENT_MODE: "test",
         SITE_URL: base,
       },
@@ -953,7 +1388,27 @@ try {
     await delay(200);
   }
   browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
-  await verifyCustomerAccounts();
+  if (process.argv.includes("--phase5")) {
+    recoveryUser = {
+      id: randomUUID(),
+      email: recoveryEmail,
+      role: "authenticated",
+      aud: "authenticated",
+      is_anonymous: false,
+    };
+    recoveryPassword = "new-password-fixture";
+    await db.query("insert into auth.users(id) values ($1)", [recoveryUser.id]);
+  } else await verifyCustomerAccounts();
+  if (process.argv.includes("--legacy")) await verifyLegacy();
+  else await verifyLaunch();
+} finally {
+  await browser?.close();
+  app?.kill();
+  await close(transport);
+  await db.close();
+}
+
+async function verifyLegacy() {
   if (process.env.YUGMA_STOREFRONT_PHOTO_PREVIEW === "1") {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
@@ -996,11 +1451,11 @@ try {
     route.fulfill({
       contentType: "application/javascript",
       body: `window.Razorpay = class {
-      constructor(options) { this.options = options }
-      on() {}
-      open() { this.options.handler({ razorpay_order_id: this.options.order_id,
-        razorpay_payment_id: "pay_Day06Fixture", razorpay_signature: "0".repeat(64) }) }
-    }`,
+    constructor(options) { this.options = options }
+    on() {}
+    open() { this.options.handler({ razorpay_order_id: this.options.order_id,
+      razorpay_payment_id: "pay_Day06Fixture", razorpay_signature: "0".repeat(64) }) }
+  }`,
     }),
   );
   let page = await desktop.newPage();
@@ -1035,7 +1490,7 @@ try {
   await page.waitForURL("**/sign-in?*");
   await signUp(page, "day06-owner");
   await role(page, "link", "Start a new invitation").click();
-  await role(page, "button", "Create private draft").click();
+
   await page.waitForURL(/\/studio\/[0-9a-f-]+$/);
   const editor = new URL(page.url()).pathname;
   const id = editor.split("/").at(-1);
@@ -1058,7 +1513,12 @@ try {
   await page.getByLabel("Wedding timezone").fill("Asia/Kolkata");
   await role(page, "button", "Add ceremony").click();
   await page.getByLabel("Ceremony name").fill("Wedding ceremony");
-  await page.getByLabel("Date and time").fill("2027-12-12T10:00");
+  await page
+    .getByLabel("Date and time")
+    .fill(
+      new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10) +
+        "T10:00",
+    );
   await page.getByLabel("Venue name").fill("The Banyan Courtyard");
   await page.getByLabel("Venue address").fill("12 Fictional Lane, Jaipur");
   await page.getByLabel("Map link").fill("https://maps.example.test/venue");
@@ -1325,7 +1785,9 @@ try {
     new URL(await cover.getAttribute("src"), guestUrl).href,
     guestUrl + "/cover",
   );
-  const directions = publicPage.getByRole("link", { name: /Get directions/i });
+  const directions = publicPage.getByRole("link", {
+    name: /Get directions/i,
+  });
   assert.equal(
     await directions.getAttribute("href"),
     "https://maps.example.test/venue",
@@ -1527,7 +1989,7 @@ try {
     JSON.stringify(
       {
         environment:
-          "Loopback production build, PostgreSQL via PGlite, fixture Supabase Auth and R2, signed webhook and authoritative provider HTTP fixtures",
+          "Loopback production build, PostgreSQL via PGlite, fixture Supabase Auth and Storage, signed webhook and authoritative provider HTTP fixtures",
         routes: { editor, checkout, review, public: guestPath },
         checks,
       },
@@ -1535,9 +1997,4 @@ try {
       2,
     ) + "\n",
   );
-} finally {
-  await browser?.close();
-  app?.kill();
-  await close(transport);
-  await db.close();
 }

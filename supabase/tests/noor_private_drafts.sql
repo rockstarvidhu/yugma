@@ -2,15 +2,8 @@
 begin;
 insert into auth.users(id) values ('ed000000-0000-4000-8000-000000000001'), ('ed000000-0000-4000-8000-000000000002');
 
-do $$
-begin
-  if exists (select 1 from public.templates where registry_key='noor' and status <> 'demo')
-  then raise exception 'Noor acquired active commercial status'; end if;
-  if exists (select 1 from public.templates where registry_key='noor' and draft_eligible)
-  then raise exception 'Noor acquired default private draft eligibility'; end if;
-end
-$$;
-update public.templates set draft_eligible=true where registry_key='noor';
+-- Recreate the draft-only state for the negative checkout assertions.
+update public.templates set status='demo', draft_eligible=true where registry_key='noor';
 
 set local role service_role;
 do $$
