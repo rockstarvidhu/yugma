@@ -56,12 +56,12 @@ const styles: Record<string, string> = {
   "vow-in-velvet": "Scrapbook",
 };
 
-// Display-only examples in a labelled design preview. Amounts are in paise.
-const samplePrices = new Map([
-  [129900, 199900],
-  [149900, 249900],
-  [169900, 269900],
-  [179900, 299900],
+// Regular prices by launch tier in paise. Never infer a tier from a changing checkout price.
+const regularByTier = new Map([
+  [129900, 189900],
+  [149900, 239900],
+  [169900, 249900],
+  [179900, 269900],
 ]);
 
 function comparison(amount: number | undefined, reference: number | undefined) {
@@ -74,7 +74,7 @@ export function catalogueItems(
   listings: StorefrontTemplate[],
   prices: Record<string, number> = {},
   drafts: string[] = [],
-  { test = false, showLaunchPrices = false, previewDiscounts = false } = {},
+  { test = false, showLaunchPrices = false } = {},
 ): CatalogueItem[] {
   const order = (id: string) =>
     editorialOrder.includes(id)
@@ -95,13 +95,10 @@ export function catalogueItems(
         checkoutAmount >= 100,
       );
       const amount = hasCheckoutPrice ? checkoutAmount : launchAmount;
-      // Only compare a live checkout price against this design's published launch price.
       const reference =
-        previewDiscounts && amount !== undefined
-          ? samplePrices.get(amount)
-          : hasCheckoutPrice && !test
-            ? launchAmount
-            : undefined;
+        launchAmount !== undefined && !(hasCheckoutPrice && test)
+          ? regularByTier.get(launchAmount)
+          : undefined;
       return {
         ...item,
         amount,
