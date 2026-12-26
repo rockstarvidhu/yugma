@@ -74,7 +74,12 @@ export function catalogueItems(
   listings: StorefrontTemplate[],
   prices: Record<string, number> = {},
   drafts: string[] = [],
-  { test = false, showLaunchPrices = false, previewDiscounts = false } = {},
+  {
+    test = false,
+    showLaunchPrices = false,
+    previewDiscounts = false,
+    regularPrices = new Map<string, number>(),
+  } = {},
 ): CatalogueItem[] {
   const order = (id: string) =>
     editorialOrder.includes(id)
@@ -95,13 +100,14 @@ export function catalogueItems(
         checkoutAmount >= 100,
       );
       const amount = hasCheckoutPrice ? checkoutAmount : launchAmount;
-      // Only compare a live checkout price against this design's published launch price.
+      // Regular prices are display-only and fixed per design, independent of checkout.
+      const regular = regularPrices.get(item.templateId);
       const reference =
         previewDiscounts && amount !== undefined
           ? samplePrices.get(amount)
-          : hasCheckoutPrice && !test
-            ? launchAmount
-            : undefined;
+          : hasCheckoutPrice && test
+            ? undefined
+            : (regular ?? (hasCheckoutPrice ? launchAmount : undefined));
       return {
         ...item,
         amount,

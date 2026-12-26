@@ -171,6 +171,24 @@ function Filters({
     </Form>
   );
 }
+// Optional server configuration: template IDs mapped to regular prices in paise.
+function regularPrices() {
+  const prices = new Map<string, number>();
+  const raw = process.env.YUGMA_REGULAR_PRICES_PAISE;
+  if (!raw) return prices;
+  try {
+    const data: unknown = JSON.parse(raw);
+    if (data && typeof data === "object" && !Array.isArray(data)) {
+      for (const [id, price] of Object.entries(data)) {
+        if (Number.isSafeInteger(price) && price >= 100) prices.set(id, price);
+      }
+    }
+  } catch {
+    // Ignore invalid configuration so the catalogue remains available.
+  }
+  return prices;
+}
+
 export const dynamic = "force-dynamic";
 export default async function TemplatesPage({
   searchParams,
@@ -185,6 +203,7 @@ export default async function TemplatesPage({
     test: checkoutMode() === "test",
     showLaunchPrices: true,
     previewDiscounts,
+    regularPrices: regularPrices(),
   });
   const query = readCatalogueQuery(await searchParams, collection);
   const items = filterCatalogue(collection, query);

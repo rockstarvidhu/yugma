@@ -128,6 +128,11 @@ describe("YUGMA brand foundations", () => {
     ).toBeVisible();
     const cards = screen.getAllByRole("article");
     expect(cards).toHaveLength(16);
+    for (const card of cards) {
+      const copy = card.querySelector(".yv4-card-description")?.textContent;
+      expect(copy).toBeTruthy();
+      expect(copy?.length).toBeLessThanOrEqual(42);
+    }
     expect(screen.getByText("₹1,799")).toBeVisible();
     expect(screen.getAllByText("₹1,499")).toHaveLength(4);
     const vintage = screen
@@ -278,6 +283,37 @@ it("pairs each preview price with a labelled comparison and a whole percentage",
         ),
       ).toBeVisible();
     }
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
+it("compares only the configured template in production without changing its selling price", async () => {
+  vi.stubEnv("VERCEL_ENV", "production");
+  vi.stubEnv(
+    "YUGMA_REGULAR_PRICES_PAISE",
+    JSON.stringify({
+      mazha: 269900,
+      "all-of-us": 169900,
+      noor: 100000,
+      kalyani: "199900",
+    }),
+  );
+  try {
+    render(
+      await TemplatesPage({
+        params: Promise.resolve({}),
+        searchParams: Promise.resolve({}),
+      }),
+    );
+    const card = screen
+      .getByRole("heading", { name: "Mazha" })
+      .closest("article")!;
+    expect(within(card).getByText("₹1,699")).toBeVisible();
+    expect(within(card).getByText("₹2,699")).toBeVisible();
+    expect(within(card).getByText("37% OFF")).toBeVisible();
+    expect(screen.getAllByText(/% OFF/)).toHaveLength(1);
+    expect(screen.queryByText(/Design preview only/)).toBeNull();
   } finally {
     vi.unstubAllEnvs();
   }
