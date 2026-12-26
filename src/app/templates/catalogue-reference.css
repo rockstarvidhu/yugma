@@ -252,7 +252,7 @@
 
 .ux-catalogue-page .yv4-card--catalogue .yv4-card-description {
   margin-top: 3px;
-  min-height: 63px;
+  min-height: 2lh;
   color: #36534a;
   font: 530 clamp(14px, 1.01vw, 17px)/21px var(--ux-font);
 }
@@ -361,11 +361,6 @@
   }
 }
 
-.ux-catalogue-page .yv4-catalogue-title .price-preview-note {
-  margin-top: 8px;
-  color: #932235;
-  font-weight: 700;
-}
 .ux-catalogue-page .yv4-card--catalogue .yv4-price:has(.price-comparison) {
   align-items: center;
   column-gap: 10px;

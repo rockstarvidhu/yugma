@@ -171,24 +171,6 @@ function Filters({
     </Form>
   );
 }
-// Optional server configuration: template IDs mapped to regular prices in paise.
-function regularPrices() {
-  const prices = new Map<string, number>();
-  const raw = process.env.YUGMA_REGULAR_PRICES_PAISE;
-  if (!raw) return prices;
-  try {
-    const data: unknown = JSON.parse(raw);
-    if (data && typeof data === "object" && !Array.isArray(data)) {
-      for (const [id, price] of Object.entries(data)) {
-        if (Number.isSafeInteger(price) && price >= 100) prices.set(id, price);
-      }
-    }
-  } catch {
-    // Ignore invalid configuration so the catalogue remains available.
-  }
-  return prices;
-}
-
 export const dynamic = "force-dynamic";
 export default async function TemplatesPage({
   searchParams,
@@ -198,12 +180,9 @@ export default async function TemplatesPage({
     readDraftTemplateKeys().catch(() => []),
     readAccountHeader(),
   ]);
-  const previewDiscounts = process.env.VERCEL_ENV === "preview";
   const collection = catalogueItems(getStorefrontCatalogue(), prices, drafts, {
     test: checkoutMode() === "test",
     showLaunchPrices: true,
-    previewDiscounts,
-    regularPrices: regularPrices(),
   });
   const query = readCatalogueQuery(await searchParams, collection);
   const items = filterCatalogue(collection, query);
@@ -225,12 +204,6 @@ export default async function TemplatesPage({
             <p className="yv4-eyebrow">Templates</p>
             <h1>Explore templates</h1>
             <p>{description}</p>
-            {previewDiscounts && (
-              <p className="price-preview-note">
-                Design preview only · Crossed-out prices and discounts are
-                examples.
-              </p>
-            )}
           </div>
           <Form key={query.q} action={action} className="yv4-search">
             <V4Icon name="search" size={18} />

@@ -247,74 +247,53 @@ describe("YUGMA brand foundations", () => {
   });
 });
 
-it("only shows a real saving below the same design's launch price outside preview", () => {
+it("uses the design’s regular price even if the checkout amount changes", () => {
   const find = (price: number, test = false) =>
     catalogueItems(getStorefrontCatalogue(), { mazha: price }, [], {
       showLaunchPrices: true,
       test,
     }).find((x) => x.templateId === "mazha")?.comparison;
-  expect(find(129900)).toEqual({ reference: 169900, percent: 23 });
-  expect(find(169900)).toBeUndefined();
-  expect(find(180000)).toBeUndefined();
+  expect(find(129900)).toEqual({ reference: 249900, percent: 48 });
+  expect(find(249900)).toBeUndefined();
+  expect(find(260000)).toBeUndefined();
   expect(find(129900, true)).toBeUndefined();
-  expect(find(0)).toBeUndefined();
+  expect(find(0)).toEqual({ reference: 249900, percent: 32 });
 });
-it("pairs each preview price with a labelled comparison and a whole percentage", async () => {
-  vi.stubEnv("VERCEL_ENV", "preview");
-  try {
-    render(
-      await TemplatesPage({
-        params: Promise.resolve({}),
-        searchParams: Promise.resolve({}),
-      }),
-    );
-    expect(screen.getByText(/Design preview only/)).toBeVisible();
-    const cards = screen.getAllByRole("article");
-    expect(cards).toHaveLength(16);
-    for (const card of cards) {
-      const value = (selector: string) =>
-        Number(card.querySelector(selector)?.textContent?.replace(/\D/g, ""));
-      const amount = value(".yv4-price strong"),
-        reference = value(".yv4-price s");
-      expect(reference).toBeGreaterThan(amount);
-      expect(
-        within(card).getByText(
-          Math.floor((100 * (reference - amount)) / reference) + "% OFF",
-        ),
-      ).toBeVisible();
+it.each(["production", "preview"])(
+  "shows approved regular prices on all 16 cards in %s",
+  async (env) => {
+    vi.stubEnv("VERCEL_ENV", env);
+    try {
+      render(
+        await TemplatesPage({
+          params: Promise.resolve({}),
+          searchParams: Promise.resolve({}),
+        }),
+      );
+      expect(screen.queryByText(/Design preview only/)).toBeNull();
+      const cards = screen.getAllByRole("article");
+      expect(cards).toHaveLength(16);
+      for (const card of cards) {
+        const value = (selector: string) =>
+          Number(card.querySelector(selector)?.textContent?.replace(/\D/g, ""));
+        const amount = value(".yv4-price strong"),
+          reference = value(".yv4-price s");
+        expect(reference).toBe(
+          new Map([
+            [1299, 1899],
+            [1499, 2399],
+            [1699, 2499],
+            [1799, 2699],
+          ]).get(amount),
+        );
+        expect(
+          within(card).getByText(
+            Math.floor((100 * (reference - amount)) / reference) + "% OFF",
+          ),
+        ).toBeVisible();
+      }
+    } finally {
+      vi.unstubAllEnvs();
     }
-  } finally {
-    vi.unstubAllEnvs();
-  }
-});
-
-it("compares only the configured template in production without changing its selling price", async () => {
-  vi.stubEnv("VERCEL_ENV", "production");
-  vi.stubEnv(
-    "YUGMA_REGULAR_PRICES_PAISE",
-    JSON.stringify({
-      mazha: 269900,
-      "all-of-us": 169900,
-      noor: 100000,
-      kalyani: "199900",
-    }),
-  );
-  try {
-    render(
-      await TemplatesPage({
-        params: Promise.resolve({}),
-        searchParams: Promise.resolve({}),
-      }),
-    );
-    const card = screen
-      .getByRole("heading", { name: "Mazha" })
-      .closest("article")!;
-    expect(within(card).getByText("₹1,699")).toBeVisible();
-    expect(within(card).getByText("₹2,699")).toBeVisible();
-    expect(within(card).getByText("37% OFF")).toBeVisible();
-    expect(screen.getAllByText(/% OFF/)).toHaveLength(1);
-    expect(screen.queryByText(/Design preview only/)).toBeNull();
-  } finally {
-    vi.unstubAllEnvs();
-  }
-});
+  },
+);
