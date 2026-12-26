@@ -898,3 +898,136 @@
     transition-duration: 1s, 1s, 0.55s;
   }
 }
+
+/* Keep the monsoon treatment local to Mazha's homepage artwork. */
+@font-face {
+  font-family: "Yugma Mazha Malayalam";
+  src: url("/invitations/mazha/chilanka-malayalam.woff2") format("woff2");
+  font-display: swap;
+}
+.yv4-home [data-artwork="mazha"][data-hero] {
+  container-type: inline-size;
+}
+.yv4-home [data-artwork="mazha"][data-hero] .yv4-art-base {
+  filter: saturate(1.28) contrast(1.08);
+}
+.yv4-home [data-artwork="mazha"][data-hero]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    176deg,
+    #092d2bc9 0%,
+    #133d38a6 19%,
+    transparent 40%,
+    transparent 68%,
+    #0a382815
+  );
+}
+.yv4-home [data-artwork="mazha"][data-hero] .yv4-art-title {
+  top: 6%;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 22cqw;
+  letter-spacing: -0.055em;
+  color: #fff4d9;
+  text-shadow: 0 2px 10px #133a3266;
+}
+.yv4-home [data-artwork="mazha"][data-hero] .yv4-art-title small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3cqw;
+  font:
+    400 9.5cqw/1.1 "Yugma Mazha Malayalam",
+    serif;
+  margin-top: 1.8cqw;
+}
+.yv4-home [data-artwork="mazha"][data-hero] small::before,
+.yv4-home [data-artwork="mazha"][data-hero] small::after {
+  content: "";
+  height: 1px;
+  width: 9cqw;
+  background: currentColor;
+  opacity: 0.66;
+}
+.yv4-home [data-artwork="mazha"][data-hero] .yv4-mazha-canopy {
+  inset: 40% auto auto 10% !important;
+  width: 80% !important;
+  height: 37% !important;
+}
+.yv4-home [data-artwork="mazha"][data-hero]::after {
+  z-index: 1;
+  inset: -40px -12px 0 0;
+  opacity: 0.55;
+  background:
+    linear-gradient(108deg, transparent 48%, #fcffe298 50%, transparent 52%) 0
+      0 / 45px 40px,
+    linear-gradient(108deg, transparent 47%, #fffbdb99 50%, transparent 53%)
+      13px 8px / 32px 20px;
+  mask-image: linear-gradient(transparent 20%, black 48%, transparent 85%);
+}
+.yv4-home [data-artwork="mazha"][data-hero] .yv4-mazha-leaves {
+  z-index: 2;
+}
+.hp-lake-ring {
+  position: absolute;
+  left: 21%;
+  top: 75%;
+  width: 16%;
+  height: 1.8%;
+  border: 1px solid #fff2c6a8;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.hp-lake-ring + .hp-lake-ring {
+  top: 82%;
+  left: 15%;
+  width: 11%;
+  animation-delay: -1.55s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yv4-home:not([data-motion-paused])
+    .hp-signature:not([data-idle])
+    [data-slot="0"]
+    .hp-lake-ring,
+  .yv4-home:not([data-motion-paused])
+    .yv4-hero:not([data-idle])
+    [data-place="center"]
+    .hp-lake-ring {
+    animation-name: hp-ripple;
+    animation-duration: 3.6s;
+    animation-iteration-count: infinite;
+  }
+  .yv4-home:not([data-motion-paused])
+    .hp-signature:not([data-idle])
+    [data-slot="0"]
+    [data-artwork="mazha"]::after,
+  .yv4-home:not([data-motion-paused])
+    .yv4-hero:not([data-idle])
+    [data-place="center"]
+    [data-artwork="mazha"]::after {
+    animation: hp-drizzle 1.15s linear infinite;
+  }
+}
+@keyframes hp-drizzle {
+  to {
+    transform: translate3d(0, 40px, 0);
+  }
+}
+@keyframes hp-ripple {
+  0% {
+    opacity: 0;
+    transform: scale(0.14);
+  }
+  18% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}

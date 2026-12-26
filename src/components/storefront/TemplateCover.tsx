@@ -105,9 +105,13 @@ export function TemplateCover({
             sizes="190px"
           />
           {hero && (
-            <span className="yv4-art-title">
-              <i>Mazha</i> <small lang="ml">മഴ</small>
-            </span>
+            <>
+              <span className="hp-lake-ring" aria-hidden="true" />
+              <span className="hp-lake-ring" aria-hidden="true" />
+              <span className="yv4-art-title">
+                <i>Mazha</i> <small lang="ml">മഴ</small>
+              </span>
+            </>
           )}
         </>
       ) : id === "scribbled-with-love" ? (
