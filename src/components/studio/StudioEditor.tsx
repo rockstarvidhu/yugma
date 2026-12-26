@@ -5,7 +5,13 @@ import { retentionMessage, weddingIssue, weddingIndex } from "@/lib/wedding";
 import Link from "next/link";
 
 import { V4Icon } from "@/components/storefront/V4Icon";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { Button } from "@/components/ui/Button";
 import {
   BAPTISM_ID,
@@ -246,7 +252,10 @@ export function StudioEditor({
   const panelHeading = useRef<HTMLHeadingElement>(null);
   const mobileNav = useRef<HTMLElement>(null);
   const lastScroll = useRef(0);
-  const [busy, setBusy] = useState<"save" | "reload">();
+  const [busy, setBusy] = useState<"save" | "reload" | "auto">();
+  const [lastAutoSave, setLastAutoSave] = useState<string>();
+  const [paused, setPaused] = useState(false);
+  const backgroundError = useRef(false);
   const [notice, setNotice] = useState("");
   const [photoUploads, setPhotoUploads] = useState(0);
   const photoBusy = photoUploads > 0;
@@ -267,12 +276,15 @@ export function StudioEditor({
   const newEvent = useRef<string | null>(null);
   const restoreFocus = useRef(false);
   const savedHostsText = saved.data.hosts?.join("\n") ?? "";
+  const fields = JSON.stringify([draft, dates, endDates, pins, hosts]);
   const dirty =
-    JSON.stringify(draft) !== JSON.stringify(saved.data) ||
-    Object.keys(dates).length > 0 ||
-    Object.keys(endDates).length > 0 ||
-    Object.keys(pins).length > 0 ||
-    hosts !== savedHostsText;
+    lastAutoSave !== undefined
+      ? fields !== lastAutoSave
+      : JSON.stringify(draft) !== JSON.stringify(saved.data) ||
+        Object.keys(dates).length > 0 ||
+        Object.keys(endDates).length > 0 ||
+        Object.keys(pins).length > 0 ||
+        hosts !== savedHostsText;
   const signIn = `/sign-in?next=${encodeURIComponent(`/studio/${saved.id}`)}`;
   const zone = timeZoneSchema.safeParse(draft.timeZone);
   const bounds = useWindow(initialDraft.startedOn);
@@ -286,16 +298,16 @@ export function StudioEditor({
   );
 
   useEffect(() => {
-    if (!dirty && !photoBusy) return;
+    if (!dirty && !photoBusy && busy !== "auto") return;
     function protect(event: BeforeUnloadEvent) {
       event.preventDefault();
     }
     window.addEventListener("beforeunload", protect);
     return () => window.removeEventListener("beforeunload", protect);
-  }, [dirty, photoBusy]);
+  }, [dirty, photoBusy, busy]);
 
   useEffect(() => {
-    if (problem) errorRef.current?.focus();
+    if (problem && !backgroundError.current) errorRef.current?.focus();
   }, [problem]);
   useEffect(() => {
     if (section && !errorRef.current)
@@ -323,6 +335,7 @@ export function StudioEditor({
   }, [draft.events]);
 
   function markEdited() {
+    setPaused(false);
     setNotice("");
     setProblem((current) => {
       if (
@@ -444,6 +457,8 @@ export function StudioEditor({
   }
 
   function accept(current: Draft, message: string) {
+    setLastAutoSave(undefined);
+    setPaused(false);
     setSaved(current);
     setDraft(current.data);
     setDates({});
@@ -479,8 +494,18 @@ export function StudioEditor({
     else setSection("content");
   }
 
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  const autoSave = useEffectEvent(() => {
+    void save();
+  });
+  useEffect(() => {
+    if (!dirty || busy || problem || photoBusy || confirmReload || paused)
+      return;
+    const timer = window.setTimeout(() => autoSave(), 700);
+    return () => window.clearTimeout(timer);
+  }, [dirty, fields, busy, problem, photoBusy, confirmReload, paused]);
+  async function save(event?: FormEvent<HTMLFormElement>) {
+    event?.preventDefault();
+    const automatic = !event;
     if (
       running.current ||
       photoBusy ||
@@ -489,8 +514,13 @@ export function StudioEditor({
       problem?.status === 404
     )
       return;
+    backgroundError.current = automatic;
     const parsed = snapshot();
     if (!parsed.snapshot) {
+      if (automatic) {
+        setPaused(true);
+        return;
+      }
       revealIssue(parsed.issues);
       setProblem({
         message: "Check the highlighted details and try again.",
@@ -499,7 +529,7 @@ export function StudioEditor({
       return;
     }
     running.current = true;
-    setBusy("save");
+    setBusy(automatic ? "auto" : "save");
     setProblem(undefined);
     setNotice("");
     const result = await saveStudioDraft(saved.id, {
@@ -512,9 +542,13 @@ export function StudioEditor({
       result.draft.id === saved.id &&
       result.draft.templateKey === saved.templateKey &&
       result.draft.version > saved.version
-    )
-      accept(result.draft, "Draft saved.");
-    else
+    ) {
+      if (automatic) {
+        // Advance the server version without replacing newer input or moving the caret.
+        setSaved(result.draft);
+        setLastAutoSave(fields);
+      } else accept(result.draft, "Draft saved.");
+    } else
       setProblem(
         "status" in result
           ? requestProblem(result.status, result.issues)
@@ -551,6 +585,7 @@ export function StudioEditor({
   }
 
   function showPreview() {
+    backgroundError.current = false;
     const parsed = snapshot();
     if (!parsed.snapshot) {
       if (problem?.status === 409 || problem?.status === 404) {
@@ -624,6 +659,7 @@ export function StudioEditor({
     current.events?.some(
       (e) => !e.startsAt || !e.title || !e.venue?.address || !e.venue.name,
     );
+  const editingBlocked = busy === "reload" || busy === "save";
   const editor = (
     <StudioShell
       editor
@@ -650,17 +686,23 @@ export function StudioEditor({
         <div>
           <span className="ux-status-badge">Private draft</span>
           <span role="status">
-            {busy === "save"
-              ? "Saving draft…"
-              : busy === "reload"
-                ? "Loading latest draft…"
-                : problem
-                  ? dirty
-                    ? "Unsaved changes. Draft needs attention."
-                    : "Draft needs attention"
-                  : dirty
-                    ? "Unsaved changes"
-                    : notice || "All changes saved"}
+            {busy === "auto"
+              ? "Saving…"
+              : busy === "save"
+                ? "Saving draft…"
+                : busy === "reload"
+                  ? "Loading latest draft…"
+                  : problem
+                    ? dirty
+                      ? "Unsaved changes. Draft needs attention."
+                      : "Draft needs attention"
+                    : dirty
+                      ? paused
+                        ? "Autosave paused. Select Save draft to review your details."
+                        : photoBusy
+                          ? "Uploading photos…"
+                          : "Saving…"
+                      : notice || "All changes saved"}
           </span>
         </div>
         <div className="ux-row-actions">
@@ -695,7 +737,9 @@ export function StudioEditor({
               href={checkoutUrl}
               prefetch={false}
             >
-              Continue to checkout
+              {checkoutLabel === "Test checkout"
+                ? "Continue to checkout"
+                : "Purchase Now"}
             </Link>
           )}
         </div>
@@ -822,7 +866,7 @@ export function StudioEditor({
             )}
             <fieldset
               id="studio-details"
-              disabled={Boolean(busy)}
+              disabled={editingBlocked}
               className="studio-events"
             >
               <legend className="sr-only">Invitation details</legend>
@@ -1159,7 +1203,7 @@ export function StudioEditor({
                   }
                   photo={draft.coverImage}
                   available={mediaAvailable}
-                  disabled={Boolean(busy)}
+                  disabled={editingBlocked}
                   issues={fieldErrors}
                   onChange={(coverImage) => update({ coverImage })}
                   onBusy={trackPhotoUpload}
@@ -1296,7 +1340,7 @@ export function StudioEditor({
                     draftId={saved.id}
                     photo={draft.entreNous?.photos?.[slot]}
                     available={mediaAvailable}
-                    disabled={Boolean(busy)}
+                    disabled={editingBlocked}
                     issues={fieldErrors}
                     onBusy={trackPhotoUpload}
                     onChange={(photo) => {
@@ -1333,7 +1377,7 @@ export function StudioEditor({
                   draftId={saved.id}
                   photo={draft.scribbled?.photos?.[slot]}
                   available={mediaAvailable}
-                  disabled={Boolean(busy)}
+                  disabled={editingBlocked}
                   issues={fieldErrors}
                   onBusy={trackPhotoUpload}
                   onChange={(photo) => {
@@ -1452,7 +1496,7 @@ export function StudioEditor({
                   }}
                   zone={displayZone}
                   issues={fieldErrors}
-                  disabled={Boolean(busy)}
+                  disabled={editingBlocked}
                 />
               ) : (
                 <>
@@ -1464,7 +1508,7 @@ export function StudioEditor({
                       index={index}
                       eventLabel={terrace || entreNous ? "Event" : "Ceremony"}
                       issues={fieldErrors}
-                      disabled={Boolean(busy)}
+                      disabled={editingBlocked}
                       localDate={
                         Object.hasOwn(dates, event.id)
                           ? dates[event.id]

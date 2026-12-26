@@ -1297,3 +1297,48 @@
     min-width: 0;
   }
 }
+
+/* Symmetric tracks keep the title centered regardless of the account menu. */
+.ux-visual-studio.studio-shell.yugma-v4 .studio-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+}
+.ux-visual-studio .studio-header .studio-brand {
+  grid-column: 1;
+  grid-row: 1;
+}
+.ux-visual-studio .studio-header-start {
+  grid-column: 1;
+  grid-row: 1;
+  margin-left: 138px;
+}
+.ux-visual-studio.studio-shell .studio-header h1 {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: center;
+  font-family: var(--yv4-display);
+  font-size: clamp(1.35rem, 2vw, 1.9rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.ux-visual-studio .studio-header .ux-account-nav {
+  grid-column: 3;
+  grid-row: 1;
+}
+@media (max-width: 1100px) {
+  .ux-visual-studio.studio-shell.yugma-v4 .studio-header {
+    grid-template-columns: auto 1fr auto;
+    padding-block: 10px;
+    gap: 8px;
+  }
+  .ux-visual-studio .studio-header-start {
+    margin-left: 0;
+    grid-column: 2;
+    justify-self: end;
+  }
+  .ux-visual-studio.studio-shell .studio-header h1 {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+}

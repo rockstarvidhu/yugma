@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useOptimistic, useState, useTransition } from "react";
+import { useState } from "react";
 import { setFavourite } from "@/app/favourites/actions";
 import { V4Icon } from "@/components/storefront/V4Icon";
 
@@ -15,8 +15,13 @@ export function FavouriteButton({
   saved?: boolean;
   returnTo: string;
 }) {
-  const [pending, startTransition] = useTransition();
-  const [pressed, setPressed] = useOptimistic(saved);
+  const [pending, setPending] = useState(false);
+  const [pressed, setPressed] = useState(saved);
+  const [source, setSource] = useState({ templateKey, saved });
+  if (source.templateKey !== templateKey || source.saved !== saved) {
+    setSource({ templateKey, saved });
+    setPressed(saved);
+  }
   const [error, setError] = useState("");
   if (saved === undefined)
     return (
@@ -41,14 +46,25 @@ export function FavouriteButton({
         }
         aria-pressed={pressed}
         aria-disabled={pending}
-        onClick={() => {
+        aria-busy={pending}
+        onClick={async () => {
           if (pending) return;
+          const next = !pressed;
           setError("");
-          startTransition(async () => {
-            setPressed(!saved);
-            const problem = await setFavourite(templateKey, !saved);
-            if (problem) setError(problem);
-          });
+          setPending(true);
+          setPressed(next);
+          try {
+            const message = await setFavourite(templateKey, next);
+            if (message) {
+              setPressed(!next);
+              setError(message);
+            }
+          } catch {
+            setPressed(!next);
+            setError("Couldn’t update your favourites. Try again.");
+          } finally {
+            setPending(false);
+          }
         }}
       >
         <V4Icon name="heart" size={17} />
