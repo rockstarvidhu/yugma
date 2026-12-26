@@ -38,13 +38,11 @@ export default async function PasswordRecoveryPage({
           : "We’ll send a reset link to your email address."
       }
     >
-      {!recovering && query.link === "invalid" && (
-        <p role="alert">
-          This reset link couldn’t be used. Request a new link and open it in
-          this browser.
-        </p>
-      )}
-      <PasswordRecoveryForm key={String(recovering)} recovering={recovering} />
+      <PasswordRecoveryForm
+        invalidLink={query.link === "invalid"}
+        key={String(recovering)}
+        recovering={recovering}
+      />
       <Link href="/sign-in" className="underline justify-self-start">
         Back to sign in
       </Link>

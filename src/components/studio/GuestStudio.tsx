@@ -1,4 +1,6 @@
 "use client";
+import { WeddingWindow, useWindow } from "./WeddingWindow";
+import { retentionMessage, weddingIssue, weddingIndex } from "@/lib/wedding";
 
 import {
   useDeferredValue,
@@ -76,6 +78,9 @@ export function GuestStudio({
   const [section, setSection] = useState(
     initialSection ?? availableSections[0],
   );
+  const bounds = useWindow();
+  const wedding = weddingIndex(templateKey, invitation);
+  const [dateError, setDateError] = useState("");
   const [mobileEditor, setMobileEditor] = useState(!!initialSection);
   const [fullPreview, setFullPreview] = useState(false);
   const [sound, setSound] = useState(soundInitiallyEnabled);
@@ -147,10 +152,16 @@ export function GuestStudio({
     namedPhotos &&
     Object.values(namedPhotos).some((photo) => photo?.src.startsWith("blob:"));
   async function purchase() {
-    const result = await createStudioDraft(templateKey, {
-      ...invitation,
-      couple: names ?? invitation.couple,
-    });
+    const issue = weddingIssue(templateKey, invitation, bounds.start);
+    if (issue) return issue.message;
+    const result = await createStudioDraft(
+      templateKey,
+      {
+        ...invitation,
+        couple: names ?? invitation.couple,
+      },
+      bounds.start,
+    );
     if ("draft" in result && result.draft.templateKey === templateKey) {
       if (namedPhotos && uploadPhotos) {
         try {
@@ -191,7 +202,14 @@ export function GuestStudio({
   }
 
   return (
-    <>
+    <WeddingWindow.Provider
+      value={{
+        ...bounds,
+        index: wedding,
+        id: invitation.events[wedding]?.id,
+        zone: invitation.timeZone,
+      }}
+    >
       {fullPreview && (
         <DevicePreview
           name={title}
@@ -252,6 +270,13 @@ export function GuestStudio({
                 type="button"
                 ref={previewButton}
                 onClick={() => {
+                  const issue = weddingIssue(
+                    templateKey,
+                    invitation,
+                    bounds.start,
+                  );
+                  setDateError(issue?.message ?? "");
+                  if (issue) return;
                   scroll.current = window.scrollY;
 
                   setFullPreview(true);
@@ -354,6 +379,14 @@ export function GuestStudio({
                 <h2 className="ux-editor-heading" tabIndex={-1} ref={heading}>
                   {sections[section][0]}
                 </h2>
+                {templateKey !== "baptism" && (
+                  <p className="text-sm">{retentionMessage}</p>
+                )}
+                {dateError && (
+                  <p className="studio-error" role="alert">
+                    {dateError}
+                  </p>
+                )}
                 {children}
               </section>
               {!fullPreview && (
@@ -393,6 +426,6 @@ export function GuestStudio({
           </div>
         </StudioFrame>
       </div>
-    </>
+    </WeddingWindow.Provider>
   );
 }

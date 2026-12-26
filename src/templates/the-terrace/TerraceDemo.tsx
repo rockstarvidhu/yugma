@@ -1,5 +1,6 @@
 "use client";
 
+import { WeddingInput } from "@/components/studio/WeddingWindow";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import Link from "next/link";
 import { GuestStudio } from "@/components/studio/GuestStudio";
@@ -328,7 +329,7 @@ export function TerraceDemo({
                 </label>
                 <label data-ceremony-only>
                   Date
-                  <input
+                  <WeddingInput
                     type="date"
                     name={`date-${id}`}
                     defaultValue={event?.date}

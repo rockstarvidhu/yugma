@@ -27,6 +27,7 @@ vi.mock("./store", () => ({
   createDraft: mocks.createDraft,
   listDrafts: mocks.listDrafts,
   loadDraft: mocks.loadDraft,
+  weddingLocked: async () => true,
   saveDraft: mocks.saveDraft,
 }));
 
@@ -70,7 +71,12 @@ describe("private draft HTTP contract", () => {
     expect(response.status).toBe(201);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(await response.json()).toEqual({ draft });
-    expect(mocks.createDraft).toHaveBeenCalledWith(ownerId, "noor", {});
+    expect(mocks.createDraft).toHaveBeenCalledWith(
+      ownerId,
+      "noor",
+      {},
+      undefined,
+    );
   });
 
   it("lists and loads only through the caller's session client", async () => {
@@ -174,7 +180,12 @@ describe("private draft HTTP contract", () => {
       (await saveDraft(json("PATCH", { ...updateInput, data }), draft.id))
         .status,
     ).toBe(200);
-    expect(mocks.createDraft).toHaveBeenCalledWith(ownerId, "noor", data);
+    expect(mocks.createDraft).toHaveBeenCalledWith(
+      ownerId,
+      "noor",
+      data,
+      undefined,
+    );
     expect(mocks.saveDraft).toHaveBeenCalledWith(ownerId, draft.id, 1, data);
   });
 
@@ -530,4 +541,39 @@ describe("versioned updates on the draft detail route", () => {
       },
     });
   });
+});
+
+it("rejects changed starts and locked content before persistence", async () => {
+  const forged = await saveDraft(
+    json("PATCH", { ...updateInput, startedOn: "2035-01-01" }),
+    draft.id,
+  );
+  expect(forged.status).toBe(400);
+  mocks.loadDraft.mockResolvedValueOnce({
+    ...draft,
+    locksAt: "2026-01-01T00:00:00Z",
+  });
+  expect((await saveDraft(json("PATCH", updateInput), draft.id)).status).toBe(
+    423,
+  );
+  expect(mocks.saveDraft).not.toHaveBeenCalled();
+});
+it("reports a rejected database date as a field error", async () => {
+  mocks.createDraft.mockRejectedValueOnce({
+    code: "23514",
+    message: "Invalid wedding window",
+  });
+  expect(
+    (
+      await createDraft(
+        json("POST", { ...createInput, startedOn: "2026-12-22" }),
+      )
+    ).status,
+  ).toBe(422);
+  expect(mocks.createDraft).toHaveBeenCalledWith(
+    ownerId,
+    "noor",
+    {},
+    "2026-12-22",
+  );
 });

@@ -20,12 +20,12 @@ declare
   guest jsonb;
   media jsonb;
 begin
+  data:=replace(data::text,'2028-03-12',((statement_timestamp() at time zone 'Asia/Kolkata')::date+30)::text)::jsonb;
   insert into auth.users(id) values (owner_id),(other_id);
-  if exists(select 1 from public.templates where registry_key in ('afterglow','heirloom','noor') and draft_eligible)
+  if exists(select 1 from public.templates where registry_key in ('afterglow','heirloom') and draft_eligible)
     or exists(select 1 from public.create_private_draft(owner_id,'afterglow','{}'))
     or exists(select 1 from public.create_private_draft(owner_id,'heirloom','{}'))
-    or exists(select 1 from public.create_private_draft(owner_id,'noor','{}'))
-  then raise exception 'A retired or unreleased template allowed new drafts'; end if;
+  then raise exception 'A retired template allowed new drafts'; end if;
 
   insert into public.invitations(owner_id,template_id,data)
     select owner_id,t.id,data - 'noor' from public.templates t where t.registry_key='afterglow'
@@ -41,12 +41,9 @@ begin
   then raise exception 'Retirement hid an existing paid publication'; end if;
 
   if not exists (select 1 from public.templates
-    where registry_key='noor' and status='demo' and not draft_eligible
+    where registry_key='noor' and status='active' and draft_eligible
       and price_in_paise=169900 and currency='INR')
-  then raise exception 'Noor price is missing or commercial access was activated during migration'; end if;
-
-  -- Simulate the operator's activation in this disposable transaction only.
-  update public.templates set status='active',draft_eligible=true where registry_key='noor';
+  then raise exception 'Noor launch settings are missing'; end if;
   select id into strict draft from public.create_private_draft(owner_id,'noor','{}');
   if public.reserve_draft_media(owner_id,draft,gallery_id,'image/webp',40) <> 'reserved'
     or not public.register_draft_media(owner_id,draft,gallery_id,20,30,50)

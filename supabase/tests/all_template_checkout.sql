@@ -20,7 +20,7 @@ declare
   photo jsonb;
   guest record;
   receipt record;
-  base_data constant jsonb := '{
+  base_data jsonb := '{
     "couple":{"partnerOne":"Fictional A","partnerTwo":"Fictional B"},
     "timeZone":"Asia/Kolkata",
     "events":[{"id":"wedding","title":"Wedding","startsAt":"2028-03-12T10:00:00+05:30",
@@ -28,10 +28,13 @@ declare
     "rsvp":{"enabled":true}
   }';
 begin
+  base_data:=replace(base_data::text,'2028-03-12',((statement_timestamp() at time zone 'Asia/Kolkata')::date+30)::text)::jsonb;
   insert into auth.users (id, email, email_confirmed_at)
     values (owner_id, 'buyer@example.invalid', now()), (other_id, null, null);
 
   for template_key, slot, has_rsvp, payment_mode, fixture_price in values
+    ('the-long-way', null, false, 'test', 129900),
+    ('kalyani', 'childhoodOne', true, 'test', 129900),
     ('noor', 'noor-0', true, 'test', 169900),
     ('scribbled-with-love', 'storyPortrait', true, 'live', 169900),
     ('vow-in-velvet', 'galleryPortrait', false, 'live', 129900),
@@ -52,8 +55,9 @@ begin
     gateway_order := 'order_Catalogue' || replace(template_key, '-', '');
     gateway_payment := 'pay_Catalogue' || replace(template_key, '-', '');
 
-    update public.templates set status = 'active', draft_eligible = true
-      where registry_key = template_key;
+    if not exists (select 1 from public.templates where registry_key = template_key
+      and status='active' and draft_eligible and price_in_paise=fixture_price and currency='INR')
+    then raise exception '%: launch catalogue mismatch', template_key; end if;
     select id into strict draft from public.create_private_draft(owner_id, template_key, '{}');
     photo_id := gen_random_uuid();
     if public.reserve_draft_media(owner_id, draft, photo_id, 'image/webp', 40) <> 'reserved'
@@ -69,6 +73,7 @@ begin
         'baptismCopy', jsonb_build_object('heroLine', 'of our little son', 'privateField', 'do not publish'),
         'welcomeNote', 'A message from the parents', 'closingNote', 'See you at the baptism',
         'coverImage', photo, 'gallery', jsonb_build_array(photo))
+      when template_key = 'the-long-way' then '{}'::jsonb
       when template_key in ('noor','temple-vows','mazha','all-of-us','contact-sheet','wedding-issue','wedding-gazette','after-hours','under-the-same-sky') then jsonb_build_object('gallery', jsonb_build_array(photo))
       else jsonb_build_object('scribbled', jsonb_build_object('announcement', 'We are getting married',
         'photos', jsonb_build_object(slot, photo)))
@@ -137,7 +142,8 @@ begin
       or guest.content#>>'{events,0,venue,arrivalNote}' is distinct from 'South entrance'
       or guest.content::text like '%media.yugma.invalid%'
       or guest.media#>>'{0,slot}' is distinct from slot
-      or guest.media#>>'{0,assetId}' is distinct from photo_id::text
+      or (slot is not null and guest.media#>>'{0,assetId}' is distinct from photo_id::text)
+      or (slot is null and guest.media is distinct from '[]'::jsonb)
       or exists (select 1 from public.get_checkout_guest_content(slug, other_mode))
       or public.checkout_rsvp_is_open(slug, payment_mode) is distinct from has_rsvp
       or public.checkout_rsvp_is_open(slug, other_mode) then
@@ -171,6 +177,19 @@ begin
       or public.checkout_rsvp_is_open(slug, payment_mode) then
       raise exception '%: revoked payment still grants guest access', template_key;
     end if;
+    -- Move just this synthetic deadline in the disposable test database.
+    if template_key='baptism' then
+      if public.purge_due_wedding(draft) is not null then raise exception 'Non-wedding removed'; end if;
+    else
+      alter table public.invitations disable trigger invitations_wedding_window;
+      update public.invitations set wedding_expires_at=statement_timestamp() where id=draft;
+      alter table public.invitations enable trigger invitations_wedding_window;
+      if public.purge_due_wedding(draft) is distinct from draft then raise exception '%: purge failed',template_key; end if;
+      if exists(select from public.assets where invitation_id=draft)
+        or not exists(select from public.invitations where id=draft and data='{}' and share_slug is null)
+        or not exists(select from public.orders where id=order_row.id)
+        then raise exception '%: cleanup or financial retention failed',template_key; end if;
+    end if;
   end loop;
 
   if has_function_privilege('anon', 'public.get_checkout_guest_content(text,text)', 'EXECUTE')
@@ -194,10 +213,10 @@ declare
       {"id":"nikah","title":"Nikah","startsAt":"2020-01-31T19:30:00Z",
         "venue":{"name":"Fictional Hall","address":"Kochi"}}]}';
 begin
-  if yugma_private.guest_link_expiry('noor', invitation) is distinct from '2020-05-01T18:30:00Z'::timestamptz
+  if yugma_private.guest_link_expiry('noor', invitation) is distinct from '2020-04-30T18:30:00Z'::timestamptz
     or yugma_private.guest_link_expiry('the-terrace', '{"timeZone":"Asia/Kolkata","events":[
       {"startsAt":"2028-01-31T10:00:00+05:30","motif":"wedding-rings"}]}')
-      is distinct from '2028-04-30T18:30:00Z'::timestamptz then
+      is distinct from '2028-04-29T18:30:00Z'::timestamptz then
     raise exception 'Expiry must use the main wedding date, its local time zone and calendar month end';
   end if;
   if has_function_privilege('anon', 'public.claim_payment_receipt(uuid)', 'EXECUTE')
@@ -208,7 +227,7 @@ begin
   insert into auth.users (id) values (buyer);
   update public.templates set status = 'active', draft_eligible = true where registry_key = 'noor';
   select id into strict draft from public.create_private_draft(buyer, 'noor', '{}');
-  perform public.save_private_draft(buyer, draft, 1, invitation);
+  perform public.save_private_draft(buyer, draft, 1, replace(invitation::text,'2020-01-31',((statement_timestamp() at time zone 'Asia/Kolkata')::date+30)::text)::jsonb);
   select id into strict order_id from public.reserve_razorpay_order(buyer, draft, 'test');
   update public.orders set status = 'test_created', gateway_order_id = 'order_ExpiredGuestFixture',
     reservation_token = null, reservation_expires_at = null where id = order_id;
@@ -217,11 +236,15 @@ begin
     or public.publish_checkout_invitation(buyer, draft, 2, 'Invitation', slug, 'test') <> 'published' then
     raise exception 'Could not create the expired paid invitation';
   end if;
+  -- Simulate the clock passing on this synthetic row within the rolled-back CI transaction.
+  alter table public.invitations disable trigger invitations_wedding_window;
+  update public.invitations set wedding_expires_at=statement_timestamp() where id=draft;
+  alter table public.invitations enable trigger invitations_wedding_window;
   if exists (select 1 from public.get_checkout_publication(slug, 'test'))
     or exists (select 1 from public.get_checkout_guest_content(slug, 'test'))
     or public.checkout_rsvp_is_open(slug, 'test')
-    or not exists (select 1 from public.list_checkout_publications(buyer, 'test', draft)) then
-    raise exception 'Expired links must hide guest content, media and RSVP while retaining owner access';
+    or exists (select 1 from public.list_checkout_publications(buyer, 'test', draft)) then
+    raise exception 'Expired links must hide guest content, media and RSVP and remove the owner listing';
   end if;
 end
 $$;

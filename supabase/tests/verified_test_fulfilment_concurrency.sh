@@ -18,7 +18,7 @@ trap 'rmdir "$tmp_dir" 2>/dev/null || true' EXIT
 sql <<SQL
 insert into auth.users (id) values ('$owner');
 insert into public.invitations (id,owner_id,template_id,data)
-  select '$draft','$owner',id,'{}' from public.templates where registry_key='afterglow';
+  select '$draft','$owner',id,jsonb_build_object('events',jsonb_build_array(jsonb_build_object('id','wedding','startsAt',((statement_timestamp() at time zone 'Asia/Kolkata')::date+30)::text||'T10:00:00+05:30'))) from public.templates where registry_key='afterglow';
 insert into public.orders (invitation_id,owner_id,template_id,amount_paise,gateway_order_id,status)
   select id,owner_id,template_id,89900,'$order','test_created' from public.invitations where id='$draft';
 SQL
@@ -67,7 +67,7 @@ test "$(sql -c "select share_slug from public.invitations where id='$draft'")" =
 attempt_draft=d2000000-0000-4000-8000-000000000002
 sql <<SQL
 insert into public.invitations (id,owner_id,template_id,data)
-  select '$attempt_draft','$owner',id,'{}' from public.templates where registry_key='afterglow';
+  select '$attempt_draft','$owner',id,jsonb_build_object('events',jsonb_build_array(jsonb_build_object('id','wedding','startsAt',((statement_timestamp() at time zone 'Asia/Kolkata')::date+30)::text||'T10:00:00+05:30'))) from public.templates where registry_key='afterglow';
 insert into public.orders (invitation_id,owner_id,template_id,amount_paise,gateway_order_id,status)
   select id,owner_id,template_id,89900,'order_RaceAttempts','test_created' from public.invitations where id='$attempt_draft';
 SQL

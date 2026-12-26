@@ -3,7 +3,7 @@ begin;
 insert into auth.users (id) values
   ('81000000-0000-4000-8000-000000000001'), ('81000000-0000-4000-8000-000000000002');
 insert into public.invitations (id, owner_id, template_id, data)
-select draft_id, '81000000-0000-4000-8000-000000000001', id, '{}'
+select draft_id, '81000000-0000-4000-8000-000000000001', id, jsonb_build_object('events',jsonb_build_array(jsonb_build_object('id','wedding','startsAt',((statement_timestamp() at time zone 'Asia/Kolkata')::date+30)::text||'T10:00:00+05:30')))
 from public.templates cross join (values
   ('82000000-0000-4000-8000-000000000001'::uuid),
   ('82000000-0000-4000-8000-000000000002'::uuid)
@@ -13,7 +13,7 @@ values ('83000000-0000-4000-8000-000000000001', '82000000-0000-4000-8000-0000000
   '81000000-0000-4000-8000-000000000001',
   'draft-media/82000000-0000-4000-8000-000000000001/83000000-0000-4000-8000-000000000001',
   'image/webp', 120, 120, 1234);
-update public.invitations set data = '{"coverImage":{"src":"https://media.yugma.invalid/83000000-0000-4000-8000-000000000001","alt":"Fixture photo"}}'
+update public.invitations set data = jsonb_build_object('events',jsonb_build_array(jsonb_build_object('id','wedding','startsAt',((statement_timestamp() at time zone 'Asia/Kolkata')::date+30)::text||'T10:00:00+05:30'))) || '{"coverImage":{"src":"https://media.yugma.invalid/83000000-0000-4000-8000-000000000001","alt":"Fixture photo"}}'
 where id = '82000000-0000-4000-8000-000000000001';
 
 set local role authenticated;
@@ -72,7 +72,7 @@ begin
   end if;
 
   perform public.save_private_draft(owner, draft, latest_version,
-    '{"coverImage":{"src":"https://media.yugma.invalid/83000000-0000-4000-8000-000000000001","alt":"Edited fixture photo"}}');
+    jsonb_build_object('events',jsonb_build_array(jsonb_build_object('id','wedding','startsAt',((statement_timestamp() at time zone 'Asia/Kolkata')::date+30)::text||'T10:00:00+05:30'))) || '{"coverImage":{"src":"https://media.yugma.invalid/83000000-0000-4000-8000-000000000001","alt":"Edited fixture photo"}}');
   if public.publish_test_invitation(owner, draft, latest_version, 'Fixture', slug) <> 'stale' then
     raise exception 'Stale review published updated data';
   end if;

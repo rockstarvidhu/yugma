@@ -185,6 +185,25 @@ async function withDraftSession(
       message: "Sign in to access your drafts.",
     });
   } catch (error) {
+    if (typeof error === "object" && error && "message" in error) {
+      if (error.message === "Wedding preserved")
+        return failure(423, {
+          code: "INVALID_DRAFT",
+          message: "Customization is locked.",
+        });
+      if (error.message === "Invalid wedding window")
+        return failure(422, {
+          code: "INVALID_DRAFT",
+          message: "Check your wedding date.",
+          issues: [
+            {
+              path: "data.events",
+              message:
+                "Choose a wedding date from today through one calendar year after you started (India time).",
+            },
+          ],
+        });
+    }
     if (
       typeof error === "object" &&
       error &&
@@ -262,7 +281,12 @@ export function createDraft(request: Request) {
     const design = templateRegistry.get(templateKey);
     const draft =
       design && studioTemplateVisible(design)
-        ? await store.createDraft(ownerId, templateKey, data)
+        ? await store.createDraft(
+            ownerId,
+            templateKey,
+            data,
+            result.data.startedOn,
+          )
         : null;
     if (!draft)
       return failure(422, {
@@ -301,6 +325,11 @@ export function saveDraft(
     const { data, expectedVersion } = result.data;
     const current = await store.loadDraft(session, id);
     if (!current) return notFound();
+    if (current.locksAt && (await store.weddingLocked(current)))
+      return failure(423, {
+        code: "INVALID_DRAFT",
+        message: "Customization is locked.",
+      });
     if (current.version !== expectedVersion)
       return versionConflict(current.version);
 
