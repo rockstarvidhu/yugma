@@ -4,7 +4,6 @@ import { BrowseLink as Link } from "./BrowseLink";
 import { TemplateCover } from "./TemplateCover";
 import { useRef, useState, type CSSProperties } from "react";
 import { V4Icon } from "./V4Icon";
-import { HomepageMotionToggle } from "./StorefrontExperience";
 
 export type HeroDesign = {
   id: string;
@@ -165,7 +164,6 @@ export function V4Hero({ designs }: { designs: HeroDesign[] }) {
           </div>
         </div>
         <div className="yv4-hero-controls">
-          <HomepageMotionToggle />
           {count > 1 && (
             <>
               <button

@@ -2,7 +2,6 @@
 
 import {
   createContext,
-  useContext,
   useEffect,
   useRef,
   useState,
@@ -23,16 +22,7 @@ const arrivalScript = `try {
 
 const dismissEvents = ["pointerdown", "keydown", "scroll", "pagehide"] as const;
 
-const HomeMotion = createContext({ paused: false, toggle: () => {} });
-
-export function HomepageMotionToggle() {
-  const { paused, toggle } = useContext(HomeMotion);
-  return (
-    <button type="button" className="hp-motion-toggle" onClick={toggle}>
-      {paused ? "Resume motion" : "Pause motion"}
-    </button>
-  );
-}
+export const HomeMotion = createContext({ paused: false, toggle: () => {} });
 
 export function StorefrontExperience({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
@@ -105,7 +95,7 @@ export function StorefrontExperience({ children }: { children: ReactNode }) {
             className="arrival-emblem"
           />
           <BrandLogo tone="sand" decorative className="arrival-name" />
-          <p>Wedding invitations, reimagined</p>
+          <p>The joy of letting them know.</p>
           <i />
         </div>
       </div>
