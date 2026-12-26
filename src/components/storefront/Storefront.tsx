@@ -5,187 +5,75 @@ import { BrandLogo } from "@/components/brand/BrandLogo";
 import { StorefrontHeader } from "./StorefrontHeader";
 import { StorefrontExperience } from "./StorefrontExperience";
 import { ProductTransition } from "./ProductTransition";
-import { HowItWorksVideo } from "./HowItWorksVideo";
+import { Signature, HomepageProcess } from "./HomepageShowcase";
 import { PolicyLinks } from "./PolicyLinks";
 import { V4Hero } from "./V4Hero";
 import { V4Icon } from "./V4Icon";
-import { TemplateCover } from "./TemplateCover";
+
 import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
 import "./v4.css";
 import "./v4-final.css";
 import "./homepage.css";
 
 const gallery = [
-  { id: "mazha", caption: "A love story wrapped in Kerala’s monsoon." },
-  { id: "noor", caption: "Arabic typography and luminous glass." },
   {
-    id: "scribbled-with-love",
-    caption: "Handwritten notes and a scrapbook of your story.",
+    id: "under-the-same-sky",
+    caption: "Your initials in the stars above a moonlit lake.",
   },
-] as const;
-
-const steps = [
-  ["Find your invitation", "Discover a design that feels like you."],
-  [
-    "Make it yours",
-    "Make it personal with your own names, details and memories.",
-  ],
-  [
-    "Invite your people",
-    "When your invitation is ready, share it with the people you love.",
-  ],
+  { id: "all-of-us", caption: "A wedding album made from your photographs." },
+  { id: "kalyani", caption: "Velvet curtains part to reveal a painted arch." },
+  { id: "mazha", caption: "A love story wrapped in Kerala’s monsoon." },
+  {
+    id: "nayanakavya",
+    caption: "A pair of portraits, told through your eyes.",
+  },
+  { id: "the-long-way", caption: "A sunset drive along the Goan coast." },
 ] as const;
 
 const artDirectory = "/images/storefront/v4/home/";
 
 const questions = [
   [
-    "What is a YUGMA digital invitation?",
-    "It’s a wedding website guests can visit from their browser. Depending on the design, it can include your story, photographs, ceremony times and directions.",
+    "What is a Yugma invitation?",
+    "It’s a wedding website you share with a link. Guests can see your celebration details, find the venue and explore your story on their phone or computer.",
   ],
   [
-    "How do I personalise an invitation?",
-    "Some demos let you try your details immediately. Where private drafts are available, sign in to Studio to edit and save your invitation.",
+    "How much does an invitation cost?",
+    "Each design has a one-time price. You’ll find it beside the template and see the total again before you pay.",
   ],
   [
-    "How do I share it with guests?",
-    "Once your design is eligible and your invitation is published, you can copy its link from Studio and share it directly.",
+    "Can I personalise it before purchasing?",
+    "Yes. Choose Personalise on a template to try your names and wedding details. You can preview your invitation before paying.",
   ],
   [
-    "Can guests RSVP?",
-    "RSVP availability depends on the design and its release status. A sample RSVP is a rehearsal and the invitation indicates when responses are saved.",
+    "Can I add my own photographs and music?",
+    "Choose a design with photo slots to add your pictures. Some designs also include music. Open the live demo to hear the soundtrack and see where your photographs will appear.",
+  ],
+  [
+    "Can I include multiple ceremonies?",
+    "Yes, on designs with multiple events. Add the time and venue for each celebration in the editor and preview the schedule before you publish.",
+  ],
+  [
+    "How do I share my invitation on WhatsApp?",
+    "After payment, publish your invitation in Studio. Copy the guest link and paste it into a WhatsApp message. Anyone with the link can open and forward it.",
   ],
   [
     "Can I make changes after publishing?",
-    "Check the editing and sharing information for your design. Contact support if you need help changing an invitation that guests already have.",
+    "Review your dates, times and venue before you publish. If something changes once your invitation is live, contact Yugma support with your order reference.",
   ],
   [
-    "Do invitations support music?",
-    "Some designs offer music controls. Guests can choose when to play and pause the music, and some designs open in silence.",
+    "How long will my invitation stay online?",
+    "Your guest link stays open through the end of the day three calendar months after your wedding date, in your invitation’s time zone.",
   ],
   [
-    "How does pricing work?",
-    "When checkout is available, the current price appears on the product page and again before payment. Test Mode prices are for testing.",
+    "Do my guests need to download an app?",
+    "No. Guests tap your link and the invitation opens in their browser.",
+  ],
+  [
+    "Can guests RSVP?",
+    "Selected designs include an RSVP form. Check the template’s features before choosing it. Use the published link to collect replies from guests.",
   ],
 ] as const;
-
-function HomepageProcess({
-  designs,
-}: {
-  designs: ReturnType<typeof getStorefrontCatalogue>;
-}) {
-  const mazha = designs.find((item) => item.templateId === "mazha");
-  const cover = mazha && (
-    <TemplateCover
-      id={mazha.templateId}
-      preview={mazha.preview}
-      sizes="180px"
-    />
-  );
-  return (
-    <section
-      className="yv4-scene hp-process"
-      id="how-it-works"
-      aria-labelledby="how-title"
-      data-home-scene
-      data-idle=""
-    >
-      <div className="yv4-wrap hp-process-grid">
-        <div>
-          <p className="yv4-eyebrow">How it works</p>
-          <h2 id="how-title">
-            From your story to <em>their screens.</em>
-          </h2>
-          <p>
-            Try your details in supported demos. Private drafts and publishing
-            depend on the design.
-          </p>
-        </div>
-        <div className="hp-process-stages">
-          <svg
-            className="hp-connector"
-            viewBox="0 0 720 160"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path
-              pathLength="1"
-              d="M 0 119 C 107 30 196 30 299 91 S 542 141 720 45"
-            />
-          </svg>
-          <ol className="hp-process-steps">
-            {steps.map(([name, copy], index) => (
-              <li key={name}>
-                <div
-                  className="hp-illustration"
-                  aria-hidden="true"
-                  data-step={index}
-                >
-                  {index === 0 ? (
-                    <div className="hp-mini-covers">
-                      {designs
-                        .filter((item) => item.templateId !== "mazha")
-                        .map((item) => (
-                          <div key={item.templateId}>
-                            <TemplateCover
-                              id={item.templateId}
-                              preview={item.preview}
-                              sizes="120px"
-                            />
-                          </div>
-                        ))}
-                      <span>{cover}</span>
-                    </div>
-                  ) : index === 1 ? (
-                    <div className="hp-mini-studio">
-                      <span className="hp-mini-bar">YUGMA Studio</span>
-                      <span className="hp-mini-menu">
-                        <b>Couple details</b>
-                        <span>Invitation content</span>
-                        <span>Celebrations</span>
-                        <span>Venue details</span>
-                      </span>
-                      <div className="hp-mini-preview">
-                        {cover}
-                        <span className="hp-preview-names">
-                          Ananya &amp; Ishaan
-                        </span>
-                      </div>
-                      <div className="hp-mini-fields">
-                        Couple details
-                        <span>
-                          Partner 1<b className="hp-personalised">Ananya</b>
-                        </span>
-                        <span>
-                          Partner 2<b className="hp-personalised">Ishaan</b>
-                        </span>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="hp-mini-share">
-                      <div className="hp-mini-phone">
-                        {cover}
-                        <span>Ananya &amp; Ishaan</span>
-                      </div>
-                      <span className="hp-link-chip">
-                        <V4Icon name="share" size={15} /> Invitation link
-                      </span>
-                    </div>
-                  )}
-                </div>
-                <h3>{name}</h3>
-                <p>{copy}</p>
-              </li>
-            ))}
-          </ol>
-          <div className="hp-process-video">
-            <HowItWorksVideo />
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 function HomepageFooter({ signedIn }: { signedIn: boolean }) {
   return (
@@ -228,13 +116,34 @@ function HomepageFooter({ signedIn }: { signedIn: boolean }) {
             label="YUGMA home"
             className="hp-wordmark"
           />
-          <p>For the stories worth celebrating.</p>
+          <p>The joy of letting them know.</p>
+          <Link className="yv4-button hp-explore" href="/templates">
+            Explore Invitations <V4Icon name="external" size={17} />
+          </Link>
         </div>
         <div className="hp-footer-links">
           <nav aria-label="Discover">
             <p>Discover</p>
             <Link href="/templates">Templates</Link>
             <a href="#how-it-works">How it works</a>
+            <a
+              href="https://www.instagram.com/by.yugma/"
+              aria-label="Yugma on Instagram"
+            >
+              <svg
+                width="21"
+                height="21"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                aria-hidden="true"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="5" />
+                <circle cx="12" cy="12" r="4.25" />
+                <circle cx="17.5" cy="6.5" r=".6" />
+              </svg>
+            </a>
           </nav>
           <nav aria-label="Help and account">
             <p>Support</p>
@@ -260,7 +169,7 @@ export function Storefront({ account }: { account?: AccountHeaderData }) {
     const item = items.find((design) => design.templateId === id);
     return item ? [{ item, caption }] : [];
   });
-  const designs = ["mazha", "scribbled-with-love", "noor"].flatMap((id) => {
+  const designs = ["mazha", "the-long-way", "nayanakavya"].flatMap((id) => {
     const design = featured.find(({ item }) => item.templateId === id)?.item;
     return design
       ? [
@@ -308,43 +217,14 @@ export function Storefront({ account }: { account?: AccountHeaderData }) {
                 atmosphere.
               </p>
             </div>
-            <ul className="hp-collection" role="list">
-              {featured.map(({ item, caption }) => (
-                <li key={item.templateId}>
-                  <Link
-                    href={"/templates/" + item.templateId}
-                    className="hp-tile"
-                  >
-                    <div className="hp-tile-art">
-                      {item.templateId === "noor" ? (
-                        <Image
-                          src={artDirectory + "noor-collection-landscape.webp"}
-                          alt=""
-                          width={1200}
-                          height={1024}
-                          sizes="(max-width: 620px) 90vw, 30vw"
-                        />
-                      ) : (
-                        <TemplateCover
-                          id={item.templateId}
-                          preview={item.preview}
-                          sizes="(max-width: 620px) 90vw, 30vw"
-                        />
-                      )}
-                    </div>
-                    <div className="hp-tile-caption">
-                      <div>
-                        <h3>{item.name}</h3>
-                        <p>{caption}</p>
-                      </div>
-                      <span>
-                        <V4Icon name="external" size={17} />
-                      </span>
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <Signature
+              cards={featured.map(({ item, caption }) => ({
+                id: item.templateId,
+                name: item.name,
+                preview: item.preview,
+                caption,
+              }))}
+            />
             <Link
               className="yv4-button yv4-button--outline hp-collection-link"
               href="/templates"
@@ -353,7 +233,7 @@ export function Storefront({ account }: { account?: AccountHeaderData }) {
             </Link>
           </div>
         </section>
-        <HomepageProcess designs={featured.map(({ item }) => item)} />
+        <HomepageProcess />
         <section
           className="yv4-faq yv4-scene hp-faq"
           id="faq"

@@ -58,7 +58,7 @@ describe("Final V4 storefront", () => {
       screen.getByRole("link", { name: "Explore Templates" }),
     ).toHaveAttribute("href", "/templates");
   });
-  it("starts with Mazha in front and cycles to the real Noor product using the keyboard", () => {
+  it("starts with Mazha in front and cycles to the real Nayanakavya product using the keyboard", () => {
     render(<Storefront />);
     const gallery = screen.getByRole("group", { name: "Featured invitations" });
     expect(
@@ -66,8 +66,8 @@ describe("Final V4 storefront", () => {
     ).toBeVisible();
     fireEvent.keyDown(gallery, { key: "ArrowLeft" });
     expect(
-      within(gallery).getByRole("link", { name: /Explore Noor/ }),
-    ).toHaveAttribute("href", "/templates/noor");
+      within(gallery).getByRole("link", { name: /Explore Nayanakavya/ }),
+    ).toHaveAttribute("href", "/templates/nayanakavya");
     fireEvent.click(
       within(screen.getByRole("main")).getByRole("button", {
         name: "Pause motion",
@@ -101,22 +101,36 @@ describe("Final V4 storefront", () => {
         name: "Watch the video",
       }),
     ).toBeNull();
+    const edit = within(steps).getByRole("button", { name: "Make it yours" });
+    fireEvent.click(edit);
+    expect(edit).toHaveAttribute("aria-pressed", "true");
+    expect(steps.querySelector(".hp-edit")).toHaveAttribute(
+      "data-current",
+      "true",
+    );
     expect(steps.querySelector("form, input, video")).toBeNull();
   });
-  it("uses Noor’s portrait in the hero and its landscape in the collection", () => {
+  it("cycles through six signature designs independently of the hero", () => {
     render(<Storefront />);
-    const portrait = document.querySelector('#home [data-design="noor"] img');
-    const landscape = document.querySelector(
-      '.hp-collection a[href="/templates/noor"] img',
+    const rail = screen.getByRole("group", { name: "Signature invitations" });
+    expect(rail.querySelectorAll("li")).toHaveLength(6);
+    expect(
+      within(rail).getByRole("link", { name: "Under the Same Sky" }),
+    ).toHaveAttribute("href", "/templates/under-the-same-sky");
+    fireEvent.keyDown(rail, { key: "ArrowLeft" });
+    expect(
+      within(rail).getByRole("link", { name: "The Long Way" }),
+    ).toHaveAttribute("href", "/templates/the-long-way");
+    fireEvent.click(
+      within(rail).getByRole("button", { name: "Next invitation" }),
     );
-    expect(portrait).toHaveAttribute(
-      "src",
-      "/templates/noor/storefront-cover.webp",
-    );
-    expect(landscape?.getAttribute("src")).toContain(
-      "noor-collection-landscape.webp",
-    );
-    expect(portrait?.parentElement?.querySelector(".yv4-art-title")).toBeNull();
+    expect(
+      within(rail).getByRole("link", { name: "Under the Same Sky" }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "Explore Invitations" }),
+    ).toHaveAttribute("href", "/templates");
+    expect(screen.getByText(/three calendar months/)).toBeInTheDocument();
   });
   it("shows account controls and saved designs on the signed-in catalogue", async () => {
     vi.mocked(readAccountHeader).mockResolvedValueOnce({
@@ -355,12 +369,11 @@ it("brings a side invitation forward without following its product link", () => 
   const gallery = within(
     screen.getByRole("group", { name: "Featured invitations" }),
   );
-  const side = gallery.getByRole("link", { name: /Show Noor/ });
+  const side = gallery.getByRole("link", { name: /Show Nayanakavya/ });
   expect(fireEvent.click(side)).toBe(false);
-  expect(gallery.getByRole("link", { name: /Explore Noor/ })).toHaveAttribute(
-    "data-place",
-    "center",
-  );
+  expect(
+    gallery.getByRole("link", { name: /Explore Nayanakavya/ }),
+  ).toHaveAttribute("data-place", "center");
 });
 
 it("shows just the catalogue artwork on every product page", async () => {

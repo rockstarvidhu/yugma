@@ -23,7 +23,7 @@ const arrivalScript = `try {
 
 const dismissEvents = ["pointerdown", "keydown", "scroll", "pagehide"] as const;
 
-const HomeMotion = createContext({ paused: false, toggle: () => {} });
+export const HomeMotion = createContext({ paused: false, toggle: () => {} });
 
 export function HomepageMotionToggle() {
   const { paused, toggle } = useContext(HomeMotion);
@@ -105,7 +105,7 @@ export function StorefrontExperience({ children }: { children: ReactNode }) {
             className="arrival-emblem"
           />
           <BrandLogo tone="sand" decorative className="arrival-name" />
-          <p>Wedding invitations, reimagined</p>
+          <p>The joy of letting them know.</p>
           <i />
         </div>
       </div>
