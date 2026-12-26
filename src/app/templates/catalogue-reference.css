@@ -360,3 +360,36 @@
     inset: auto 6px 6px auto;
   }
 }
+
+.ux-catalogue-page .yv4-catalogue-title .price-preview-note {
+  margin-top: 8px;
+  color: #932235;
+  font-weight: 700;
+}
+.ux-catalogue-page .yv4-card--catalogue .yv4-price:has(.price-comparison) {
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 5px;
+}
+.ux-catalogue-page .price-comparison {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+  font: 600 16px/1.2 var(--ux-font);
+  font-variant-numeric: tabular-nums;
+}
+.ux-catalogue-page .price-comparison s {
+  color: #716a61;
+  text-decoration-thickness: 1.5px;
+}
+.ux-catalogue-page .price-saving {
+  display: inline-block;
+  padding: 5px 8px;
+  color: white;
+  background: #d31c36;
+  border-radius: 6px;
+  font: 800 12px/1.15 var(--ux-font);
+  letter-spacing: 0.025em;
+  box-shadow: 0 2px 4px #95162b1a;
+}

@@ -5,6 +5,7 @@ import { BAPTISM_ID } from "@/templates/baptism/content";
 
 export type CatalogueItem = StorefrontTemplate & {
   amount?: number;
+  comparison?: { reference: number; percent: number };
   testPrice: boolean;
   studio: boolean;
   style: string;
@@ -55,11 +56,25 @@ const styles: Record<string, string> = {
   "vow-in-velvet": "Scrapbook",
 };
 
+// Display-only examples in a labelled design preview. Amounts are in paise.
+const samplePrices = new Map([
+  [129900, 199900],
+  [149900, 249900],
+  [169900, 269900],
+  [179900, 299900],
+]);
+
+function comparison(amount: number | undefined, reference: number | undefined) {
+  if (!amount || !reference || amount >= reference) return;
+  const percent = Math.floor(((reference - amount) * 100) / reference);
+  return percent > 0 ? { reference, percent } : undefined;
+}
+
 export function catalogueItems(
   listings: StorefrontTemplate[],
   prices: Record<string, number> = {},
   drafts: string[] = [],
-  { test = false, showLaunchPrices = false } = {},
+  { test = false, showLaunchPrices = false, previewDiscounts = false } = {},
 ): CatalogueItem[] {
   const order = (id: string) =>
     editorialOrder.includes(id)
@@ -79,9 +94,18 @@ export function catalogueItems(
         Number.isSafeInteger(checkoutAmount) &&
         checkoutAmount >= 100,
       );
+      const amount = hasCheckoutPrice ? checkoutAmount : launchAmount;
+      // Only compare a live checkout price against this design's published launch price.
+      const reference =
+        previewDiscounts && amount !== undefined
+          ? samplePrices.get(amount)
+          : hasCheckoutPrice && !test
+            ? launchAmount
+            : undefined;
       return {
         ...item,
-        amount: hasCheckoutPrice ? checkoutAmount : launchAmount,
+        amount,
+        comparison: comparison(amount, reference),
         testPrice: hasCheckoutPrice && test,
         studio: Boolean(
           design &&
