@@ -62,13 +62,18 @@ export async function notifyNext(client: Client) {
   if (done.error) throw done.error;
   return true;
 }
-export async function runWeddingJobs(bucket: string, sendNotices: boolean) {
+async function batch(work: () => Promise<boolean>) {
+  let count = 0;
+  while (count < 5 && (await work())) count++;
+  return count;
+}
+
+export async function runPreservationEmails() {
   const client = createServiceClient();
-  async function batch(work: () => Promise<boolean>) {
-    let count = 0;
-    while (count < 5 && (await work())) count++;
-    return count;
-  }
+  return batch(() => notifyNext(client));
+}
+export async function runWeddingCleanup(bucket: string) {
+  const client = createServiceClient();
   const purge = batch(async () => {
     const next = await client.rpc("purge_due_wedding");
     if (next.error) throw next.error;
@@ -92,7 +97,6 @@ export async function runWeddingJobs(bucket: string, sendNotices: boolean) {
           return true;
         }),
       ),
-    sendNotices ? batch(() => notifyNext(client)) : Promise.resolve(0),
   ]);
   return {
     ok: results.every((r) => r.status === "fulfilled"),

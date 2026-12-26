@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { GET, POST, HEAD } from "./route";
 const job = vi.hoisted(() => ({ mode: vi.fn(), send: vi.fn() }));
 vi.mock("@/lib/checkout/mode", () => ({ checkoutMode: job.mode }));
@@ -11,7 +11,14 @@ const req = (token = "a".repeat(32)) =>
   new Request("https://unit.invalid", {
     headers: { Authorization: "Bearer " + token },
   });
+vi.mock("@/lib/auth/service", () => ({
+  getServiceConfig: () => ({ url: "https://dmdmbypjaxbrmjtamogs.supabase.co" }),
+}));
+afterEach(() => vi.unstubAllEnvs());
 beforeEach(() => {
+  vi.stubEnv("VERCEL_ENV", "production");
+  vi.stubEnv("CRON_SECRET", "a".repeat(32));
+  vi.stubEnv("YUGMA_RECEIPT_RETRIES", "enabled");
   vi.resetAllMocks();
   job.mode.mockReturnValue("live");
 });
@@ -40,4 +47,13 @@ it("signals transient failures without disclosing provider details", async () =>
   } finally {
     logger.mockRestore();
   }
+});
+
+it("never sends on preview or when disabled", async () => {
+  vi.stubEnv("VERCEL_ENV", "preview");
+  expect((await GET(req())).status).toBe(503);
+  vi.stubEnv("VERCEL_ENV", "production");
+  vi.stubEnv("YUGMA_RECEIPT_RETRIES", "disabled");
+  expect((await POST(req())).status).toBe(204);
+  expect(job.send).not.toHaveBeenCalled();
 });

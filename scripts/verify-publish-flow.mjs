@@ -987,6 +987,10 @@ async function verifyLaunch() {
     for (const row of prices.rows) {
       const link = links.find((l) => l.split(/[/?]/)[2] === row.registry_key);
       assert(link, row.registry_key);
+      const editor = await context.request.get(base + link);
+      assert.equal(editor.status(), 200, link);
+      assert((await editor.text()).includes("preview-editor"), link);
+      await editor.dispose();
       const card = page.locator('a[href="' + link + '"]').first();
       const label = await card.evaluate(
         (el) => el.closest("article")?.innerText,
