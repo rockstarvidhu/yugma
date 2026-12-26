@@ -13,6 +13,20 @@ export const mazhaMotifLabels = {
   reception: "Antique brass lanterns",
 } as const;
 
+export const riverMotifLabels = {
+  haldi: "Haldi · turmeric bowl",
+  mehendi: "Mehendi · henna",
+  "wedding-rings": "Wedding · nilavilakku",
+  reception: "Reception · lanterns",
+  sangeet: "Sangeet · drum",
+  engagement: "Engagement · rings",
+  "wedding-bells": "Wedding bells",
+  "ceremony-arch": "Floral arch",
+  "welcome-dinner": "Sadya",
+  celebration: "Water lilies",
+  none: "No illustration",
+} as const;
+
 export const mazhaReviewSoundtrack = {
   src: "/dev/mazha-audio",
   localReview: true,

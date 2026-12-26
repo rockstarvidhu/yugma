@@ -72,7 +72,7 @@ it.each([0, 1, 2, 3, 4, 5])(
     if (n === 5)
       expect(
         container.querySelector("[data-art]")?.getAttribute("data-art"),
-      ).toBe("custom-jasmine");
+      ).toBe("celebration");
     expect(screen.queryByRole("link", { name: /Get directions/ })).toBeNull();
   },
 );
@@ -140,7 +140,7 @@ it("rehearses a guest response without network writes", () => {
   expect(fetch).not.toHaveBeenCalled();
 });
 
-it("keeps guest controls behind the portrait until the guest opens", () => {
+it("keeps guest controls behind the canoe until the guest opens", () => {
   vi.stubGlobal(
     "ResizeObserver",
     class {
@@ -170,7 +170,7 @@ it("keeps guest controls behind the portrait until the guest opens", () => {
   }
 });
 
-it("keeps a single opening photograph and readable headings across the invitation", () => {
+it("keeps one illustrated opening and readable headings across the invitation", () => {
   const { container } = render(
     <MazhaInvitation embedded invitation={sample} demoPhotos={photos} />,
   );
@@ -193,7 +193,7 @@ it("keeps a single opening photograph and readable headings across the invitatio
   ).toContain("9:30 am");
 });
 
-it("uses personal portraits in place of every demo image and handles an empty gallery", () => {
+it("uses personal gallery photos in place of every demo image and handles an empty gallery", () => {
   const { container, rerender } = render(
     <MazhaInvitation
       embedded
@@ -201,7 +201,7 @@ it("uses personal portraits in place of every demo image and handles an empty ga
       publishedGallery={[{ src: "/own.webp", alt: "Portrait" }]}
     />,
   );
-  expect(container.querySelector(".lake-vista img")?.getAttribute("src")).toBe(
+  expect(container.querySelector(".lake-photo img")?.getAttribute("src")).toBe(
     "/own.webp",
   );
   expect(container.querySelector('img[src^="/all-of-us/"]')).toBeNull();
@@ -212,4 +212,28 @@ it("uses personal portraits in place of every demo image and handles an empty ga
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
     "Anand & Meera",
   );
+});
+
+it("keeps the artwork with a renamed ceremony and reflows on removal and addition", () => {
+  const show = (events: typeof sample.events) => (
+    <MazhaInvitation embedded invitation={{ ...sample, events }} />
+  );
+  const { container, rerender } = render(show(sample.events));
+  const list = () =>
+    Array.from(container.querySelectorAll("[data-art]"), (el) =>
+      el.getAttribute("data-art"),
+    );
+  expect(list()).toEqual(["haldi", "mehendi", "wedding-rings", "reception"]);
+  rerender(
+    show([{ ...sample.events[2], title: "Muhurtham" }, sample.events[3]]),
+  );
+  expect(list()).toEqual(["wedding-rings", "reception"]);
+  expect(screen.getByText("Muhurtham")).toBeVisible();
+  rerender(
+    show([
+      ...sample.events,
+      { ...sample.events[0], id: "music", motif: "sangeet", title: "Sangeet" },
+    ]),
+  );
+  expect(list().at(-1)).toBe("sangeet");
 });

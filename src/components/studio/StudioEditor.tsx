@@ -24,6 +24,7 @@ import {
   MAZHA_ID,
   MAZHA_STUDIO_GALLERY_LIMIT,
   mazhaMotifLabels,
+  riverMotifLabels,
 } from "@/templates/mazha/content";
 import { TEMPLE_ALBUM_LIMIT, TEMPLE_ID } from "@/templates/temple-vows/content";
 import { TempleFields } from "@/templates/temple-vows/TempleFields";
@@ -1494,7 +1495,9 @@ export function StudioEditor({
                                     none: "None",
                                   }
                                 : mazha
-                                  ? mazhaMotifLabels
+                                  ? draft.mazha?.edition === "backwaters"
+                                    ? riverMotifLabels
+                                    : mazhaMotifLabels
                                   : undefined,
                             }
                           : undefined

@@ -1,5 +1,5 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- Registered transparent layers and authenticated photo paths must be served directly. */
+/* eslint-disable @next/next/no-img-element -- Authenticated photo paths must be served directly. */
 import Link from "next/link";
 import {
   useEffect,
@@ -25,21 +25,58 @@ import "./lake.css";
 type Photo = NonNullable<MazhaProps["demoPhotos"]>[number];
 type Chapter = "formal" | "venue" | "story" | "count" | "reply" | "end";
 
-function Portrait({
-  photo,
-  priority = false,
-}: {
-  photo?: Photo;
-  priority?: boolean;
-}) {
-  if (!photo) return null;
+// Each motif maps to a cell in one of two transparent illustration sheets.
+const artwork = {
+  haldi: 0,
+  mehendi: 1,
+  "wedding-rings": 2,
+  reception: 3,
+  sangeet: 4,
+  celebration: 5,
+  engagement: 6,
+  "wedding-bells": 7,
+  "ceremony-arch": 8,
+  "welcome-dinner": 9,
+};
+function EventArt({ motif = "celebration" }: { motif: WeddingEvent["motif"] }) {
+  if (motif === "none") return null;
+  const id = artwork[motif];
+  const index = id < 6 ? id : id - 6;
+  const columns = id < 6 ? 3 : 2;
   return (
-    <div className="lake-portrait" aria-hidden="true">
-      <Photograph photo={photo} key={photo.src} priority={priority} />
-    </div>
+    <span
+      className="river-art"
+      data-art={motif}
+      aria-hidden="true"
+      style={{
+        backgroundImage:
+          "url(/invitations/mazha/river/" +
+          (id < 6 ? "rites" : "feast") +
+          ".webp)",
+        backgroundSize: columns * 100 + "% 200%",
+        backgroundPosition:
+          ((index % columns) * 100) / (columns - 1) +
+          "% " +
+          Math.floor(index / columns) * 100 +
+          "%",
+      }}
+    />
   );
 }
 
+function Ripples() {
+  return (
+    <svg className="river-ripples" viewBox="0 0 400 54" aria-hidden="true">
+      <g fill="currentColor">
+        <path d="M0 11Q33 7 67 12T120 10Q89 18 61 14T0 15M268 35q27-6 67-2t65-1v4q-35 4-67 0t-65-1M46 32q24-5 50 0-18 2-50 0M327 10q16-2 32 1-19 1-32-1" />
+      </g>
+      <path
+        fill="#fc7742"
+        d="M146 19c20-5 55 2 75-3 22-4-6 7-25 8 18 1 68-2 43 4l-41 6q28 1 16 4l-48 2 25-4q-52-2 8-7c34-3-63-2-23-6l16-2Z"
+      />
+    </svg>
+  );
+}
 function Scene({
   name,
   label,
@@ -83,16 +120,13 @@ function ceremonyDate(value: string, zone: string) {
 function Ceremonies({
   events,
   zone,
-  photo,
 }: {
-  photo?: Photo;
   events: WeddingEvent[];
   zone: string;
 }) {
   if (!events.length) return null;
   return (
     <section className="lake-steps" aria-label="Celebrations">
-      <Portrait photo={photo} />
       <div className="lake-program">
         <header data-ink="">
           <p lang="ml">കല്യാണ വിശേഷങ്ങൾ</p>
@@ -103,48 +137,11 @@ function Ceremonies({
         </header>
         <ol>
           {events.map((e) => {
-            const motif =
-              e.motif === "wedding-rings"
-                ? "wedding"
-                : e.motif === "haldi" ||
-                    e.motif === "mehendi" ||
-                    e.motif === "reception"
-                  ? e.motif
-                  : "custom-jasmine";
             const day = ceremonyDate(e.startsAt, zone);
             const endDay = e.endsAt && ceremonyDate(e.endsAt, zone);
             return (
               <li key={e.id} data-ink="">
-                {e.motif !== "none" && (
-                  <svg
-                    viewBox="0 0 48 48"
-                    width="44"
-                    height="44"
-                    data-art={motif}
-                    aria-hidden="true"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.45"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    {motif === "wedding" ? (
-                      <>
-                        <circle cx="17" cy="26" r="12" />
-                        <circle cx="31" cy="26" r="12" />
-                        <path d="M24 4v6m-7-4 3 4m11-4-3 4" />
-                      </>
-                    ) : motif === "haldi" ? (
-                      <path d="M4 24h40Q24 53 4 24Zm11 13h18M8 24q16-23 32 0M24 13Q25 4 36 4q-3 10-12 9Z" />
-                    ) : motif === "mehendi" ? (
-                      <path d="M8 42Q13 21 34 12M12 32Q6 7 41 5Q40 37 12 32ZM21 22l1-9m-1 9 11-1" />
-                    ) : motif === "reception" ? (
-                      <path d="M24 3v4L10 17h28L24 7M13 17l3 21h16l3-21M14 38h20m-10 0v6m0-22q-7 11 0 11t0-11Z" />
-                    ) : (
-                      <path d="M24 20C10 1 38 1 24 20C43 6 47 33 28 24C48 40 20 48 24 28C14 49 0 27 20 24C0 25 13 4 24 20Z" />
-                    )}
-                  </svg>
-                )}
+                <EventArt motif={e.motif} />
                 <div>
                   <h3>{e.title}</h3>
                   <time dateTime={e.startsAt}>
@@ -179,15 +176,14 @@ function Ceremonies({
   );
 }
 
-function Photograph({ photo, priority }: { photo: Photo; priority?: boolean }) {
+function Photograph({ photo }: { photo: Photo }) {
   const [failed, setFailed] = useState(false);
   const focal = photo.focalPosition;
   return failed ? (
     <span>{photo.alt} · Image unavailable</span>
   ) : (
     <img
-      loading={priority ? "eager" : "lazy"}
-      fetchPriority={priority ? "high" : "auto"}
+      loading="lazy"
       src={photo.src}
       alt={photo.alt}
       style={
@@ -202,7 +198,7 @@ function Story({ photos }: { photos: Photo[] }) {
   const swipe = useRef<number | null>(null);
   const [index, setIndex] = useState(0);
   if (!photos.length) return null;
-  const start = photos.length > 4 ? 2 : 0;
+
   const current = photos[index] ?? photos[0];
   function show(i: number) {
     setIndex(i);
@@ -213,15 +209,15 @@ function Story({ photos }: { photos: Photo[] }) {
   }
   return (
     <Scene name="story" label="Our story in frames">
-      <h2>Our Story</h2>
+      <h2>Our story</h2>
       <div className="lake-line">
-        {photos.slice(start, start + 3).map((photo, i) => (
+        {photos.slice(0, 3).map((photo, i) => (
           <button
             className="lake-photo"
             key={photo.src + i}
-            onClick={() => show(start + i)}
+            onClick={() => show(i)}
             type="button"
-            aria-label={"Open photo " + (start + i + 1) + ": " + photo.alt}
+            aria-label={"Open photo " + (i + 1) + ": " + photo.alt}
           >
             <Photograph photo={photo} />
           </button>
@@ -366,13 +362,15 @@ export function Backwaters({
   const venue = main?.venue;
   const cover =
     publishedCover ?? privateSource(invitation.coverImage, privateDraftId);
-  const photos =
+  const gallery =
     publishedGallery ??
     demoPhotos ??
     (invitation.gallery ?? []).flatMap(
       (p) => privateSource(p, privateDraftId) ?? [],
     );
-  const first = cover ?? photos[0];
+  const photos = cover
+    ? [cover, ...gallery.filter((photo) => photo.src !== cover.src)]
+    : gallery;
   const names = couple.partnerOne + " & " + couple.partnerTwo;
   useEffect(() => {
     const node = root.current;
@@ -398,15 +396,17 @@ export function Backwaters({
   }, [events.length, photos.length, invitation]);
   return (
     <div ref={root} className="lake" inert={hydrated && !open}>
-      <section className="lake-hero" aria-label="Wedding invitation">
+      <section
+        className="lake-hero"
+        data-long={names.length > 18 || undefined}
+        aria-label="Wedding invitation"
+      >
         <div className="lake-vista">
-          <Portrait photo={first} priority />
           <div className="lake-weather" aria-hidden="true" />
         </div>
         <div data-ink="" className="lake-intro">
-          <p className="lake-label">The wedding of</p>
           <h1 className="lake-script" tabIndex={-1} ref={heading}>
-            {couple.partnerOne} <em>&amp;</em> {couple.partnerTwo}
+            {couple.partnerOne} <em>&amp;</em> <span>{couple.partnerTwo}</span>
           </h1>
 
           {date && <p className="lake-date">{date.date}</p>}
@@ -428,7 +428,9 @@ export function Backwaters({
         <p>{hosts?.join(" · ")}</p>
         <p className="lake-note">{welcomeNote}</p>
       </Scene>
-      <Ceremonies events={events} zone={timeZone} photo={photos[1]} />
+      <Ceremonies events={events} zone={timeZone} />
+      {photos.length > 0 && <Ripples />}
+      <Story photos={photos} />
       {venue && (
         <Scene name="venue" label="Venue">
           <p className="lake-label">The wedding venue</p>
@@ -438,7 +440,6 @@ export function Backwaters({
           <Directions venue={venue} />
         </Scene>
       )}
-      <Story photos={photos} />
       {main && mazha?.countdown !== false && (
         <Clock key={main.startsAt} event={main} names={names} />
       )}
@@ -454,8 +455,8 @@ export function Backwaters({
             )}
           </Scene>
         )}
+      <Ripples />
       <div className="lake-finale">
-        <Portrait photo={photos.length > 2 ? photos.at(-1) : first} />
         <Scene
           name="end"
           label="ഇനി ഒരുമിച്ച് · Thank you for being a part of our story"
@@ -463,6 +464,7 @@ export function Backwaters({
           <h2 lang="ml">ഇനി ഒരുമിച്ച്</h2>
           <p className="lake-script">{names}</p>
           <p>{closingNote}</p>
+          <div className="river-moon" aria-hidden="true" />
           <Link prefetch={false} href="/">
             Made with YUGMA
           </Link>

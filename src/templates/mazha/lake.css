@@ -11,8 +11,8 @@
   font-display: swap;
 }
 .lake {
-  --cream: #faf5e9;
-  --gold: #d5c7a5;
+  --cream: #fff0c9;
+  --gold: #ffc052;
   --roman: "Mazha Cormorant", MazhaMalayalam, Georgia, serif;
   --utility: MazhaSans, MazhaMalayalam, sans-serif;
   position: relative;
@@ -20,10 +20,7 @@
   overflow: clip;
   text-align: center;
   color: var(--cream);
-  background:
-    radial-gradient(ellipse 90% 550px at 0 36%, #3e59494d, transparent),
-    radial-gradient(ellipse 110% 640px at 100% 80%, #37604e4d, transparent),
-    #112a23;
+  background: #003f38;
   font: 500 clamp(20px, 2vw, 27px)/1.32 var(--roman);
   overflow-wrap: anywhere;
 }
@@ -88,7 +85,7 @@
   background: var(--cream);
   color: #153833;
   border: 1px solid transparent;
-  border-radius: 30px;
+  border-radius: 7px;
   font: 700 13px/1.4 var(--utility);
   text-shadow: none;
   letter-spacing: 0.025em;
@@ -124,10 +121,10 @@
   margin-top: 10px;
 }
 .lake-steps summary {
-  color: #e3d5bc;
+  color: #ffedc7;
   display: inline-block;
   list-style: none;
-  border-bottom: 1px solid #e3d5bc66;
+  border-bottom: 1px solid #ffedc766;
   padding-block: 8px;
 }
 .lake-steps summary:after {
@@ -251,98 +248,77 @@
   text-transform: uppercase;
   color: var(--gold);
 }
+@font-face {
+  font-family: MazhaRiver;
+  src: url("/invitations/mazha/river/shrikhand.woff2") format("woff2");
+  font-display: swap;
+}
+.mazha-invitation[data-lake] {
+  background: #003f38;
+}
 .mazha-invitation .lake-open {
   inset: 0;
   transform: none;
   width: 100%;
   height: 100%;
   z-index: 2;
-  padding-bottom: 10svh;
+  padding-bottom: max(4svh, env(safe-area-inset-bottom));
+}
+.lake-open span,
+.lake-date {
+  font: 700 clamp(12px, 1.8svh, 16px)/1.6 var(--utility);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
 }
 .lake-open span {
-  color: #faf5e9;
-  border: 1px solid #ffffff91;
-  padding: 14px 26px;
-  border-radius: 40px;
-  background: #0d221f8c;
-  font:
-    600 11px/1.5 MazhaSans,
-    sans-serif;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  color: #ffcf71;
+  padding: 7px 0;
+  border-bottom: 1px solid currentColor;
 }
 .lake-hero {
   min-height: 100svh;
-  display: grid;
-  justify-items: center;
-  align-items: start;
-  padding: 9svh 5% 59svh;
-  color: #142e27;
-}
-.lake-vista,
-.lake-portrait,
-.lake-portrait img,
-.lake-weather {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: start;
+  padding-bottom: 12svh;
 }
 .lake-vista {
-  z-index: -1;
-  background: linear-gradient(#faf6ec, #bcc1b6, #48645b, #112a23);
-}
-.lake-portrait img {
-  display: block;
-  object-fit: cover;
-  filter: saturate(0.83);
-}
-.lake-vista:after,
-.lake-finale:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    #f6f4edfa,
-    #f6f4ede0 17%,
-    #f6f4ed99 29%,
-    transparent 41%,
-    transparent 73%,
-    #112a23 100%
-  );
+  position: relative;
+  width: 100%;
+  height: min(66svh, 136vw);
+  background: url("/invitations/mazha/river/canoe.webp") center 63% / cover;
+  overflow: clip;
+  mask-image: linear-gradient(black 97%, transparent);
 }
 .lake-weather {
-  top: -320px;
-  height: calc(100% + 320px);
+  position: absolute;
+  inset: -320px 0 0;
   background: url("/invitations/mazha/lake/rain.svg");
-  opacity: 0.3;
+  opacity: 0.55;
 }
 .lake-intro {
-  display: grid;
-  gap: 1.9svh;
-  justify-items: center;
+  width: 100%;
+  padding: 2svh 5% 0;
+}
+.lake .lake-intro h1,
+.lake-end .lake-script {
+  font:
+    400 clamp(38px, min(16vw, 8svh), 96px)/1.02 MazhaRiver,
+    MazhaMalayalam,
+    serif;
+  letter-spacing: -0.035em;
   text-wrap: balance;
-  max-width: 100%;
-  min-width: 0;
-}
-.lake-intro .lake-label {
-  color: inherit;
-  letter-spacing: 0.34em;
-}
-.lake .lake-script {
-  font: 500 clamp(43px, min(13vw, 8svh), 95px)/1.05 var(--roman);
-  letter-spacing: -0.055em;
   outline: none;
-  text-wrap: balance;
 }
-.lake-script em {
-  font-size: 0.72em;
-  color: #7b4750;
-  font-weight: 500;
+.lake-intro em {
+  font-style: normal;
 }
-.lake-date {
-  font: italic 500 clamp(23px, 3svh, 32px)/1.2 var(--roman);
+.lake-intro h1 span {
+  display: block;
+}
+.lake .lake-date {
+  margin-top: 1.4svh;
 }
 .lake-hero:after {
   content: "";
@@ -351,277 +327,369 @@
   left: calc(50% - 6px);
   width: 12px;
   height: 12px;
-  border: solid #fff9e5;
+  border: solid var(--gold);
   border-width: 0 1px 1px 0;
   rotate: 45deg;
 }
 .lake[inert] .lake-hero:after {
   display: none;
 }
-.lake-date:after,
-.lake-formal time:before,
-.lake-end h2:before {
-  content: "";
-  display: block;
-  width: 1px;
-  height: 50px;
-  margin: 22px auto 0;
-  background: linear-gradient(currentColor, transparent);
-}
-.lake-formal time:before,
-.lake-end h2:before {
-  margin: 0 auto 16px;
-  rotate: 180deg;
-}
 .lake-scene {
-  padding: clamp(68px, 11svh, 160px) 6%;
+  padding: 9svh 7%;
 }
 .lake .lake-formal {
-  padding-top: 5svh;
+  padding: 6svh 0 0;
 }
-.lake-formal h2.lake-script,
-.lake-end .lake-script {
-  font-size: clamp(38px, 11vw, 77px);
+.lake-formal .lake-copy {
+  justify-items: start;
+  text-align: left;
+  padding: 0 8%;
+  text-wrap: pretty;
+}
+.lake-formal h2,
+.lake-steps h3,
+.lake-story h2,
+.lake-reply h2 {
   font-style: italic;
 }
 .lake-formal time {
-  color: var(--gold);
+  border-left: 2px solid var(--gold);
+  padding-left: 18px;
+}
+.lake-formal:after,
+.lake-venue:before,
+.lake-venue:after,
+.lake-reply:before,
+.river-moon {
+  content: "";
+  display: block;
+  width: 100%;
+  background: center/100% 100% no-repeat;
+}
+.lake-formal:after {
+  aspect-ratio: 501/349;
+  background-image: url("/invitations/mazha/river/egret.webp");
+  margin-top: 20px;
+  mask-image: linear-gradient(black 80%, transparent);
 }
 .lake-steps {
-  display: block;
   padding: 0;
+  display: block;
 }
 .lake-program {
-  position: relative;
-  text-align: center;
-  padding: 10svh 6% 8svh;
-  max-width: 680px;
   margin: auto;
-}
-.lake-steps .lake-portrait {
-  position: relative;
-  height: min(130vw, 90svh);
-  margin-bottom: max(-48vw, -32svh);
-  mask-image: linear-gradient(
-    transparent,
-    #000 21%,
-    #000 48%,
-    #0003 76%,
-    transparent
-  );
-}
-.lake-steps .lake-portrait img {
-  object-position: 50% 26%;
+  padding: 5svh 6%;
+  max-width: 790px;
 }
 .lake-steps header {
   display: grid;
-  gap: 14px;
-  margin-bottom: 44px;
+  gap: 11px;
 }
 .lake-steps ol {
+  margin-top: 5svh;
   list-style: none;
   padding: 0;
 }
 .lake-steps li {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: start;
-  gap: 6%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4%;
   text-align: left;
-  padding: 32px 4%;
-  border-top: 1px solid #ded3ad55;
+  padding: clamp(30px, 6svh, 70px) 0;
 }
-.lake-steps li div {
+.lake-steps li:nth-child(even) {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.lake-steps li:before {
+  position: absolute;
+  content: "";
+  height: 1px;
+  top: 0;
+  left: 12%;
+  width: 76%;
+  background: linear-gradient(90deg, transparent, #ffe2958c, transparent);
+}
+.lake-steps li > div {
   min-width: 0;
+  flex: 1;
 }
 .lake-steps h3 {
-  font: italic 500 clamp(40px, 6vw, 62px)/1.1 var(--roman);
+  font-size: clamp(34px, 8vw, 62px);
   margin-bottom: 8px;
 }
-.lake-steps svg {
+.lake-steps li time span {
   color: var(--gold);
-  margin-top: 4px;
-  width: 34px;
+  font-weight: 700;
 }
-.lake-steps summary,
-.lake button {
+.lake-steps li p {
+  font-size: 18px;
+}
+.lake-steps summary {
   cursor: pointer;
+  padding: 9px 0;
 }
-.lake-steps li > div:only-child {
-  grid-column: 1/-1;
+.lake-steps details {
+  margin: 0;
 }
-.lake-venue {
-  background: radial-gradient(ellipse, #35504177, transparent 72%);
+.river-art {
+  width: 39%;
+  flex: none;
+  aspect-ratio: 1;
+  background-repeat: no-repeat;
 }
 .lake-story {
-  padding-inline: 0;
-}
-.lake-story .lake-copy {
-  width: min(100%, 1100px);
+  padding: 6svh 5% 10svh;
 }
 .lake-line {
-  display: flex;
-  justify-content: center;
-  gap: 1.2%;
   width: 100%;
-  margin: 5svh auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 10px 0;
 }
 .lake-photo {
-  padding: 0;
-  border: 0;
+  display: block;
+  aspect-ratio: 4/5;
   overflow: hidden;
-  width: 32.53%;
-  aspect-ratio: 0.62;
-  background: #223c32;
+  border: 0;
+  background: #03302b;
+  padding: 0;
+  cursor: zoom-in;
+}
+.lake-photo:first-child:last-child,
+.lake-photo:first-child:nth-last-child(3) {
+  grid-column: 1/-1;
+  aspect-ratio: 1.46;
 }
 .lake-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.lake-photo:nth-child(2) {
-  translate: 0 -10%;
+.lake-venue,
+.lake-reply {
+  padding: 0;
 }
-.lake-photo:only-child {
-  width: 60%;
-  aspect-ratio: 1;
+.lake-venue .lake-copy,
+.lake-reply .lake-copy {
+  padding: 5svh 7%;
+  margin: auto;
+}
+.lake-venue:before {
+  aspect-ratio: 496/348;
+  background-image: url("/invitations/mazha/river/sunset.webp");
+  mask-image: linear-gradient(transparent, black 13%, black 94%, transparent);
+}
+.lake-venue:after {
+  aspect-ratio: 496/320;
+  background-image: url("/invitations/mazha/river/umbrella.webp");
+  clip-path: polygon(0 17%, 60% 17%, 60% 0, 100% 0, 100% 100%, 0 100%);
+  mask-image: linear-gradient(black 72%, transparent);
+}
+.lake-reply:before {
+  aspect-ratio: 505/202;
+  background-image: url("/invitations/mazha/river/night.webp");
+  mask-image: linear-gradient(transparent, #000 20%, #000 88%, transparent);
+}
+.lake .mazha-rsvp-send {
+  background: var(--gold);
+}
+.lake .mazha-rsvp-choice {
+  border-radius: 7px;
 }
 .lake-count {
-  padding-block: 7svh;
-}
-.lake-finale {
-  position: relative;
-  isolation: isolate;
-  background: linear-gradient(#112a23, #4b5b43);
-}
-.lake-finale:before {
-  z-index: -1;
-  background: linear-gradient(
-    #112a23,
-    transparent 28%,
-    transparent 45%,
-    #081c19ce 78%,
-    #081c19ec
-  );
-}
-.lake-finale > .lake-portrait {
-  z-index: -2;
+  padding: 8svh 7%;
 }
 .lake-end {
-  min-height: 100svh;
-  align-items: end;
-  padding: 58svh 5% 8svh;
+  padding: 9svh 0 5svh;
+  background: linear-gradient(#003f38, #053751 40%, #003f38 85%);
+}
+.lake-end .lake-copy {
+  width: 100%;
+}
+.lake-end .lake-copy > *:not(.river-moon) {
+  max-width: 88%;
+}
+.river-moon {
+  aspect-ratio: 941/1025;
+  background-image: url("/invitations/mazha/river/moon.webp");
+  mask-image: linear-gradient(transparent, black 2%, black 96%, transparent);
 }
 .lake-end a {
-  margin-top: 18px;
-  font-size: 10px;
+  padding: 12px;
 }
-@media (min-aspect-ratio: 4/5) {
-  .lake-hero,
-  .lake-end {
-    min-height: 100svh;
-    padding: 12svh 52% 12svh 4%;
-    align-items: center;
-  }
-  .lake-vista .lake-portrait,
-  .lake-finale .lake-portrait {
-    left: auto;
-    width: min(57%, 85svh);
-    mask-image: linear-gradient(90deg, transparent, #000 30%);
-  }
+@media (min-width: 560px) {
   .lake-vista {
-    background: #f6f4ed;
-  }
-  .lake-vista:after {
-    background: linear-gradient(transparent 76%, #112a23);
-  }
-  .lake-finale:before {
-    background: linear-gradient(#112a23, transparent 24%);
-  }
-  .lake .lake-intro h1 {
-    font-size: clamp(48px, min(7.7vw, 12svh), 127px);
-  }
-  .lake-intro {
-    gap: 3svh;
-  }
-  .lake-intro em {
-    display: block;
-    font-size: 0.52em;
-    line-height: 0.85;
-  }
-  .lake-date:after {
-    display: none;
-  }
-  .mazha-invitation .lake-open {
-    padding-right: 48%;
-    padding-bottom: 7svh;
-  }
-  .lake-open span {
-    background: #122d26;
-  }
-  .lake-steps:has(.lake-portrait) {
-    display: grid;
-    grid-template-columns: 47% 53%;
-    align-items: start;
-  }
-  .lake-steps .lake-portrait {
-    position: sticky;
-    top: 0;
-    height: 100svh;
-    margin: 0;
+    width: min(100%, 55svh);
+    height: 70svh;
+    background-position: center 52%;
     mask-image:
-      linear-gradient(transparent, #000 18%, #000 81%, transparent),
-      linear-gradient(90deg, #000 75%, transparent);
+      linear-gradient(black 95%, transparent),
+      linear-gradient(90deg, transparent, black 9%, black 91%, transparent);
     mask-composite: intersect;
   }
-  .lake-program {
+  .lake-formal:after,
+  .lake-venue:before,
+  .lake-venue:after,
+  .lake-reply:before,
+  .river-moon {
+    max-width: 670px;
+    margin-inline: auto;
+    mask-image:
+      linear-gradient(transparent, #000 13%, #000 82%, transparent),
+      linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+    mask-composite: intersect;
+  }
+  .lake .lake-intro h1 {
+    font-size: clamp(38px, 6.5svh, 84px);
+  }
+  .lake-steps li {
+    gap: 8%;
+  }
+  .river-art {
+    width: 32%;
+  }
+}
+@media (min-aspect-ratio: 6/5) {
+  .lake-hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-width: 1360px;
+    margin: auto;
+    padding: 0;
+  }
+  .lake-vista {
     width: 100%;
-    min-width: 0;
+    height: 100svh;
+    background-size: auto 100%;
+    background-repeat: no-repeat;
+    mask-image:
+      linear-gradient(black 91%, transparent),
+      linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+    mask-composite: intersect;
+  }
+  .lake-intro {
+    padding-bottom: 8svh;
+  }
+  .lake .lake-intro h1 {
+    font-size: clamp(55px, min(7vw, 11svh), 102px);
+  }
+  .mazha-invitation .lake-open {
+    padding-left: min(50%, 680px);
+    padding-bottom: 19svh;
+  }
+  .lake .lake-formal,
+  .lake-venue,
+  .lake-reply {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 5svh auto;
+    max-width: 1300px;
+  }
+  .lake-venue:after {
+    display: none;
+  }
+  .lake-end .lake-script {
+    font-size: 76px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .lake-vista .lake-portrait {
-    transition:
-      opacity 1.1s ease,
-      filter 1.1s ease;
-  }
-  .lake[inert] .lake-vista .lake-portrait {
-    opacity: 0.78;
-    filter: blur(3px);
-  }
   .lake-weather {
-    animation: lake-rain 1.5s linear infinite;
+    animation: river-rain 1.4s linear infinite;
   }
   .lake [data-ink][data-seen] {
-    animation: lake-rise 0.8s ease both;
+    animation: river-rise 0.65s ease both;
+  }
+  .lake-steps li[data-visible] .river-art {
+    animation: river-bob 4s ease-in-out infinite alternate;
   }
   .lake[data-paused] * {
     animation-play-state: paused !important;
   }
-  .lake:not([inert]) .lake-hero .lake-portrait img {
-    animation: lake-breathe 12s ease-out both;
-  }
 }
-@keyframes lake-breathe {
-  from {
-    scale: 1.045;
-  }
-  to {
-    scale: 1;
-  }
-}
-@keyframes lake-rain {
+@keyframes river-rain {
   to {
     transform: translateY(320px);
   }
 }
-@keyframes lake-rise {
+@keyframes river-bob {
   from {
-    opacity: 0;
-    translate: 0 17px;
+    translate: 0 -4px;
+  }
+  to {
+    translate: 0 5px;
+  }
+}
+@keyframes river-rise {
+  from {
+    opacity: 0.25;
+    translate: 0 20px;
   }
   to {
     opacity: 1;
     translate: 0 0;
+  }
+}
+
+.river-ripples {
+  display: block;
+  width: min(100%, 620px);
+  margin: 0 auto;
+  opacity: 0.82;
+  color: #ffedc7;
+  overflow: hidden;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    black 14%,
+    black 86%,
+    transparent
+  );
+}
+.lake-hero[data-long] h1 {
+  font-size: clamp(28px, 8vw, 60px);
+}
+.lake-intro,
+.lake-steps li > div,
+.lake-hero {
+  min-width: 0;
+}
+.lake-open span {
+  font-family: MazhaSans, sans-serif;
+}
+.lake .lake-story .lake-copy {
+  gap: 24px;
+}
+@media (max-aspect-ratio: 6/5) {
+  .lake-hero[data-long] .lake-vista {
+    height: 51svh;
+  }
+  .lake-hero[data-long] h1 span {
+    display: inline;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .river-ripples g {
+    animation: waterline 5s ease-in-out infinite alternate;
+  }
+  @supports (animation-timeline: view()) {
+    .lake-hero .lake-vista {
+      animation: river-glide linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+@keyframes waterline {
+  to {
+    transform: translateX(13px);
+  }
+}
+@keyframes river-glide {
+  to {
+    translate: 0 7%;
+    opacity: 0.2;
   }
 }

@@ -44,16 +44,18 @@ export const mazhaSample = invitationSchema.parse({
   ].map((event) => ({ ...event, venue })),
 });
 
-// One Picnu shoot, credited in public/all-of-us/photo-credits.txt.
-// Demo only. Do not add these to the saved invitation.
+// Demo only. Source links and credits in public/all-of-us/photo-credits.txt.
 export const mazhaSamplePhotos = [
   {
-    src: "/all-of-us/0.webp",
-    alt: "The couple facing one another on a misty hillside",
+    src: "/all-of-us/1.webp",
+    alt: "Newlyweds embracing among their families in Guruvayur",
   },
-  { src: "/all-of-us/4.webp", alt: "Sharing a lotus among the flowers" },
-  { src: "/all-of-us/12.webp", alt: "A quiet moment on the grass" },
-  { src: "/all-of-us/10.webp", alt: "A kiss among pink lotuses" },
-  { src: "/all-of-us/16.webp", alt: "The couple surrounded by lotus leaves" },
-  { src: "/all-of-us/14.webp", alt: "Walking together through the mist" },
+  {
+    src: "/all-of-us/8.webp",
+    alt: "A couple walking hand in hand at their wedding in Angamaly",
+  },
+  {
+    src: "/all-of-us/2.webp",
+    alt: "Bride and groom in red and ivory beneath the trees",
+  },
 ];
