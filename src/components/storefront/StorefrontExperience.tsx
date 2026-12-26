@@ -2,7 +2,6 @@
 
 import {
   createContext,
-  useContext,
   useEffect,
   useRef,
   useState,
@@ -24,15 +23,6 @@ const arrivalScript = `try {
 const dismissEvents = ["pointerdown", "keydown", "scroll", "pagehide"] as const;
 
 export const HomeMotion = createContext({ paused: false, toggle: () => {} });
-
-export function HomepageMotionToggle() {
-  const { paused, toggle } = useContext(HomeMotion);
-  return (
-    <button type="button" className="hp-motion-toggle" onClick={toggle}>
-      {paused ? "Resume motion" : "Pause motion"}
-    </button>
-  );
-}
 
 export function StorefrontExperience({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);

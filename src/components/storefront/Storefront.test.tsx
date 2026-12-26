@@ -68,12 +68,15 @@ describe("Final V4 storefront", () => {
     expect(
       within(gallery).getByRole("link", { name: /Explore Nayanakavya/ }),
     ).toHaveAttribute("href", "/templates/nayanakavya");
+    expect(screen.queryByRole("button", { name: "Pause motion" })).toBeNull();
     fireEvent.click(
       within(screen.getByRole("main")).getByRole("button", {
-        name: "Pause motion",
+        name: "Pause homepage motion",
       }),
     );
-    expect(screen.getByRole("button", { name: "Resume motion" })).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Resume homepage motion" }),
+    ).toBeVisible();
     expect(
       within(screen.getByRole("contentinfo")).queryByRole("button"),
     ).toBeNull();

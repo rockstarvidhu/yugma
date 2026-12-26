@@ -369,15 +369,6 @@
 .hp-footer-bottom nav {
   margin-left: auto;
 }
-.hp-motion-toggle {
-  min-height: 44px;
-  color: #f6eedb;
-  font: 600 clamp(0.68rem, 0.87vw, 0.81rem) / 1.2 var(--ux-font);
-  text-decoration: underline;
-  text-underline-offset: 0.23em;
-  white-space: nowrap;
-  padding-inline: 0.25rem;
-}
 .yv4-home .yv4-hero-stage {
   animation: hp-float 8s ease-in-out infinite alternate;
 }
@@ -456,11 +447,6 @@
   }
   .yv4-home .yv4-hero-progress button {
     width: 15px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hp-motion-toggle {
-    display: none;
   }
 }
 .yv4-home .yv4-button {
