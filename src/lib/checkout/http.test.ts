@@ -193,6 +193,24 @@ describe("live checkout configuration", () => {
     for (const [name, value] of Object.entries(settings))
       vi.stubEnv(name, value);
     expect(getCheckoutKey(ownerId, email)).toBeUndefined();
+    vi.stubEnv("YUGMA_CHECKOUT_PILOT_SHA256", binding);
+    for (const access of [undefined, "closed", "Public", "other"]) {
+      vi.stubEnv("YUGMA_CHECKOUT_ACCESS", access);
+      expect(getCheckoutKey(ownerId, email)).toBeUndefined();
+    }
+    vi.stubEnv("YUGMA_CHECKOUT_ACCESS", "public");
+    expect(getCheckoutKey(draftId, "another@example.test")).toBe(
+      "rzp_live_Fixture",
+    );
+    expect(getCheckoutKey(draftId)).toBeUndefined();
+    expect(getCheckoutKey(undefined, email)).toBeUndefined();
+    vi.stubEnv("VERCEL_ENV", "preview");
+    expect(getCheckoutKey(ownerId, email)).toBeUndefined();
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("YUGMA_ENABLE_LIVE_CHECKOUT", "false");
+    expect(getCheckoutKey(ownerId, email)).toBeUndefined();
+    vi.stubEnv("YUGMA_ENABLE_LIVE_CHECKOUT", "true");
+    vi.stubEnv("YUGMA_CHECKOUT_ACCESS", "pilot");
     vi.stubEnv("YUGMA_CHECKOUT_PILOT_SHA256", "invalid");
     expect(getCheckoutKey(ownerId, email)).toBeUndefined();
     vi.stubEnv("YUGMA_CHECKOUT_PILOT_SHA256", binding);

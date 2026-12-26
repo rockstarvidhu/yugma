@@ -34,10 +34,46 @@ it("never touches orders on preview, HEAD, disabled or unauthorized requests", a
 it("reports a backlog without exposing provider errors", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   job.run.mockResolvedValue({ failed: 0 });
-  job.rpc.mockResolvedValue({ data: { media: 0 } });
+  job.rpc.mockResolvedValue({
+    data: { payments: 0, receipts: 0, preservations: 0, expired: 0, media: 0 },
+  });
   expect((await GET(request())).status).toBe(200);
-  job.rpc.mockResolvedValue({ data: { media: 1 } });
+  job.rpc.mockResolvedValue({
+    data: { payments: 0, receipts: 0, preservations: 0, expired: 0, media: 1 },
+  });
   expect((await GET(request())).status).toBe(503);
+  job.rpc.mockResolvedValue({ data: { media: "private detail" } });
+  expect((await GET(request())).status).toBe(503);
+  expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain(
+    "private detail",
+  );
   job.run.mockRejectedValue(new Error("private detail"));
   expect(await (await GET(request())).text()).toBe("");
+});
+
+it("reports sanitized, timestamped job outcomes and prevents caching", async () => {
+  const info = vi.spyOn(console, "info").mockImplementation(() => {});
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  job.run.mockResolvedValue({ failed: 0 });
+  job.rpc.mockResolvedValue({
+    data: { payments: 0, receipts: 0, preservations: 0, expired: 0, media: 0 },
+  });
+  const ok = await GET(request());
+  expect(ok.headers.get("Cache-Control")).toContain("no-store");
+  expect(JSON.parse(info.mock.calls[0][0])).toEqual({
+    event: "yugma.job",
+    job: "reconciliation",
+    status: 200,
+    at: expect.any(Number),
+    durationMs: expect.any(Number),
+  });
+  job.run.mockRejectedValue(new Error("private detail"));
+  expect((await GET(request())).status).toBe(503);
+  expect(JSON.parse(error.mock.calls[0][0])).toEqual({
+    event: "yugma.job",
+    job: "reconciliation",
+    status: 503,
+    at: expect.any(Number),
+    durationMs: expect.any(Number),
+  });
 });

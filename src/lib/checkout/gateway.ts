@@ -44,13 +44,25 @@ function pilotAccount(id?: string, email?: string) {
   );
 }
 
+function liveBuyerAllowed(id?: string, email?: string) {
+  if (process.env.VERCEL_ENV !== "production" || !id?.trim() || !email?.trim())
+    return false;
+  switch (process.env.YUGMA_CHECKOUT_ACCESS) {
+    case "public":
+      return true;
+    case "pilot":
+      return pilotAccount(id, email);
+    default:
+      return false;
+  }
+}
 export function getCheckoutKey(id?: string, email?: string) {
   const mode = checkoutMode();
   if (!mode) return undefined;
   if (
     mode === "live" &&
     (process.env.YUGMA_ENABLE_LIVE_CHECKOUT !== "true" ||
-      !pilotAccount(id, email) ||
+      !liveBuyerAllowed(id, email) ||
       !customerAccountOrigin() ||
       !privateMediaConfigured() ||
       !supportMailbox() ||

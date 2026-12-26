@@ -1,8 +1,13 @@
 // @vitest-environment node
 import { afterEach, expect, it, vi } from "vitest";
-import { notifyNext, runWeddingJobs } from "./wedding-jobs";
+import {
+  notifyNext,
+  runWeddingCleanup,
+  runPreservationEmails,
+} from "./wedding-jobs";
 import { sweepWedding } from "./media/sweep";
 import { GET } from "@/app/api/internal/wedding-retention/route";
+import { GET as notices } from "@/app/api/internal/preservation-emails/route";
 const client = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth/service", () => ({
@@ -61,9 +66,11 @@ it("runs cleanup independently of delivery failure", async () => {
   client.rpc.mockImplementation((name) =>
     name === "claim_wedding_notice" ? claim : { data: null },
   );
-  expect(await runWeddingJobs("synthetic", true)).toEqual({
-    ok: false,
-    counts: [0, 0, null],
+  await expect(runPreservationEmails()).rejects.toThrow("no network");
+  expect(client.rpc).toHaveBeenCalledTimes(1);
+  expect(await runWeddingCleanup("synthetic")).toEqual({
+    ok: true,
+    counts: [0, 0],
   });
   expect(client.rpc).toHaveBeenCalledWith("purge_due_wedding");
   expect(client.rpc).toHaveBeenCalledWith("claim_wedding_sweep");
@@ -91,7 +98,8 @@ it("recovers a partially failed sweep without crossing invitation folders", asyn
 });
 it("keeps the worker closed by default, outside Production and without a valid secret", async () => {
   const req = new Request("https://example.invalid/");
-  expect((await GET(req)).status).toBe(503);
+  expect((await GET(req)).status).toBe(204);
+  vi.stubEnv("YUGMA_AUTOMATIC_DELETION", "enabled");
   vi.stubEnv("YUGMA_WEDDING_RETENTION", "enabled");
   vi.stubEnv("VERCEL_ENV", "preview");
   vi.stubEnv("CRON_SECRET", "a".repeat(32));
@@ -100,4 +108,32 @@ it("keeps the worker closed by default, outside Production and without a valid s
   vi.stubEnv("VERCEL_ENV", "production");
   expect((await GET(req)).status).toBe(401);
   expect(client.rpc).not.toHaveBeenCalled();
+});
+
+it("isolates notices and requires both deletion approvals", async () => {
+  vi.stubEnv("VERCEL_ENV", "production");
+  vi.stubEnv("CRON_SECRET", "a".repeat(32));
+  vi.stubEnv("SUPABASE_PRIVATE_MEDIA_BUCKET", "yugma-production-photos");
+  const req = new Request("https://example.invalid/", {
+    headers: { Authorization: "Bearer " + "a".repeat(32) },
+  });
+  expect((await notices(req)).status).toBe(204);
+  vi.stubEnv("YUGMA_PRESERVATION_EMAILS", "enabled");
+  expect((await notices(new Request(req.url))).status).toBe(401);
+  client.rpc
+    .mockReturnValueOnce({ maybeSingle: async () => ({ data: null }) })
+    .mockResolvedValue({ data: null });
+  expect((await notices(req)).status).toBe(200);
+  vi.stubEnv("YUGMA_WEDDING_RETENTION", "enabled");
+  expect((await GET(req)).status).toBe(204);
+  vi.stubEnv("YUGMA_WEDDING_RETENTION", "disabled");
+  vi.stubEnv("YUGMA_AUTOMATIC_DELETION", "enabled");
+  expect((await GET(req)).status).toBe(204);
+  expect(client.rpc.mock.calls).toEqual([["claim_wedding_notice"]]);
+  vi.stubEnv("YUGMA_WEDDING_RETENTION", "enabled");
+  expect((await GET(req)).status).toBe(200);
+  expect(client.rpc.mock.calls.slice(1)).toEqual([
+    ["purge_due_wedding"],
+    ["claim_wedding_sweep"],
+  ]);
 });
