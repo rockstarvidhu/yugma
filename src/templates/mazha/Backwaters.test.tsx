@@ -140,7 +140,7 @@ it("rehearses a guest response without network writes", () => {
   expect(fetch).not.toHaveBeenCalled();
 });
 
-it("keeps guest controls behind the umbrella until the guest opens or skips", () => {
+it("keeps guest controls behind the portrait until the guest opens", () => {
   vi.stubGlobal(
     "ResizeObserver",
     class {
@@ -170,7 +170,7 @@ it("keeps guest controls behind the umbrella until the guest opens or skips", ()
   }
 });
 
-it("keeps a single lake and readable headings across the invitation", () => {
+it("keeps a single opening photograph and readable headings across the invitation", () => {
   const { container } = render(
     <MazhaInvitation embedded invitation={sample} demoPhotos={photos} />,
   );
@@ -191,4 +191,25 @@ it("keeps a single lake and readable headings across the invitation", () => {
   expect(
     container.querySelector(".lake-formal time span:last-child")?.textContent,
   ).toContain("9:30 am");
+});
+
+it("uses personal portraits in place of every demo image and handles an empty gallery", () => {
+  const { container, rerender } = render(
+    <MazhaInvitation
+      embedded
+      invitation={sample}
+      publishedGallery={[{ src: "/own.webp", alt: "Portrait" }]}
+    />,
+  );
+  expect(container.querySelector(".lake-vista img")?.getAttribute("src")).toBe(
+    "/own.webp",
+  );
+  expect(container.querySelector('img[src^="/all-of-us/"]')).toBeNull();
+  rerender(
+    <MazhaInvitation embedded invitation={sample} publishedGallery={[]} />,
+  );
+  expect(container.querySelector("img")).toBeNull();
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+    "Anand & Meera",
+  );
 });

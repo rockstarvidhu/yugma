@@ -1,5 +1,4 @@
 import { invitationSchema } from "@/lib/invitation-schema";
-import { scribbledSamplePhotos } from "@/templates/scribbled-with-love/sample";
 
 const venue = {
   name: "River Retreat Hall",
@@ -45,9 +44,16 @@ export const mazhaSample = invitationSchema.parse({
   ].map((event) => ({ ...event, venue })),
 });
 
-// The existing fictional demo photographs never enter the persisted invitation.
+// One Picnu shoot, credited in public/all-of-us/photo-credits.txt.
+// Demo only. Do not add these to the saved invitation.
 export const mazhaSamplePhotos = [
-  scribbledSamplePhotos.galleryPortrait,
-  scribbledSamplePhotos.gallerySunset,
-  scribbledSamplePhotos.galleryHands,
+  {
+    src: "/all-of-us/0.webp",
+    alt: "The couple facing one another on a misty hillside",
+  },
+  { src: "/all-of-us/4.webp", alt: "Sharing a lotus among the flowers" },
+  { src: "/all-of-us/12.webp", alt: "A quiet moment on the grass" },
+  { src: "/all-of-us/10.webp", alt: "A kiss among pink lotuses" },
+  { src: "/all-of-us/16.webp", alt: "The couple surrounded by lotus leaves" },
+  { src: "/all-of-us/14.webp", alt: "Walking together through the mist" },
 ];
