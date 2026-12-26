@@ -22,9 +22,7 @@ import {
 } from "./dates";
 import "./lake.css";
 
-const art = (id: string) => "/invitations/mazha/lake/" + id + ".webp";
 type Photo = NonNullable<MazhaProps["demoPhotos"]>[number];
-const layer = (id: string) => "/invitations/mazha/" + id + ".webp";
 type Chapter = "formal" | "venue" | "story" | "count" | "reply" | "end";
 
 // One stationary lake behind the entire invitation, including expanded form fields.
@@ -38,41 +36,29 @@ function useJourney(
     if (!open || !node || typeof window.matchMedia !== "function") return;
     const vista = node.querySelector<HTMLElement>(".lake-vista");
     if (!vista) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     function paint() {
       frame = 0;
       if (!node || !vista) return;
       const { top, height } = vista.getBoundingClientRect();
       if (!height) return;
-      function progress(selector: string, start: number, distance: number) {
-        const rect = node?.querySelector(selector)?.getBoundingClientRect();
-        if (!rect) return 0;
-        const x = Math.max(
-          0,
-          Math.min(1, (start - (rect.top - top) / height) / distance),
+      const clamp = (v: number) => Math.min(1, Math.max(0, v));
+      const distance = Math.max(1, node.offsetHeight - height);
+      const offset = top - node.getBoundingClientRect().top;
+      const progress = clamp(offset / distance);
+      const veil = clamp(Math.min(offset, distance - offset) / (height * 0.67));
+      const steps = node.querySelector<HTMLElement>(".lake-steps");
+      const rect = steps?.getBoundingClientRect();
+      if (steps && rect)
+        steps.style.setProperty(
+          "--thread",
+          clamp((top + height * 0.48 - rect.top) / rect.height).toFixed(3),
         );
-        return x * x * (3 - 2 * x);
-      }
-      const arrival = progress(
-        ".lake-venue, .lake-story, .lake-count, .lake-reply, .lake-end",
-        1.25,
-        1.1,
+      vista.style.setProperty(
+        "--reading",
+        (veil * veil * (3 - 2 * veil)).toFixed(3),
       );
-      const evening = progress(
-        ".lake-count, .lake-reply, .lake-end",
-        1.84,
-        1.55,
-      );
-      const night = progress(".lake-reply, .lake-end", 1, 1.1);
-      const journey = progress(".lake-formal", 1, 3);
-      const set = (key: string, value: number) =>
-        vista.style.setProperty("--" + key, value.toFixed(3));
-      set("shore", arrival);
-      set("evening", evening);
-      set("night", night);
-      set("drift", reduced.matches ? 0 : journey);
-      set("pan", reduced.matches ? 0.4 : evening);
+      vista.style.setProperty("--clearing", progress.toFixed(3));
     }
     function request() {
       if (!frame) frame = requestAnimationFrame(paint);
@@ -88,14 +74,13 @@ function useJourney(
       passive: true,
     });
     window.addEventListener("resize", request);
-    reduced.addEventListener("change", request);
+
     paint();
     return () => {
       cancelAnimationFrame(frame);
       ro?.disconnect();
       window.removeEventListener("scroll", request, true);
       window.removeEventListener("resize", request);
-      reduced.removeEventListener("change", request);
     };
   }, [root, open]);
 }
@@ -103,14 +88,31 @@ function useJourney(
 function Vista() {
   return (
     <div className="lake-vista" aria-hidden="true">
-      <div className="lake-water" />
-      <div className="lake-shore">
-        <img src={art("shore")} alt="" decoding="async" fetchPriority="low" />
-        <svg className="lake-flock" viewBox="0 0 150 54">
-          <path d="M0 20q9 -1 14 5q6 -8 17 -9q-13 5 -17 13q-5 -7 -14 -9M57 5q7 0 11 4q4 -7 13 -9q-8 4 -13 13q-4 -6 -11 -8M98 38q6 -1 11 4q5 -6 14 -6q-10 3 -14 9q-4 -5 -11 -7M131 18q5 0 9 3q4 -5 10 -5q-7 3 -10 8q-3 -4 -9 -6" />
-        </svg>
+      <picture>
+        <source
+          media="(min-aspect-ratio: 5/8)"
+          srcSet="/invitations/mazha/lake/rainlight-wide.webp"
+        />
+        <img
+          src="/invitations/mazha/lake/rainlight.webp"
+          alt=""
+          fetchPriority="high"
+        />
+      </picture>
+      <div className="lake-clouds" />
+      <div className="lake-shade" />
+      <div className="lake-lights">
+        {Array.from({ length: 14 }, (_, i) => (
+          <i
+            key={i}
+            style={{
+              left: ((i * 37) % 97) + 1 + "%",
+              top: ((i * 19) % 62) + 9 + "%",
+              animationDelay: -i * 1.7 + "s",
+            }}
+          />
+        ))}
       </div>
-      <div className="lake-dusk" />
       <div className="lake-weather" />
       <div className="lake-rings">
         <i />
@@ -194,26 +196,34 @@ function Ceremonies({
           return (
             <li key={e.id} data-ink="">
               {e.motif !== "none" && (
-                <div
-                  className="lake-vessel"
+                <svg
+                  viewBox="0 0 48 48"
+                  width="44"
+                  height="44"
                   data-art={motif}
                   aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.45"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                 >
-                  <img
-                    alt=""
-                    loading="lazy"
-                    src={layer(
-                      motif === "wedding"
-                        ? "wedding-nilavilakku-kasavu"
-                        : motif === "custom-jasmine"
-                          ? "jasmine-branch"
-                          : motif === "reception"
-                            ? "reception-lanterns"
-                            : motif,
-                    )}
-                  />
-                  <img alt="" loading="lazy" src={layer("canoe-jasmine")} />
-                </div>
+                  {motif === "wedding" ? (
+                    <>
+                      <circle cx="17" cy="26" r="12" />
+                      <circle cx="31" cy="26" r="12" />
+                      <path d="M24 4v6m-7-4 3 4m11-4-3 4" />
+                    </>
+                  ) : motif === "haldi" ? (
+                    <path d="M4 24h40Q24 53 4 24Zm11 13h18M8 24q16-23 32 0M24 13Q25 4 36 4q-3 10-12 9Z" />
+                  ) : motif === "mehendi" ? (
+                    <path d="M8 42Q13 21 34 12M12 32Q6 7 41 5Q40 37 12 32ZM21 22l1-9m-1 9 11-1" />
+                  ) : motif === "reception" ? (
+                    <path d="M24 3v4L10 17h28L24 7M13 17l3 21h16l3-21M14 38h20m-10 0v6m0-22q-7 11 0 11t0-11Z" />
+                  ) : (
+                    <path d="M24 20C10 1 38 1 24 20C43 6 47 33 28 24C48 40 20 48 24 28C14 49 0 27 20 24C0 25 13 4 24 20Z" />
+                  )}
+                </svg>
               )}
               <div>
                 <h3>{e.title}</h3>
@@ -466,38 +476,17 @@ export function Backwaters({
     <div ref={root} className="lake" inert={hydrated && !open}>
       <Vista />
       <section className="lake-hero" aria-label="Wedding invitation">
-        <picture>
-          <source media="(min-aspect-ratio: 6/5)" srcSet={art("hero-right")} />
-          <img
-            fetchPriority="high"
-            className="lake-couple"
-            src={art("hero")}
-            alt="A couple sheltering under an umbrella on the Kerala backwaters"
-          />
-        </picture>
         <div data-ink="" className="lake-intro">
-          <p className="lake-label">Together with our families</p>
-          <div className="lake-title">
-            <img src={art("title")} lang="ml" alt="ഒരു കുടക്കീഴിൽ" />
-            {["left", "right", "small"].map((s) => (
-              <img key={s} alt="" src={art(s)} />
-            ))}
-          </div>
+          <p lang="ml">ഒരു കുടക്കീഴിൽ</p>
           <h1 className="lake-script" tabIndex={-1} ref={heading}>
-            {names.split(" ").map((word, i) => (
-              <span
-                key={i}
-                style={{ animationDelay: Math.min(i, 8) * 75 + "ms" }}
-              >
-                {word}{" "}
-              </span>
-            ))}
+            {names}
           </h1>
           <p className="lake-label">Are getting married</p>
+          {date && <p className="lake-date">{date.date}</p>}
+          <span className="lake-drop" aria-hidden="true" />
         </div>
       </section>
       <Scene name="formal" label="Formal invitation">
-        <img className="lake-jasmine" alt="" src={layer("jasmine-branch")} />
         <p className="lake-label">{mazha?.blessing}</p>
         <p>{mazha?.heading ?? "Please join us for the wedding of"}</p>
         <h2 className="lake-script">{names}</h2>
@@ -550,20 +539,6 @@ export function Backwaters({
       >
         <h2 lang="ml">ഇനി ഒരുമിച്ച്</h2>
         <p className="lake-script">{names}</p>
-        <div className="lake-crossing">
-          <img
-            className="lake-boat"
-            alt="The couple drifting across the lake in a jasmine-decorated canoe"
-            src={art("boat")}
-            loading="lazy"
-          />
-          <img
-            className="lake-folded"
-            alt=""
-            src={layer("closed-umbrella")}
-            loading="lazy"
-          />
-        </div>
         <p>{closingNote}</p>
         <Link prefetch={false} href="/">
           Made with YUGMA
