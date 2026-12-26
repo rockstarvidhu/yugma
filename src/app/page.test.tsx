@@ -1,5 +1,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi, beforeEach } from "vitest";
+import { catalogueItems } from "@/components/storefront/v4-catalogue";
+import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
 import Home, { metadata } from "./page";
 import BrandPreview from "./dev/brand/page";
 import TemplatesPage, { metadata as catalogueMetadata } from "./templates/page";
@@ -238,4 +240,45 @@ describe("YUGMA brand foundations", () => {
       screen.getByRole("img", { name: "YUGMA ivory horizontal lockup" }),
     ).toBeInTheDocument();
   });
+});
+
+it("only shows a real saving below the same design's launch price outside preview", () => {
+  const find = (price: number, test = false) =>
+    catalogueItems(getStorefrontCatalogue(), { mazha: price }, [], {
+      showLaunchPrices: true,
+      test,
+    }).find((x) => x.templateId === "mazha")?.comparison;
+  expect(find(129900)).toEqual({ reference: 169900, percent: 23 });
+  expect(find(169900)).toBeUndefined();
+  expect(find(180000)).toBeUndefined();
+  expect(find(129900, true)).toBeUndefined();
+  expect(find(0)).toBeUndefined();
+});
+it("pairs each preview price with a labelled comparison and a whole percentage", async () => {
+  vi.stubEnv("VERCEL_ENV", "preview");
+  try {
+    render(
+      await TemplatesPage({
+        params: Promise.resolve({}),
+        searchParams: Promise.resolve({}),
+      }),
+    );
+    expect(screen.getByText(/Design preview only/)).toBeVisible();
+    const cards = screen.getAllByRole("article");
+    expect(cards).toHaveLength(16);
+    for (const card of cards) {
+      const value = (selector: string) =>
+        Number(card.querySelector(selector)?.textContent?.replace(/\D/g, ""));
+      const amount = value(".yv4-price strong"),
+        reference = value(".yv4-price s");
+      expect(reference).toBeGreaterThan(amount);
+      expect(
+        within(card).getByText(
+          Math.floor((100 * (reference - amount)) / reference) + "% OFF",
+        ),
+      ).toBeVisible();
+    }
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });

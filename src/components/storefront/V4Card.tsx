@@ -86,6 +86,15 @@ export function V4Card({
         {item.amount !== undefined ? (
           <p className="yv4-price">
             <strong>{formatListingPrice(item.amount)}</strong>{" "}
+            {variant === "catalogue" && item.comparison && (
+              <span className="price-comparison">
+                <span className="sr-only">Compared with </span>
+                <s>{formatListingPrice(item.comparison.reference)}</s>
+                <span className="price-saving">
+                  {item.comparison.percent}% OFF
+                </span>
+              </span>
+            )}
             {item.testPrice && (
               <>
                 {" "}

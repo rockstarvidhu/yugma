@@ -180,9 +180,11 @@ export default async function TemplatesPage({
     readDraftTemplateKeys().catch(() => []),
     readAccountHeader(),
   ]);
+  const previewDiscounts = process.env.VERCEL_ENV === "preview";
   const collection = catalogueItems(getStorefrontCatalogue(), prices, drafts, {
     test: checkoutMode() === "test",
     showLaunchPrices: true,
+    previewDiscounts,
   });
   const query = readCatalogueQuery(await searchParams, collection);
   const items = filterCatalogue(collection, query);
@@ -204,6 +206,12 @@ export default async function TemplatesPage({
             <p className="yv4-eyebrow">Templates</p>
             <h1>Explore templates</h1>
             <p>{description}</p>
+            {previewDiscounts && (
+              <p className="price-preview-note">
+                Design preview only · Crossed-out prices and discounts are
+                examples.
+              </p>
+            )}
           </div>
           <Form key={query.q} action={action} className="yv4-search">
             <V4Icon name="search" size={18} />
