@@ -1,3 +1,5 @@
+import { checkoutMode } from "@/lib/checkout/mode";
+import { livePolicyLinks } from "@/lib/customer-support";
 import type { MetadataRoute } from "next";
 import {
   configuredSiteOrigin,
@@ -10,10 +12,20 @@ export const dynamic = "force-dynamic";
 export default function sitemap(): MetadataRoute.Sitemap {
   const origin = configuredSiteOrigin();
   if (!origin || !publicIndexingEnabled()) return [];
+  const live = checkoutMode() === "live";
+  const policyPaths = Object.entries(livePolicyLinks()).flatMap(
+    ([key, target]) => {
+      const path = "/policies/" + key;
+      return !live || target === path || target === new URL(path, origin).href
+        ? [path]
+        : [];
+    },
+  );
   return [
     "/",
     "/templates",
     "/support",
+    ...policyPaths,
     ...getStorefrontCatalogue().map(
       ({ templateId }) => `/templates/${templateId}`,
     ),

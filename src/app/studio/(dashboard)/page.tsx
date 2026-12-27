@@ -28,6 +28,7 @@ import { catalogueDefinitions } from "@/templates/catalogue";
 
 export const metadata: Metadata = {
   title: "My invitations",
+  description: "Find drafts and manage published invitations in YUGMA Studio.",
   robots: { index: false, follow: false },
 };
 const filters = [

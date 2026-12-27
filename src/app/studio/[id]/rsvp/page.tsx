@@ -19,6 +19,8 @@ import {
 
 export const metadata: Metadata = {
   title: "Guest responses",
+  description:
+    "Read guest messages, check attendance and export responses for this invitation.",
   robots: { index: false, follow: false },
 };
 

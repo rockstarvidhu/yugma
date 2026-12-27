@@ -19,6 +19,7 @@ import { isStorefrontTemplate } from "@/lib/storefront-catalogue";
 
 export const metadata: Metadata = {
   title: "My cart",
+  description: "Review your invitations before continuing to checkout.",
   robots: { index: false, follow: false },
 };
 export default async function CartPage({ searchParams }: PageProps<"/cart">) {

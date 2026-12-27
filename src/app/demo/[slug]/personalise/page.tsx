@@ -5,6 +5,8 @@ import { SampleEditor } from "./SampleEditor";
 
 export const metadata = {
   title: "Personalise your invitation",
+  description:
+    "Try your own names, wedding details and photographs in the invitation editor.",
   robots: { index: false, follow: false },
 };
 export default async function PersonalisePage({

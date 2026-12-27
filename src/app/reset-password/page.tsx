@@ -12,6 +12,7 @@ import { PasswordRecoveryForm } from "./PasswordRecoveryForm";
 
 export const metadata: Metadata = {
   title: "Reset your password",
+  description: "Request a recovery email to reset your YUGMA account password.",
   robots: { index: false, follow: false },
 };
 

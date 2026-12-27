@@ -7,6 +7,7 @@ import { customerAccountOrigin } from "@/lib/auth/customer-accounts";
 
 export const metadata: Metadata = {
   title: "Account settings",
+  description: "Manage your YUGMA account and sign-in preferences.",
   robots: { index: false, follow: false },
 };
 export default async function AccountPage() {

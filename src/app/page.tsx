@@ -6,11 +6,17 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: { absolute: "YUGMA — Digital wedding invitations" },
-  description: "Digital wedding invitations for the story only you can tell.",
+  description:
+    "Create a digital wedding invitation with your photos, music and event details. Share one link and collect guest RSVPs in YUGMA Studio.",
+  verification: {
+    google: "zTjEGt58oItmYAbLVWae6GgN6Pjg03nZmciegAmq6Ic",
+    other: { "msvalidate.01": "C6723D8864E3D239B24576C76CEF1CB8" },
+  },
   alternates: { canonical: "/" },
   openGraph: {
     title: "YUGMA",
-    description: "Digital wedding invitations for the story only you can tell.",
+    description:
+      "Create a digital wedding invitation with your photos, music and event details. Share one link and collect guest RSVPs in YUGMA Studio.",
     type: "website",
     url: "/",
     images: [

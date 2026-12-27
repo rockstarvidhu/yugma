@@ -5,6 +5,7 @@ import { customerAccountOrigin } from "@/lib/auth/customer-accounts";
 import { VerifyForm } from "./VerifyForm";
 export const metadata = {
   title: "Verify your reset code",
+  description: "Verify your recovery code to choose a new YUGMA password.",
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";

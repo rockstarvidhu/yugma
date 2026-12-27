@@ -34,7 +34,7 @@ export async function generateMetadata({
   const item = await listing(params);
   const url = `/templates/${item.templateId}`;
   return {
-    title: item.name,
+    title: `${item.name} wedding invitation`,
     description: item.description,
     alternates: { canonical: url },
     openGraph: {
