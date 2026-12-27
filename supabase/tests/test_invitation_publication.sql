@@ -57,9 +57,16 @@ begin
     raise exception 'Another owner can access the invitation';
   end if;
 
+  if has_function_privilege('anon','public.discard_unordered_draft(uuid,uuid,integer)','execute')
+    or has_function_privilege('authenticated','public.discard_unordered_draft(uuid,uuid,integer)','execute')
+    or public.discard_unordered_draft(stranger,draft,latest_version)
+    or public.discard_unordered_draft(owner,draft,latest_version+1)
+    then raise exception 'Unsafe draft removal permissions or version guard'; end if;
   insert into public.orders (invitation_id, owner_id, template_id, amount_paise, gateway_order_id, status)
     select id, owner_id, template_id, quote, 'order_DaySixSql', 'test_created'
     from public.invitations where id = draft;
+  if public.discard_unordered_draft(owner,draft,latest_version)
+    then raise exception 'Order-linked draft removed'; end if;
   perform public.record_razorpay_test_payment('order_DaySixSql', 'pay_DaySixSql',
     quote, 'INR', 'authorized', owner, null);
   if public.publish_test_invitation(owner, draft, latest_version, 'Fixture', slug) <> 'unpaid' then
@@ -80,6 +87,8 @@ begin
     or public.publish_test_invitation(owner, draft, latest_version + 1, 'Retry', 'different-slug') <> 'published' then
     raise exception 'Verified invitation publication or idempotent retry failed';
   end if;
+  if public.discard_unordered_draft(owner,draft,(select version from public.invitations where id=draft))
+    then raise exception 'Published invitation removed'; end if;
   if not exists (select 1 from public.get_test_publication(slug) p where
     p.title = 'Fixture' and p.cover ->> 'alt' = 'Edited fixture photo'
     and p.cover_size = 1234 and not p.data ? 'coverImage' and not p.cover ? 'src')

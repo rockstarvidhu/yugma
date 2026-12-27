@@ -673,18 +673,18 @@ function Editor({
           initial={invitation.scribbled?.city}
           max={120}
         />
-        <label data-preview-scene='[data-swl-scene="hero"]'>
-          Cover artwork
-          <select
-            name="heroMode"
-            defaultValue={invitation.scribbled?.heroMode ?? "illustration"}
-          >
-            <option value="illustration">
-              {encore ? "Painted arch" : "Illustrated couple"}
-            </option>
-            <option value="photo">Personal photograph</option>
-          </select>
-        </label>
+        {!encore && (
+          <label data-preview-scene='[data-swl-scene="hero"]'>
+            Cover artwork
+            <select
+              name="heroMode"
+              defaultValue={invitation.scribbled?.heroMode ?? "illustration"}
+            >
+              <option value="illustration">Illustrated couple</option>
+              <option value="photo">Personal photograph</option>
+            </select>
+          </label>
+        )}
         <Input
           label="Cover annotation"
           previewScene={'[data-swl-scene="hero"]'}
@@ -950,16 +950,20 @@ function Editor({
               key={slot}
               data-preview-scene={
                 slot === "cover"
-                  ? '[data-swl-scene="hero"]'
+                  ? encore
+                    ? ".encore-lockets .inset-0"
+                    : '[data-swl-scene="hero"]'
                   : slot.startsWith("childhood")
                     ? ".encore-lockets"
                     : ".swl-photo-" + slot
               }
             >
               <legend>
-                {encore && slot === "gallerySunset"
-                  ? "Gallery walk"
-                  : photoLabels[index]}
+                {encore && slot === "cover"
+                  ? "Couple locket"
+                  : encore && slot === "gallerySunset"
+                    ? "Gallery walk"
+                    : photoLabels[index]}
               </legend>
               <div className="swl-editor-grid">
                 <label>

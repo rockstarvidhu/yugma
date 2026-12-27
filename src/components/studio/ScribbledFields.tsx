@@ -12,30 +12,34 @@ const editorialFields = [
 ] as const;
 
 export function ScribbledFields({
+  kalyani = false,
   details,
   change,
   issues,
 }: {
+  kalyani?: boolean;
   details?: Details;
   change: (patch: Partial<Details>) => void;
   issues: Record<string, string>;
 }) {
   return (
     <>
-      <label className="studio-field">
-        Cover style
-        <select
-          value={details?.heroMode ?? "illustration"}
-          onChange={(e) =>
-            change({
-              heroMode: e.target.value === "photo" ? "photo" : "illustration",
-            })
-          }
-        >
-          <option value="illustration">Illustrated couple</option>
-          <option value="photo">My cover photo</option>
-        </select>
-      </label>
+      {!kalyani && (
+        <label className="studio-field">
+          Cover style
+          <select
+            value={details?.heroMode ?? "illustration"}
+            onChange={(e) =>
+              change({
+                heroMode: e.target.value === "photo" ? "photo" : "illustration",
+              })
+            }
+          >
+            <option value="illustration">Illustrated couple</option>
+            <option value="photo">My cover photo</option>
+          </select>
+        </label>
+      )}
       {editorialFields.map(([key, label]) => (
         <StudioField
           key={key}

@@ -203,11 +203,15 @@ it("centres only the selected photo and stays still across framing changes", asy
   images[1].getBoundingClientRect =
     images[1].parentElement!.getBoundingClientRect = () =>
       new DOMRect(0, 1500, 300, 200);
-  rerender(view(images[1].getAttribute("src")!, 1));
+  await new Promise(requestAnimationFrame);
+  expect(doc.querySelector('img[src="/waiting"]')).toBeNull();
+  images[1].src =
+    window.location.origin + "/_next/image?url=%2Fchosen.jpg&w=640&q=75";
+  rerender(view("/chosen.jpg", 1));
   await waitFor(() =>
     expect(scroll).toHaveBeenLastCalledWith({ top: 1300, behavior: "instant" }),
   );
-  rerender(view(images[1].getAttribute("src")!, 1.5));
+  rerender(view("/chosen.jpg", 1.5));
   await new Promise(requestAnimationFrame);
   expect(scroll).toHaveBeenCalledTimes(1);
   rerender(view(images[0].getAttribute("src")!, 1));

@@ -3,6 +3,10 @@
 import { createContext, useContext } from "react";
 import { scrollInsidePreview } from "./StudioPreviewScenes";
 
+export const PhonePhoto = createContext<string | undefined>(undefined);
+export function usePhonePhoto() {
+  return useContext(PhonePhoto);
+}
 const PhoneSection = createContext<string | null>(null);
 export const PhoneSectionProvider = PhoneSection.Provider;
 export function usePhoneSection() {
@@ -103,8 +107,30 @@ const scenes: Record<string, Record<string, string>> = {
     venue: "#weekend .notice",
     photos: "#album",
   },
-  "the-long-way": { celebrations: ".day", venue: ".night" },
+  "the-long-way": {
+    photos: "#couple-portrait",
+    celebrations: ".day",
+    venue: ".night",
+  },
 };
+
+function samePhoto(image: HTMLImageElement, source: string) {
+  if (image.getAttribute("src") === source || image.src === source) return true;
+  try {
+    const original = new URL(source, window.location.href);
+    const displayed = new URL(image.src, window.location.href);
+    if (displayed.href === original.href) return true;
+    if (
+      displayed.origin !== window.location.origin ||
+      displayed.pathname !== "/_next/image"
+    )
+      return false;
+    const url = displayed.searchParams.get("url");
+    return !!url && new URL(url, window.location.href).href === original.href;
+  } catch {
+    return false;
+  }
+}
 
 export function followSection(
   root: HTMLElement,
@@ -112,7 +138,6 @@ export function followSection(
   section: string,
   scene?: string,
   photoSrc?: string,
-  isolate?: (src?: string) => void,
 ) {
   const viewport = root.querySelector<HTMLElement>(".guest-device-content");
   if (!viewport) return;
@@ -140,6 +165,8 @@ export function followSection(
     : "smooth";
   let frame: number;
   let observer: MutationObserver | undefined;
+  let layout: ResizeObserver | undefined;
+  let settle: number | undefined;
   function schedule() {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
@@ -161,19 +188,44 @@ export function followSection(
             new CustomEvent("sheet-focus", { detail: photoSrc }),
           );
         }
+        if (
+          templateKey === "all-of-us" &&
+          doc &&
+          Array.from(
+            doc.querySelectorAll<HTMLImageElement>("#sources img"),
+          ).some((image) => samePhoto(image, photoSrc))
+        ) {
+          observer?.disconnect();
+          if (viewport.scrollTop)
+            viewport.scrollTo?.({ top: 0, behavior: "instant" });
+          scroller.scrollTo?.({ top: 0, behavior: "instant" });
+          return;
+        }
         const photo = Array.from(
           container.querySelectorAll<HTMLImageElement>(
             "img:not(#wall img, #heart img, .cell img, #film img),img[data-current-frame]",
           ),
         ).find(
           (img) =>
-            (img.getAttribute("src") === photoSrc || img.src === photoSrc) &&
-            !img.closest("dialog:not([open]),[hidden]") &&
+            samePhoto(img, photoSrc) &&
+            !img.closest('dialog,[role="dialog"],[hidden]') &&
             img.getBoundingClientRect().width > 0,
         );
         if (photo) {
           observer?.disconnect();
-          isolate?.();
+          // Portal styles and fonts can finish loading after the first layout.
+          if (!layout && typeof ResizeObserver !== "undefined") {
+            let initial = true;
+            layout = new ResizeObserver(() => {
+              if (!initial) schedule();
+              initial = false;
+            });
+            layout.observe(photo);
+            layout.observe(scroller);
+            if (!doc && viewport.lastElementChild)
+              layout.observe(viewport.lastElementChild);
+            settle = window.setTimeout(() => layout?.disconnect(), 900);
+          }
           if (nested && doc && viewport.scrollTop)
             viewport.scrollTo?.({ top: 0, behavior: "instant" });
           scrollInsidePreview(
@@ -183,8 +235,7 @@ export function followSection(
             true,
           );
         } else {
-          // Local uploads and closed lightboxes have no inline image yet.
-          isolate?.(photoSrc);
+          // Keep the invitation in place until the inline photo is mounted.
           if (!observer) {
             observer = new MutationObserver(schedule);
             observer.observe(container, {
@@ -214,7 +265,17 @@ export function followSection(
     });
   }
   function loaded(event: Event) {
-    if ((event.target as Element).tagName !== "IFRAME") return;
+    const node = event.target as Element;
+    if (
+      node.tagName !== "IFRAME" &&
+      !(
+        observer &&
+        photoSrc &&
+        node.tagName === "IMG" &&
+        samePhoto(node as HTMLImageElement, photoSrc)
+      )
+    )
+      return;
     observer?.disconnect();
     observer = undefined;
     schedule();
@@ -222,6 +283,8 @@ export function followSection(
   viewport.addEventListener("load", loaded, true);
   schedule();
   return () => {
+    layout?.disconnect();
+    window.clearTimeout(settle);
     viewport.removeEventListener("load", loaded, true);
     observer?.disconnect();
     cancelAnimationFrame(frame);

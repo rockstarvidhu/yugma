@@ -1,4 +1,5 @@
 import { isStorefrontTemplate } from "@/lib/storefront-catalogue";
+import { DeleteDraft } from "@/components/studio/DeleteDraft";
 import { RefreshReplies } from "@/components/studio/RefreshReplies";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -198,6 +199,13 @@ export default async function StudioPage({
                     >
                       Start another
                     </Link>
+                  )}
+                  {!order && status === "Draft" && (
+                    <DeleteDraft
+                      id={draft.id}
+                      title={title}
+                      version={draft.version}
+                    />
                   )}
                 </>
               }

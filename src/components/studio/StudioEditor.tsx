@@ -83,6 +83,7 @@ import { StudioField } from "./StudioField";
 import { StudioEventFields } from "./StudioEventFields";
 import { ScribbledFields } from "./ScribbledFields";
 import type { CoverPhotoSource } from "@/lib/cover-photo";
+import { photoTitles } from "./GuestAlbum";
 import { StudioPhoto } from "./StudioPhoto";
 
 type Problem = {
@@ -168,6 +169,7 @@ export function StudioEditor({
   const temple = saved.templateKey === TEMPLE_ID;
   const issue = saved.templateKey === "wedding-issue";
   const sheet = issue || saved.templateKey === "contact-sheet";
+  const road = saved.templateKey === "the-long-way";
   const sky = saved.templateKey === "under-the-same-sky";
   const hours = saved.templateKey === "after-hours";
   const gazette = saved.templateKey === "wedding-gazette";
@@ -176,6 +178,10 @@ export function StudioEditor({
   const noor = saved.templateKey === "noor";
   const mazha = saved.templateKey === MAZHA_ID;
   const mazhaMusicPosition = useRef(0);
+  const albumLabels = photoTitles(
+    saved.templateKey,
+    draft.events?.map((event) => event.title || "Event"),
+  );
   const photoSlots = kalyani
     ? kalyaniPhotoSlots
     : scrapbook
@@ -387,9 +393,10 @@ export function StudioEditor({
       return {
         ...current,
         events,
-        ...(scrapbook && {
-          scribbled: { ...current.scribbled, customEventOrder: true },
-        }),
+        ...(scrapbook &&
+          !kalyani && {
+            scribbled: { ...current.scribbled, customEventOrder: true },
+          }),
       };
     });
     markEdited();
@@ -661,6 +668,13 @@ export function StudioEditor({
   const current = readEditorSnapshot(draft, dates, endDates, pins).snapshot;
   const phone = phoneInvitation({
     ...(current ?? saved.data),
+    // Incomplete dates must not freeze the live crop at its last saved value.
+    coverImage: draft.coverImage,
+    gallery: draft.gallery,
+    scribbled: draft.scribbled,
+    entreNous: draft.entreNous,
+    issueVenue: draft.issueVenue,
+    showVenueImage: draft.showVenueImage,
     couple: draft.couple,
     hosts: hosts
       .split("\n")
@@ -1104,6 +1118,7 @@ export function StudioEditor({
                 )}
                 {scrapbook && (
                   <ScribbledFields
+                    kalyani={kalyani}
                     details={draft.scribbled}
                     issues={fieldErrors}
                     change={(patch) =>
@@ -1211,11 +1226,17 @@ export function StudioEditor({
                   label={
                     baptism
                       ? "Baby portrait"
-                      : sky
-                        ? "Letter portrait"
-                        : mazha || noor
-                          ? "Venue photo"
-                          : undefined
+                      : kalyani
+                        ? "Couple locket"
+                        : road
+                          ? "Couple portrait"
+                          : mazha && draft.mazha?.edition === "backwaters"
+                            ? "First story frame"
+                            : sky
+                              ? "Letter portrait"
+                              : mazha || noor
+                                ? "Venue photo"
+                                : undefined
                   }
                   photo={draft.coverImage}
                   available={mediaAvailable}
@@ -1256,7 +1277,12 @@ export function StudioEditor({
                   }
                 />
               )}
-              {(baptism || mazha || temple || noor || (album && !sky)) && (
+              {(baptism ||
+                mazha ||
+                temple ||
+                noor ||
+                road ||
+                (album && !sky)) && (
                 <section aria-label="Gallery photographs">
                   <h2 className="font-editorial text-2xl">
                     {baptism ? "Family album" : "Our Moments"}
@@ -1314,19 +1340,21 @@ export function StudioEditor({
                         (draft.gallery?.length ?? 0) + 1,
                         baptism
                           ? BAPTISM_ALBUM_LIMIT
-                          : temple
-                            ? TEMPLE_ALBUM_LIMIT
-                            : gazette
-                              ? 6
-                              : hours
-                                ? 4 + MAX_EVENTS
-                                : sheet
-                                  ? 19
-                                  : album
-                                    ? 17
-                                    : noor
-                                      ? MAX_GALLERY_IMAGES
-                                      : MAZHA_STUDIO_GALLERY_LIMIT,
+                          : road
+                            ? 2
+                            : temple
+                              ? TEMPLE_ALBUM_LIMIT
+                              : gazette
+                                ? 6
+                                : hours
+                                  ? 4 + MAX_EVENTS
+                                  : sheet
+                                    ? 19
+                                    : album
+                                      ? 17
+                                      : noor
+                                        ? MAX_GALLERY_IMAGES
+                                        : MAZHA_STUDIO_GALLERY_LIMIT,
                       ),
                     },
                     (_, index) => (
@@ -1335,14 +1363,17 @@ export function StudioEditor({
                         draftId={saved.id}
                         field={`gallery.${index}`}
                         label={
-                          hours
-                            ? ([
-                                "Letter photo",
-                                "Closing portrait",
-                                "Evening photo",
-                                "Dress code photo",
-                              ][index] ?? "Ceremony photo " + (index - 3))
-                            : `Gallery photo ${index + 1}`
+                          baptism
+                            ? `Gallery photo ${index + 1}`
+                            : (albumLabels[
+                                index +
+                                  (temple ||
+                                  noor ||
+                                  (mazha &&
+                                    draft.mazha?.edition !== "backwaters")
+                                    ? 0
+                                    : 1)
+                              ] ?? `Gallery photo ${index + 1}`)
                         }
                         photo={draft.gallery?.[index]}
                         available={mediaAvailable}

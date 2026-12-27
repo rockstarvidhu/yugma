@@ -1,4 +1,5 @@
 "use client";
+import { usePhonePhoto } from "@/components/studio/phoneNavigation";
 import { photoScale, sceneKey } from "@/lib/photo-framing";
 import Image from "next/image";
 import { createPortal } from "react-dom";
@@ -82,7 +83,13 @@ function Album(props: Props & { mount: HTMLElement }) {
   const main = mainCeremony(invitation);
   const hasMain = Boolean(main);
   const images: InvitationImage[] = albumPhotos(props);
-  const sourceKey = sceneKey(images);
+  // Some photographs occur only in the moving wall, outside the visible tiles.
+  // Keep the chosen one in its central tile while editing, without changing the album.
+  const active = usePhonePhoto();
+  const selected = active ? images.findIndex((p) => p.src === active) : -1;
+  if (selected >= 0 && selected !== 4)
+    [images[4], images[selected]] = [images[selected], images[4]];
+  const sourceKey = sceneKey([selected >= 0, images]);
   const dialog = useRef<HTMLDialogElement>(null);
   const names = couple.partnerOne + " & " + couple.partnerTwo;
   const fmt = (opts: Intl.DateTimeFormatOptions) =>
@@ -152,7 +159,7 @@ function Album(props: Props & { mount: HTMLElement }) {
       />
       <header id="start">
         <div className="screen">
-          <div id="wall" />
+          <div id="wall" data-editing={selected >= 0 || undefined} />
           <div id="cover">
             <small>We’re getting married</small>
             <h1

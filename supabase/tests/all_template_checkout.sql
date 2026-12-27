@@ -33,7 +33,7 @@ begin
     values (owner_id, 'buyer@example.invalid', now()), (other_id, null, null);
 
   for template_key, slot, has_rsvp, payment_mode, fixture_price in values
-    ('the-long-way', null, true, 'test', 129900),
+    ('the-long-way', 'gallery-0', true, 'test', 129900),
     ('kalyani', 'childhoodOne', true, 'test', 129900),
     ('noor', 'noor-0', true, 'test', 169900),
     ('scribbled-with-love', 'storyPortrait', true, 'live', 169900),
@@ -73,7 +73,7 @@ begin
         'baptismCopy', jsonb_build_object('heroLine', 'of our little son', 'privateField', 'do not publish'),
         'welcomeNote', 'A message from the parents', 'closingNote', 'See you at the baptism',
         'coverImage', photo, 'gallery', jsonb_build_array(photo))
-      when template_key = 'the-long-way' then '{}'::jsonb
+      when template_key = 'the-long-way' then jsonb_build_object('gallery',jsonb_build_array(photo))
       when template_key in ('noor','temple-vows','mazha','all-of-us','contact-sheet','wedding-issue','wedding-gazette','after-hours','under-the-same-sky') then jsonb_build_object('gallery', jsonb_build_array(photo))
       else jsonb_build_object('scribbled', jsonb_build_object('announcement', 'We are getting married',
         'photos', jsonb_build_object(slot, photo)))

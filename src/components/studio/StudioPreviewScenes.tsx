@@ -9,7 +9,11 @@ export function scrollInsidePreview(
 ) {
   let scroller = scene.parentElement;
   while (scroller && scroller !== viewport) {
-    if (/auto|scroll/.test(getComputedStyle(scroller).overflowY)) break;
+    if (
+      /auto|scroll/.test(getComputedStyle(scroller).overflowY) &&
+      scroller.scrollHeight > scroller.clientHeight + 1
+    )
+      break;
     scroller = scroller.parentElement;
   }
   const target = scroller ?? viewport;
