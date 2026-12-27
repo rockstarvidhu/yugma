@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { GET, PATCH, PUT } from "@/app/api/drafts/[id]/route";
+import { GET, PATCH, PUT, DELETE } from "@/app/api/drafts/[id]/route";
 import type { Draft } from "./contract";
 import { createDraft, listDrafts, loadDraft, saveDraft } from "./http";
 
@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   createDraft: vi.fn(),
   listDrafts: vi.fn(),
   loadDraft: vi.fn(),
+  deleteDraft: vi.fn(),
   saveDraft: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
@@ -28,6 +29,7 @@ vi.mock("./store", () => ({
   listDrafts: mocks.listDrafts,
   loadDraft: mocks.loadDraft,
   weddingLocked: async () => true,
+  deleteDraft: mocks.deleteDraft,
   saveDraft: mocks.saveDraft,
 }));
 
@@ -576,4 +578,38 @@ it("reports a rejected database date as a field error", async () => {
     {},
     "2026-12-22",
   );
+});
+
+describe("owner draft deletion", () => {
+  function remove(version = '"1"', origin = "http://localhost") {
+    return DELETE(
+      new Request("http://localhost/api/drafts/" + draft.id, {
+        method: "DELETE",
+        headers: {
+          origin,
+          "sec-fetch-site": "same-origin",
+          "if-match": version,
+        },
+      }),
+      context,
+    );
+  }
+  it("deletes only the signed-in owner's exact draft version", async () => {
+    mocks.deleteDraft.mockResolvedValue(true);
+    expect((await remove()).status).toBe(204);
+    expect(mocks.deleteDraft).toHaveBeenCalledWith(ownerId, draft.id, 1);
+  });
+  it("blocks other origins, stale versions, missing drafts and unauthenticated requests", async () => {
+    expect((await remove('"1"', "https://elsewhere.example")).status).toBe(400);
+    expect((await remove('"2"')).status).toBe(409);
+    mocks.loadDraft.mockResolvedValue(null);
+    expect((await remove()).status).toBe(404);
+    mocks.getUser.mockResolvedValue({ data: { user: null }, error: null });
+    expect((await remove()).status).toBe(401);
+    expect(mocks.deleteDraft).not.toHaveBeenCalled();
+  });
+  it("reports a conflict if an order or publication intervenes", async () => {
+    mocks.deleteDraft.mockResolvedValue(false);
+    expect((await remove()).status).toBe(409);
+  });
 });

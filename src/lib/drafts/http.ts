@@ -356,3 +356,30 @@ export function saveDraft(
     return latest ? versionConflict(latest.version) : notFound();
   });
 }
+
+export function deleteDraft(request: Request, id: string) {
+  return withDraftSession(async (session) => {
+    if (!draftIdSchema.safeParse(id).success) return notFound();
+    const tag = request.headers.get("if-match")?.match(/^"([1-9][0-9]{0,9})"$/);
+    const version = Number(tag?.[1]);
+    if (
+      !tag ||
+      version > 2147483647 ||
+      request.headers.get("sec-fetch-site") !== "same-origin" ||
+      request.headers.get("origin") !== new URL(request.url).origin
+    )
+      return failure(400, {
+        code: "INVALID_DRAFT",
+        message: "Delete from your Studio using the latest draft.",
+      });
+    const current = await store.loadDraft(session, id);
+    if (!current) return notFound();
+    if (current.version !== version) return versionConflict(current.version);
+    if (!(await store.deleteDraft(session.ownerId, id, version)))
+      return failure(409, {
+        code: "INVALID_DRAFT",
+        message: "This draft changed or has an order. Refresh Studio.",
+      });
+    return new Response(null, { status: 204, headers });
+  });
+}

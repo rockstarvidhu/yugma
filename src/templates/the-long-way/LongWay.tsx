@@ -33,10 +33,11 @@ export function LongWay({
   invitation,
   privateDraftId,
   publishedCover,
+  publishedGallery,
 }: Partial<
   Pick<
     InvitationTemplateProps,
-    "invitation" | "privateDraftId" | "publishedCover"
+    "invitation" | "privateDraftId" | "publishedCover" | "publishedGallery"
   >
 >) {
   const asset = privatePhotoId(invitation?.coverImage?.src);
@@ -45,6 +46,15 @@ export function LongWay({
     (privateDraftId && asset && invitation?.coverImage
       ? { ...invitation.coverImage, src: draftMediaPath(privateDraftId, asset) }
       : undefined);
+  const album =
+    publishedGallery ??
+    invitation?.gallery?.flatMap((image) => {
+      const id = privatePhotoId(image.src);
+      return id && privateDraftId
+        ? [{ ...image, src: draftMediaPath(privateDraftId, id) }]
+        : [];
+    }) ??
+    [];
   const main =
     invitation?.events.find((e) => /wedding|nikah|marriage/i.test(e.title)) ??
     invitation?.events[0];
@@ -78,7 +88,7 @@ export function LongWay({
     <LongWayFrame
       key={JSON.stringify(programme)}
       programme={JSON.stringify(programme)}
-      photo={photo}
+      photos={[...(photo ? [photo] : []), ...album.slice(0, 2)]}
     />
   );
 }

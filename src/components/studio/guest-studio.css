@@ -299,3 +299,26 @@
     font-size: clamp(1.8rem, 11cqi, 4.2rem);
   }
 }
+
+.ux-guest-studio .ux-studio-edit .guest-photo-slot {
+  display: grid;
+  gap: 0.85rem;
+  padding: 1rem;
+  min-width: 0;
+  border: 1px solid #25433025;
+  border-radius: 1rem;
+  background: #fffdf780;
+}
+.ux-guest-studio .guest-photo-slot legend {
+  padding: 0 0.4rem;
+  color: #163f31;
+}
+.ux-guest-studio .guest-photo-slot .guest-photo-thumb {
+  width: 5rem;
+  height: 5rem;
+  object-fit: cover;
+  border-radius: 0.6rem;
+}
+.ux-guest-studio .guest-photo-slot .studio-crop {
+  grid-template-columns: minmax(0, 1fr);
+}

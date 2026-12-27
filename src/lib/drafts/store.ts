@@ -169,3 +169,16 @@ export async function weddingLocked(draft: Draft) {
   if (error) throw error;
   return data === true;
 }
+
+export async function deleteDraft(
+  ownerId: string,
+  id: string,
+  version: number,
+) {
+  const { data, error } = await createServiceClient().rpc(
+    "discard_unordered_draft",
+    { p_owner: ownerId, p_id: id, p_version: version },
+  );
+  if (error) throw error;
+  return data === true;
+}

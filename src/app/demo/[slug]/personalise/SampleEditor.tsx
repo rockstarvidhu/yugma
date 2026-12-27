@@ -1,5 +1,5 @@
 "use client";
-import { PhotoControls } from "@/components/studio/PhotoControls";
+import { useGuestAlbum, photoTitles } from "@/components/studio/GuestAlbum";
 import { LongWay } from "@/templates/the-long-way/LongWay";
 import { longWaySample } from "@/templates/the-long-way/sample";
 import { WeddingGazette } from "@/templates/wedding-gazette/WeddingGazette";
@@ -8,7 +8,7 @@ import {
   gazettePhotos,
 } from "@/templates/wedding-gazette/content";
 import { useRouter } from "next/navigation";
-import { useState, useDeferredValue, useEffect } from "react";
+import { useState, useDeferredValue } from "react";
 import { GuestStudio } from "@/components/studio/GuestStudio";
 import { StudioField } from "@/components/studio/StudioField";
 import { StudioEventFields } from "@/components/studio/StudioEventFields";
@@ -21,11 +21,6 @@ import {
 } from "@/lib/invitation-schema";
 import { readEditorSnapshot, type DateFields } from "@/lib/studio/draft-fields";
 import { localEventTime } from "@/lib/preview-invitation";
-import {
-  IMAGE_TYPES,
-  imageTypeSchema,
-  MAX_ORIGINAL_PHOTO_MB,
-} from "@/lib/media/contract";
 import { riverMotifLabels } from "@/templates/mazha/content";
 import { MazhaInvitation } from "@/templates/mazha/MazhaInvitation";
 import { mazhaSample, mazhaSamplePhotos } from "@/templates/mazha/sample";
@@ -65,33 +60,56 @@ const samples: Record<string, Invitation> = {
 function renderInvitation(
   slug: string,
   invitation: Invitation,
-  photos: InvitationImage[],
+  album: ReturnType<typeof useGuestAlbum>,
 ) {
   const props = { invitation, demo: true };
+  const photos = album.images;
+  const at = (n: number) => album.slots[n]?.image;
   const local = photos.length ? photos : undefined;
+  function fill(defaults: InvitationImage[]) {
+    const last = Math.max(-1, ...Object.keys(album.slots).map(Number));
+    return local
+      ? Array.from(
+          { length: last + 1 },
+          (_, i) => at(i) ?? defaults[i % defaults.length] ?? photos[0],
+        )
+      : defaults;
+  }
   switch (slug) {
     case "the-long-way":
-      return <LongWay invitation={invitation} publishedCover={local?.[0]} />;
+      return (
+        <LongWay
+          invitation={invitation}
+          publishedCover={at(0)}
+          publishedGallery={[at(1), at(2)].filter(
+            (p): p is InvitationImage => !!p,
+          )}
+        />
+      );
     case "wedding-gazette":
       return (
         <WeddingGazette
           invitation={invitation}
           demo
-          publishedGallery={local ?? gazettePhotos}
+          publishedGallery={fill(gazettePhotos)}
         />
       );
     case "noor":
       return (
         <NoorInvitation
           invitation={invitation}
-          demoPhotos={local ?? noorDemoPhotos}
+          publishedCover={at(4)}
+          publishedGallery={
+            local ? [0, 1, 2, 3].flatMap((i) => at(i) ?? []) : undefined
+          }
+          demoPhotos={local ? undefined : noorDemoPhotos}
         />
       );
     case "mazha":
       return (
         <MazhaInvitation
           invitation={invitation}
-          demoPhotos={local ?? mazhaSamplePhotos}
+          demoPhotos={fill(mazhaSamplePhotos)}
         />
       );
     case "all-of-us": {
@@ -105,17 +123,14 @@ function renderInvitation(
       const sheet = sheetPhotos(props);
       [sheet[0], sheet[4]] = [sheet[4], sheet[0]];
       return (
-        <ContactSheet
-          invitation={invitation}
-          publishedGallery={local ?? sheet}
-        />
+        <ContactSheet invitation={invitation} publishedGallery={fill(sheet)} />
       );
     }
     case "wedding-issue":
       return (
         <WeddingIssue
           invitation={invitation}
-          publishedGallery={local ?? demoPhotos}
+          publishedGallery={fill(demoPhotos)}
         />
       );
     case "under-the-same-sky": {
@@ -123,8 +138,10 @@ function renderInvitation(
       return (
         <UnderTheSameSky
           invitation={invitation}
-          publishedCover={photos[0] ?? cover}
-          publishedGallery={local ? photos.slice(1) : venue ? [venue] : []}
+          publishedCover={at(0) ?? cover}
+          publishedGallery={
+            at(1) ? [album.slots[1].image] : venue ? [venue] : []
+          }
         />
       );
     }
@@ -133,14 +150,14 @@ function renderInvitation(
       return (
         <AfterHours
           invitation={invitation}
-          publishedCover={photos[0] ?? p.cover}
-          publishedGallery={
-            local
-              ? photos.slice(1)
-              : [p.letter, p.closing, p.evening, p.attire, ...p.events].filter(
-                  (v): v is InvitationImage => !!v,
-                )
-          }
+          publishedCover={at(0) ?? p.cover}
+          publishedGallery={[
+            p.letter,
+            p.closing,
+            p.evening,
+            p.attire,
+            ...p.events,
+          ].map((fallback, i) => at(i + 1) ?? fallback ?? p.cover)}
         />
       );
     }
@@ -154,42 +171,18 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
   const [dates, setDates] = useState<DateFields>({});
   const [ends, setEnds] = useState<DateFields>({});
   const [pins, setPins] = useState<DateFields>({});
-  const [originals, setPhotos] = useState<InvitationImage[]>([]);
-  const [crops, setCrops] = useState<
-    Record<string, InvitationImage["focalPosition"]>
-  >({});
-  const photos = originals.map((photo) => ({
-    ...photo,
-    focalPosition: crops[photo.src],
-  }));
-  const [photoError, setPhotoError] = useState("");
-  const limit =
-    slug === "the-long-way"
-      ? 1
-      : slug === "wedding-gazette"
-        ? 7
-        : slug === "under-the-same-sky"
-          ? 2
-          : slug === "mazha"
-            ? 3
-            : slug === "noor"
-              ? 2
-              : slug === "after-hours"
-                ? 9
-                : slug === "all-of-us"
-                  ? 18
-                  : 20;
-  useEffect(
-    () => () => originals.forEach((photo) => URL.revokeObjectURL(photo.src)),
-    [originals],
+  const album = useGuestAlbum(
+    photoTitles(
+      slug,
+      draft.events?.map((e) => e.title || "Event"),
+    ),
   );
   function reset() {
     setDraft(sample);
     setDates({});
     setEnds({});
     setPins({});
-    setPhotos([]);
-    setPhotoError("");
+    album.clear();
   }
   const { snapshot, issues } = readEditorSnapshot(draft, dates, ends, pins);
   const parsed = invitationSchema.safeParse(snapshot);
@@ -207,8 +200,8 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
   return (
     <GuestStudio
       templateKey={slug}
-      localPhotos={photos}
-      hasLocalPhotos={photos.length > 0}
+      localPhotos={album.focused}
+      hasLocalPhotos={album.images.length > 0}
       title={title}
       invitation={invitation}
       initialSection="couple"
@@ -219,7 +212,7 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
       }
       reset={reset}
       close={() => router.push("/demo/" + slug)}
-      preview={(data) => renderInvitation(slug, data, photos)}
+      preview={(data) => renderInvitation(slug, data, album)}
     >
       <div data-guest-panel="couple">
         {(["partnerOne", "partnerTwo"] as const).map((key, i) => (
@@ -340,70 +333,7 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
           </button>
         )}
       </div>
-      <div data-guest-panel="photos">
-        <label>
-          {limit === 1 ? "Choose a photo" : "Choose up to " + limit + " photos"}
-          <input
-            type="file"
-            multiple={limit > 1}
-            accept={IMAGE_TYPES.join(",")}
-            onChange={(e) => {
-              const files = Array.from(e.target.files ?? []);
-              e.target.value = "";
-              if (!files.length) return;
-              if (
-                files.length > limit ||
-                files.some(
-                  (f) =>
-                    !imageTypeSchema.safeParse(f.type).success ||
-                    f.size > MAX_ORIGINAL_PHOTO_MB * 1024 * 1024,
-                )
-              ) {
-                setPhotoError(
-                  "Choose up to " +
-                    limit +
-                    " JPEG, PNG or WebP photos, at most " +
-                    MAX_ORIGINAL_PHOTO_MB +
-                    " MB each.",
-                );
-                return;
-              }
-              setPhotoError("");
-              setPhotos(
-                files.map((file, i) => ({
-                  src: URL.createObjectURL(file),
-                  alt: "Preview photo " + (i + 1),
-                })),
-              );
-            }}
-          />
-        </label>
-        {photos.map((photo, i) => (
-          <fieldset key={photo.src}>
-            <legend>Photo {i + 1}</legend>
-            <PhotoControls
-              src={photo.src}
-              value={photo.focalPosition}
-              onChange={(value) =>
-                setCrops((old) => ({ ...old, [photo.src]: value }))
-              }
-            />
-          </fieldset>
-        ))}
-        {photoError && <p role="alert">{photoError}</p>}
-        {photos.length > 0 && (
-          <button
-            type="button"
-            className="yv4-button"
-            onClick={() => {
-              setPhotos([]);
-              setPhotoError("");
-            }}
-          >
-            Restore sample photos
-          </button>
-        )}
-      </div>
+      <div data-guest-panel="photos">{album.controls}</div>
       {!parsed.success && (
         <p role="alert">
           Complete the highlighted fields to update the preview.{" "}

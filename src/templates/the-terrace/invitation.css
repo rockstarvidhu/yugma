@@ -13,6 +13,11 @@
   overflow-wrap: anywhere;
 }
 
+.guest-device-content .terrace-letter[data-embedded] {
+  max-block-size: none;
+  overflow: visible;
+}
+
 .terrace-letter[data-embedded] {
   max-block-size: var(--invitation-preview-height, 75svh);
   overflow-y: auto;

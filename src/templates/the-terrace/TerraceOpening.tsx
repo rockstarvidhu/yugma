@@ -55,6 +55,7 @@ export function TerraceOpening({
       });
     }
     if (
+      inPhone ||
       typeof IntersectionObserver === "undefined" ||
       window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
     )
@@ -88,7 +89,7 @@ export function TerraceOpening({
       for (const element of elements)
         element.removeAttribute("data-terrace-pending");
     };
-  }, [stage, embedded]);
+  }, [stage, embedded, inPhone]);
 
   function playMusic() {
     void audio.current?.play()?.catch(() => setPlaying(false));

@@ -1,5 +1,5 @@
 "use client";
-import { PhotoControls } from "@/components/studio/PhotoControls";
+import { useGuestAlbum, photoTitles } from "@/components/studio/GuestAlbum";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { GuestStudio } from "@/components/studio/GuestStudio";
@@ -10,7 +10,6 @@ import {
   type Invitation,
   type InvitationDraft,
 } from "@/lib/invitation-schema";
-import { IMAGE_TYPES, MAX_ORIGINAL_PHOTO_MB } from "@/lib/media/contract";
 import type { InvitationImage } from "@/types/invitation";
 import { readEditorSnapshot, type DateFields } from "@/lib/studio/draft-fields";
 import { TempleFields } from "./TempleFields";
@@ -60,18 +59,18 @@ function TempleEditor({
   );
   const [dates, setDates] = useState<DateFields>({});
   const [issues, setIssues] = useState<Record<string, string>>({});
-  const [photos, setPhotos] = useState<File[]>([]);
-  const [local, setLocal] = useState<InvitationImage[]>([]);
-  const urls = useRef<string[]>([]);
-  useEffect(
-    () => () => urls.current.forEach((url) => URL.revokeObjectURL(url)),
-    [],
+  const gallery = useGuestAlbum(
+    photoTitles("temple-vows").slice(0, TEMPLE_ALBUM_LIMIT),
   );
-  const [photoError, setPhotoError] = useState("");
-  const photoInput = useRef<HTMLInputElement>(null);
+  const {
+    images: local,
+    files: photos,
+    picker: photoInput,
+    error: photoError,
+  } = gallery;
   useEffect(() => {
     if (mode === "album") photoInput.current?.focus();
-  }, [mode]);
+  }, [mode, photoInput]);
   const zone = timeZoneSchema.safeParse(draft.timeZone);
   function update(patch: Partial<InvitationDraft>) {
     setDraft((current) => ({ ...current, ...patch }));
@@ -101,7 +100,7 @@ function TempleEditor({
   return (
     <GuestStudio
       templateKey="temple-vows"
-      localPhotos={local}
+      localPhotos={gallery.focused}
       hasLocalPhotos={photos.length > 0}
       title={TEMPLE_NAME}
       invitation={initial}
@@ -166,65 +165,7 @@ function TempleEditor({
         </div>
         <fieldset data-guest-panel="photos">
           <legend>Our moments</legend>
-          <label>
-            Replace album photos
-            <input
-              ref={photoInput}
-              type="file"
-              accept={IMAGE_TYPES.join(",")}
-              multiple
-              aria-describedby="tv-album-help"
-              aria-invalid={Boolean(photoError)}
-              onChange={(event) => {
-                const files = Array.from(event.target.files ?? []);
-                const invalid =
-                  files.length > TEMPLE_ALBUM_LIMIT ||
-                  files.some(
-                    (file) =>
-                      !IMAGE_TYPES.some((type) => type === file.type) ||
-                      file.size === 0 ||
-                      file.size > MAX_ORIGINAL_PHOTO_MB * 1024 * 1024,
-                  );
-                setPhotoError(
-                  invalid
-                    ? `Choose up to ${TEMPLE_ALBUM_LIMIT} JPEG, PNG, or WebP photos, each up to ${MAX_ORIGINAL_PHOTO_MB} MB.`
-                    : "",
-                );
-                setPhotos(invalid ? [] : files);
-                urls.current.forEach((url) => URL.revokeObjectURL(url));
-                urls.current = invalid
-                  ? []
-                  : files.map((file) => URL.createObjectURL(file));
-                setLocal(
-                  urls.current.map((src, i) => ({
-                    src,
-                    alt: "Album photo " + (i + 1),
-                  })),
-                );
-              }}
-            />
-          </label>
-          <p id="tv-album-help">
-            Choose up to {TEMPLE_ALBUM_LIMIT} photos. Your selection is used in
-            this preview.
-          </p>
-          {local.map((photo) => (
-            <fieldset key={photo.src}>
-              <legend>{photo.alt}</legend>
-              <PhotoControls
-                src={photo.src}
-                value={photo.focalPosition}
-                onChange={(value) =>
-                  setLocal((old) =>
-                    old.map((p) =>
-                      p === photo ? { ...photo, focalPosition: value } : p,
-                    ),
-                  )
-                }
-              />
-            </fieldset>
-          ))}
-          {photoError && <p role="alert">{photoError}</p>}
+          {gallery.controls}
         </fieldset>
         <div className="ux-guest-field-group" data-guest-panel="celebrations">
           <StudioField

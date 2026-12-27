@@ -41,4 +41,26 @@ do $$ begin
   if not exists (select 1 from public.invitations where id='76c00000-0000-4000-8000-000000000003')
     then raise exception 'Removing an item deleted the draft'; end if;
 end $$;
+reset role;
+set local role service_role;
+do $$
+declare
+  target uuid := '76c00000-0000-4000-8000-000000000003';
+  customer uuid := '76c00000-0000-4000-8000-000000000001';
+  v integer;
+begin
+  insert into public.invitation_cart_dismissals(owner_id,invitation_id) values(customer,target);
+  insert into public.assets(id,invitation_id,owner_id,object_key,media_type,width,height,size_bytes)
+    values('76c00000-0000-4000-8000-000000000004',target,customer,
+      'draft-media/'||target||'/76c00000-0000-4000-8000-000000000004','image/webp',120,120,1024);
+  select version into strict v from public.invitations where id=target;
+  if not public.discard_unordered_draft(customer,target,v) then raise exception 'Could not remove own draft'; end if;
+  if public.discard_unordered_draft(customer,target,v)
+    or exists(select from public.invitations where id=target)
+    or exists(select from public.assets where invitation_id=target)
+    or exists(select from public.invitation_cart_dismissals where invitation_id=target)
+    or public.claim_wedding_sweep(target) is distinct from target
+    then raise exception 'Draft deletion did not remove the draft and queue its private media'; end if;
+end;
+$$;
 rollback;

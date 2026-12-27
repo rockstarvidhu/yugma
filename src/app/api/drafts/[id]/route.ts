@@ -1,4 +1,4 @@
-import { loadDraft, saveDraft } from "@/lib/drafts/http";
+import { loadDraft, saveDraft, deleteDraft } from "@/lib/drafts/http";
 
 export async function GET(
   _request: Request,
@@ -19,4 +19,11 @@ export async function PUT(
   context: RouteContext<"/api/drafts/[id]">,
 ) {
   return saveDraft(request, (await context.params).id, "replace");
+}
+
+export async function DELETE(
+  request: Request,
+  context: RouteContext<"/api/drafts/[id]">,
+) {
+  return deleteDraft(request, (await context.params).id);
 }

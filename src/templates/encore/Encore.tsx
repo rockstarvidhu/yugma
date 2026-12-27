@@ -197,7 +197,6 @@ export function Encore({
       </figure>
     );
   }
-  const cover = copy?.heroMode === "photo" && photos.cover;
   const chosen = selected && photos[selected];
   return (
     <article className="encore">
@@ -249,7 +248,7 @@ export function Encore({
                 style={{
                   fontSize:
                     Math.min(
-                      cover ? 13 : 16,
+                      16,
                       88 /
                         Math.max(
                           couple.partnerOne.length,
@@ -263,7 +262,7 @@ export function Encore({
                 <span>{couple.partnerTwo}</span>
               </h1>
               <p>{copy?.announcement}</p>
-              {cover ? photo("cover") : <strong>{copy?.annotation}</strong>}
+              <strong>{copy?.annotation}</strong>
             </div>
           )}
           {opened && <time dateTime={wedding.startsAt}>{date}</time>}

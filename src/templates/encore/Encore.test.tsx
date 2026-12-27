@@ -203,3 +203,20 @@ it("keeps the edits through device changes and creates a private draft only on p
   });
   await waitFor(() => expect(push).toHaveBeenCalledWith("/checkout/" + id));
 });
+
+it("keeps the couple portrait in the lockets even for legacy photo covers", () => {
+  const { container } = render(
+    <Encore
+      embedded
+      invitation={{
+        ...encoreSample,
+        scribbled: { ...encoreSample.scribbled, heroMode: "photo" },
+      }}
+      photos={encorePhotos}
+    />,
+  );
+  expect(container.querySelector(".encore-stage img")).toBeNull();
+  expect(
+    container.querySelector(".encore-lockets .inset-0 img"),
+  ).toHaveAttribute("src", encorePhotos.cover.src);
+});

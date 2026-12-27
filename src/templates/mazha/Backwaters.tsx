@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Authenticated photo paths must be served directly. */
+import { usePhonePhoto } from "@/components/studio/phoneNavigation";
 import { photoScale } from "@/lib/photo-framing";
 import Link from "next/link";
 import {
@@ -201,6 +202,10 @@ function Story({ photos }: { photos: Photo[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const swipe = useRef<number | null>(null);
   const [index, setIndex] = useState(0);
+  const editing = usePhonePhoto();
+  const visible = photos.slice(0, 3);
+  const selected = photos.findIndex((p) => p.src === editing);
+  if (selected >= 3) visible[2] = photos[selected];
   if (!photos.length) return null;
 
   const current = photos[index] ?? photos[0];
@@ -215,11 +220,11 @@ function Story({ photos }: { photos: Photo[] }) {
     <Scene name="story" label="Our story in frames">
       <h2>Our story</h2>
       <div className="lake-line">
-        {photos.slice(0, 3).map((photo, i) => (
+        {visible.map((photo, i) => (
           <button
             className="lake-photo"
             key={photo.src + i}
-            onClick={() => show(i)}
+            onClick={() => show(photos.indexOf(photo))}
             type="button"
             aria-label={"Open photo " + (i + 1) + ": " + photo.alt}
           >

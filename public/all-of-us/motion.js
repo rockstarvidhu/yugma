@@ -18,6 +18,7 @@ function animate(photos) {
       return x * x * (3 - 2 * x);
     },
     mix = (x, y, f) => x + (y - x) * f;
+  const editing = $("#wall").hasAttribute("data-editing");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let paused = reduced.matches,
     phase = 0,
@@ -110,7 +111,7 @@ function animate(photos) {
     let cw = W / cols,
       ch = Math.min(cw * 1.46, H * 0.42),
       gap = W < 700 ? 3 : 5;
-    if (!paused && W && H && y < H * 1.24 && !document.hidden) {
+    if (!editing && !paused && W && H && y < H * 1.24 && !document.hidden) {
       phase += Math.min(50, now - last) * 0.00038;
       tick();
     }
@@ -119,11 +120,12 @@ function animate(photos) {
       fade = ease(progress / 0.43);
     if (y < H * 2.3) {
       for (const { x, y: row, pic } of tiles) {
-        const shift =
-          (Math.sin(phase + x * 0.12) * 0.19 + 0.17) *
-          (Math.abs(x) % 2 ? 1 : -1) *
-          ch *
-          (1 - zoom);
+        const shift = editing
+          ? 0
+          : (Math.sin(phase + x * 0.12) * 0.19 + 0.17) *
+            (Math.abs(x) % 2 ? 1 : -1) *
+            ch *
+            (1 - zoom);
         const w = mix(cw - gap, W, zoom),
           h = mix(ch - gap, H, zoom);
         if (
@@ -157,8 +159,8 @@ function animate(photos) {
       $(".screen").style.setProperty("--shade", paused ? 1 : 1 - zoom * 0.9);
       $("#letter").style.opacity = ease((progress - 0.62) / 0.33);
     }
-    $("#pause").hidden = y > H * 1.32;
-    $("#pause").style.display = y > H * 1.32 ? "none" : "grid";
+    $("#pause").hidden = editing || y > H * 1.32;
+    $("#pause").style.display = editing || y > H * 1.32 ? "none" : "grid";
     for (const [i, img] of [
       ...document.querySelectorAll(".pair img"),
     ].entries()) {
