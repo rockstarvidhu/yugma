@@ -1,5 +1,6 @@
 "use client";
 
+import { photoScale } from "@/lib/photo-framing";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type {
@@ -88,7 +89,10 @@ function Photograph({
         loading="lazy"
         decoding="async"
         style={
-          focal && { objectPosition: `${focal.x * 100}% ${focal.y * 100}%` }
+          focal && {
+            ...photoScale(focal),
+            objectPosition: `${focal.x * 100}% ${focal.y * 100}%`,
+          }
         }
         onError={() => setFailed(true)}
       />

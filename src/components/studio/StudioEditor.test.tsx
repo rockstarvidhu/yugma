@@ -226,7 +226,13 @@ describe("Studio private cover photo", () => {
     fireEvent.change(screen.getByLabelText("Vertical crop position"), {
       target: { value: "75" },
     });
-    expect(image).toHaveStyle({ objectPosition: "25% 75%" });
+    fireEvent.change(screen.getByLabelText("Zoom"), {
+      target: { value: "165" },
+    });
+    expect(image).toHaveStyle({
+      objectPosition: "25% 75%",
+      scale: "var(--yugma-frame-scale, 1.65)",
+    });
     fireEvent.click(button("Preview invitation"));
     expect(screen.getByAltText("Tara and Neel in a garden")).toHaveStyle({
       objectPosition: "25% 75%",
@@ -248,7 +254,7 @@ describe("Studio private cover photo", () => {
       expect(data.coverImage).toEqual({
         src: privatePhotoReference(originalAsset),
         alt: "Tara and Neel in a garden",
-        focalPosition: { x: 0.25, y: 0.75 },
+        focalPosition: { x: 0.25, y: 0.75, zoom: 1.65 },
       });
       expect(init.body).not.toMatch(/blob:|private-name|X-Amz-/);
     }
@@ -261,7 +267,9 @@ describe("Studio private cover photo", () => {
         objectPosition: "25% 75%",
       },
     );
+    expect(screen.getByLabelText("Zoom")).toHaveValue("165");
     fireEvent.click(button("Center photo"));
+    expect(screen.getByLabelText("Zoom")).toHaveValue("100");
     expect(photoFields().getByAltText("Tara and Neel in a garden")).toHaveStyle(
       {
         objectPosition: "50% 50%",
@@ -914,4 +922,63 @@ it("stops autosaving on a version conflict without losing edits", async () => {
   } finally {
     vi.useRealTimers();
   }
+});
+
+it.each([
+  "noor",
+  "all-of-us",
+  "contact-sheet",
+  "after-hours",
+  "the-long-way",
+  "kalyani",
+  "under-the-same-sky",
+  "wedding-issue",
+  "wedding-gazette",
+  "temple-vows",
+  "scribbled-with-love",
+  "mazha",
+  "the-terrace",
+  "nayanakavya",
+  "vow-in-velvet",
+])("keeps crop controls independent in %s", (templateKey) => {
+  class Observer {
+    observe() {}
+    disconnect() {}
+    unobserve() {}
+  }
+  vi.stubGlobal("IntersectionObserver", Observer);
+  vi.stubGlobal("ResizeObserver", Observer);
+  vi.stubGlobal("matchMedia", () => ({
+    matches: true,
+    addEventListener() {},
+    removeEventListener() {},
+  }));
+  const photo = { src: privatePhotoReference(originalAsset), alt: "Portrait" };
+  const second = {
+    src: privatePhotoReference(replacementAsset),
+    alt: "Another portrait",
+  };
+  const data = {
+    ...fixture.data,
+    coverImage: photo,
+    gallery: [second],
+    scribbled: { photos: { galleryPortrait: photo, gallerySunset: second } },
+    entreNous: { photos: { partnerOneEyes: photo, partnerTwoEyes: second } },
+  };
+  edit({ ...fixture, templateKey, data }, true);
+  const controls = Array.from(
+    document.querySelectorAll<HTMLInputElement>(
+      "[data-photo-field] input[type=range]",
+    ),
+  );
+  expect(controls.length).toBeGreaterThanOrEqual(3);
+  expect(new Set(controls.map((x) => x.id)).size).toBe(controls.length);
+  const zoom = controls.filter((x) => x.id.endsWith("-zoom"));
+  const selected = zoom.at(-1)!;
+  fireEvent.focus(selected);
+  fireEvent.change(selected, { target: { value: "250" } });
+  expect(selected).toHaveValue("250");
+  expect(zoom.slice(0, -1).every((x) => x.value === "100")).toBe(true);
+  fireEvent.change(selected, { target: { value: "100" } });
+  expect(selected).toHaveValue("100");
 });

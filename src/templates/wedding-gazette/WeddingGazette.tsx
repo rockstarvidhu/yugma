@@ -1,4 +1,5 @@
 "use client";
+import { photoScale, sceneKey } from "@/lib/photo-framing";
 import Image from "next/image";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
 import { createPortal } from "react-dom";
@@ -68,8 +69,8 @@ function Gazette(props: Props & { mount: HTMLElement }) {
   const { invitation, demo, mount, liveRsvpSlug } = props;
   const { events, couple, timeZone } = invitation;
   const main = mainCeremony(invitation);
-  const photos = resolveGazettePhotos(props);
-  const key = JSON.stringify([invitation, photos, liveRsvpSlug]);
+  const photos = resolveGazettePhotos(props); // Keep the animation running while framing.
+  const key = sceneKey([invitation, photos, liveRsvpSlug]);
   useEffect(() => {
     const doc = mount.ownerDocument;
     doc.dispatchEvent(new Event("gazette-ready"));
@@ -119,7 +120,10 @@ function Gazette(props: Props & { mount: HTMLElement }) {
           alt={p.alt}
           style={
             f
-              ? { objectPosition: f.x * 100 + "% " + f.y * 100 + "%" }
+              ? {
+                  ...photoScale(f),
+                  objectPosition: f.x * 100 + "% " + f.y * 100 + "%",
+                }
               : undefined
           }
         />

@@ -1,0 +1,6 @@
+@supports (object-view-box: inset(10%)) {
+  :root {
+    --yugma-frame-scale: 1;
+    --yugma-frame-clip: none;
+  }
+}

@@ -1,4 +1,5 @@
 "use client";
+import { photoScale, sceneKey } from "@/lib/photo-framing";
 import Image from "next/image";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
 import { createPortal } from "react-dom";
@@ -90,16 +91,17 @@ function Issue(props: Props & { mount: HTMLElement }) {
   const { invitation, demo, mount, liveRsvpSlug } = props;
   const { events, couple, timeZone } = invitation;
   const main = mainCeremony(invitation);
+  const hasMain = Boolean(main);
   const images: InvitationImage[] = demo ? demoPhotos : sheetPhotos(props);
-  const key = JSON.stringify([images, invitation]);
+  const key = sceneKey([images, invitation]);
   useEffect(() => {
-    if (!main) return;
+    if (!hasMain) return;
     const doc = mount.ownerDocument;
     doc.dispatchEvent(new Event("issue-ready"));
     return () => {
       doc.dispatchEvent(new Event("issue-stop"));
     };
-  }, [key, main, mount]);
+  }, [key, hasMain, mount]);
   if (!main) return <p>Add a ceremony to preview the invitation.</p>;
   const venue = main.venue;
   const showRsvp =
@@ -125,7 +127,10 @@ function Issue(props: Props & { mount: HTMLElement }) {
         alt={im.alt}
         style={
           fp
-            ? { objectPosition: fp.x * 100 + "% " + fp.y * 100 + "%" }
+            ? {
+                ...photoScale(fp),
+                objectPosition: fp.x * 100 + "% " + fp.y * 100 + "%",
+              }
             : undefined
         }
       />

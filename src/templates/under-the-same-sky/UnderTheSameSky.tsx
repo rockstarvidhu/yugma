@@ -1,4 +1,5 @@
 "use client";
+import { photoScale, sceneKey } from "@/lib/photo-framing";
 import Image from "next/image";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
 import { createPortal } from "react-dom";
@@ -169,20 +170,21 @@ function Sky(props: Props & { mount: HTMLElement }) {
   const { invitation, demo, mount, liveRsvpSlug } = props;
   const { events, couple, timeZone } = invitation;
   const main = mainCeremony(invitation);
+  const hasMain = Boolean(main);
   const [portrait, scene] = skyPhotos(props);
   const music = props.embedded ? undefined : props.gestureSoundtrack;
   const reply =
     invitation.rsvp?.enabled &&
     !!(demo || liveRsvpSlug || props.privateDraftId);
-  const key = JSON.stringify([invitation, portrait, scene, music, reply]);
+  const key = sceneKey([invitation, portrait, scene, music, reply]);
   useEffect(() => {
-    if (!main) return;
+    if (!hasMain) return;
     const doc = mount.ownerDocument;
     doc.dispatchEvent(new Event("sky-ready"));
     return () => {
       doc.dispatchEvent(new Event("sky-stop"));
     };
-  }, [mount, key, main]);
+  }, [mount, key, hasMain]);
   if (!main) return <p>Add a ceremony to preview the invitation.</p>;
   const { partnerOne: a, partnerTwo: b } = couple;
   const date = (iso: string, opts: Intl.DateTimeFormatOptions) =>
@@ -220,7 +222,12 @@ function Sky(props: Props & { mount: HTMLElement }) {
         width={720}
         height={900}
         style={
-          f ? { objectPosition: f.x * 100 + "% " + f.y * 100 + "%" } : undefined
+          f
+            ? {
+                ...photoScale(f),
+                objectPosition: f.x * 100 + "% " + f.y * 100 + "%",
+              }
+            : undefined
         }
       />
     );

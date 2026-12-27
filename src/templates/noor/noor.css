@@ -344,12 +344,18 @@
   margin-top: -19%;
   margin-left: 2%;
 }
-.nr-sweep img,
-.nr-venue-photo img {
+.nr-photo-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  mask: var(--mask) center/100% 100% no-repeat;
+}
+.nr-photo-frame img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  mask: var(--mask) center/100% 100% no-repeat;
 }
 .nr-sweep::after,
 .nr-venue-photo::after {

@@ -248,7 +248,7 @@ ${car().slice(0, -4)}<g transform="translate(542 761) rotate(1.5) skewX(-4)"><re
       `
 <section class="day"><div class="path"></div><div class="intro">${monogram()}${[c.invocation, ...(c.grandparents || []), ...(c.parents || []), c.intro].map(para).join("")}<h2>${names.join(" &amp; ")}</h2>${para(c.invitation)}<small>${esc(c.city)}</small></div>
 ${eventList.length ? "<h2>" + esc(L.events) + '</h2><div class="events" data-count="' + eventList.length + '">' + eventList.map(event).join("") + "</div>" : ""}</section>
-<section class="night"><div class="midway">${illustration("car")}</div>
+<section class="night"><div class="midway">${illustration("car")}</div><div id="couple-portrait"></div>
 ${pic.length ? `<h2>${esc(L.couple)}</h2><div class="gallery"><div id="photo"></div><div class="switch"><button id="prev" aria-label="${esc(L.prev)}">‹</button><span id="index" aria-live="polite"></span><button id="next" aria-label="${esc(L.next)}">›</button></div></div>` : ""}
 ${para(c.note)}${monogram()}
 ${c.venue ? `<h2>${esc(L.venue)}</h2>${route()}<h3>${esc(c.venue.name)}</h3>${para(c.venue.address)}${c.demo ? "<em>" + esc(L.area) + "</em>" : ""}<div class="actions">${link(c.venue)}</div>` : ""}

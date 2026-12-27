@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Authenticated photo paths must be served directly. */
+import { photoScale } from "@/lib/photo-framing";
 import Link from "next/link";
 import {
   useEffect,
@@ -187,7 +188,10 @@ function Photograph({ photo }: { photo: Photo }) {
       src={photo.src}
       alt={photo.alt}
       style={
-        focal && { objectPosition: focal.x * 100 + "% " + focal.y * 100 + "%" }
+        focal && {
+          ...photoScale(focal),
+          objectPosition: focal.x * 100 + "% " + focal.y * 100 + "%",
+        }
       }
       onError={() => setFailed(true)}
     />

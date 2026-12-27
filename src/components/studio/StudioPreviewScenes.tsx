@@ -5,6 +5,7 @@ export function scrollInsidePreview(
   viewport: HTMLElement,
   scene: HTMLElement,
   behavior: ScrollBehavior = "auto",
+  center = false,
 ) {
   let scroller = scene.parentElement;
   while (scroller && scroller !== viewport) {
@@ -17,7 +18,10 @@ export function scrollInsidePreview(
     target.scrollTop +
     scene.getBoundingClientRect().top -
     (documentViewport ? 0 : target.getBoundingClientRect().top);
-  target.scrollTo?.({ top: Math.max(0, top), behavior });
+  const offset = center
+    ? (target.clientHeight - scene.getBoundingClientRect().height) / 2
+    : 0;
+  target.scrollTo?.({ top: Math.max(0, top - offset), behavior });
 }
 
 export function StudioPreviewScenes({

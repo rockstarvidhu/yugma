@@ -1342,3 +1342,30 @@
     grid-row: 2;
   }
 }
+
+@media (max-width: 760px) and (min-height: 600px) {
+  .ux-visual-studio.studio-shell
+    [data-mobile-editor="true"][data-section="photos"]
+    .studio-live {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    justify-content: center;
+    padding: 0.4rem;
+    pointer-events: none;
+  }
+  .ux-visual-studio
+    [data-mobile-editor="true"][data-section="photos"]
+    .studio-live
+    small {
+    display: none;
+  }
+  .ux-visual-studio
+    [data-mobile-editor="true"][data-section="photos"]
+    .ux-guest-phone-stage {
+    --device-screen-space: min(28svh, 230px);
+  }
+  .ux-visual-studio [data-section="photos"] input {
+    scroll-margin-top: calc(30svh + 2rem);
+  }
+}

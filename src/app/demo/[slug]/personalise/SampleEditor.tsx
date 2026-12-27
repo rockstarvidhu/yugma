@@ -1,4 +1,5 @@
 "use client";
+import { PhotoControls } from "@/components/studio/PhotoControls";
 import { LongWay } from "@/templates/the-long-way/LongWay";
 import { longWaySample } from "@/templates/the-long-way/sample";
 import { WeddingGazette } from "@/templates/wedding-gazette/WeddingGazette";
@@ -70,7 +71,7 @@ function renderInvitation(
   const local = photos.length ? photos : undefined;
   switch (slug) {
     case "the-long-way":
-      return <LongWay invitation={invitation} />;
+      return <LongWay invitation={invitation} publishedCover={local?.[0]} />;
     case "wedding-gazette":
       return (
         <WeddingGazette
@@ -153,25 +154,34 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
   const [dates, setDates] = useState<DateFields>({});
   const [ends, setEnds] = useState<DateFields>({});
   const [pins, setPins] = useState<DateFields>({});
-  const [photos, setPhotos] = useState<InvitationImage[]>([]);
+  const [originals, setPhotos] = useState<InvitationImage[]>([]);
+  const [crops, setCrops] = useState<
+    Record<string, InvitationImage["focalPosition"]>
+  >({});
+  const photos = originals.map((photo) => ({
+    ...photo,
+    focalPosition: crops[photo.src],
+  }));
   const [photoError, setPhotoError] = useState("");
   const limit =
-    slug === "wedding-gazette"
-      ? 7
-      : slug === "under-the-same-sky"
-        ? 2
-        : slug === "mazha"
-          ? 3
-          : slug === "noor"
-            ? 2
-            : slug === "after-hours"
-              ? 9
-              : slug === "all-of-us"
-                ? 18
-                : 20;
+    slug === "the-long-way"
+      ? 1
+      : slug === "wedding-gazette"
+        ? 7
+        : slug === "under-the-same-sky"
+          ? 2
+          : slug === "mazha"
+            ? 3
+            : slug === "noor"
+              ? 2
+              : slug === "after-hours"
+                ? 9
+                : slug === "all-of-us"
+                  ? 18
+                  : 20;
   useEffect(
-    () => () => photos.forEach((photo) => URL.revokeObjectURL(photo.src)),
-    [photos],
+    () => () => originals.forEach((photo) => URL.revokeObjectURL(photo.src)),
+    [originals],
   );
   function reset() {
     setDraft(sample);
@@ -197,13 +207,14 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
   return (
     <GuestStudio
       templateKey={slug}
+      localPhotos={photos}
       hasLocalPhotos={photos.length > 0}
       title={title}
       invitation={invitation}
       initialSection="couple"
       sections={
         slug === "the-long-way"
-          ? ["couple", "celebrations", "venue"]
+          ? ["couple", "celebrations", "venue", "photos"]
           : ["couple", "content", "celebrations", "venue", "photos"]
       }
       reset={reset}
@@ -329,60 +340,70 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
           </button>
         )}
       </div>
-      {slug !== "the-long-way" && (
-        <div data-guest-panel="photos">
-          <label>
-            Choose up to {limit} photos
-            <input
-              type="file"
-              multiple
-              accept={IMAGE_TYPES.join(",")}
-              onChange={(e) => {
-                const files = Array.from(e.target.files ?? []);
-                e.target.value = "";
-                if (!files.length) return;
-                if (
-                  files.length > limit ||
-                  files.some(
-                    (f) =>
-                      !imageTypeSchema.safeParse(f.type).success ||
-                      f.size > MAX_ORIGINAL_PHOTO_MB * 1024 * 1024,
-                  )
-                ) {
-                  setPhotoError(
-                    "Choose up to " +
-                      limit +
-                      " JPEG, PNG or WebP photos, at most " +
-                      MAX_ORIGINAL_PHOTO_MB +
-                      " MB each.",
-                  );
-                  return;
-                }
-                setPhotoError("");
-                setPhotos(
-                  files.map((file, i) => ({
-                    src: URL.createObjectURL(file),
-                    alt: "Preview photo " + (i + 1),
-                  })),
+      <div data-guest-panel="photos">
+        <label>
+          {limit === 1 ? "Choose a photo" : "Choose up to " + limit + " photos"}
+          <input
+            type="file"
+            multiple={limit > 1}
+            accept={IMAGE_TYPES.join(",")}
+            onChange={(e) => {
+              const files = Array.from(e.target.files ?? []);
+              e.target.value = "";
+              if (!files.length) return;
+              if (
+                files.length > limit ||
+                files.some(
+                  (f) =>
+                    !imageTypeSchema.safeParse(f.type).success ||
+                    f.size > MAX_ORIGINAL_PHOTO_MB * 1024 * 1024,
+                )
+              ) {
+                setPhotoError(
+                  "Choose up to " +
+                    limit +
+                    " JPEG, PNG or WebP photos, at most " +
+                    MAX_ORIGINAL_PHOTO_MB +
+                    " MB each.",
                 );
-              }}
+                return;
+              }
+              setPhotoError("");
+              setPhotos(
+                files.map((file, i) => ({
+                  src: URL.createObjectURL(file),
+                  alt: "Preview photo " + (i + 1),
+                })),
+              );
+            }}
+          />
+        </label>
+        {photos.map((photo, i) => (
+          <fieldset key={photo.src}>
+            <legend>Photo {i + 1}</legend>
+            <PhotoControls
+              src={photo.src}
+              value={photo.focalPosition}
+              onChange={(value) =>
+                setCrops((old) => ({ ...old, [photo.src]: value }))
+              }
             />
-          </label>
-          {photoError && <p role="alert">{photoError}</p>}
-          {photos.length > 0 && (
-            <button
-              type="button"
-              className="yv4-button"
-              onClick={() => {
-                setPhotos([]);
-                setPhotoError("");
-              }}
-            >
-              Restore sample photos
-            </button>
-          )}
-        </div>
-      )}
+          </fieldset>
+        ))}
+        {photoError && <p role="alert">{photoError}</p>}
+        {photos.length > 0 && (
+          <button
+            type="button"
+            className="yv4-button"
+            onClick={() => {
+              setPhotos([]);
+              setPhotoError("");
+            }}
+          >
+            Restore sample photos
+          </button>
+        )}
+      </div>
       {!parsed.success && (
         <p role="alert">
           Complete the highlighted fields to update the preview.{" "}

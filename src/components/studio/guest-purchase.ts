@@ -30,7 +30,9 @@ export async function saveGuestPhotos(draft: Draft, photos: EncorePhotos) {
       src: privatePhotoReference(asset),
       alt: photo.alt,
       caption: photo.caption || undefined,
-      focalPosition: photo.focalPosition,
+      focalPosition: photo.zoom
+        ? { ...(photo.focalPosition ?? { x: 0.5, y: 0.5 }), zoom: photo.zoom }
+        : photo.focalPosition,
     };
     if (slot === "cover") data.coverImage = image;
     else {

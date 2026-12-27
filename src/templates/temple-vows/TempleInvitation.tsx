@@ -1,5 +1,6 @@
 "use client";
 
+import { photoScale } from "@/lib/photo-framing";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { preload } from "react-dom";
@@ -141,6 +142,7 @@ export function TempleInvitation({
   embedded: isEmbedded,
   privateDraftId,
   publishedGallery,
+  publishedCover,
   gestureSoundtrack,
   musicPosition,
   album,
@@ -216,7 +218,16 @@ export function TempleInvitation({
 
   if (embedded) return <div className="tv-suite tv-embedded">{cover}</div>;
 
-  const photos =
+  const coverId = privatePhotoId(invitation.coverImage?.src);
+  const portrait =
+    publishedCover ??
+    (privateDraftId && coverId && invitation.coverImage
+      ? {
+          ...invitation.coverImage,
+          src: draftMediaPath(privateDraftId, coverId),
+        }
+      : undefined);
+  const gallery =
     publishedGallery ??
     album ??
     (invitation.gallery ?? []).flatMap((photo) => {
@@ -226,6 +237,7 @@ export function TempleInvitation({
         : [];
     });
 
+  const photos = portrait ? [portrait, ...gallery] : gallery;
   const programme = (
     <section
       ref={suite}
@@ -323,6 +335,7 @@ export function TempleInvitation({
                     decoding="async"
                     style={
                       focalPosition && {
+                        ...photoScale(focalPosition),
                         objectPosition: `${focalPosition.x * 100}% ${focalPosition.y * 100}%`,
                       }
                     }

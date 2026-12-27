@@ -1,5 +1,6 @@
 "use client";
 
+import { photoScale } from "@/lib/photo-framing";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import Image from "next/image";
 import {
@@ -115,7 +116,10 @@ function PortraitImage({
       sizes={sizes}
       unoptimized
       loading={eager ? "eager" : "lazy"}
-      style={{ objectPosition: full ? "center" : `${100 * x}% ${100 * y}%` }}
+      style={{
+        ...photoScale(photo.focalPosition),
+        objectPosition: full ? "center" : `${100 * x}% ${100 * y}%`,
+      }}
       onError={() => setFailed(photo.src)}
     />
   );

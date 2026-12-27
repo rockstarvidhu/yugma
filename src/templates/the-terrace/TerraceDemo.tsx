@@ -1,16 +1,17 @@
 "use client";
 
+import { useLocalPhotos } from "@/components/studio/useLocalPhotos";
 import { WeddingInput } from "@/components/studio/WeddingWindow";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import Link from "next/link";
 import { GuestStudio } from "@/components/studio/GuestStudio";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { previewFields, validatePreview } from "@/lib/preview-invitation";
-import { IMAGE_TYPES, MAX_ORIGINAL_PHOTO_MB } from "@/lib/media/contract";
-import { preparePhotoPreview } from "@/lib/media/prepare-photo";
+import { MAX_ORIGINAL_PHOTO_MB } from "@/lib/media/contract";
+
 import { supportedMapLink } from "@/lib/venue-directions";
 import { MAX_EVENTS, timeZoneSchema } from "@/lib/invitation-schema";
-import type { CoverPhotoSource } from "@/lib/cover-photo";
+
 import type { Invitation } from "@/types/invitation";
 import {
   TERRACE_GALLERY_SLOTS,
@@ -25,9 +26,6 @@ const photoFields = [
   "storyPortrait",
   ...TERRACE_GALLERY_SLOTS,
 ] as const;
-type PreviewPhotos = Partial<
-  Record<(typeof photoFields)[number], CoverPhotoSource>
->;
 
 export function TerraceDemo({
   sample,
@@ -41,22 +39,19 @@ export function TerraceDemo({
     sample.events.map(({ id }) => id),
   );
   const [details, setDetails] = useState(sample.terrace);
-  const [photos, setPhotos] = useState<PreviewPhotos>({});
+  const {
+    photos,
+    applying,
+    field: photoField,
+    problem,
+    localPhotos,
+  } = useLocalPhotos<(typeof photoFields)[number]>();
   const [editing, setEditing] = useState(startEditing);
-  const [applying, setApplying] = useState(false);
+
   const [error, setError] = useState("");
   const restoreFocus = useRef(false);
   const eventToFocus = useRef<string | null>(null);
-  const urls = useRef(new Map<string, string>());
-  const active = useRef<AbortController>(null);
-  useEffect(() => {
-    const current = urls.current;
-    return () => {
-      active.current?.abort();
-      for (const url of current.values()) URL.revokeObjectURL(url);
-      current.clear();
-    };
-  }, []);
+
   useEffect(() => {
     if (restoreFocus.current) {
       restoreFocus.current = false;
@@ -87,7 +82,7 @@ export function TerraceDemo({
 
   async function apply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (active.current) return;
+    if (applying) return;
 
     const data = new FormData(event.currentTarget);
     const read = (key: string) => String(data.get(key) ?? "").trim();
@@ -158,55 +153,7 @@ export function TerraceDemo({
     });
 
     setError("");
-    setApplying(true);
-    const controller = new AbortController();
-    active.current = controller;
-    const pending = new Map<(typeof photoFields)[number], string>();
-    const nextPhotos = { ...photos };
-    try {
-      for (const field of photoFields) {
-        const file = data.get(field);
-        if (file instanceof File && file.name) {
-          const prepared = await preparePhotoPreview(file, controller.signal);
-          pending.set(field, prepared.src);
-          const alt = TERRACE_PHOTO_LABELS[field];
-          nextPhotos[field] = { src: prepared.src, alt };
-        } else if (data.has(`reset-${field}`)) {
-          delete nextPhotos[field];
-        }
-      }
-      const cover = nextPhotos.coverImage;
-      if (cover) {
-        nextPhotos.coverImage = {
-          ...cover,
-          focalPosition: { x: 0.5, y: Number(read("cover-position")) / 100 },
-        };
-      }
-      for (const field of photoFields) {
-        const previous = urls.current.get(field);
-        const current = nextPhotos[field]?.src;
-        if (current === previous) continue;
-        if (previous) URL.revokeObjectURL(previous);
-        if (current) urls.current.set(field, current);
-        else urls.current.delete(field);
-      }
-      pending.clear();
-      setInvitation(next.invitation);
-      setPhotos(nextPhotos);
-    } catch (failure) {
-      if (!controller.signal.aborted)
-        setError(
-          failure instanceof Error
-            ? failure.message
-            : "A photo could not be opened.",
-        );
-    } finally {
-      for (const url of pending.values()) URL.revokeObjectURL(url);
-      if (!controller.signal.aborted) {
-        active.current = null;
-        setApplying(false);
-      }
-    }
+    setInvitation(next.invitation);
   }
 
   const fields = previewFields(invitation);
@@ -231,6 +178,7 @@ export function TerraceDemo({
     return (
       <GuestStudio
         templateKey="the-terrace"
+        localPhotos={localPhotos}
         hasLocalPhotos={Object.keys(photos).length > 0}
         title={TERRACE_NAME}
         soundAvailable
@@ -418,38 +366,10 @@ export function TerraceDemo({
               JPEG, PNG, or WebP. Up to {MAX_ORIGINAL_PHOTO_MB} MB per photo. A
               portrait cover with room above the couple works best.
             </p>
-            {photoFields.map((field) => (
-              <div className="terrace-upload" key={field}>
-                <label>
-                  {TERRACE_PHOTO_LABELS[field]}
-                  <input
-                    type="file"
-                    name={field}
-                    accept={IMAGE_TYPES.join(",")}
-                  />
-                </label>
-                {field === "coverImage" && (
-                  <label>
-                    Cover position (top to bottom)
-                    <input
-                      type="range"
-                      name="cover-position"
-                      min="0"
-                      max="100"
-                      defaultValue={
-                        100 * (photos.coverImage?.focalPosition?.y ?? 0.5)
-                      }
-                    />
-                  </label>
-                )}
-                {photos[field] && (
-                  <label className="terrace-toggle">
-                    <input type="checkbox" name={`reset-${field}`} />
-                    Use sample {TERRACE_PHOTO_LABELS[field].toLowerCase()}
-                  </label>
-                )}
-              </div>
-            ))}
+            {problem && <p role="alert">{problem}</p>}
+            {photoFields.map((slot) =>
+              photoField(slot, TERRACE_PHOTO_LABELS[slot]),
+            )}
           </fieldset>
           <fieldset data-guest-panel="content">
             <legend>With Love &amp; Best Wishes</legend>

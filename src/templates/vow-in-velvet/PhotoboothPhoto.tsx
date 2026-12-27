@@ -1,5 +1,6 @@
 "use client";
 
+import { photoScale } from "@/lib/photo-framing";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import type { CoverPhotoSource } from "@/lib/cover-photo";
@@ -37,6 +38,7 @@ export function PhotoboothPhoto({
       unoptimized={Boolean(customPhoto)}
       loading={eager || preview ? "eager" : "lazy"}
       style={{
+        ...photoScale(!preview ? focalPosition : undefined),
         objectPosition:
           !preview && focalPosition
             ? `${100 * focalPosition.x}% ${100 * focalPosition.y}%`

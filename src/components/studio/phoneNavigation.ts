@@ -111,6 +111,8 @@ export function followSection(
   templateKey: string,
   section: string,
   scene?: string,
+  photoSrc?: string,
+  isolate?: (src?: string) => void,
 ) {
   const viewport = root.querySelector<HTMLElement>(".guest-device-content");
   if (!viewport) return;
@@ -127,6 +129,7 @@ export function followSection(
         ? "figure:last-of-type"
         : undefined);
   if (
+    !photoSrc &&
     !selector &&
     !["couple", "settings", "music", "content"].includes(section)
   )
@@ -151,6 +154,49 @@ export function followSection(
         ? ((doc.scrollingElement ?? doc.documentElement) as HTMLElement)
         : viewport;
       const container = doc ?? viewport;
+      if (photoSrc) {
+        // Use the rendered asset, not its position in a reordered gallery.
+        if (templateKey === "contact-sheet" && doc) {
+          doc.dispatchEvent(
+            new CustomEvent("sheet-focus", { detail: photoSrc }),
+          );
+        }
+        const photo = Array.from(
+          container.querySelectorAll<HTMLImageElement>(
+            "img:not(#wall img, #heart img, .cell img, #film img),img[data-current-frame]",
+          ),
+        ).find(
+          (img) =>
+            (img.getAttribute("src") === photoSrc || img.src === photoSrc) &&
+            !img.closest("dialog:not([open]),[hidden]") &&
+            img.getBoundingClientRect().width > 0,
+        );
+        if (photo) {
+          observer?.disconnect();
+          isolate?.();
+          if (nested && doc && viewport.scrollTop)
+            viewport.scrollTo?.({ top: 0, behavior: "instant" });
+          scrollInsidePreview(
+            scroller,
+            photo.closest<HTMLElement>(".nr-photo-frame") ?? photo,
+            "instant",
+            true,
+          );
+        } else {
+          // Local uploads and closed lightboxes have no inline image yet.
+          isolate?.(photoSrc);
+          if (!observer) {
+            observer = new MutationObserver(schedule);
+            observer.observe(container, {
+              childList: true,
+              subtree: true,
+              attributes: true,
+              attributeFilter: ["src"],
+            });
+          }
+        }
+        return;
+      }
       if (nested && doc) viewport.scrollTo?.({ top: 0, behavior });
       if (!selector) {
         scroller.scrollTo?.({ top: 0, behavior });

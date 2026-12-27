@@ -171,7 +171,7 @@
   .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
     .nr-gallery
     .nr-sweep:first-child
-    img,
+    .nr-photo-frame,
   .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
     .nr-gallery
     .nr-sweep:first-child::after {
@@ -183,7 +183,7 @@
   .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
     .nr-gallery
     .nr-sweep:first-child:focus-visible
-    :is(img),
+    .nr-photo-frame,
   .noor:is([data-lighting="enhanced"], [data-lighting="lightweight"])
     .nr-gallery
     .nr-sweep:first-child:focus-visible::after {

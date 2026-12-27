@@ -1,4 +1,5 @@
 "use client";
+import { photoScale, sceneKey } from "@/lib/photo-framing";
 import Image from "next/image";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
@@ -79,8 +80,9 @@ function Album(props: Props & { mount: HTMLElement }) {
   const { invitation, demo, liveRsvpSlug, mount } = props;
   const { couple, events, timeZone } = invitation;
   const main = mainCeremony(invitation);
+  const hasMain = Boolean(main);
   const images: InvitationImage[] = albumPhotos(props);
-  const sourceKey = JSON.stringify(images);
+  const sourceKey = sceneKey(images);
   const dialog = useRef<HTMLDialogElement>(null);
   const names = couple.partnerOne + " & " + couple.partnerTwo;
   const fmt = (opts: Intl.DateTimeFormatOptions) =>
@@ -91,13 +93,13 @@ function Album(props: Props & { mount: HTMLElement }) {
     .map((e) => Date.parse(e.startsAt))
     .sort((a, b) => a - b);
   useEffect(() => {
-    if (!main || !images.length) return;
+    if (!hasMain || !images.length) return;
     const doc = mount.ownerDocument;
     doc.dispatchEvent(new Event("album-ready"));
     return () => {
       doc.dispatchEvent(new Event("album-stop"));
     };
-  }, [mount, sourceKey, images.length, main]);
+  }, [mount, sourceKey, images.length, hasMain]);
   if (!main)
     return <p role="status">Add a ceremony to preview this invitation.</p>;
   function photo(i: number, alt?: string) {
@@ -113,7 +115,10 @@ function Album(props: Props & { mount: HTMLElement }) {
         alt={alt ?? im.alt}
         style={
           fp
-            ? { objectPosition: fp.x * 100 + "% " + fp.y * 100 + "%" }
+            ? {
+                ...photoScale(fp),
+                objectPosition: fp.x * 100 + "% " + fp.y * 100 + "%",
+              }
             : undefined
         }
       />

@@ -1,4 +1,5 @@
 "use client";
+import { photoScale, sceneKey } from "@/lib/photo-framing";
 import Image from "next/image";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
@@ -76,17 +77,18 @@ function Sheet(props: Props & { mount: HTMLElement }) {
   const { invitation, demo, mount, liveRsvpSlug } = props;
   const { events, couple, timeZone } = invitation;
   const main = mainCeremony(invitation);
+  const hasMain = Boolean(main);
   const images: InvitationImage[] = sheetPhotos(props);
-  const key = JSON.stringify([images, invitation]);
+  const key = sceneKey([images, invitation]);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    if (!main) return;
+    if (!hasMain) return;
     const doc = mount.ownerDocument;
     doc.dispatchEvent(new Event("sheet-ready"));
     return () => {
       doc.dispatchEvent(new Event("sheet-stop"));
     };
-  }, [key, main, mount]);
+  }, [key, hasMain, mount]);
   if (!main) return <p>Add a ceremony to preview the invitation.</p>;
   const venue = main.venue;
   const showRsvp =
@@ -112,7 +114,10 @@ function Sheet(props: Props & { mount: HTMLElement }) {
         alt={im.alt}
         style={
           fp
-            ? { objectPosition: fp.x * 100 + "% " + fp.y * 100 + "%" }
+            ? {
+                ...photoScale(fp),
+                objectPosition: fp.x * 100 + "% " + fp.y * 100 + "%",
+              }
             : undefined
         }
       />
@@ -135,6 +140,9 @@ function Sheet(props: Props & { mount: HTMLElement }) {
           <span
             key={i}
             data-src={im.src}
+            data-scale={photoScale(im.focalPosition).scale}
+            data-crop={photoScale(im.focalPosition).objectViewBox}
+            data-clip={photoScale(im.focalPosition).clipPath}
             data-focus={
               im.focalPosition
                 ? im.focalPosition.x * 100 +
