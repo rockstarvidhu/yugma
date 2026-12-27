@@ -1,3 +1,4 @@
+import { demoEditorProps } from "../editor-entry";
 import type { Metadata } from "next";
 import { ScribbledDemo } from "@/templates/scribbled-with-love/ScribbledDemo";
 
@@ -13,7 +14,7 @@ export default async function EncorePage({
   return (
     <ScribbledDemo
       encore
-      startEditing={(await searchParams).personalize === "1"}
+      {...await demoEditorProps("kalyani", (await searchParams).personalize)}
     />
   );
 }

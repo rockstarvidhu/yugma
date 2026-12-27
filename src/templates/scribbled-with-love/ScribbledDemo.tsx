@@ -101,12 +101,12 @@ function Input({
 
 export function ScribbledDemo({
   encore = false,
+  editHref,
   startEditing = false,
-  localSoundtrack = false,
 }: {
   encore?: boolean;
+  editHref?: string;
   startEditing?: boolean;
-  localSoundtrack?: boolean;
 } = {}) {
   const samplePhotos = encore ? encorePhotos : scribbledSamplePhotos;
   const sample = encore ? encoreSample : scribbledSample;
@@ -153,7 +153,7 @@ export function ScribbledDemo({
         namedPhotos={live?.photos ?? photos}
         title={encore ? "Kalyani" : "Scribbled With Love"}
         soundAvailable={encore}
-        soundInitiallyEnabled={encore}
+        soundInitiallyEnabled
         reset={edited ? reset : undefined}
         invitation={
           live
@@ -257,7 +257,13 @@ export function ScribbledDemo({
           type="button"
           ref={editorToggle}
           aria-expanded={editing}
-          onClick={() => setEditing(!editing)}
+          onClick={() => {
+            if (editHref) {
+              window.open(editHref, "_top");
+              return;
+            }
+            setEditing(!editing);
+          }}
         >
           {editing ? "Close preview editor" : "Try Your Details"}
         </button>
@@ -280,7 +286,6 @@ export function ScribbledDemo({
       >
         <InvitationRenderer
           presentationKey={formVersion}
-          localSoundtrack={localSoundtrack}
           templateId="scribbled-with-love"
           invitation={invitation}
         />

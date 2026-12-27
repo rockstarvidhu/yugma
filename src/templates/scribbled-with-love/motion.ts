@@ -16,8 +16,10 @@ export function useScribbledMotion(
   rootRef: RefObject<HTMLElement | null>,
   inkRef: RefObject<SVGSVGElement | null>,
   skipOpening = false,
+  waitingForGuest = false,
 ) {
   useEffect(() => {
+    if (waitingForGuest) return;
     const root = rootRef.current;
     const svg = inkRef.current;
     const path = svg?.querySelector("path");
@@ -441,5 +443,5 @@ export function useScribbledMotion(
       delete root.dataset.swlOpening;
       delete root.dataset.swlInk;
     };
-  }, [rootRef, inkRef, skipOpening]);
+  }, [rootRef, inkRef, skipOpening, waitingForGuest]);
 }

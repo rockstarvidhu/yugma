@@ -24,7 +24,13 @@ import {
 } from "./content";
 import { EntreNousInvitation } from "./EntreNousInvitation";
 
-export function EntreNousDemo({ startEditing }: { startEditing: boolean }) {
+export function EntreNousDemo({
+  editHref,
+  startEditing,
+}: {
+  editHref?: string;
+  startEditing: boolean;
+}) {
   const { photos, field, localPhotos, problem } =
     useLocalPhotos<(typeof entreNousPhotoSlots)[number]>();
   const [invitation, setInvitation] = useState(entreNousSample);
@@ -35,6 +41,10 @@ export function EntreNousDemo({ startEditing }: { startEditing: boolean }) {
   const events = draft.events ?? [];
 
   function showEditor() {
+    if (editHref) {
+      window.open(editHref, "_top");
+      return;
+    }
     setDraft(invitation);
     setDates({});
     setIssues({});

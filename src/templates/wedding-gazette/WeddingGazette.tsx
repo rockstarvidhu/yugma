@@ -1,4 +1,7 @@
 "use client";
+import { guestTracks } from "../guest-tracks";
+import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
+
 import { photoScale, sceneKey } from "@/lib/photo-framing";
 import Image from "next/image";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
@@ -47,6 +50,16 @@ export function WeddingGazette(props: Props) {
   }, []);
   return (
     <>
+      <InvitationOpening
+        design="wedding-gazette"
+        couple={props.invitation.couple}
+        embedded={props.embedded}
+        soundtrack={
+          props.invitation.music?.enabled === false
+            ? undefined
+            : (props.gestureSoundtrack ?? guestTracks["wedding-gazette"])
+        }
+      />
       <iframe
         ref={frame}
         title="The Wedding Gazette wedding invitation"

@@ -1,5 +1,5 @@
+import { demoEditorProps } from "../editor-entry";
 import type { Metadata } from "next";
-import { localInvitationAudioEnabled } from "@/lib/local-invitation-audio";
 import { ScribbledDemo } from "@/templates/scribbled-with-love/ScribbledDemo";
 
 export const metadata: Metadata = {
@@ -13,8 +13,10 @@ export default async function ScribbledWithLoveDemoPage({
 }: PageProps<"/demo/scribbled-with-love">) {
   return (
     <ScribbledDemo
-      startEditing={(await searchParams).personalize === "1"}
-      localSoundtrack={await localInvitationAudioEnabled()}
+      {...await demoEditorProps(
+        "scribbled-with-love",
+        (await searchParams).personalize,
+      )}
     />
   );
 }

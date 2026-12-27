@@ -16,9 +16,11 @@ import { VowInVelvet } from "./VowInVelvet";
 
 export function VowInVelvetDemo({
   sample,
+  editHref,
   startEditing,
 }: {
   sample: Invitation;
+  editHref?: string;
   startEditing: boolean;
 }) {
   const [invitation, setInvitation] = useState(sample);
@@ -248,6 +250,10 @@ export function VowInVelvetDemo({
           aria-controls={editing ? "preview-editor" : undefined}
           disabled={applying}
           onClick={() => {
+            if (editHref) {
+              window.open(editHref, "_top");
+              return;
+            }
             setError("");
             setEditing(!editing);
           }}

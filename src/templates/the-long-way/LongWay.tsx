@@ -31,13 +31,20 @@ export const longWayListing = {
 
 export function LongWay({
   invitation,
+  embedded,
+  gestureSoundtrack,
   privateDraftId,
   publishedCover,
   publishedGallery,
 }: Partial<
   Pick<
     InvitationTemplateProps,
-    "invitation" | "privateDraftId" | "publishedCover" | "publishedGallery"
+    | "embedded"
+    | "gestureSoundtrack"
+    | "invitation"
+    | "privateDraftId"
+    | "publishedCover"
+    | "publishedGallery"
   >
 >) {
   const asset = privatePhotoId(invitation?.coverImage?.src);
@@ -86,6 +93,9 @@ export function LongWay({
     return <p role="status">Add a celebration to preview this invitation.</p>;
   return (
     <LongWayFrame
+      embedded={embedded}
+      music={invitation?.music?.enabled !== false}
+      soundtrack={gestureSoundtrack}
       key={JSON.stringify(programme)}
       programme={JSON.stringify(programme)}
       photos={[...(photo ? [photo] : []), ...album.slice(0, 2)]}

@@ -1,4 +1,6 @@
 "use client";
+import { guestTracks } from "../guest-tracks";
+import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
 import { photoScale, sceneKey } from "@/lib/photo-framing";
 import Image from "next/image";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
@@ -151,6 +153,16 @@ export function UnderTheSameSky(props: Props) {
   }, []);
   return (
     <>
+      <InvitationOpening
+        design="under-the-same-sky"
+        couple={props.invitation.couple}
+        embedded={props.embedded}
+        soundtrack={
+          props.invitation.music?.enabled === false
+            ? undefined
+            : (props.gestureSoundtrack ?? guestTracks["under-the-same-sky"])
+        }
+      />
       <iframe
         ref={frame}
         title="Under the Same Sky wedding invitation"
@@ -175,11 +187,10 @@ function Sky(props: Props & { mount: HTMLElement }) {
   const main = mainCeremony(invitation);
   const hasMain = Boolean(main);
   const [portrait, scene] = skyPhotos(props);
-  const music = props.embedded ? undefined : props.gestureSoundtrack;
   const reply =
     invitation.rsvp?.enabled &&
     !!(demo || props.rehearseRsvp || liveRsvpSlug || props.privateDraftId);
-  const key = sceneKey([invitation, portrait, scene, music, reply]);
+  const key = sceneKey([invitation, portrait, scene, reply]);
   useEffect(() => {
     if (!hasMain) return;
     const doc = mount.ownerDocument;
@@ -285,23 +296,6 @@ function Sky(props: Props & { mount: HTMLElement }) {
           <path d="M9 6v12M15 6v12" />
         </svg>
       </button>
-      {music && (
-        <>
-          <audio src={music} loop preload="none" />
-          <button
-            className="sound"
-            aria-label="Play music"
-            aria-pressed="false"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M8 17V6l11-3v11M8 10l11-3" />
-              <ellipse cx="5" cy="18" rx="3" ry="2" />
-              <ellipse cx="16" cy="15" rx="3" ry="2" />
-              <path className="off" d="M2 2l20 20" />
-            </svg>
-          </button>
-        </>
-      )}
       <main>
         <section className="hero" id="top" aria-label="Wedding invitation">
           <div className="title">

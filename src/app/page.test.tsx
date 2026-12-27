@@ -140,9 +140,7 @@ describe("YUGMA brand foundations", () => {
       .closest("article")!;
     expect(within(vintage).getByText("₹1,299")).toBeVisible();
     expect(
-      vintage.querySelector(
-        'a[href="/demo/the-long-way?personalize=1#preview-editor"]',
-      ),
+      vintage.querySelector('a[href="/sign-in?next=%2Fcreate%2Fthe-long-way"]'),
     ).toBeInTheDocument();
     const featured = [
       "mazha",
@@ -185,7 +183,7 @@ describe("YUGMA brand foundations", () => {
     expect(within(kalyani).getByText("₹1,299")).toBeVisible();
     expect(
       within(kalyani).getByRole("link", { name: "Personalise" }),
-    ).toHaveAttribute("href", "/demo/kalyani?personalize=1#preview-editor");
+    ).toHaveAttribute("href", "/sign-in?next=%2Fcreate%2Fkalyani");
     expect(screen.queryByText(/one-time|launch price/i)).toBeNull();
     expect(catalogueMetadata.alternates?.canonical).toBe("/templates");
   });

@@ -92,11 +92,6 @@ function animate(photos) {
     controls();
     tick();
   };
-  $(".cue").onclick = () =>
-    scrollTo({
-      top: $("#start").offsetHeight - H,
-      behavior: paused ? "instant" : "smooth",
-    });
   function tick() {
     if (!raf) raf = requestAnimationFrame(draw);
   }

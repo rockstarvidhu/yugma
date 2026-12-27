@@ -1,0 +1,743 @@
+@font-face {
+  font-family: OpeningAlbum;
+  src: url("/all-of-us/italiana-latin-400-normal.woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: OpeningLetter;
+  src: url("/all-of-us/eb-garamond-latin-400-italic.woff2");
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: OpeningSky;
+  src: url("/under-the-same-sky/CormorantGaramond_400Regular.woff");
+  font-display: swap;
+}
+@font-face {
+  font-family: OpeningIssue;
+  src: url("/wedding-issue/bodoni.woff2");
+  font-display: swap;
+}
+html:has(dialog.invitation-opening[open]) {
+  overflow: hidden;
+}
+dialog.invitation-opening {
+  position: fixed;
+  z-index: 2147483647;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  background: transparent;
+  text-align: center;
+  margin: 0;
+  overscroll-behavior: contain;
+}
+dialog.invitation-opening[open] {
+  display: grid;
+}
+.invitation-opening .opening-face {
+  position: relative;
+  box-sizing: border-box;
+  margin: auto;
+}
+.invitation-opening button {
+  all: unset;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1em;
+  box-sizing: border-box;
+  min-height: 48px;
+  cursor: pointer;
+  font:
+    italic 22px/1.2 OpeningLetter,
+    Georgia,
+    serif;
+  touch-action: manipulation;
+}
+.invitation-opening button:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+.invitation-opening .opening-label {
+  font:
+    10px/1.4 Arial,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.32em;
+  margin: 0;
+}
+.invitation-opening .opening-names {
+  font:
+    var(--size)/1.05 OpeningAlbum,
+    Georgia,
+    serif;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  margin-block: 0.36em;
+}
+.invitation-opening .opening-names[data-long="true"] {
+  font-size: calc(0.65 * var(--size));
+}
+.invitation-opening .opening-names i {
+  font:
+    italic 0.68em/1 OpeningLetter,
+    Georgia,
+    serif;
+  display: block;
+  margin: 0.13em auto;
+}
+
+/* The star chart and moon sit in the open sky above the illustrated lake. */
+dialog[data-design="under-the-same-sky"] {
+  --size: min(13vw, 7.3svh);
+  background:
+    linear-gradient(#06102c55, #06102c33 55%, transparent 78%),
+    #071733 url("/under-the-same-sky/night.webp") center bottom/cover;
+  color: #ffedc7;
+}
+[data-design="under-the-same-sky"] .opening-face {
+  margin: auto auto 34svh;
+  width: min(88%, 900px);
+  padding-top: 2svh;
+  filter: drop-shadow(0 2px 9px #09122c);
+}
+.invitation-opening .opening-orbit {
+  display: block;
+  margin: 0 auto 2.5svh;
+  width: min(55vw, 25svh);
+  color: #efc87a;
+}
+[data-design="under-the-same-sky"] .opening-names {
+  font-family: OpeningSky, Georgia, serif;
+  letter-spacing: -0.025em;
+}
+[data-design="under-the-same-sky"] button {
+  background: #081836cc;
+  color: #ffe5af;
+  border-block: 1px solid #f1cc8799;
+  padding-inline: 22px;
+}
+[data-design="under-the-same-sky"] button::before,
+[data-design="under-the-same-sky"] button::after {
+  content: "";
+  width: 10px;
+  height: 14px;
+  background: currentColor;
+  clip-path: polygon(
+    50% 0,
+    60% 40%,
+    100% 50%,
+    60% 60%,
+    50% 100%,
+    40% 60%,
+    0 50%,
+    40% 40%
+  );
+}
+@media (min-aspect-ratio: 1/1) {
+  dialog[data-design="under-the-same-sky"] {
+    background-image:
+      linear-gradient(#06102c22, transparent),
+      url("/under-the-same-sky/wide.webp");
+    background-size: cover;
+    background-position: center bottom;
+  }
+  [data-design="under-the-same-sky"] .opening-face {
+    margin-bottom: 45svh;
+  }
+  [data-design="under-the-same-sky"] .opening-names i {
+    display: inline;
+    margin-inline: 0.4em;
+  }
+}
+
+/* Souvenir postcard on printed maroon stationery. */
+dialog[data-design="the-long-way"] {
+  color: #63212b;
+  background:
+    linear-gradient(#470b1ddb, #300c19ec),
+    #680722 url("/the-long-way/pattern.svg") center/94px;
+}
+[data-design="the-long-way"] .opening-face {
+  width: min(83vw, 72svh, 580px);
+  padding: clamp(9px, 1.7svh, 16px);
+  padding-bottom: 0;
+  background: #ffefd3;
+  box-shadow:
+    0 1px 0 #cb9c59,
+    0 16px 36px #17010788;
+  transform: rotate(-3deg);
+}
+[data-design="the-long-way"] .opening-print {
+  position: relative;
+  aspect-ratio: 1.08;
+  background: #a85231 url("/the-long-way/web/long-way-cover.webp") center/cover;
+}
+.invitation-opening .opening-postmark {
+  position: absolute;
+  top: -4%;
+  right: -2%;
+  width: 42%;
+  color: #fff0c8;
+  filter: drop-shadow(0 1px 1px #3a1108);
+  transform: rotate(12deg);
+}
+[data-design="the-long-way"] button {
+  min-height: clamp(64px, 10svh, 92px);
+  width: 100%;
+  font-size: clamp(22px, 5vw, 32px);
+}
+
+/* Bound album with a gilt botanical impression and a cloth spine. */
+dialog[data-design="all-of-us"] {
+  color: #f4dfae;
+  background: #1f12074d;
+  backdrop-filter: blur(5px);
+}
+[data-design="all-of-us"] .opening-face {
+  width: min(82vw, 60svh, 480px);
+  min-height: min(113vw, 78svh, 635px);
+  padding: clamp(32px, 6svh, 68px) 9%;
+  padding-inline: min(8vw, 6svh);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  border-radius: 5px 2px 2px 5px;
+  background:
+    linear-gradient(
+      to right,
+      #0004,
+      transparent 2%,
+      #fff1 3%,
+      #0004 4%,
+      transparent 5%
+    ),
+    linear-gradient(#15362deb, #0a2922ed), url("/all-of-us/paper.svg");
+  box-shadow:
+    1px 2px #a28b62,
+    3px 4px #faedd1,
+    5px 6px #87724c,
+    6px 8px #112319,
+    8px 20px 42px #100a06a6;
+  --size: min(11vw, 7svh);
+}
+[data-design="all-of-us"] .opening-face::before {
+  content: "";
+  position: absolute;
+  inset: 3% 4% 3% 7%;
+  pointer-events: none;
+  border: 1px solid #c4a06a99;
+  background: url("/all-of-us/botanical.svg") left -12px bottom -37px / 29% auto
+    no-repeat;
+  opacity: 0.72;
+}
+[data-design="all-of-us"] .opening-label::before {
+  content: "";
+  display: block;
+  background: url("/all-of-us/lotus.svg") center/contain no-repeat;
+  height: 29px;
+  width: min(38vw, 22svh);
+  margin: 0 auto 2svh;
+}
+[data-design="all-of-us"] .opening-names {
+  max-width: 100%;
+  color: #fff2d1;
+  margin-block: 0.65em;
+}
+[data-design="all-of-us"] button {
+  position: relative;
+  border-block: 1px solid #c4a06a99;
+  padding-inline: 12px;
+}
+
+/* A removable paper band across the personalized magazine cover. */
+dialog[data-design="wedding-issue"] {
+  color: #fff8e9;
+}
+[data-design="wedding-issue"] .opening-face {
+  width: min(64svh, 89vw);
+  margin: auto auto 21svh;
+  display: flex;
+  align-items: center;
+  padding: 5px 0;
+  background: #891a22;
+  box-shadow: 0 6px 12px #22100152;
+  transform: rotate(-2deg);
+}
+
+[data-design="wedding-issue"] button {
+  flex: 1;
+  font:
+    clamp(20px, 3.4svh, 30px)/1 OpeningIssue,
+    Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  gap: 0.6em;
+}
+@media (max-width: 740px) {
+  [data-design="wedding-issue"] .opening-face {
+    width: 100%;
+    margin-bottom: 19svh;
+    transform: none;
+  }
+}
+@media (max-height: 520px) {
+  [data-design="wedding-issue"] button svg {
+    width: 24px;
+  }
+  [data-design="all-of-us"] .opening-face {
+    width: min(80vw, 360px);
+    padding-block: 24px;
+  }
+  [data-design="under-the-same-sky"] .opening-face {
+    margin-bottom: auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .invitation-opening button {
+    transition:
+      color 0.24s,
+      background 0.24s;
+  }
+  .invitation-opening button:hover {
+    background: #fff2d51c;
+  }
+  .invitation-opening button svg {
+    transition: translate 0.3s;
+  }
+  .invitation-opening button:hover svg {
+    translate: 5px;
+  }
+  .invitation-opening[open] .opening-face {
+    animation: invitation-arrive 0.65s ease-out both;
+  }
+  @keyframes invitation-arrive {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+}
+
+@font-face {
+  font-family: OpeningHand;
+  src: url("/invitations/scribbled-with-love/fonts/caveat-latin.woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: OpeningPress;
+  src: url("/wedding-gazette/unifrakturmaguntia-latin-400-normal.woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: OpeningHeadline;
+  src: url("/wedding-gazette/bodoni-moda-latin-800-normal.woff2");
+  font-display: swap;
+}
+
+/* A handwritten note taped into the scrapbook. */
+dialog[data-design="scribbled-with-love"] {
+  color: #4a3025;
+  background: #d9c2a4 url("/invitations/scribbled-with-love/v2/paper-fine.webp")
+    center/560px;
+  background-blend-mode: multiply;
+}
+[data-design="scribbled-with-love"] .opening-face {
+  --size: min(12vw, 7.8svh);
+  width: min(82vw, 62svh, 490px);
+  transform: rotate(-2.5deg);
+  background:
+    linear-gradient(transparent 96%, #a68f7329 96%) 0 0 /100% 32px,
+    #fcf5e7 url("/invitations/scribbled-with-love/v2/paper-fine.webp")
+      center/540px;
+  padding: min(5.8svh, 42px) 5% min(7svh, 60px);
+  padding-inline: min(5vw, 32px);
+  box-shadow:
+    0 1px 2px #4424103d,
+    3px 10px 24px #4b2c162b;
+  margin-block: auto;
+}
+[data-design="scribbled-with-love"] .opening-face::before,
+[data-design="scribbled-with-love"] .opening-face::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+[data-design="scribbled-with-love"] .opening-face::before {
+  width: 45%;
+  height: 19%;
+  top: -9%;
+  left: 26%;
+  transform: rotate(6deg);
+  background: url("/invitations/scribbled-with-love/v2/tape/washi-01.png")
+    center/contain no-repeat;
+}
+[data-design="scribbled-with-love"] .opening-face::after {
+  width: 24%;
+  height: 36%;
+  right: -7%;
+  bottom: -5%;
+  background: url("/invitations/scribbled-with-love/v2/ink/flowers.png") center
+    bottom/contain no-repeat;
+  transform: rotate(13deg);
+}
+[data-design="scribbled-with-love"] .opening-label {
+  font:
+    20px/1.1 OpeningHand,
+    cursive;
+  letter-spacing: 0.025em;
+  text-transform: none;
+}
+[data-design="scribbled-with-love"] .opening-label::before {
+  content: "";
+  display: block;
+  height: min(12svh, 110px);
+  margin: 0 auto 1.4svh;
+  background: url("/invitations/scribbled-with-love/svg/envelope-closed.svg")
+    center/contain no-repeat;
+}
+[data-design="scribbled-with-love"] .opening-names {
+  font-family: OpeningHand, cursive;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin: 0.15em 0 0.5em;
+}
+[data-design="scribbled-with-love"] .opening-names i {
+  color: #b75a46;
+  margin: 0 auto;
+  line-height: 0.85;
+}
+dialog.invitation-opening[data-design="scribbled-with-love"]
+  button:focus-visible {
+  outline: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+[data-design="scribbled-with-love"] button {
+  width: min(100%, 205px);
+  height: 63px;
+  color: #fff8ee;
+  background: url("/invitations/scribbled-with-love/v2/ink/cta-charcoal.png")
+    center/100% 100% no-repeat;
+  font:
+    23px OpeningHand,
+    cursive;
+  transform: rotate(2deg);
+}
+
+/* A folded broadsheet, set in the same type as the invitation inside. */
+dialog[data-design="wedding-gazette"] {
+  background: #3024198c;
+  backdrop-filter: blur(8px);
+  color: #231811;
+}
+[data-design="wedding-gazette"] .opening-face {
+  --size: min(10.6vw, 7svh);
+  width: min(87vw, 78svh, 620px);
+  background:
+    linear-gradient(
+      90deg,
+      #6747240d,
+      transparent 47%,
+      #654b2a16 49.8%,
+      #fff8 50.1%,
+      transparent 52%
+    ),
+    #f6ebda url("/contact-sheet/paper.webp");
+  background-blend-mode: normal, multiply;
+  padding: min(4svh, 30px) min(5vw, 36px);
+  transform: rotate(-2deg);
+  box-shadow:
+    0 1px #927f62,
+    1px 4px #efe2ca,
+    2px 5px #8e7d64,
+    3px 8px #d8c7ae,
+    4px 18px 40px #160d0666;
+}
+.opening-masthead {
+  font:
+    min(8vw, 7svh, 56px)/1 OpeningPress,
+    Georgia,
+    serif;
+  letter-spacing: -0.03em;
+}
+.opening-masthead::before {
+  content: "";
+  display: block;
+  background: url("/wedding-gazette/doves.svg") center/contain no-repeat;
+  height: min(6.5svh, 13vw);
+  margin-bottom: 1.2svh;
+}
+.opening-edition {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid;
+  border-bottom: 4px double;
+  padding: 0.85em 0;
+  font:
+    bold clamp(9px, 1.5vw, 12px) Georgia,
+    serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 1.6svh 0 0;
+}
+.opening-edition strong {
+  color: #95251d;
+}
+[data-design="wedding-gazette"] .opening-names {
+  font-family: OpeningHeadline, Georgia, serif;
+  margin: min(4svh, 30px) 0;
+  line-height: 1.14;
+}
+[data-design="wedding-gazette"] .opening-names i {
+  color: #95251d;
+  font-size: 0.9em;
+}
+[data-design="wedding-gazette"] button {
+  color: #95251d;
+  width: 100%;
+  border-top: 4px double #211a14;
+  border-bottom: 1px solid #211a14;
+  text-transform: uppercase;
+  font:
+    bold 13px/1.1 Georgia,
+    serif;
+  letter-spacing: 0.1em;
+}
+[data-design="wedding-gazette"] button::before,
+[data-design="wedding-gazette"] button::after {
+  content: "✦";
+  font-size: 10px;
+}
+
+/* Frame the actual moving portraits between the two edges of a film roll. */
+dialog[data-design="contact-sheet"] {
+  --film: #1c1915;
+  color: #ffe8b8;
+  overflow: hidden;
+}
+[data-design="contact-sheet"] .opening-face {
+  width: min(100%, 480px);
+  height: 100%;
+  margin: auto;
+  box-shadow: 0 0 0 100vmax var(--film);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+[data-design="contact-sheet"] .opening-film,
+[data-design="contact-sheet"] button {
+  background-color: var(--film);
+  position: relative;
+  color: #eab477;
+}
+[data-design="contact-sheet"] .opening-film {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 6% 12px;
+  height: 10svh;
+  box-sizing: border-box;
+  font: 600 12px/1 monospace;
+  letter-spacing: 0.14em;
+}
+[data-design="contact-sheet"] .opening-film::after,
+[data-design="contact-sheet"] button::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 6px;
+  height: 8px;
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0 4px,
+    #f8eaca 4px 17px,
+    transparent 17px 21px
+  );
+}
+[data-design="contact-sheet"] button::before {
+  inset: 6px 0 auto;
+}
+[data-design="contact-sheet"] button {
+  height: 11svh;
+  min-height: 58px;
+  font: 600 clamp(12px, 1.8svh, 16px)/1.2 monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding-top: 12px;
+  color: #fff0c7;
+}
+[data-design="contact-sheet"] button svg {
+  color: #f97345;
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog[data-design="contact-sheet"] button:hover {
+    background: #30271c;
+  }
+  dialog[data-design="scribbled-with-love"] button:hover {
+    background-color: transparent;
+    transform: rotate(-2deg);
+  }
+}
+@media (max-height: 490px) {
+  [data-design="scribbled-with-love"] .opening-face,
+  [data-design="wedding-gazette"] .opening-face {
+    width: min(84vw, 440px);
+    padding-block: 18px;
+  }
+  [data-design="scribbled-with-love"] .opening-names i,
+  [data-design="wedding-gazette"] .opening-names i {
+    display: inline;
+    margin-inline: 0.25em;
+  }
+}
+
+/* After Hours — a champagne record label beneath the venue lights. */
+@font-face {
+  font-family: OpeningSignature;
+  src: url("/after-hours/script.woff2");
+  font-display: swap;
+}
+dialog[data-design="after-hours"] {
+  background:
+    linear-gradient(180deg, #100c0b44, #0c0b0aec 42%, #0c0b0a 85%),
+    #0c0b0a url("/after-hours/glow.webp") center 36% / cover;
+  color: #fff5df;
+}
+dialog[data-design="after-hours"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: url("/after-hours/grain.svg");
+  opacity: 0.14;
+  pointer-events: none;
+}
+[data-design="after-hours"] .opening-face {
+  --size: min(13vw, 7.4svh, 76px);
+  width: min(92vw, 1000px);
+  padding: 5svh 0;
+}
+.opening-vinyl {
+  width: min(55vw, 32svh, 320px);
+  aspect-ratio: 1;
+  margin: 0 auto 5svh;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle,
+      transparent 43%,
+      #171513 43.5% 44.5%,
+      transparent 45% 56%,
+      #181616 56.5% 57%,
+      transparent 58% 67%,
+      #141311 68%
+    ),
+    repeating-radial-gradient(circle, #06050566 0 0.7px, transparent 1px 2.3px),
+    conic-gradient(
+      from 20deg,
+      #0c0b0b,
+      #23211f 14%,
+      #716858 20%,
+      #1b1919 27%,
+      #0c0b0b 45%,
+      #191816 62%,
+      #5d564d 71%,
+      #161414 80%,
+      #0c0b0b
+    );
+  box-shadow:
+    0 0 0 1px #c9b59377,
+    0 8px 36px #000b;
+  position: relative;
+}
+.opening-vinyl span {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  width: 39%;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border-radius: 50%;
+  padding: 0 6% 11%;
+  color: #211919;
+  background:
+    radial-gradient(
+      circle,
+      #161311 0 4%,
+      transparent 5% 53%,
+      #50361988 54%,
+      transparent 55%
+    ),
+    linear-gradient(135deg, #bc935d, #ffedbb, #b58a52);
+  outline: 1px solid #d4b98b;
+  outline-offset: 3px;
+  font:
+    min(4.2vw, 2.45svh, 24px)/1 OpeningIssue,
+    Georgia,
+    serif;
+}
+.opening-vinyl i {
+  font:
+    0.9em OpeningSignature,
+    cursive;
+  padding-inline: 0.12em;
+}
+[data-design="after-hours"] .opening-label {
+  color: #f2ce91;
+  font-size: clamp(9px, 1.35svh, 12px);
+  letter-spacing: 0.36em;
+}
+[data-design="after-hours"] .opening-names {
+  font-family: OpeningIssue, Georgia, serif;
+  letter-spacing: -0.055em;
+  margin-block: 0.48em 0.68em;
+}
+[data-design="after-hours"] .opening-names i {
+  font:
+    0.82em/0.86 OpeningSignature,
+    cursive;
+  color: #f2ce91;
+  margin: 0.25em auto;
+}
+[data-design="after-hours"] button {
+  font:
+    italic 23px OpeningLetter,
+    Georgia,
+    serif;
+  padding: 0 18px;
+  color: #f2ce91;
+  border-block: 1px solid #dbb87b77;
+  gap: 14px;
+}
+[data-design="after-hours"] button::before {
+  content: "";
+  border-left: 9px solid currentColor;
+  border-block: 6px solid transparent;
+}
+@media (min-width: 650px), (max-height: 560px) {
+  [data-design="after-hours"] .opening-names i {
+    display: inline;
+    margin-inline: 0.42em;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-design="after-hours"][data-leaving] .opening-vinyl {
+    animation: opening-spin 0.72s ease-in forwards;
+  }
+  @keyframes opening-spin {
+    to {
+      rotate: 90deg;
+    }
+  }
+}

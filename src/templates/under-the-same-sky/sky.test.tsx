@@ -56,7 +56,7 @@ it("keeps dates, directions and RSVP consistent when a ceremony is removed and t
     invitation.events[0].venue.mapsUrl,
   );
   expect(doc.querySelector("img")).toBeNull();
-  expect(doc.querySelector("audio")).toBeTruthy();
+  expect(container.querySelector("audio")).toBeTruthy();
   expect(doc.querySelector("#open")).toBeTruthy();
   rerender(
     <UnderTheSameSky
@@ -66,6 +66,6 @@ it("keeps dates, directions and RSVP consistent when a ceremony is removed and t
     />,
   );
   expect(doc.querySelector("#open")).toBeNull();
-  expect(doc.querySelector("audio")).toBeNull();
+  expect(container.querySelector("audio")).toBeNull();
   unmount();
 });

@@ -1,3 +1,4 @@
+import { demoEditorProps } from "../editor-entry";
 import type { Metadata } from "next";
 import { EntreNousDemo } from "@/templates/entre-nous/EntreNousDemo";
 import { NAYANAKAVYA_NAME } from "@/templates/entre-nous/content";
@@ -12,6 +13,11 @@ export default async function NayanakavyaPage({
   searchParams,
 }: PageProps<"/demo/nayanakavya">) {
   return (
-    <EntreNousDemo startEditing={(await searchParams).personalize === "1"} />
+    <EntreNousDemo
+      {...await demoEditorProps(
+        "nayanakavya",
+        (await searchParams).personalize,
+      )}
+    />
   );
 }

@@ -200,7 +200,7 @@
 <img class="palm" src="web/palm.webp" alt=""><img class="palm right" src="web/palm.webp" alt=""><div class="spark"></div>
 <svg viewBox="0 0 863 1823" class="drive" aria-label="${plate}"><defs><radialGradient id="shadow"><stop stop-color="#1b0806"/><stop offset="1" stop-color="#190706" stop-opacity="0"/></radialGradient><linearGradient id="ivory" x2="0" y2="1"><stop stop-color="#efad66"/><stop offset=".45" stop-color="#ffe0aa"/><stop offset="1" stop-color="#ffc27c"/></linearGradient></defs>
 ${car().slice(0, -4)}<g transform="translate(542 761) rotate(1.5) skewX(-4)"><rect x="-129" y="-51" width="258" height="103" rx="10" fill="url(#ivory)"/><text class="plate" y="22" font-size="${Math.min(64, 351 / plate.length)}">${plate}</text></g><g class="tails" fill="#ff4713"><ellipse cx="158" cy="607" rx="31" ry="69"/><ellipse cx="991" cy="643" rx="30" ry="66"/></g></g></svg>
-<button id="begin">${esc(L.begin)} ↓</button></section>`;
+</section>`;
     }
     const atlas = [
       "mehendi",
@@ -341,57 +341,34 @@ ${r?.enabled ? `<h2>${esc(L.reply)}</h2>${r.deadline ? para(L.by + " " + r.deadl
     };
     clock();
     setInterval(clock, 1000);
-    const sound = new Audio();
-    sound.preload = "none";
-    sound.loop = true;
-    sound.volume = 0.45;
-    if (c.music) {
-      sound.src = c.music;
-      main.insertAdjacentHTML(
-        "afterend",
-        '<button id="record" aria-pressed="false" aria-label="' +
-          esc(L.music) +
-          '">▶</button>',
-      );
-      const disc = q("#record");
-      function mark() {
-        disc.classList.toggle("on", !sound.paused);
-        disc.setAttribute("aria-pressed", String(!sound.paused));
-        disc.textContent = sound.paused ? "▶" : "Ⅱ";
-      }
-      sound.onplay = sound.onpause = mark;
-      disc.onclick = () =>
-        sound.paused ? sound.play().catch(mark) : sound.pause();
-      document.addEventListener("visibilitychange", () => {
-        if (document.hidden) sound.pause();
-      });
-    }
-    q("#begin").onclick = () => {
-      main.classList.add("started");
-      q("#begin").hidden = true;
-      if (c.music) sound.play().catch(() => {});
-      if (c.engine && window.AudioContext) {
-        const ctx = new AudioContext(),
-          o = ctx.createOscillator(),
-          v = ctx.createGain(),
-          t = ctx.currentTime;
-        o.type = "triangle";
-        o.frequency.setValueAtTime(48, t);
-        o.frequency.linearRampToValueAtTime(95, t + 0.32);
-        o.frequency.linearRampToValueAtTime(55, t + 1);
-        v.gain.setValueAtTime(0, t);
-        v.gain.linearRampToValueAtTime(0.065, t + 0.2);
-        v.gain.exponentialRampToValueAtTime(0.0001, t + 1.25);
-        o.connect(v).connect(ctx.destination);
-        o.onended = () => ctx.close();
-        o.start();
-        o.stop(t + 1.3);
-      }
-      scrollBy({
-        top: main.clientWidth * 0.42,
-        behavior: still.matches ? "instant" : "smooth",
-      });
-    };
+    document.addEventListener(
+      "yugma-begin",
+      () => {
+        main.classList.add("started");
+        if (c.engine && window.AudioContext) {
+          const ctx = new AudioContext(),
+            o = ctx.createOscillator(),
+            v = ctx.createGain(),
+            t = ctx.currentTime;
+          o.type = "triangle";
+          o.frequency.setValueAtTime(48, t);
+          o.frequency.linearRampToValueAtTime(95, t + 0.32);
+          o.frequency.linearRampToValueAtTime(55, t + 1);
+          v.gain.setValueAtTime(0, t);
+          v.gain.linearRampToValueAtTime(0.065, t + 0.2);
+          v.gain.exponentialRampToValueAtTime(0.0001, t + 1.25);
+          o.connect(v).connect(ctx.destination);
+          o.onended = () => ctx.close();
+          o.start();
+          o.stop(t + 1.3);
+        }
+        scrollBy({
+          top: main.clientWidth * 0.42,
+          behavior: still.matches ? "instant" : "smooth",
+        });
+      },
+      { once: true },
+    );
     const stamp = (v) =>
       new Date(v).toISOString().replace(/[-:]/g, "").replace(".000", "");
     const icsText = (v) =>

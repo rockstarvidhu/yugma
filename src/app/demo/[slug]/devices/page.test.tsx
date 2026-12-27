@@ -22,27 +22,14 @@ function preview(slug: string) {
   });
 }
 
-it("opens the sample editor directly for Nayanakavya", async () => {
-  const { props } = await preview("nayanakavya");
-  expect(readDraftTemplateKeys).not.toHaveBeenCalled();
-  expect(props.editHref).toBe("/demo/nayanakavya?personalize=1#preview-editor");
-});
-
-it("uses the private Studio entry point for eligible signed-in users", async () => {
-  vi.mocked(getStudioUser).mockResolvedValue({ id: "test" } as NonNullable<
-    Awaited<ReturnType<typeof getStudioUser>>
-  >);
-  vi.mocked(readDraftTemplateKeys).mockResolvedValue(["mazha"]);
-  const { props } = await preview("mazha");
-  expect(props.editHref).toBe("/create/mazha");
-});
-
-it("opens the temporary editor without draft eligibility", async () => {
-  const { props } = await preview("mazha");
-  expect(props.editHref).toBe("/demo/mazha/personalise#preview-editor");
-});
-
 it.each([
+  "nayanakavya",
+  "the-long-way",
+  "kalyani",
+  "scribbled-with-love",
+  "temple-vows",
+  "the-terrace",
+  "vow-in-velvet",
   "after-hours",
   "wedding-gazette",
   "all-of-us",
@@ -51,13 +38,17 @@ it.each([
   "contact-sheet",
   "noor",
   "mazha",
-])("keeps %s editable with or without a private draft", async (slug) => {
-  vi.mocked(readDraftTemplateKeys).mockResolvedValue([slug]);
-  expect((await preview(slug)).props.editHref).toBe(
-    "/demo/" + slug + "/personalise#preview-editor",
-  );
-  vi.mocked(getStudioUser).mockResolvedValue({ id: "test" } as NonNullable<
-    Awaited<ReturnType<typeof getStudioUser>>
-  >);
-  expect((await preview(slug)).props.editHref).toBe("/create/" + slug);
-});
+])(
+  "keeps %s public and preserves its editor destination through sign-in",
+  async (slug) => {
+    const guest = await preview(slug);
+    expect(guest.props.invitationUrl).toBe("/demo/" + slug + "?view=full");
+    expect(guest.props.editHref).toBe("/sign-in?next=%2Fcreate%2F" + slug);
+    expect(readDraftTemplateKeys).not.toHaveBeenCalled();
+    vi.mocked(readDraftTemplateKeys).mockResolvedValue([slug]);
+    vi.mocked(getStudioUser).mockResolvedValue({ id: "test" } as NonNullable<
+      Awaited<ReturnType<typeof getStudioUser>>
+    >);
+    expect((await preview(slug)).props.editHref).toBe("/create/" + slug);
+  },
+);
