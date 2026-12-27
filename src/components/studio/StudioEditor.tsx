@@ -6,8 +6,10 @@ import Link from "next/link";
 
 import { V4Icon } from "@/components/storefront/V4Icon";
 import {
+  memo,
   useEffect,
   useEffectEvent,
+  useMemo,
   useRef,
   useState,
   type FormEvent,
@@ -135,6 +137,8 @@ function requestProblem(status: number, issues?: FieldIssue[]): Problem {
       };
   }
 }
+
+const LiveInvitation = memo(InvitationRenderer);
 
 export function StudioEditor({
   initialDraft,
@@ -298,11 +302,21 @@ export function StudioEditor({
   const newEvent = useRef<string | null>(null);
   const restoreFocus = useRef(false);
   const savedHostsText = saved.data.hosts?.join("\n") ?? "";
-  const fields = JSON.stringify([draft, dates, endDates, pins, hosts]);
+  const fields = useMemo(
+    () => JSON.stringify([draft, dates, endDates, pins, hosts]),
+    [draft, dates, endDates, pins, hosts],
+  );
+  const draftChanged = useMemo(
+    () =>
+      lastAutoSave === undefined &&
+      draft !== saved.data &&
+      JSON.stringify(draft) !== JSON.stringify(saved.data),
+    [lastAutoSave, draft, saved.data],
+  );
   const dirty =
     lastAutoSave !== undefined
       ? fields !== lastAutoSave
-      : JSON.stringify(draft) !== JSON.stringify(saved.data) ||
+      : draftChanged ||
         Object.keys(dates).length > 0 ||
         Object.keys(endDates).length > 0 ||
         Object.keys(pins).length > 0 ||
@@ -629,6 +643,34 @@ export function StudioEditor({
     } else setNotice(next.guidance);
   }
 
+  const { phone, example } = useMemo(() => {
+    if (!inlinePreview || preview) return {};
+    const current = readEditorSnapshot(draft, dates, endDates, pins).snapshot;
+    const phone = phoneInvitation({
+      ...(current ?? saved.data),
+      // Incomplete dates must not freeze the live crop at its last saved value.
+      coverImage: draft.coverImage,
+      gallery: draft.gallery,
+      scribbled: draft.scribbled,
+      entreNous: draft.entreNous,
+      issueVenue: draft.issueVenue,
+      showVenueImage: draft.showVenueImage,
+      couple: draft.couple,
+      hosts: hosts
+        .split("\n")
+        .map((h) => h.trim())
+        .filter(Boolean),
+    });
+    const example =
+      !current ||
+      !prepareStudioPreview(current).invitation ||
+      current.events?.some(
+        (e) => !e.startsAt || !e.title || !e.venue?.address || !e.venue.name,
+      );
+
+    return { phone, example };
+  }, [inlinePreview, preview, draft, dates, endDates, pins, saved.data, hosts]);
+
   if (preview)
     return (
       <DevicePreview
@@ -668,28 +710,6 @@ export function StudioEditor({
       />
     );
 
-  const current = readEditorSnapshot(draft, dates, endDates, pins).snapshot;
-  const phone = phoneInvitation({
-    ...(current ?? saved.data),
-    // Incomplete dates must not freeze the live crop at its last saved value.
-    coverImage: draft.coverImage,
-    gallery: draft.gallery,
-    scribbled: draft.scribbled,
-    entreNous: draft.entreNous,
-    issueVenue: draft.issueVenue,
-    showVenueImage: draft.showVenueImage,
-    couple: draft.couple,
-    hosts: hosts
-      .split("\n")
-      .map((h) => h.trim())
-      .filter(Boolean),
-  });
-  const example =
-    !current ||
-    !prepareStudioPreview(current).invitation ||
-    current.events?.some(
-      (e) => !e.startsAt || !e.title || !e.venue?.address || !e.venue.name,
-    );
   const editingBlocked = busy === "reload" || busy === "save";
   const editor = (
     <StudioShell
@@ -1703,7 +1723,7 @@ export function StudioEditor({
               </Link>
             ))}
         </div>
-        {inlinePreview && (
+        {inlinePreview && phone && (
           <aside className="studio-live" aria-label="Live invitation preview">
             <h2>Live preview</h2>
             {example && (
@@ -1718,7 +1738,7 @@ export function StudioEditor({
               navigation={navigation}
               photo={photoTarget?.source}
             >
-              <InvitationRenderer
+              <LiveInvitation
                 existingInvitation
                 templateId={saved.templateKey}
                 invitation={phone}

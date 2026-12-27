@@ -96,6 +96,9 @@ export async function requireAccountReader(next: string) {
   const user = await requireStudioUser(next);
   const client = await getServerAuth();
   if (!client) throw new Error("Account unavailable");
+  // Start the shell alongside page queries. AccountShell awaits the same
+  // request-scoped promise before rendering the complete navigation.
+  void readAccountHeader().catch(() => undefined);
   return { user, client, ownerId: user.id };
 }
 

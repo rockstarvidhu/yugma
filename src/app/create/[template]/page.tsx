@@ -10,7 +10,7 @@ import { getServerAuth, requireStudioUser } from "@/lib/auth/server";
 import { canCreatePrivateDraft } from "@/lib/auth/service";
 import { findLatestOwnedDraft } from "@/lib/drafts/store";
 import { studioTemplateVisible } from "@/lib/mazha-preview";
-import { templateRegistry } from "@/templates/registry";
+import { catalogueRegistry } from "@/templates/catalogue";
 import { CreateInvitation } from "./CreateInvitation";
 
 export const metadata: Metadata = {
@@ -23,7 +23,7 @@ export default async function CreatePage({
   searchParams,
 }: PageProps<"/create/[template]">) {
   const { template } = await params;
-  const design = templateRegistry.get(template);
+  const design = catalogueRegistry.get(template);
   if (
     !isStorefrontTemplate(template) ||
     !design ||

@@ -121,6 +121,37 @@ export function loadOwnedPublishedInvitation(reader: DraftReader, id: string) {
   return loadOwnedInvitation(reader, id, "published");
 }
 
+// Limit URL size and keep each batch below the database row limit. The
+// dashboard must still render other invitations if one saved row is invalid.
+export async function publishedDraftsById(
+  { client, ownerId }: DraftReader,
+  ids: string[],
+) {
+  const drafts = new Map<string, Draft>();
+  const batches: string[][] = [];
+  for (let i = 0; i < ids.length; i += DRAFT_PAGE_SIZE)
+    batches.push(ids.slice(i, i + DRAFT_PAGE_SIZE));
+  await Promise.all(
+    batches.map(async (batch) => {
+      const { data, error } = await client
+        .from("invitations")
+        .select(ownerColumns)
+        .eq("owner_id", ownerId)
+        .eq("status", "published")
+        .not("test_publication_title", "is", null)
+        .in("id", batch);
+      if (error) return;
+      for (const item of data ?? []) {
+        const parsed = ownerRow.safeParse(item);
+        if (!parsed.success) continue;
+        const row = parsed.data;
+        drafts.set(row.id, toDraft(row, row.template.registry_key));
+      }
+    }),
+  );
+  return drafts;
+}
+
 export async function createDraft(
   ownerId: string,
   templateKey: string,

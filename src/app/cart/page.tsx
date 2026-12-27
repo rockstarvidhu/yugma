@@ -24,21 +24,26 @@ export const metadata: Metadata = {
 export default async function CartPage({ searchParams }: PageProps<"/cart">) {
   const reader = await requireAccountReader("/cart");
   const cursor = draftIdSchema.safeParse((await searchParams).after);
-  const [page, prices] = await Promise.all([
-    listDrafts(reader, cursor.success ? cursor.data : null).catch(() => null),
+  const drafts = listDrafts(reader, cursor.success ? cursor.data : null).catch(
+    () => null,
+  );
+  const [page, prices, [dismissed, orders]] = await Promise.all([
+    drafts,
     readCheckoutPrices().catch((): Record<string, number | undefined> => ({})),
-  ]);
-  const ids = page?.drafts.map(({ id }) => id) ?? [];
-  const [dismissed, orders] = ids.length
-    ? await Promise.all([
-        listDismissedCartIds(reader, ids).catch(() => null),
-        canCreatePrivateDraft()
+    drafts.then((result) => {
+      const ids = result?.drafts.map(({ id }) => id) ?? [];
+      return Promise.all([
+        ids.length
+          ? listDismissedCartIds(reader, ids).catch(() => null)
+          : Array<string>(),
+        ids.length && canCreatePrivateDraft()
           ? listCartOrders(createServiceClient(), reader.ownerId, ids).catch(
               () => null,
             )
           : [],
-      ])
-    : [[], []];
+      ]);
+    }),
+  ]);
   const orderByDraft = new Map(
     orders?.map((order) => [order.invitation_id, order]),
   );

@@ -1,8 +1,8 @@
 "use client";
 
 import { BrowseLink as Link } from "./BrowseLink";
-import { TemplateCover } from "./TemplateCover";
-import { useRef, useState, type CSSProperties } from "react";
+import { TemplateCover as Cover } from "./TemplateCover";
+import { memo, useRef, useState, type CSSProperties } from "react";
 import { V4Icon } from "./V4Icon";
 
 export type HeroDesign = {
@@ -11,6 +11,8 @@ export type HeroDesign = {
   href: string;
   preview: { src: string; width: number; height: number };
 };
+
+const TemplateCover = memo(Cover);
 
 export function V4Hero({ designs }: { designs: HeroDesign[] }) {
   const [selected, setSelected] = useState(0);

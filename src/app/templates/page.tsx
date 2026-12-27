@@ -185,6 +185,7 @@ export default async function TemplatesPage({
     showLaunchPrices: true,
   });
   const query = readCatalogueQuery(await searchParams, collection);
+  const returnTo = catalogueHref(query);
   const items = filterCatalogue(collection, query);
   const themes = unique(collection.flatMap((item) => item.themes));
   return (
@@ -196,7 +197,7 @@ export default async function TemplatesPage({
       <StorefrontHeader
         current="Templates"
         account={account}
-        returnTo={catalogueHref(query)}
+        returnTo={returnTo}
       />
       <main id="main" className="yv4-wrap yv4-section yv4-catalogue">
         <div className="yv4-section-heading yv4-catalogue-title">
@@ -226,14 +227,10 @@ export default async function TemplatesPage({
         </div>
         <div className="yv4-catalogue-grid">
           <aside className="yv4-catalogue-rail" aria-label="Template filters">
-            <Filters
-              key={catalogueHref(query)}
-              items={collection}
-              query={query}
-            />
+            <Filters key={returnTo} items={collection} query={query} />
           </aside>
           <section id="catalogue-results" aria-labelledby="catalogue-count">
-            <details key={catalogueHref(query)} className="yv4-mobile-filters">
+            <details key={returnTo} className="yv4-mobile-filters">
               <summary>
                 Filters
                 {(query.style ||
@@ -289,7 +286,7 @@ export default async function TemplatesPage({
                       saved={account?.wishlist.includes(item.templateId)}
                       canSave={account?.collectionsAvailable ?? true}
                       signedIn={Boolean(account)}
-                      returnTo={catalogueHref(query)}
+                      returnTo={returnTo}
                     />
                   </li>
                 ))}
