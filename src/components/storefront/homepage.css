@@ -935,7 +935,11 @@
   background: currentColor;
   opacity: 0.66;
 }
-.yv4-home [data-artwork="mazha"][data-hero]::after {
+.yv4-hero [data-artwork="mazha"][data-hero] .yv4-art-title {
+  top: 6%;
+  font: italic 400 22cqw/0.96 var(--yv4-display);
+}
+.hp-signature [data-artwork="mazha"][data-hero]::after {
   content: "";
   position: absolute;
   pointer-events: none;
@@ -953,10 +957,6 @@
   .yv4-home:not([data-motion-paused])
     .hp-signature:not([data-idle])
     [data-slot="0"]
-    [data-artwork="mazha"]::after,
-  .yv4-home:not([data-motion-paused])
-    .yv4-hero:not([data-idle])
-    [data-place="center"]
     [data-artwork="mazha"]::after {
     animation: hp-drizzle 1.15s linear infinite;
   }
