@@ -13,11 +13,11 @@ type Props = {
   preview: CoverSource;
   sizes: string;
   hero?: boolean;
-  useListingArt?: boolean;
+  phone?: boolean;
   priority?: boolean;
 };
 
-const mazha = "/invitations/mazha";
+const mazha = "/invitations/mazha/river";
 const scribbled = "/invitations/scribbled-with-love";
 
 function Layer({
@@ -49,7 +49,7 @@ export function TemplateCover({
   sizes,
   hero,
   priority,
-  useListingArt,
+  phone,
 }: Props) {
   const banner = !hero && renderHeroBanner({ id, sizes, priority });
   if (banner)
@@ -72,46 +72,31 @@ export function TemplateCover({
       role={art && !hero ? "img" : undefined}
       aria-label={art && !hero ? preview.alt : undefined}
     >
-      {id === "mazha" && useListingArt ? (
-        <Layer
-          src={preview.src}
-          name="yv4-art-base"
-          sizes={sizes}
-          priority={priority}
-        />
-      ) : id === "mazha" ? (
+      {id === "mazha" ? (
         <>
           <Layer
-            src={mazha + "/hero-backwater-landscape.webp"}
+            src={
+              hero
+                ? mazha + "/showcase.webp"
+                : phone
+                  ? mazha + "/canoe.webp"
+                  : preview.src
+            }
             name="yv4-art-base"
             sizes={sizes}
             priority={priority}
           />
-          <Layer
-            src={mazha + "/umbrella-canopy-fallback.webp"}
-            name="yv4-mazha-canopy"
-            sizes="280px"
-            priority={priority}
-          />
-          <Layer
-            src={mazha + "/couple-original-cutout.png"}
-            name="yv4-mazha-couple"
-            sizes="220px"
-            priority={priority}
-          />
-          <Layer
-            src={mazha + "/leafy-sprig.webp"}
-            name="yv4-mazha-leaves"
-            sizes="190px"
-          />
           {hero && (
-            <>
-              <span className="hp-lake-ring" aria-hidden="true" />
-              <span className="hp-lake-ring" aria-hidden="true" />
-              <span className="yv4-art-title">
-                <i>Mazha</i> <small lang="ml">മഴ</small>
-              </span>
-            </>
+            <span className="yv4-art-title">
+              Mazha <small lang="ml">മഴ</small>
+            </span>
+          )}
+          {phone && (
+            <span className="yv4-mazha-names">
+              Anand &amp; <br />
+              Meera
+              <small>21 June 2027</small>
+            </span>
           )}
         </>
       ) : id === "scribbled-with-love" ? (

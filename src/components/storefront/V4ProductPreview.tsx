@@ -59,7 +59,7 @@ export function V4ProductPreview({
           <TemplateCover
             id={id}
             preview={preview}
-            useListingArt
+            phone
             sizes="(max-width: 680px) 62vw, 305px"
             priority
           />
