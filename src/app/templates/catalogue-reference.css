@@ -204,24 +204,6 @@
 }
 
 /* Reframe the shipped layers for the wide catalogue crop. */
-.ux-catalogue-page .yv4-card-cover .yv4-cover-art .yv4-mazha-canopy {
-  width: 87% !important;
-  left: 7% !important;
-  top: 16% !important;
-}
-
-.ux-catalogue-page .yv4-card-cover .yv4-cover-art .yv4-mazha-couple {
-  width: 73% !important;
-  height: 53% !important;
-  bottom: -5% !important;
-}
-
-.ux-catalogue-page .yv4-card-cover .yv4-cover-art .yv4-mazha-leaves {
-  inset: -12% auto auto -12% !important;
-  transform: rotate(165deg);
-  width: 52% !important;
-}
-
 .ux-catalogue-page .yv4-card-cover .yv4-cover-art .yv4-scribbled-photo {
   top: 26%;
   left: 30%;

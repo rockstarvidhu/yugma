@@ -410,50 +410,36 @@
 .yv4-cover-art[data-artwork="noor"] .yv4-art-base {
   object-position: 53% 56%;
 }
-.yv4-cover-art .yv4-mazha-canopy {
-  inset: 37% 4% auto 6% !important;
-  height: 40% !important;
-  width: 88% !important;
-  object-fit: contain;
-  object-position: center top;
+@font-face {
+  font-family: "Yugma Mazha Display";
+  src: url("/invitations/mazha/river/shrikhand.woff2") format("woff2");
+  font-display: swap;
 }
-.yv4-cover-art .yv4-mazha-couple {
-  inset: auto 0 0 auto !important;
-  width: 72% !important;
-  height: 49% !important;
-  object-fit: contain;
-  object-position: bottom center;
+.yv4-cover-art[data-artwork="mazha"] {
+  background: #003f38;
+  container-type: inline-size;
 }
-.yv4-cover-art .yv4-mazha-leaves {
-  inset: auto auto -10% -13% !important;
-  width: 76% !important;
-  height: 41% !important;
-  object-fit: contain;
-  object-position: left bottom;
-}
-.yv4-cover-art[data-artwork="mazha"]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    103deg,
-    transparent 0 11px,
-    #deebd91b 11.5px,
-    transparent 12px 21px
-  );
-  opacity: 0.35;
-}
-.yv4-cover-art:not([data-hero]) .yv4-mazha-canopy {
-  top: 14% !important;
-  left: 1% !important;
-  width: 98% !important;
-}
-.yv4-cover-art:not([data-hero]) .yv4-mazha-couple {
+.ux-preview-phone [data-artwork="mazha"] .yv4-art-base {
   height: 68% !important;
-  width: 90% !important;
-  right: 0 !important;
-  bottom: -9% !important;
+  object-position: center 63%;
+  mask-image: linear-gradient(black 93%, transparent);
+}
+.yv4-mazha-names {
+  position: absolute;
+  inset: 70% 0 auto;
+  text-align: center;
+  font:
+    400 16cqw/1 "Yugma Mazha Display",
+    serif;
+  letter-spacing: -0.035em;
+  color: #fff0c9;
+}
+.yv4-mazha-names small {
+  display: block;
+  margin-top: 3cqw;
+  font: 700 3.7cqw/1.5 sans-serif;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
 }
 .yv4-art-title {
   position: absolute;
@@ -935,9 +921,6 @@
   .yv4-cover-art[data-artwork="scribbled-with-love"] .yv4-art-title {
     font-size: clamp(16px, 5.9vw, 38px);
   }
-}
-.yv4-cover-art .yv4-mazha-canopy {
-  filter: brightness(0.77) saturate(0.72);
 }
 .yv4-catalogue {
   padding-top: clamp(20px, 1.9vw, 34px);

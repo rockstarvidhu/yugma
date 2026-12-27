@@ -67,7 +67,6 @@ export function V4Card({
           <TemplateCover
             id={item.templateId}
             preview={item.preview}
-            useListingArt={variant !== "featured"}
             sizes="(max-width:680px) 44vw, (max-width:1200px) 28vw, 340px"
           />
         </BrowseLink>

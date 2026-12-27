@@ -63,6 +63,12 @@ describe("Final V4 storefront", () => {
   });
   it("starts with Mazha in front and cycles to the real Nayanakavya product using the keyboard", () => {
     render(<Storefront />);
+    const covers = document.querySelectorAll(
+      '[data-artwork="mazha"][data-hero] img',
+    );
+    expect(covers).toHaveLength(2);
+    for (const image of covers)
+      expect(image.getAttribute("src")).toContain("showcase.webp");
     const gallery = screen.getByRole("group", { name: "Featured invitations" });
     expect(
       within(gallery).getByRole("link", { name: /^Explore Mazha/ }),
@@ -193,6 +199,9 @@ describe("Final V4 storefront", () => {
     vi.mocked(setFavourite).mockResolvedValueOnce(
       "Sign in to save your favourites.",
     );
+    expect(
+      document.querySelector('[data-artwork="mazha"] img')?.getAttribute("src"),
+    ).toContain("catalogue.webp");
     const heart = screen.getByRole("button", {
       name: /save All of Us to favourites/i,
     });
@@ -291,6 +300,12 @@ describe("Final V4 storefront", () => {
         searchParams: Promise.resolve({}),
       };
       const view = render(await TemplatePage(props));
+      if (slug === "mazha")
+        expect(
+          view.container
+            .querySelector(".ux-preview-phone img")
+            ?.getAttribute("src"),
+        ).toContain("canoe.webp");
       expect(screen.getByText("₹917")).toBeVisible();
       expect(
         screen.getByText("One-time test payment. No money is charged."),
