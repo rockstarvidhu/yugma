@@ -6,6 +6,7 @@ import { PolicyLinks } from "@/components/storefront/PolicyLinks";
 
 export const metadata: Metadata = {
   title: "Test checkout information",
+  description: "Learn how test checkout works for a sample invitation.",
   robots: { index: false, follow: false },
 };
 

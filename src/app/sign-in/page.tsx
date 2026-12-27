@@ -16,6 +16,8 @@ import { SignInForm } from "./SignInForm";
 
 export const metadata: Metadata = {
   title: "Sign in",
+  description:
+    "Sign in to YUGMA to personalise invitations and return to your saved designs.",
   robots: { index: false, follow: false },
 };
 

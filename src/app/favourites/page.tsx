@@ -12,6 +12,8 @@ import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
 
 export const metadata: Metadata = {
   title: "Wishlist",
+  description:
+    "Return to your saved wedding invitation designs and compare your favourites.",
   robots: { index: false, follow: false },
 };
 

@@ -112,7 +112,6 @@ export async function generateMetadata({
     title: policy.title,
     description: policy.intro,
     alternates: { canonical: policy.path },
-    robots: { index: false, follow: false },
   };
 }
 

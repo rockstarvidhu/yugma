@@ -15,6 +15,8 @@ import { CreateInvitation } from "./CreateInvitation";
 
 export const metadata: Metadata = {
   title: "Create an invitation",
+  description:
+    "Start a private wedding invitation with your chosen YUGMA design.",
   robots: { index: false, follow: false },
 };
 

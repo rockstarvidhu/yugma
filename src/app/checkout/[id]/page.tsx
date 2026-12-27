@@ -27,6 +27,8 @@ import "./checkout.css";
 
 export const metadata: Metadata = {
   title: "Invitation checkout",
+  description:
+    "Review your personalised invitation and payment details before placing your order.",
   robots: { index: false, follow: false },
 };
 

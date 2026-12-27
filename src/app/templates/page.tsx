@@ -27,7 +27,7 @@ import "./catalogue-reference.css";
 
 const title = "Wedding invitation templates";
 const description =
-  "Distinctive designs for weddings and the celebrations around them.";
+  "Explore digital wedding invitation templates, try interactive demos and choose a design to personalise with your photos and wedding details.";
 export const metadata: Metadata = {
   title,
   description,

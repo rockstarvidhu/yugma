@@ -4,6 +4,8 @@ import { ScribbledDemo } from "@/templates/scribbled-with-love/ScribbledDemo";
 
 export const metadata: Metadata = {
   title: "Kalyani · A wedding invitation by YUGMA",
+  description:
+    "Watch the curtains open on Kalyani and explore the wedding celebrations.",
   robots: { index: false, follow: false },
 };
 export default async function EncorePage({

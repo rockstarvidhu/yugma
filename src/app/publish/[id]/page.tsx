@@ -31,6 +31,8 @@ import { ShareInvitation } from "./ShareInvitation";
 
 export const metadata: Metadata = {
   title: "Publish invitation",
+  description:
+    "Review your wedding invitation and prepare its shareable guest link.",
   robots: { index: false, follow: false },
 };
 

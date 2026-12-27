@@ -28,6 +28,8 @@ import {
 
 export const metadata: Metadata = {
   title: "Edit private invitation",
+  description:
+    "Edit wedding details, arrange photos and preview your private invitation.",
   robots: { index: false, follow: false },
 };
 

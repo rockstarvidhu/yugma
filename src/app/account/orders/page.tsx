@@ -11,6 +11,8 @@ import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
 
 export const metadata: Metadata = {
   title: "Orders & payments",
+  description:
+    "Review invitation purchases, payment status and receipts in your YUGMA account.",
   robots: { index: false, follow: false },
 };
 const orderDate = new Intl.DateTimeFormat("en-IN", {
