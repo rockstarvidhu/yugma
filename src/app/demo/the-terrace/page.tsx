@@ -1,3 +1,4 @@
+import { demoEditorProps } from "../editor-entry";
 import type { Metadata } from "next";
 import {
   createTerraceDemo,
@@ -18,7 +19,10 @@ export default async function TerraceDemoPage({
   return (
     <TerraceDemo
       sample={createTerraceDemo()}
-      startEditing={(await searchParams).personalize === "1"}
+      {...await demoEditorProps(
+        "the-terrace",
+        (await searchParams).personalize,
+      )}
     />
   );
 }

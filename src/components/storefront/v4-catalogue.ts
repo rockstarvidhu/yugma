@@ -13,8 +13,10 @@ export type CatalogueItem = StorefrontTemplate & {
 };
 
 export function personaliseHref(item: CatalogueItem, signedIn = false) {
-  if (!signedIn && item.personalizeUrl) return item.personalizeUrl;
-  return item.studio ? `/create/${item.templateId}` : item.personalizeUrl;
+  if (!item.studio && !item.personalizeUrl) return undefined;
+  const destination = "/create/" + item.templateId;
+  if (!signedIn) return "/sign-in?next=" + encodeURIComponent(destination);
+  return item.studio ? destination : item.personalizeUrl;
 }
 
 const editorialOrder = ["mazha", "noor", "scribbled-with-love", "nayanakavya"];

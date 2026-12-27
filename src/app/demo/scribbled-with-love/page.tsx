@@ -1,3 +1,4 @@
+import { demoEditorProps } from "../editor-entry";
 import type { Metadata } from "next";
 import { ScribbledDemo } from "@/templates/scribbled-with-love/ScribbledDemo";
 
@@ -11,6 +12,11 @@ export default async function ScribbledWithLoveDemoPage({
   searchParams,
 }: PageProps<"/demo/scribbled-with-love">) {
   return (
-    <ScribbledDemo startEditing={(await searchParams).personalize === "1"} />
+    <ScribbledDemo
+      {...await demoEditorProps(
+        "scribbled-with-love",
+        (await searchParams).personalize,
+      )}
+    />
   );
 }

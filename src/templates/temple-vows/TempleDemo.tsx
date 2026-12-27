@@ -203,7 +203,13 @@ function TempleEditor({
     </GuestStudio>
   );
 }
-export function TempleDemo({ startEditing }: { startEditing: boolean }) {
+export function TempleDemo({
+  editHref,
+  startEditing,
+}: {
+  editHref?: string;
+  startEditing: boolean;
+}) {
   const [invitation, setInvitation] = useState(templeSample);
   const [album, setAlbum] =
     useState<readonly InvitationImage[]>(templeSampleAlbum);
@@ -222,6 +228,10 @@ export function TempleDemo({ startEditing }: { startEditing: boolean }) {
   );
 
   function edit(mode: EditMode) {
+    if (editHref) {
+      window.open(editHref, "_top");
+      return;
+    }
     setPlayIntro(false);
     setEditing(mode);
   }
