@@ -1,5 +1,11 @@
 "use client";
+import { localEventTime, resolveEventStart } from "@/lib/preview-invitation";
+import { useEffect, useMemo } from "react";
+import { timeZoneSchema } from "@/lib/invitation-schema";
 import Link from "next/link";
+import { sharedRsvpDesigns } from "@/lib/rsvp/designs";
+import { MazhaRsvp } from "@/templates/mazha/MazhaRsvp";
+import "@/invitations/renderer/shared-rsvp.css";
 import { StudioSteps, useInlinePreview } from "./StudioSteps";
 import { useGuestText } from "./useGuestText";
 import { WeddingWindow, useWindow } from "./WeddingWindow";
@@ -39,6 +45,8 @@ const sections = {
   celebrations: ["Celebrations", "Ceremonies and venues"],
   venue: ["Venue details", "Addresses and directions"],
   photos: ["Photo gallery", "Photographs and placement"],
+  rsvp: ["RSVP", "Guest response options"],
+  settings: ["Settings", "Wedding timezone"],
   music: ["Music", "Invitation playback"],
 } as const;
 
@@ -51,8 +59,8 @@ export function GuestStudio({
   hasLocalPhotos,
   namedPhotos,
   localPhotos,
-  invitation,
-  sections: availableSections,
+  invitation: original,
+  sections: baseSections,
   initialSection,
   draftStatus,
   issueSection,
@@ -91,6 +99,81 @@ export function GuestStudio({
     clear: clearGuest,
     change: changeGuest,
   } = useGuestText(templateKey, draftStatus !== undefined);
+  const availableSections: readonly Section[] = [
+    ...baseSections,
+    "rsvp",
+    "settings",
+  ];
+  const key = "yugma:preferences:v1:" + templateKey;
+  type Preferences = { zone?: string; replies?: boolean };
+  const [prefs, setPrefs] = useState<Preferences>({});
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(key) ?? "{}");
+        setPrefs({
+          zone: timeZoneSchema.safeParse(saved.zone).data,
+          replies:
+            typeof saved.replies === "boolean" ? saved.replies : undefined,
+        });
+      } catch {
+        /* Session storage can be blocked. */
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [key]);
+  function savePrefs(next: Preferences) {
+    setPrefs(next);
+    try {
+      sessionStorage.setItem(key, JSON.stringify(next));
+    } catch {
+      setDateError("Settings apply on this page only.");
+    }
+  }
+  const zone = prefs.zone ?? original.timeZone;
+  const zones = useMemo(
+    () =>
+      Array.from(
+        new Set([
+          original.timeZone,
+          "UTC",
+          "Asia/Kolkata",
+          ...(Intl.supportedValuesOf?.("timeZone") ?? []),
+        ]),
+      ),
+    [original.timeZone],
+  );
+  const { invitation, zoneError } = useMemo(() => {
+    let zoneError = "";
+    function adjust(iso: string) {
+      const result = resolveEventStart(
+        localEventTime(iso, original.timeZone),
+        zone,
+      );
+      if ("error" in result) {
+        zoneError = result.error;
+        return iso;
+      }
+      return result.startsAt;
+    }
+    const events =
+      zone === original.timeZone
+        ? original.events
+        : original.events.map((e) => ({
+            ...e,
+            startsAt: adjust(e.startsAt),
+            ...(e.endsAt ? { endsAt: adjust(e.endsAt) } : {}),
+          }));
+    const invitation = {
+      ...original,
+      events,
+      timeZone: zone,
+      ...(prefs.replies === undefined
+        ? {}
+        : { rsvp: { enabled: prefs.replies } }),
+    };
+    return { invitation, zoneError };
+  }, [original, zone, prefs.replies]);
   const previewButton = useRef<HTMLButtonElement>(null);
   const scroll = useRef(0);
   const [section, setSection] = useState(
@@ -127,6 +210,16 @@ export function GuestStudio({
     couple: liveNames ?? invitation.couple,
     music: { enabled: sound && invitation.music?.enabled !== false },
   };
+  const sharedReply = sharedRsvpDesigns.includes(templateKey) &&
+    invitation.rsvp?.enabled && (
+      <section className="studio-rsvp" aria-label="RSVP">
+        <div>
+          <p>RSVP</p>
+          <h2>Will you join us?</h2>
+          <MazhaRsvp />
+        </div>
+      </section>
+    );
   const phoneData =
     typeof preview === "function"
       ? undefined
@@ -186,6 +279,7 @@ export function GuestStudio({
     namedPhotos &&
     Object.values(namedPhotos).some((photo) => photo?.src.startsWith("blob:"));
   async function purchase() {
+    if (zoneError) return zoneError;
     if (issueSection) return "Finish the highlighted details before checkout.";
     const issue = weddingIssue(templateKey, invitation, bounds.start);
     if (issue) return issue.message;
@@ -265,6 +359,7 @@ export function GuestStudio({
                 {typeof preview === "function"
                   ? preview(previewInvitation)
                   : phoneData && <GuestInvitation {...phoneData} full />}
+                {sharedReply}
               </div>
             ),
             hint: uploadPhotos
@@ -305,6 +400,10 @@ export function GuestStudio({
                 type="button"
                 ref={previewButton}
                 onClick={() => {
+                  if (zoneError) {
+                    select("settings");
+                    return;
+                  }
                   if (issueSection) {
                     onInvalidPreview?.();
                     select(issueSection);
@@ -444,7 +543,63 @@ export function GuestStudio({
                     {dateError}
                   </p>
                 )}
-                {children}
+                {section === "celebrations" && (
+                  <p className="text-sm">
+                    Times in{" "}
+                    {zone === "Asia/Kolkata" ? "India Standard Time" : zone}
+                  </p>
+                )}
+                <div
+                  className="studio-original-fields"
+                  hidden={section === "settings" || section === "rsvp"}
+                >
+                  {children}
+                </div>
+                {section === "rsvp" && (
+                  <div className="ux-guest-field-group">
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={invitation.rsvp?.enabled ?? false}
+                        onChange={(e) =>
+                          savePrefs({
+                            ...prefs,
+                            replies: e.currentTarget.checked,
+                          })
+                        }
+                      />
+                      Accept RSVP responses on the published invitation
+                    </label>
+                    <p className="text-sm">
+                      View guest replies and headcounts in Studio after
+                      publishing.
+                    </p>
+                  </div>
+                )}
+                {section === "settings" && (
+                  <div className="ux-guest-field-group">
+                    <label htmlFor="guest-zone">Wedding timezone</label>
+                    <select
+                      id="guest-zone"
+                      value={zone}
+                      onChange={(e) =>
+                        savePrefs({ ...prefs, zone: e.currentTarget.value })
+                      }
+                    >
+                      {zones.map((z) => (
+                        <option key={z} value={z}>
+                          {z.replaceAll("_", " ")}
+                        </option>
+                      ))}
+                    </select>
+
+                    <p className="text-sm">
+                      The times you entered stay the same in the selected
+                      timezone.
+                    </p>
+                    {zoneError && <p role="alert">{zoneError}</p>}
+                  </div>
+                )}
                 {reset && (
                   <button
                     type="button"
@@ -457,6 +612,7 @@ export function GuestStudio({
                       )
                         return;
                       clearGuest();
+                      savePrefs({});
                       setNames(undefined);
                       reset();
                       relocate();
@@ -505,6 +661,7 @@ export function GuestStudio({
                       {typeof preview === "function"
                         ? preview(previewInvitation)
                         : null}
+                      {sharedReply}
                     </GuestDevicePreview>
                   )}
                 </section>

@@ -304,3 +304,147 @@
     width: 100%;
   }
 }
+.ux-visual-studio.studio-shell.yugma-v4 .studio-header::before,
+.ux-visual-studio.studio-shell.yugma-v4 .studio-header {
+  background: #103e25;
+}
+.ux-visual-studio .studio-header-start a.studio-link,
+.ux-visual-studio .studio-header-start a.yv4-button {
+  text-decoration: none;
+}
+.ux-visual-studio .studio-header-start a:hover {
+  opacity: 0.83;
+}
+.ux-visual-studio .studio-original-fields:not([hidden]) {
+  display: contents;
+}
+.ux-visual-studio .studio-original-fields[hidden] {
+  display: none;
+}
+.ux-visual-studio .studio-photo-list,
+.ux-visual-studio .studio-photo-list section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+.ux-visual-studio .studio-form #studio-photos fieldset[data-photo-field],
+.ux-visual-studio .ux-studio-edit .guest-photo-slot {
+  border: 1px solid #dedfd8;
+  border-radius: 14px;
+  padding: 16px;
+  margin: 0;
+  min-width: 0;
+}
+.ux-visual-studio
+  .studio-form
+  #studio-photos
+  fieldset[data-photo-field]
+  > legend,
+.ux-visual-studio .ux-studio-edit .guest-photo-slot legend {
+  color: #1b422f;
+  font: 650 15px/1.4 var(--ux-font);
+  padding-inline: 6px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.ux-visual-studio .studio-picker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 10px 12px;
+  min-height: 50px;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid #d7d8ce;
+  border-radius: 9px;
+  background: #faf8f2;
+  cursor: pointer;
+  position: relative;
+}
+.ux-visual-studio .studio-picker:focus-within {
+  outline: 2px solid #30714a;
+  outline-offset: 2px;
+}
+.ux-visual-studio .studio-picker::before {
+  content: "Choose file";
+  white-space: nowrap;
+  font: 600 14px/1.4 var(--ux-font);
+  color: #143e28;
+}
+.ux-visual-studio .studio-picker:has(input[multiple])::before {
+  content: "Choose files";
+}
+.ux-visual-studio .studio-picker:has(input:disabled) {
+  opacity: 0.65;
+}
+.ux-visual-studio.studio-shell
+  .ux-studio-edit
+  .studio-picker
+  input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.ux-visual-studio .studio-picker .studio-limits {
+  font: 500 12px/1.5 var(--ux-font);
+  color: #46594e;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ux-visual-studio .studio-cover-window.heirloom-cover {
+  max-width: 180px;
+  border-radius: 10px;
+}
+.ux-visual-studio #studio-photos .studio-events p:empty {
+  display: none;
+}
+.ux-visual-studio.studio-shell .ux-editor-sections button > svg {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.ux-visual-studio .studio-picker {
+  margin-top: 5px;
+}
+.ux-visual-studio .studio-picker .studio-limits {
+  text-wrap: balance;
+}
+.ux-visual-studio .studio-photo-list section:empty {
+  display: none;
+}
+.ux-visual-studio
+  :is(
+    [data-section="photos"],
+    [data-section="celebrations"],
+    [data-section="venue"]
+  )
+  #studio-details {
+  display: none;
+}
+@media (max-width: 760px) {
+  .ux-visual-studio .ux-studio-toolbar .ux-row-actions {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+  }
+  .ux-visual-studio .ux-studio-toolbar .ux-row-actions button {
+    padding-inline: 9px;
+    font-size: 13px;
+    min-width: 0;
+  }
+  .ux-visual-studio .studio-header:has(.studio-link) .studio-header-start {
+    gap: 12px;
+    margin: 0;
+  }
+  .ux-visual-studio .studio-header:has(.studio-link) h1 {
+    width: 100%;
+  }
+}

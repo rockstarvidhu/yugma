@@ -171,13 +171,6 @@ function TempleEditor({
           {gallery.controls}
         </fieldset>
         <div className="ux-guest-field-group" data-guest-panel="celebrations">
-          <StudioField
-            path="timeZone"
-            label="Wedding timezone"
-            value={draft.timeZone}
-            onChange={(timeZone) => update({ timeZone })}
-            issues={issues}
-          />
           <TempleProgrammeEditor
             draft={draft}
             change={setDraft}

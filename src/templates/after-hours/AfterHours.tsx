@@ -9,7 +9,10 @@ import type { InvitationTemplateProps } from "../types";
 import { MazhaRsvp } from "../mazha/MazhaRsvp";
 import { albumCalendar, mainCeremony } from "../all-of-us/content";
 
-type Props = InvitationTemplateProps & { demo?: boolean };
+type Props = InvitationTemplateProps & {
+  demo?: boolean;
+  rehearseRsvp?: boolean;
+};
 
 import { sheetDirections } from "../contact-sheet/ContactSheet";
 import { credits, initial } from "./content";
@@ -96,7 +99,7 @@ function Hours(props: Props & { mount: HTMLElement }) {
   const music = props.embedded ? undefined : props.gestureSoundtrack;
   const reply =
     invitation.rsvp?.enabled &&
-    !!(demo || liveRsvpSlug || props.privateDraftId);
+    !!(demo || props.rehearseRsvp || liveRsvpSlug || props.privateDraftId);
   const key = sceneKey([invitation, photos, music, reply]);
   useEffect(() => {
     if (!hasMain) return;
