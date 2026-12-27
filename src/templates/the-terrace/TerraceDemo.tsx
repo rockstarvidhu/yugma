@@ -77,6 +77,8 @@ export function TerraceDemo({
     if (eventIds.length <= 1) return;
     eventToFocus.current = eventIds[index + 1] ?? eventIds[index - 1];
     setEventIds(eventIds.filter((key) => key !== id));
+    const remaining = invitation.events.filter((e) => e.id !== id);
+    if (remaining.length) setInvitation({ ...invitation, events: remaining });
     setError("");
   }
 

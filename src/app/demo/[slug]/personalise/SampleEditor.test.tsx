@@ -9,7 +9,11 @@ vi.mock("@/templates/mazha/MazhaInvitation", () => ({
 vi.mock("@/templates/noor/NoorInvitation", () => ({
   NoorInvitation: () => null,
 }));
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  sessionStorage.clear();
+  vi.restoreAllMocks();
+});
 it.each([
   "the-long-way",
   "mazha",
@@ -30,6 +34,7 @@ it.each([
   fireEvent.input(first(), { target: { value: "Ananya" } });
   expect(first().value).toBe("Ananya");
   expect(screen.queryByRole("alert")).toBeNull();
+  vi.spyOn(window, "confirm").mockReturnValue(true);
   fireEvent.click(screen.getByText("Reset to Sample"));
   expect(first().value).toBe(original);
   fireEvent.click(screen.getByRole("button", { name: "Preview" }));
@@ -53,4 +58,10 @@ it("edits Mazha ceremonies, changes the artwork and adds or removes rows", () =>
   expect(illustration).toHaveValue("sangeet");
   fireEvent.click(screen.getByText("Add ceremony"));
   expect(rows()).toHaveLength(3);
+  fireEvent.click(screen.getByLabelText("Remove ceremony 3"));
+  fireEvent.click(screen.getByLabelText("Remove ceremony 2"));
+  expect(rows()).toHaveLength(1);
+  expect(screen.queryByLabelText("Remove ceremony 1")).toBeNull();
+  expect(screen.getByLabelText("Ceremony name")).toHaveValue("Muhurtham");
+  expect(screen.queryByLabelText("Editor options")).toBeNull();
 });

@@ -97,13 +97,16 @@ function TempleEditor({
     }
     apply(parsed.data, photos, local);
   }
+  const live = invitationSchema.safeParse(
+    readEditorSnapshot(draft, dates).snapshot,
+  );
   return (
     <GuestStudio
       templateKey="temple-vows"
       localPhotos={gallery.focused}
       hasLocalPhotos={photos.length > 0}
       title={TEMPLE_NAME}
-      invitation={initial}
+      invitation={live.success ? live.data : initial}
       sections={["couple", "content", "celebrations", "photos"]}
       initialSection={
         mode === "all"

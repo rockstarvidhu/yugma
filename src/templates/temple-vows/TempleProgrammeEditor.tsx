@@ -94,11 +94,16 @@ export function TempleProgrammeEditor({
                 ),
               }))
             }
-            remove={() =>
-              change((current) => ({
-                ...current,
-                events: current.events?.filter(({ id }) => id !== event.id),
-              }))
+            remove={
+              pageId || flows.length > 1
+                ? () =>
+                    change((current) => ({
+                      ...current,
+                      events: current.events?.filter(
+                        ({ id }) => id !== event.id,
+                      ),
+                    }))
+                : undefined
             }
             order={{
               moveUp:

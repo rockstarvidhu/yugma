@@ -4,6 +4,7 @@ import { Container } from "@/components/ui/Container";
 import "@/components/storefront/v4.css";
 import "@/components/storefront/v4-final.css";
 import "./studio.css";
+import "./editing.css";
 
 export function StudioFrame({
   title,

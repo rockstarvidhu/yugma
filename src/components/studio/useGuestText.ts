@@ -20,7 +20,7 @@ function isTextField(el: Element): el is Field {
 
 // Guest editors include both controlled fields and named, uncontrolled sample forms.
 // Only restore text into the matching original sample field, never file controls.
-export function useGuestText(template: string) {
+export function useGuestText(template: string, external = false) {
   const root = useRef<HTMLElement>(null);
   const key = "yugma:guest-text:v1:" + template;
   const timer = useRef<number | undefined>(undefined);
@@ -31,7 +31,7 @@ export function useGuestText(template: string) {
   );
   useEffect(() => {
     const panel = root.current;
-    if (!panel) return;
+    if (!panel || external) return;
     const pending: number[] = [];
     try {
       const raw = sessionStorage.getItem(key);
@@ -95,10 +95,10 @@ export function useGuestText(template: string) {
       pending.forEach((id) => window.clearTimeout(id));
       window.clearTimeout(timer.current);
     };
-  }, [key]);
+  }, [key, external]);
   function change(event: ChangeEvent<HTMLElement>) {
     const field = event.target;
-    if (restoring.current || !isTextField(field)) return;
+    if (external || restoring.current || !isTextField(field)) return;
     const name = field.id || field.name;
     if (!name) return;
     values.current.set(name, field.value);

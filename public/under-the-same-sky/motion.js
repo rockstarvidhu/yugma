@@ -160,6 +160,7 @@ function init() {
     cancelAnimationFrame(frame);
     root.classList.toggle("paused", paused);
     const button = $(".control");
+    if (!button) return;
     button.title = paused ? "Play motion" : "Pause motion";
     button.setAttribute("aria-label", button.title);
     button
