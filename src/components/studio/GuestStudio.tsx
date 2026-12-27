@@ -48,6 +48,7 @@ export function GuestStudio({
   templateKey,
   hasLocalPhotos,
   namedPhotos,
+  localPhotos,
   invitation,
   sections: availableSections,
   initialSection,
@@ -62,6 +63,9 @@ export function GuestStudio({
   title: string;
   templateKey: string;
   hasLocalPhotos?: boolean;
+  localPhotos?: readonly (
+    import("@/lib/cover-photo").CoverPhotoSource | undefined
+  )[];
   namedPhotos?: GuestPreviewDesign["photos"];
   invitation: Invitation;
   sections: readonly Section[];
@@ -95,6 +99,17 @@ export function GuestStudio({
     scene?: string;
     navigation: number;
   }>({ navigation: 0 });
+  const [activeSrc, setActiveSrc] = useState<string>();
+  const photo =
+    section === "photos"
+      ? (localPhotos?.find((p) => p && p.src === activeSrc) ??
+        localPhotos?.find(Boolean))
+      : undefined;
+  function focusPhoto(target: HTMLElement) {
+    const src =
+      target.closest<HTMLElement>("[data-photo-src]")?.dataset.photoSrc;
+    if (src) setActiveSrc(src);
+  }
   const [names, setNames] = useState<Couple>();
   const liveNames = useDeferredValue(names);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -123,6 +138,7 @@ export function GuestStudio({
   }
 
   function select(next: Section) {
+    setActiveSrc(undefined);
     setSection(next);
     relocate();
     setMobileEditor(true);
@@ -297,6 +313,7 @@ export function GuestStudio({
             <div
               className="studio-workspace ux-studio-workspace"
               data-mobile-editor={mobileEditor}
+              data-section={section}
             >
               <nav
                 className="studio-sections ux-editor-sections"
@@ -322,7 +339,11 @@ export function GuestStudio({
                 data-guest-section={section}
                 ref={guestRoot}
                 onInput={updateNames}
+                onPointerDown={(event) =>
+                  focusPhoto(event.target as HTMLElement)
+                }
                 onFocus={(event) => {
+                  focusPhoto(event.target);
                   const scene = event.target.closest<HTMLElement>(
                     "[data-preview-scene]",
                   )?.dataset.previewScene;
@@ -330,6 +351,12 @@ export function GuestStudio({
                 }}
                 onChange={(event) => {
                   changeGuest(event);
+                  if (
+                    event.target instanceof HTMLInputElement &&
+                    event.target.type === "file"
+                  )
+                    setActiveSrc(undefined);
+                  else focusPhoto(event.target as HTMLElement);
                   if (
                     !(event.target instanceof HTMLInputElement) ||
                     event.target.type !== "file"
@@ -419,6 +446,7 @@ export function GuestStudio({
                     <GuestPhonePreview title={title} data={phoneData} />
                   ) : (
                     <GuestDevicePreview
+                      photo={photo}
                       title={title}
                       templateKey={templateKey}
                       section={section}

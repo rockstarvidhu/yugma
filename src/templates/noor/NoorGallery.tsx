@@ -1,5 +1,6 @@
 "use client";
 
+import { photoScale } from "@/lib/photo-framing";
 import { useRef, useState } from "react";
 import type { InvitationImage } from "@/lib/invitation-schema";
 
@@ -12,7 +13,7 @@ export function NoorPhoto({
 }) {
   const focal = photo.focalPosition;
   // Browser-direct images preserve the authenticated draft media route.
-  return (
+  const image = (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={photo.src}
@@ -20,12 +21,14 @@ export function NoorPhoto({
       loading={priority ? "eager" : "lazy"}
       decoding="async"
       style={{
+        ...photoScale(focal),
         objectPosition: focal
           ? `${focal.x * 100}% ${focal.y * 100}%`
           : undefined,
       }}
     />
   );
+  return priority ? image : <span className="nr-photo-frame">{image}</span>;
 }
 
 export function NoorGallery({

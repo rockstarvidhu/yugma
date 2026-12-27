@@ -82,6 +82,7 @@ import type { AccountHeaderData } from "@/lib/account/model";
 import { StudioField } from "./StudioField";
 import { StudioEventFields } from "./StudioEventFields";
 import { ScribbledFields } from "./ScribbledFields";
+import type { CoverPhotoSource } from "@/lib/cover-photo";
 import { StudioPhoto } from "./StudioPhoto";
 
 type Problem = {
@@ -187,6 +188,19 @@ export function StudioEditor({
   const design = templateRegistry.get(saved.templateKey);
   const [section, setSection] = useState<string>();
   const soundtrack = design?.defaultSoundtrack;
+  const [photoTarget, setPhotoTarget] = useState<{
+    field: string;
+    source?: CoverPhotoSource;
+  }>();
+  function targetPhoto(
+    field: string,
+    source?: CoverPhotoSource,
+    complete = false,
+  ) {
+    setPhotoTarget((previous) =>
+      complete && previous?.field !== field ? previous : { field, source },
+    );
+  }
   const [navigation, navigate] = useState(0);
   const sections = [
     {
@@ -761,6 +775,7 @@ export function StudioEditor({
               type="button"
               aria-current={activeSection === id ? "true" : undefined}
               onClick={() => {
+                setPhotoTarget(undefined);
                 setSection(id);
                 navigate((n) => n + 1);
                 if (window.matchMedia("(max-width: 760px)").matches)
@@ -795,6 +810,8 @@ export function StudioEditor({
             aria-label="Invitation editor"
             className="studio-form"
             onFocusCapture={(event) => {
+              if (event.target.closest("[data-photo-field]")) return;
+              setPhotoTarget(undefined);
               if (event.target.matches("input,textarea,select"))
                 navigate((n) => n + 1);
             }}
@@ -1205,8 +1222,23 @@ export function StudioEditor({
                   available={mediaAvailable}
                   disabled={editingBlocked}
                   issues={fieldErrors}
-                  onChange={(coverImage) => update({ coverImage })}
+                  onChange={(coverImage) =>
+                    update({
+                      coverImage,
+                      ...(scrapbook &&
+                      coverImage &&
+                      coverImage.src !== draft.coverImage?.src
+                        ? {
+                            scribbled: {
+                              ...draft.scribbled,
+                              heroMode: "photo" as const,
+                            },
+                          }
+                        : {}),
+                    })
+                  }
                   onBusy={trackPhotoUpload}
+                  onTarget={targetPhoto}
                 />
               )}
               {sky && (
@@ -1216,9 +1248,10 @@ export function StudioEditor({
                   label="Photo beside the venue"
                   photo={draft.gallery?.[0]}
                   available={mediaAvailable}
-                  disabled={Boolean(busy) || photoBusy}
+                  disabled={editingBlocked || photoBusy}
                   issues={fieldErrors}
                   onBusy={trackPhotoUpload}
+                  onTarget={targetPhoto}
                   onChange={(photo) =>
                     update({ gallery: photo ? [photo] : [] })
                   }
@@ -1314,9 +1347,10 @@ export function StudioEditor({
                         }
                         photo={draft.gallery?.[index]}
                         available={mediaAvailable}
-                        disabled={Boolean(busy) || photoBusy}
+                        disabled={editingBlocked || photoBusy}
                         issues={fieldErrors}
                         onBusy={trackPhotoUpload}
+                        onTarget={targetPhoto}
                         onChange={(photo) => {
                           setDraft((current) => {
                             const gallery = [...(current.gallery ?? [])];
@@ -1343,6 +1377,7 @@ export function StudioEditor({
                     disabled={editingBlocked}
                     issues={fieldErrors}
                     onBusy={trackPhotoUpload}
+                    onTarget={targetPhoto}
                     onChange={(photo) => {
                       setDraft((current) => {
                         const photos = { ...current.entreNous?.photos };
@@ -1380,6 +1415,7 @@ export function StudioEditor({
                   disabled={editingBlocked}
                   issues={fieldErrors}
                   onBusy={trackPhotoUpload}
+                  onTarget={targetPhoto}
                   onChange={(photo) => {
                     setDraft((current) => ({
                       ...current,
@@ -1456,9 +1492,10 @@ export function StudioEditor({
                       label="Venue photo"
                       photo={draft.issueVenue}
                       available={mediaAvailable}
-                      disabled={Boolean(busy) || photoBusy}
+                      disabled={editingBlocked || photoBusy}
                       issues={fieldErrors}
                       onBusy={trackPhotoUpload}
+                      onTarget={targetPhoto}
                       onChange={(photo) =>
                         update({
                           issueVenue: photo,
@@ -1626,6 +1663,7 @@ export function StudioEditor({
             templateKey={saved.templateKey}
             section={activeSection}
             navigation={navigation}
+            photo={photoTarget?.source}
           >
             <InvitationRenderer
               existingInvitation

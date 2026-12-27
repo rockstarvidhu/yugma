@@ -62,7 +62,12 @@ function mountSheet() {
       cell.firstChild.textContent = "YUGMA 400  ▸ " + number;
       cell.querySelector("sub").textContent = number + " A  ▸  35MM";
       const img = cell.querySelector("img");
-      img.src = photos[j];
+      if (img.getAttribute("src") !== photos[j]) img.src = photos[j];
+      img.style.transformOrigin = sources[j].dataset.focus || "";
+      img.style.objectViewBox = sources[j].dataset.crop || "";
+      img.style.scale = sources[j].dataset.scale || "";
+      img.style.clipPath = sources[j].dataset.clip || "";
+      img.toggleAttribute("data-current-frame", i === 6);
       img.style.objectPosition = sources[j].dataset.focus || "";
       img.alt = i === 6 ? pair() + " · frame " + number : "";
     });
@@ -75,6 +80,21 @@ function mountSheet() {
         ". Swipe or use arrow keys to select.",
     );
   }
+  function focusFrame(event) {
+    const next = state.photos.indexOf(event.detail);
+    if (next < 0) return;
+    if (idx !== next) {
+      idx = next;
+      showFrame();
+    }
+  }
+  document.addEventListener("sheet-focus", focusFrame);
+  const framing = new MutationObserver(() => showFrame());
+  for (const source of sources)
+    framing.observe(source, {
+      attributes: true,
+      attributeFilter: ["data-focus", "data-scale", "data-clip"],
+    });
   function shiftFrame(dir) {
     idx = mod(idx + dir, state.photos.length);
     showFrame();
@@ -355,6 +375,8 @@ function mountSheet() {
     if (active) layout();
   });
   return () => {
+    document.removeEventListener("sheet-focus", focusFrame);
+    framing.disconnect();
     active = false;
     version++;
     cancelAnimationFrame(frame);

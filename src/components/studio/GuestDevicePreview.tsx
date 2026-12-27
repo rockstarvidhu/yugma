@@ -7,6 +7,8 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import type { CoverPhotoSource } from "@/lib/cover-photo";
+import { photoScale } from "@/lib/photo-framing";
 import { createPortal } from "react-dom";
 import { InvitationDevice } from "@/components/preview/InvitationDevice";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
@@ -21,6 +23,7 @@ export function GuestDevicePreview({
   section = "couple",
   scene,
   navigation,
+  photo,
   children,
 }: {
   title: string;
@@ -28,6 +31,7 @@ export function GuestDevicePreview({
   section?: string;
   scene?: string;
   navigation?: number;
+  photo?: CoverPhotoSource;
   children: ReactNode;
 }) {
   const [target, setTarget] = useState<HTMLElement>();
@@ -55,10 +59,21 @@ export function GuestDevicePreview({
     mount();
     return () => frame.removeEventListener("load", mount);
   }, []);
+  const [isolated, setIsolated] = useState<string>();
+  const src = photo?.src;
   useEffect(() => {
+    if (target && src)
+      return followSection(
+        target,
+        templateKey ?? "",
+        section,
+        undefined,
+        src,
+        setIsolated,
+      );
     if (target && templateKey)
       return followSection(target, templateKey, section, scene);
-  }, [target, templateKey, section, scene, navigation]);
+  }, [target, templateKey, section, scene, navigation, src]);
   const content = (
     <div id="guest-invitation" className="guest-device-content" tabIndex={-1}>
       <DemoWatermark mode="personalized" />
@@ -82,6 +97,46 @@ export function GuestDevicePreview({
             value={section}
           >
             {content}
+            {photo && isolated === src && (
+              <div
+                style={{
+                  position: "fixed",
+                  inset: 0,
+                  zIndex: 10000,
+                  background: "#eee8db",
+                  display: "grid",
+                  placeItems: "center",
+                  padding: "8%",
+                }}
+              >
+                <div
+                  style={{
+                    width: "100%",
+                    aspectRatio: "4/5",
+                    overflow: "hidden",
+                    boxShadow: "0 12px 36px #102c2026",
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    alt={photo.alt}
+                    src={photo.src}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      objectPosition: photo.focalPosition
+                        ? photo.focalPosition.x * 100 +
+                          "% " +
+                          photo.focalPosition.y * 100 +
+                          "%"
+                        : "center",
+                      ...photoScale(photo.focalPosition),
+                    }}
+                  />
+                </div>
+              </div>
+            )}
           </PhoneSectionProvider>,
           target,
         )}

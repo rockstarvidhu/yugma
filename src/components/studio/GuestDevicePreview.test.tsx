@@ -158,3 +158,60 @@ it("waits for an inner invitation frame and respects reduced motion", async () =
     expect(scroll).toHaveBeenCalledWith({ top: 930, behavior: "instant" }),
   );
 });
+
+it("centres only the selected photo and stays still across framing changes", async () => {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  vi.stubGlobal("matchMedia", () => ({
+    matches: false,
+    addEventListener() {},
+    removeEventListener() {},
+  }));
+  const view = (src: string, zoom: number) => (
+    <GuestDevicePreview
+      title="Album"
+      templateKey="noor"
+      section="photos"
+      photo={{ src, alt: "Editing", focalPosition: { x: 0.3, y: 0.5, zoom } }}
+    >
+      <NoorInvitation invitation={noorSample} demoPhotos={noorDemoPhotos} />
+    </GuestDevicePreview>
+  );
+  const { rerender } = render(view("/waiting", 1));
+  const doc = (screen.getByTitle("Album mobile preview") as HTMLIFrameElement)
+    .contentDocument!;
+  const viewport = doc.querySelector<HTMLElement>(".guest-device-content")!;
+  const scroll = vi.fn();
+  viewport.scrollTo = scroll;
+  Object.defineProperty(viewport, "clientHeight", { value: 600 });
+  const images = viewport.querySelectorAll<HTMLImageElement>(".nr-gallery img");
+  images[0].getBoundingClientRect =
+    images[0].parentElement!.getBoundingClientRect = () =>
+      new DOMRect(0, 500, 300, 200);
+  images[1].getBoundingClientRect =
+    images[1].parentElement!.getBoundingClientRect = () =>
+      new DOMRect(0, 1500, 300, 200);
+  rerender(view(images[1].getAttribute("src")!, 1));
+  await waitFor(() =>
+    expect(scroll).toHaveBeenLastCalledWith({ top: 1300, behavior: "instant" }),
+  );
+  rerender(view(images[1].getAttribute("src")!, 1.5));
+  await new Promise(requestAnimationFrame);
+  expect(scroll).toHaveBeenCalledTimes(1);
+  rerender(view(images[0].getAttribute("src")!, 1));
+  await waitFor(() =>
+    expect(scroll).toHaveBeenLastCalledWith({ top: 300, behavior: "instant" }),
+  );
+});

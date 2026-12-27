@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../../public/photo-frame.css";
 
 :root {
   --yugma-forest: #2e3a2f;

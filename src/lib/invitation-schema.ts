@@ -59,6 +59,7 @@ export const coupleSchema = z.object({
   partnerTwo: partnerSchema,
 });
 export const focalPositionSchema = z.object({
+  zoom: z.number().min(1).max(2.5).optional(),
   x: z.number().min(0).max(1),
   y: z.number().min(0).max(1),
 });

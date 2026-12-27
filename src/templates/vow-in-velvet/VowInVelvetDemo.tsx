@@ -1,20 +1,16 @@
 "use client";
 
+import { useLocalPhotos } from "@/components/studio/useLocalPhotos";
 import { WeddingInput } from "@/components/studio/WeddingWindow";
 import Link from "next/link";
 import { GuestStudio } from "@/components/studio/GuestStudio";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { previewFields, validatePreview } from "@/lib/preview-invitation";
-import {
-  IMAGE_TYPES,
-  MAX_PHOTO_BYTES,
-  matchesPhotoSignature,
-  uploadRequestSchema,
-} from "@/lib/media/contract";
+import { MAX_PHOTO_BYTES } from "@/lib/media/contract";
 import { supportedMapLink } from "@/lib/venue-directions";
 import type { Invitation } from "@/types/invitation";
-import type { PublishedScrapbookPhotos } from "@/templates/types";
+
 import { PHOTOBOOTH_SLOTS } from "./content";
 import { VowInVelvet } from "./VowInVelvet";
 
@@ -26,19 +22,17 @@ export function VowInVelvetDemo({
   startEditing: boolean;
 }) {
   const [invitation, setInvitation] = useState(sample);
-  const [photos, setPhotos] = useState<PublishedScrapbookPhotos>({});
+  const {
+    photos,
+    applying,
+    field: photoField,
+    problem,
+    localPhotos,
+  } = useLocalPhotos<(typeof PHOTOBOOTH_SLOTS)[number]>(MAX_PHOTO_BYTES);
   const [editing, setEditing] = useState(startEditing);
-  const [applying, setApplying] = useState(false);
+
   const [error, setError] = useState("");
   const toggle = useRef<HTMLButtonElement>(null);
-  const urls = useRef(new Map<string, string>());
-  useEffect(() => {
-    const current = urls.current;
-    return () => {
-      for (const url of current.values()) URL.revokeObjectURL(url);
-      current.clear();
-    };
-  }, []);
 
   async function apply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -82,51 +76,7 @@ export function VowInVelvetDemo({
       current.venue.mapsUrl = url || undefined;
     }
     setError("");
-    setApplying(true);
-    const nextPhotos = { ...photos };
-    const uploads = PHOTOBOOTH_SLOTS.map((slot) => ({
-      slot,
-      file: data.get(slot),
-    })).filter(
-      (
-        upload,
-      ): upload is { slot: (typeof PHOTOBOOTH_SLOTS)[number]; file: File } =>
-        upload.file instanceof File && upload.file.size > 0,
-    );
-    try {
-      for (const { file } of uploads) {
-        const upload = uploadRequestSchema.safeParse({
-          type: file.type,
-          bytes: file.size,
-        });
-        if (
-          !upload.success ||
-          !matchesPhotoSignature(
-            new Uint8Array(await file.slice(0, 12).arrayBuffer()),
-            upload.data.type,
-          )
-        ) {
-          setError("Choose JPEG, PNG, or WebP photos up to 5 MB each.");
-          return;
-        }
-      }
-      for (const { slot, file } of uploads) {
-        const previous = urls.current.get(slot);
-        if (previous) URL.revokeObjectURL(previous);
-        const src = URL.createObjectURL(file);
-        urls.current.set(slot, src);
-        nextPhotos[slot] = {
-          src,
-          alt: `Couple photograph ${PHOTOBOOTH_SLOTS.indexOf(slot) + 1}`,
-        };
-      }
-      setInvitation(next.invitation);
-      setPhotos(nextPhotos);
-    } catch {
-      setError("A photo could not be opened. Choose it again.");
-    } finally {
-      setApplying(false);
-    }
+    setInvitation(next.invitation);
   }
 
   const fields = previewFields(invitation);
@@ -134,6 +84,7 @@ export function VowInVelvetDemo({
     return (
       <GuestStudio
         templateKey="vow-in-velvet"
+        localPhotos={localPhotos}
         hasLocalPhotos={Object.keys(photos).length > 0}
         title="Vow in Velvet"
         soundAvailable
@@ -226,12 +177,10 @@ export function VowInVelvetDemo({
               JPEG, PNG, or WebP. Up to {MAX_PHOTO_BYTES / 1024 ** 2} MB per
               photo.
             </p>
-            {PHOTOBOOTH_SLOTS.map((slot, index) => (
-              <label key={slot}>
-                Photo {index + 1}
-                <input type="file" name={slot} accept={IMAGE_TYPES.join(",")} />
-              </label>
-            ))}
+            {problem && <p role="alert">{problem}</p>}
+            {PHOTOBOOTH_SLOTS.map((slot, index) =>
+              photoField(slot, "Photo " + (index + 1)),
+            )}
           </fieldset>
           <fieldset data-guest-panel="content">
             <legend>With Love</legend>

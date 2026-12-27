@@ -1,4 +1,5 @@
 "use client";
+import { PhotoControls } from "@/components/studio/PhotoControls";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { GuestStudio } from "@/components/studio/GuestStudio";
@@ -39,7 +40,11 @@ function TempleEditor({
 }: {
   initial: Invitation;
   mode: EditMode;
-  apply: (value: Invitation, photos: File[]) => void;
+  apply: (
+    value: Invitation,
+    photos: File[],
+    framing: InvitationImage[],
+  ) => void;
   cancel: () => void;
   album: readonly InvitationImage[];
 }) {
@@ -56,6 +61,12 @@ function TempleEditor({
   const [dates, setDates] = useState<DateFields>({});
   const [issues, setIssues] = useState<Record<string, string>>({});
   const [photos, setPhotos] = useState<File[]>([]);
+  const [local, setLocal] = useState<InvitationImage[]>([]);
+  const urls = useRef<string[]>([]);
+  useEffect(
+    () => () => urls.current.forEach((url) => URL.revokeObjectURL(url)),
+    [],
+  );
   const [photoError, setPhotoError] = useState("");
   const photoInput = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -85,11 +96,12 @@ function TempleEditor({
       );
       return;
     }
-    apply(parsed.data, photos);
+    apply(parsed.data, photos, local);
   }
   return (
     <GuestStudio
       templateKey="temple-vows"
+      localPhotos={local}
       hasLocalPhotos={photos.length > 0}
       title={TEMPLE_NAME}
       invitation={initial}
@@ -106,7 +118,7 @@ function TempleEditor({
       preview={(data) => (
         <TempleInvitation
           invitation={data}
-          album={album}
+          album={local.length ? local : album}
           playIntro={false}
           gestureSoundtrack={
             data.music?.enabled ? TEMPLE_SOUNDTRACK : undefined
@@ -179,6 +191,16 @@ function TempleEditor({
                     : "",
                 );
                 setPhotos(invalid ? [] : files);
+                urls.current.forEach((url) => URL.revokeObjectURL(url));
+                urls.current = invalid
+                  ? []
+                  : files.map((file) => URL.createObjectURL(file));
+                setLocal(
+                  urls.current.map((src, i) => ({
+                    src,
+                    alt: "Album photo " + (i + 1),
+                  })),
+                );
               }}
             />
           </label>
@@ -186,6 +208,22 @@ function TempleEditor({
             Choose up to {TEMPLE_ALBUM_LIMIT} photos. Your selection is used in
             this preview.
           </p>
+          {local.map((photo) => (
+            <fieldset key={photo.src}>
+              <legend>{photo.alt}</legend>
+              <PhotoControls
+                src={photo.src}
+                value={photo.focalPosition}
+                onChange={(value) =>
+                  setLocal((old) =>
+                    old.map((p) =>
+                      p === photo ? { ...photo, focalPosition: value } : p,
+                    ),
+                  )
+                }
+              />
+            </fieldset>
+          ))}
           {photoError && <p role="alert">{photoError}</p>}
         </fieldset>
         <div className="ux-guest-field-group" data-guest-panel="celebrations">
@@ -268,11 +306,12 @@ export function TempleDemo({ startEditing }: { startEditing: boolean }) {
         initial={invitation}
         mode={editing}
         album={album}
-        apply={(value, photos) => {
+        apply={(value, photos, framing) => {
           setInvitation(value);
           if (photos.length) {
             const nextAlbum = photos.map((photo, index) => ({
               src: URL.createObjectURL(photo),
+              focalPosition: framing[index]?.focalPosition,
               alt:
                 photo.name
                   .replace(/\.[^.]+$/, "")

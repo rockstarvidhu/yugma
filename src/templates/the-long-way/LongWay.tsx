@@ -1,3 +1,5 @@
+import { LongWayFrame } from "./LongWayFrame";
+import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
 import type { InvitationTemplateProps } from "../types";
 import type { StorefrontTemplate } from "../storefront-listing";
 
@@ -29,7 +31,20 @@ export const longWayListing = {
 
 export function LongWay({
   invitation,
-}: Partial<Pick<InvitationTemplateProps, "invitation">>) {
+  privateDraftId,
+  publishedCover,
+}: Partial<
+  Pick<
+    InvitationTemplateProps,
+    "invitation" | "privateDraftId" | "publishedCover"
+  >
+>) {
+  const asset = privatePhotoId(invitation?.coverImage?.src);
+  const photo =
+    publishedCover ??
+    (privateDraftId && asset && invitation?.coverImage
+      ? { ...invitation.coverImage, src: draftMediaPath(privateDraftId, asset) }
+      : undefined);
   const main =
     invitation?.events.find((e) => /wedding|nikah|marriage/i.test(e.title)) ??
     invitation?.events[0];
@@ -60,12 +75,10 @@ export function LongWay({
   if (invitation && !programme)
     return <p role="status">Add a celebration to preview this invitation.</p>;
   return (
-    <iframe
-      title="The Long Way wedding invitation"
+    <LongWayFrame
       key={JSON.stringify(programme)}
-      data-programme={JSON.stringify(programme)}
-      src={"/the-long-way/index.html" + (programme ? "?embedded=1" : "")}
-      style={{ width: "100%", height: "100dvh", border: 0, display: "block" }}
+      programme={JSON.stringify(programme)}
+      photo={photo}
     />
   );
 }

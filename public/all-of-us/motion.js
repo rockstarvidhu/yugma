@@ -31,10 +31,25 @@ function animate(photos) {
     hero;
   const create = (el, id) => {
     const pic = photos[id].cloneNode();
+    pic.dataset.sourceIndex = String(id);
     pic.alt = "";
     el.append(pic);
     return pic;
   };
+  function applyCrop(pic) {
+    const style = photos[Number(pic.dataset.sourceIndex)].style;
+    pic.style.objectPosition = style.objectPosition;
+    if (style.scale) {
+      pic.style.objectViewBox = style.objectViewBox;
+      pic.style.transformOrigin = style.transformOrigin;
+      pic.style.clipPath = style.clipPath;
+      pic.style.transform += " scale(" + style.scale + ")";
+    }
+  }
+  const crops = new MutationObserver(() => tick());
+  photos.forEach((photo) =>
+    crops.observe(photo, { attributes: true, attributeFilter: ["style"] }),
+  );
   const ending = Array.from({ length: 18 }, (_, i) => create($("#heart"), i));
   function resize() {
     W = $(".screen").clientWidth;
@@ -124,7 +139,6 @@ function animate(photos) {
         pic.hidden = false;
         const px = (W - w) / 2 + x * (w + gap),
           py = (H - h) / 2 + row * (h + gap) + shift;
-        const focal = pic.style.objectPosition;
         pic.style.cssText =
           "width:" +
           w +
@@ -136,7 +150,7 @@ function animate(photos) {
           py +
           "px,0);left:0;top:0;z-index:" +
           (pic === hero ? 1 : 0);
-        pic.style.objectPosition = focal;
+        applyCrop(pic);
       }
       $("#cover").style.opacity = 1 - fade;
       $("#cover").style.visibility = fade === 1 ? "hidden" : "visible";
@@ -191,7 +205,6 @@ function animate(photos) {
           Math.max(H * 0.055, (H * 0.68 - 5.6 * s) / 2) + b * s,
           f,
         );
-      const focal = pic.style.objectPosition;
       pic.style.cssText =
         "left:0;top:0;width:" +
         w +
@@ -206,7 +219,7 @@ function animate(photos) {
         "px,0) rotate(" +
         f * (((i * 13) % 23) - 11) +
         "deg)";
-      pic.style.objectPosition = focal;
+      applyCrop(pic);
     });
     $("#reply").style.opacity = ease((f - 0.55) / 0.45);
     $("#reply").inert = f < 0.6;
@@ -217,6 +230,7 @@ function animate(photos) {
   addEventListener("scroll", tick, { passive: true });
   document.addEventListener("visibilitychange", tick);
   return () => {
+    crops.disconnect();
     cancelAnimationFrame(raf);
     removeEventListener("resize", resize);
     removeEventListener("scroll", tick);

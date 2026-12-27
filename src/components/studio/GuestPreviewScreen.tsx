@@ -45,8 +45,14 @@ export function GuestPreviewScreen() {
         lastNavigation.current < 0
           ? "instant"
           : "smooth";
+      if (data.scene && !scene) return;
       if (scene && viewport instanceof HTMLElement)
-        scrollInsidePreview(viewport, scene, behavior);
+        scrollInsidePreview(
+          viewport,
+          scene,
+          behavior,
+          data.section === "photos",
+        );
       else window.scrollTo({ top: 0, behavior });
       if (scene || !data.scene) lastNavigation.current = data.navigation;
     });

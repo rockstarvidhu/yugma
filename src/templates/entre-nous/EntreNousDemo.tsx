@@ -1,5 +1,8 @@
 "use client";
 
+import { useLocalPhotos } from "@/components/studio/useLocalPhotos";
+import { entreNousPhotoSlots } from "@/lib/invitation-schema";
+import { entreNousPhotoLabels } from "./content";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import Link from "next/link";
 import "@/components/studio/studio.css";
@@ -22,6 +25,8 @@ import {
 import { EntreNousInvitation } from "./EntreNousInvitation";
 
 export function EntreNousDemo({ startEditing }: { startEditing: boolean }) {
+  const { photos, field, localPhotos, problem } =
+    useLocalPhotos<(typeof entreNousPhotoSlots)[number]>();
   const [invitation, setInvitation] = useState(entreNousSample);
   const [draft, setDraft] = useState<InvitationDraft>(entreNousSample);
   const [editing, setEditing] = useState(startEditing);
@@ -83,13 +88,16 @@ export function EntreNousDemo({ startEditing }: { startEditing: boolean }) {
   return editing ? (
     <GuestStudio
       templateKey="nayanakavya"
+      localPhotos={localPhotos}
+      hasLocalPhotos={localPhotos.some(Boolean)}
       title={NAYANAKAVYA_NAME}
       invitation={invitation}
-      sections={["couple", "content", "celebrations", "venue"]}
+      sections={["couple", "content", "celebrations", "venue", "photos"]}
       close={showInvitation}
       soundAvailable
       preview={(data) => (
         <EntreNousInvitation
+          publishedPhotos={photos}
           invitation={data}
           sample
           gestureSoundtrack={entreNousSoundtrack.src}
@@ -97,6 +105,13 @@ export function EntreNousDemo({ startEditing }: { startEditing: boolean }) {
       )}
     >
       <form noValidate onSubmit={apply}>
+        <fieldset data-guest-panel="photos">
+          <legend>Photographs</legend>
+          {problem && <p role="alert">{problem}</p>}
+          {entreNousPhotoSlots.map((slot) =>
+            field(slot, entreNousPhotoLabels[slot]),
+          )}
+        </fieldset>
         <fieldset className="studio-events" data-guest-panel="couple">
           <legend>Couple</legend>
           <div className="studio-grid">
@@ -215,6 +230,7 @@ export function EntreNousDemo({ startEditing }: { startEditing: boolean }) {
         mode={invitation === entreNousSample ? "sample" : "personalized"}
       />
       <EntreNousInvitation
+        publishedPhotos={photos}
         invitation={invitation}
         gestureSoundtrack={entreNousSoundtrack.src}
         sample

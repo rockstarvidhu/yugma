@@ -18,6 +18,7 @@ import {
   uploadPrivatePhoto,
 } from "@/lib/media/upload-client";
 import type { FocalPosition, InvitationDraft } from "@/lib/invitation-schema";
+import { PhotoControls } from "./PhotoControls";
 import { StudioField } from "./StudioField";
 
 type Photo = NonNullable<InvitationDraft["coverImage"]>;
@@ -35,6 +36,7 @@ export function StudioPhoto({
   issues,
   onChange,
   onBusy,
+  onTarget,
 }: {
   draftId: string;
   field?: string;
@@ -44,6 +46,11 @@ export function StudioPhoto({
   disabled: boolean;
   issues: Record<string, string>;
   onChange: (photo?: Photo) => void;
+  onTarget?: (
+    field: string,
+    source?: CoverPhotoSource,
+    complete?: boolean,
+  ) => void;
   onBusy: (busy: boolean) => void;
 }) {
   const prefix =
@@ -94,7 +101,7 @@ export function StudioPhoto({
   useEffect(() => {
     if (uploading || !restoreFocus.current) return;
     restoreFocus.current = false;
-    input.current?.focus();
+    input.current?.focus({ preventScroll: true });
   }, [uploading]);
 
   async function select(selection: Selection) {
@@ -104,6 +111,7 @@ export function StudioPhoto({
     const { signal } = controller;
     const { file, assetId } = selection;
     running.current = controller;
+    onTarget?.(field, current);
     onBusy(true);
     setProgress("preparing");
     setRetry(undefined);
@@ -113,6 +121,7 @@ export function StudioPhoto({
     try {
       prepared = await preparePhotoPreview(file, signal);
       signal.throwIfAborted();
+      onTarget?.(field, { src: prepared.src, alt: label }, true);
       setCandidate({
         src: prepared.src,
         alt:
@@ -129,6 +138,11 @@ export function StudioPhoto({
         assetId,
       );
       signal.throwIfAborted();
+      onTarget?.(
+        field,
+        { src: draftMediaPath(draftId, verified), alt: description },
+        true,
+      );
       onChange({
         src: privatePhotoReference(verified),
         alt: description,
@@ -137,6 +151,7 @@ export function StudioPhoto({
       setNotice("Photo ready. Save the draft to keep it.");
     } catch (error) {
       if (running.current !== controller) return;
+      onTarget?.(field, current, true);
       if (signal.aborted) setNotice("Upload cancelled.");
       else {
         setFailure(
@@ -163,11 +178,20 @@ export function StudioPhoto({
   }
 
   function crop(focalPosition: FocalPosition) {
-    if (photo) onChange({ ...photo, focalPosition });
+    if (photo) {
+      onTarget?.(field, current && { ...current, focalPosition });
+      onChange({ ...photo, focalPosition });
+    }
   }
 
   return (
-    <fieldset className="studio-events" disabled={disabled}>
+    <fieldset
+      className="studio-events"
+      data-photo-field={field}
+      disabled={disabled}
+      onPointerDown={() => onTarget?.(field, display)}
+      onFocus={() => onTarget?.(field, display)}
+    >
       <legend>{label} (optional)</legend>
       <p id={`${prefix}-help`} className="text-sm">
         Choose a still JPEG, PNG, or WebP up to {MAX_ORIGINAL_PHOTO_MB} MB and{" "}
@@ -272,10 +296,12 @@ export function StudioPhoto({
                   setRetry(undefined);
                   setFailedSource(undefined);
                   onChange(undefined);
+
                   setNotice(
                     "Photo removed. Save the draft to keep this change.",
                   );
-                  input.current?.focus();
+                  input.current?.focus({ preventScroll: true });
+                  onTarget?.(field);
                 }}
               >
                 Remove {lowerLabel}
@@ -305,31 +331,12 @@ export function StudioPhoto({
               issues={issues}
             />
           )}
-          <div className="studio-grid">
-            {(["x", "y"] as const).map((axis) => (
-              <div className="studio-field" key={axis}>
-                <label htmlFor={`${prefix}-${axis}`}>
-                  {axis === "x"
-                    ? "Horizontal crop position"
-                    : "Vertical crop position"}
-                </label>
-                <input
-                  id={`studio-photo-${axis}`}
-                  type="range"
-                  min={0}
-                  max={100}
-                  disabled={uploading}
-                  value={Math.round(focal[axis] * 100)}
-                  onChange={(event) =>
-                    crop({
-                      ...focal,
-                      [axis]: event.currentTarget.valueAsNumber / 100,
-                    })
-                  }
-                />
-              </div>
-            ))}
-          </div>
+          <PhotoControls
+            prefix={prefix}
+            disabled={uploading}
+            value={focal}
+            onChange={crop}
+          />
           <div>
             <Button
               variant="secondary"

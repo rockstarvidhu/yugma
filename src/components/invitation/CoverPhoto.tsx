@@ -1,5 +1,6 @@
 "use client";
 
+import { photoScale } from "@/lib/photo-framing";
 import Image from "next/image";
 import { useState } from "react";
 import type { CoverPhotoSource } from "@/lib/cover-photo";
@@ -36,6 +37,7 @@ export function CoverPhoto({
       }}
       style={{
         visibility: status === "loaded" ? "visible" : "hidden",
+        ...photoScale(focalPosition),
         objectPosition: focalPosition
           ? `${focalPosition.x * 100}% ${focalPosition.y * 100}%`
           : "center",

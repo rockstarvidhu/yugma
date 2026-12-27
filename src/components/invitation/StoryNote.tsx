@@ -1,5 +1,6 @@
 "use client";
 
+import { photoScale } from "@/lib/photo-framing";
 import Image from "next/image";
 import { useId, useState } from "react";
 import type { Invitation, InvitationImage } from "@/types/invitation";
@@ -58,6 +59,7 @@ export function StoryNote({
               fill
               sizes="(max-width: 40rem) 100vw, 36rem"
               style={{
+                ...photoScale(photo.focalPosition),
                 objectPosition: photo.focalPosition
                   ? `${photo.focalPosition.x * 100}% ${photo.focalPosition.y * 100}%`
                   : "center",
