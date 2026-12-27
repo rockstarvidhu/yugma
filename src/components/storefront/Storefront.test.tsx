@@ -231,7 +231,7 @@ describe("Final V4 storefront", () => {
       }
       const target = signedIn
         ? "/create/scribbled-with-love"
-        : "/demo/scribbled-with-love?personalize=1#preview-editor";
+        : "/sign-in?next=%2Fcreate%2Fscribbled-with-love";
       const view = render(
         await TemplatesPage({
           params: Promise.resolve({}),
@@ -278,10 +278,7 @@ describe("Final V4 storefront", () => {
     expect(within(details).getByText("₹1,299")).toBeVisible();
     expect(
       within(details).getByRole("link", { name: "Personalise" }),
-    ).toHaveAttribute(
-      "href",
-      "/demo/the-long-way?personalize=1#preview-editor",
-    );
+    ).toHaveAttribute("href", "/sign-in?next=%2Fcreate%2Fthe-long-way");
   });
   it.each(["noor", "mazha"])(
     "shows the checkout price for %s when available and its launch price otherwise",
@@ -325,10 +322,7 @@ describe("Final V4 storefront", () => {
         within(
           screen.getByRole("region", { name: new RegExp(slug, "i") }),
         ).getByRole("link", { name: "Personalise" }),
-      ).toHaveAttribute(
-        "href",
-        "/demo/" + slug + "/personalise#preview-editor",
-      );
+      ).toHaveAttribute("href", "/sign-in?next=%2Fcreate%2F" + slug);
       expect(screen.queryByText("₹917")).toBeNull();
       expect(
         screen.getByRole("region", { name: new RegExp(slug, "i") }),
@@ -374,7 +368,7 @@ describe("Final V4 storefront", () => {
   });
 });
 
-it("provides an editor for each public card and composes the seven opening scenes", async () => {
+it("preserves each public card’s design through sign-in and composes the seven opening scenes", async () => {
   const { container } = render(
     await TemplatesPage({
       params: Promise.resolve({}),
@@ -383,10 +377,18 @@ it("provides an editor for each public card and composes the seven opening scene
   );
   const cards = screen.getAllByRole("article");
   expect(cards).toHaveLength(15);
-  for (const card of cards)
+  for (const card of cards) {
+    const demo = within(card)
+      .getByRole("link", { name: "Live Demo" })
+      .getAttribute("href")!;
+    expect(demo).toMatch(/^\/demo\/[a-z0-9-]+$/);
     expect(
       within(card).getByRole("link", { name: "Personalise" }),
-    ).toHaveAttribute("href", expect.stringMatching(/^\/demo\//));
+    ).toHaveAttribute(
+      "href",
+      "/sign-in?next=" + encodeURIComponent(demo.replace("/demo/", "/create/")),
+    );
+  }
   expect(container.querySelectorAll(".yb")).toHaveLength(7);
   expect(container.querySelector(".yb-kalyani")).toHaveTextContent(
     "Arjun & Meera",

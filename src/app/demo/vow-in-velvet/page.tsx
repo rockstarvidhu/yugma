@@ -1,3 +1,4 @@
+import { demoEditorProps } from "../editor-entry";
 import type { Metadata } from "next";
 import { createPhotoboothDemo } from "@/templates/vow-in-velvet/content";
 import { VowInVelvetDemo } from "@/templates/vow-in-velvet/VowInVelvetDemo";
@@ -14,7 +15,10 @@ export default async function VowInVelvetDemoPage({
   return (
     <VowInVelvetDemo
       sample={createPhotoboothDemo()}
-      startEditing={(await searchParams).personalize === "1"}
+      {...await demoEditorProps(
+        "vow-in-velvet",
+        (await searchParams).personalize,
+      )}
     />
   );
 }

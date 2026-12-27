@@ -100,9 +100,11 @@ function Input({
 
 export function ScribbledDemo({
   encore = false,
+  editHref,
   startEditing = false,
 }: {
   encore?: boolean;
+  editHref?: string;
   startEditing?: boolean;
 } = {}) {
   const samplePhotos = encore ? encorePhotos : scribbledSamplePhotos;
@@ -254,7 +256,13 @@ export function ScribbledDemo({
           type="button"
           ref={editorToggle}
           aria-expanded={editing}
-          onClick={() => setEditing(!editing)}
+          onClick={() => {
+            if (editHref) {
+              window.open(editHref, "_top");
+              return;
+            }
+            setEditing(!editing);
+          }}
         >
           {editing ? "Close preview editor" : "Try Your Details"}
         </button>

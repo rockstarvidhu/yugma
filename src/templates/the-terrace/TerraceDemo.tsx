@@ -29,9 +29,11 @@ const photoFields = [
 
 export function TerraceDemo({
   sample,
+  editHref,
   startEditing,
 }: {
   sample: Invitation;
+  editHref?: string;
   startEditing: boolean;
 }) {
   const [invitation, setInvitation] = useState(sample);
@@ -166,6 +168,10 @@ export function TerraceDemo({
       aria-controls={editing ? "preview-editor" : undefined}
       disabled={applying}
       onClick={() => {
+        if (editHref) {
+          window.open(editHref, "_top");
+          return;
+        }
         setError("");
         setDetails(invitation.terrace);
         setEventIds(invitation.events.map(({ id }) => id));

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "@/app/auth/confirm/route";
-import { signInWithGoogle } from "./actions";
+import { signIn, signInWithGoogle } from "./actions";
 import SignInPage from "./page";
 
 const auth = vi.hoisted(() => ({
@@ -80,6 +80,24 @@ describe("Customer sign-in", () => {
     expect(signUp).not.toContain("Continue with Google");
   });
 
+  it("returns to the selected design after password sign-in", async () => {
+    auth.serverClient.mockResolvedValue({
+      auth: {
+        signInWithPassword: vi
+          .fn()
+          .mockResolvedValue({ data: { user: { id: "test" } }, error: null }),
+      },
+    });
+    const form = new FormData();
+    form.set("email", "sample@example.test");
+    form.set("password", "fictional-password");
+    form.set("next", "/create/wedding-issue");
+    await expect(signIn(null, form)).rejects.toThrow(
+      "Redirect: /create/wedding-issue",
+    );
+    expect(auth.accountHome).not.toHaveBeenCalled();
+  });
+
   it("starts Google OAuth with PKCE and preserves the return path", async () => {
     const form = new FormData();
     form.set("next", "/templates?theme=Wedding#catalogue-results");
@@ -106,22 +124,25 @@ describe("Customer sign-in", () => {
     expect(auth.startOAuth).not.toHaveBeenCalled();
   });
 
-  it("exchanges the Google callback code and returns to the requested page", async () => {
-    auth.exchangeCode.mockResolvedValue({
-      data: { user: { id: "customer-id" } },
-      error: null,
-    });
-    await expect(
-      GET(
-        new Request(
-          `${site}/auth/confirm?source=google&code=auth-code&next=%2Fstudio&sb_flow_id=flow-id`,
+  it.each(["/studio", "/create/the-long-way"])(
+    "exchanges the Google callback code and returns to %s",
+    async (next) => {
+      auth.exchangeCode.mockResolvedValue({
+        data: { user: { id: "customer-id" } },
+        error: null,
+      });
+      await expect(
+        GET(
+          new Request(
+            `${site}/auth/confirm?source=google&code=auth-code&next=${encodeURIComponent(next)}&sb_flow_id=flow-id`,
+          ),
         ),
-      ),
-    ).rejects.toThrow("Redirect: /studio");
-    expect(auth.exchangeCode).toHaveBeenCalledWith("auth-code", {
-      flowId: "flow-id",
-    });
-  });
+      ).rejects.toThrow("Redirect: " + next);
+      expect(auth.exchangeCode).toHaveBeenCalledWith("auth-code", {
+        flowId: "flow-id",
+      });
+    },
+  );
 
   it("uses the default account destination when no return path is provided", async () => {
     auth.exchangeCode.mockResolvedValue({

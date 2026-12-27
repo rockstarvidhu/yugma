@@ -1,3 +1,4 @@
+import { requireStudioUser } from "@/lib/auth/server";
 import { notFound } from "next/navigation";
 import { catalogueRegistry } from "@/templates/catalogue";
 import { SampleEditor } from "./SampleEditor";
@@ -16,5 +17,6 @@ export default async function PersonalisePage({
     listing.personalizeUrl !== `/demo/${slug}/personalise#preview-editor`
   )
     notFound();
+  await requireStudioUser("/create/" + slug);
   return <SampleEditor key={slug} slug={slug} title={listing.name} />;
 }
