@@ -7,7 +7,6 @@ import Link from "next/link";
 import { GuestStudio } from "@/components/studio/GuestStudio";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { previewFields, validatePreview } from "@/lib/preview-invitation";
-import { MAX_ORIGINAL_PHOTO_MB } from "@/lib/media/contract";
 
 import { supportedMapLink } from "@/lib/venue-directions";
 import { MAX_EVENTS, timeZoneSchema } from "@/lib/invitation-schema";
@@ -232,15 +231,7 @@ export function TerraceDemo({
                 required
               />
             </label>
-            <label className="terrace-span">
-              Wedding timezone
-              <input
-                name="timeZone"
-                defaultValue={invitation.timeZone}
-                maxLength={100}
-                required
-              />
-            </label>
+            <input type="hidden" name="timeZone" value={invitation.timeZone} />
             <p className="terrace-span">
               The main ceremony sets the cover date and countdown.
             </p>
@@ -365,15 +356,8 @@ export function TerraceDemo({
               {eventIds.length} of {MAX_EVENTS} events
             </p>
           </div>
-          <fieldset
-            data-guest-panel="photos"
-            aria-describedby="terrace-photo-guidelines"
-          >
+          <fieldset data-guest-panel="photos">
             <legend>Photos</legend>
-            <p id="terrace-photo-guidelines" className="terrace-span">
-              JPEG, PNG, or WebP. Up to {MAX_ORIGINAL_PHOTO_MB} MB per photo. A
-              portrait cover with room above the couple works best.
-            </p>
             {problem && <p role="alert">{problem}</p>}
             {photoFields.map((slot) =>
               photoField(slot, TERRACE_PHOTO_LABELS[slot]),

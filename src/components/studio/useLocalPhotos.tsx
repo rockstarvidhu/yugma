@@ -1,6 +1,7 @@
 "use client";
+import { PhotoPicker } from "@/components/studio/PhotoPicker";
 import { useEffect, useRef, useState } from "react";
-import { IMAGE_TYPES } from "@/lib/media/contract";
+
 import { preparePhotoPreview } from "@/lib/media/prepare-photo";
 import type { CoverPhotoSource } from "@/lib/cover-photo";
 import { PhotoControls } from "./PhotoControls";
@@ -71,11 +72,11 @@ export function useLocalPhotos<Slot extends string>(maxBytes?: number) {
       <div key={slot} data-photo-src={photo?.src}>
         <label>
           {label}
-          <input
-            type="file"
+          <PhotoPicker
+            limit={maxBytes}
             name={slot}
             disabled={applying}
-            accept={IMAGE_TYPES.join(",")}
+
             onChange={(e) => {
               const file = e.currentTarget.files?.[0];
               e.currentTarget.value = "";

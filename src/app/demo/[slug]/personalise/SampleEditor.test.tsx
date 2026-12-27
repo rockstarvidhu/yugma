@@ -65,3 +65,30 @@ it("edits Mazha ceremonies, changes the artwork and adds or removes rows", () =>
   expect(screen.getByLabelText("Ceremony name")).toHaveValue("Muhurtham");
   expect(screen.queryByLabelText("Editor options")).toBeNull();
 });
+
+it("restores RSVP and timezone settings and keeps the ceremony clock time", async () => {
+  const mount = () => render(<SampleEditor slug="mazha" title="Mazha" />);
+  const first = mount();
+  const rsvp = () =>
+    fireEvent.click(screen.getByRole("button", { name: /^RSVP/ }));
+  const settings = () =>
+    fireEvent.click(screen.getByRole("button", { name: /^Settings/ }));
+  rsvp();
+  const input = screen.getByLabelText(/Accept RSVP/) as HTMLInputElement;
+  const before = input.checked;
+  fireEvent.click(input);
+  settings();
+  fireEvent.change(screen.getByLabelText("Wedding timezone"), {
+    target: { value: "Europe/London" },
+  });
+  first.unmount();
+  mount();
+  settings();
+  await screen.findByDisplayValue("Europe/London");
+  rsvp();
+  expect(
+    (screen.getByLabelText(/Accept RSVP/) as HTMLInputElement).checked,
+  ).toBe(!before);
+  fireEvent.click(screen.getByRole("button", { name: /^Celebrations/ }));
+  expect(screen.getByText("Times in Europe/London")).toBeTruthy();
+});

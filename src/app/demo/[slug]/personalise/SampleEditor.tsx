@@ -119,19 +119,28 @@ function renderInvitation(
       const album = albumPhotos(props);
       [album[0], album[4]] = [album[4], album[0]];
       return (
-        <AllOfUs invitation={invitation} publishedGallery={local ?? album} />
+        <AllOfUs
+          rehearseRsvp
+          invitation={invitation}
+          publishedGallery={local ?? album}
+        />
       );
     }
     case "contact-sheet": {
       const sheet = sheetPhotos(props);
       [sheet[0], sheet[4]] = [sheet[4], sheet[0]];
       return (
-        <ContactSheet invitation={invitation} publishedGallery={fill(sheet)} />
+        <ContactSheet
+          rehearseRsvp
+          invitation={invitation}
+          publishedGallery={fill(sheet)}
+        />
       );
     }
     case "wedding-issue":
       return (
         <WeddingIssue
+          rehearseRsvp
           invitation={invitation}
           publishedGallery={fill(demoPhotos)}
         />
@@ -140,6 +149,7 @@ function renderInvitation(
       const [cover, venue] = skyPhotos(props);
       return (
         <UnderTheSameSky
+          rehearseRsvp
           invitation={invitation}
           publishedCover={at(0) ?? cover}
           publishedGallery={
@@ -152,6 +162,7 @@ function renderInvitation(
       const p = hoursPhotos(props);
       return (
         <AfterHours
+          rehearseRsvp
           gestureSoundtrack={guestTracks["after-hours"]}
           invitation={invitation}
           publishedCover={at(0) ?? p.cover}
@@ -372,16 +383,6 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
                 value={draft.closingNote}
                 onChange={(v) => update({ closingNote: v || undefined })}
               />
-              <label>
-                <input
-                  type="checkbox"
-                  checked={!!draft.rsvp?.enabled}
-                  onChange={(e) =>
-                    update({ rsvp: { enabled: e.target.checked } })
-                  }
-                />{" "}
-                Show RSVP rehearsal
-              </label>
             </>
           )}
           {(slug === "wedding-gazette" || slug === "after-hours") && (
@@ -397,12 +398,6 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
         </div>
       )}
       <div data-guest-panel="celebrations venue">
-        <p className="text-sm">
-          Times in{" "}
-          {sample.timeZone === "Asia/Kolkata"
-            ? "India Standard Time"
-            : sample.timeZone}
-        </p>
         {events.map((event, index) => (
           <div className="event-row" key={event.id}>
             <details

@@ -85,7 +85,7 @@ import { StudioEventFields } from "./StudioEventFields";
 import { ScribbledFields } from "./ScribbledFields";
 import type { CoverPhotoSource } from "@/lib/cover-photo";
 import { photoTitles } from "./GuestAlbum";
-import { StudioPhoto } from "./StudioPhoto";
+import { PhotoBatch, StudioPhoto } from "./StudioPhoto";
 
 type Problem = {
   message: string;
@@ -214,25 +214,25 @@ export function StudioEditor({
     {
       id: "couple",
       label: baptism ? "Baby and parents" : "Couple details",
-      hint: "Names for your opening scene",
+      hint: "Partner names",
       icon: "users",
     },
     {
       id: "content",
       label: "Invitation content",
-      hint: "Welcome, family and personal messages",
+      hint: "Cover and personal messages",
       icon: "edit",
     },
     {
       id: "celebrations",
       label: baptism ? "Baptism ceremony" : "Celebrations",
-      hint: "Ceremony names, dates and times",
+      hint: "Ceremonies and venues",
       icon: "calendar",
     },
     {
       id: "venue",
-      label: "Venue",
-      hint: "Addresses and guest directions",
+      label: "Venue details",
+      hint: "Addresses and directions",
       icon: "pin",
     },
     ...(mediaAvailable
@@ -240,7 +240,7 @@ export function StudioEditor({
           {
             id: "photos",
             label: "Photo gallery",
-            hint: "Choose and crop your photos",
+            hint: "Photographs and placement",
             icon: "photo",
           },
         ]
@@ -800,7 +800,7 @@ export function StudioEditor({
           aria-label="Editor sections"
           tabIndex={-1}
         >
-          {sections.map(({ id, label, hint, icon }) => (
+          {sections.map(({ id, label, hint }) => (
             <button
               key={id}
               type="button"
@@ -813,11 +813,11 @@ export function StudioEditor({
                   window.scrollTo({ top: 0 });
               }}
             >
-              <V4Icon name={icon} size={18} />
               <span>
                 {label}
                 <small>{hint}</small>
               </span>
+              <V4Icon name="arrow" size={16} />
             </button>
           ))}
         </nav>
@@ -923,7 +923,7 @@ export function StudioEditor({
             >
               <legend className="sr-only">Invitation details</legend>
               {baptism && (
-                <div className="studio-grid" data-editor-panel="couple">
+                <div data-editor-panel="couple">
                   <StudioField
                     path="babyName"
                     label="Baby name"
@@ -948,7 +948,7 @@ export function StudioEditor({
                   </label>
                 </div>
               )}
-              <div className="studio-grid" data-editor-panel="couple">
+              <div data-editor-panel="couple">
                 <StudioField
                   path="couple.partnerOne"
                   label={baptism ? "Parent 1 name" : "Partner 1 name"}
@@ -1242,247 +1242,231 @@ export function StudioEditor({
               </div>
             </fieldset>
             <div id="studio-photos" data-editor-panel="photos">
-              {!entreNous && !velvet && (
-                <StudioPhoto
-                  draftId={saved.id}
-                  label={
-                    baptism
-                      ? "Baby portrait"
-                      : kalyani
-                        ? "Couple locket"
-                        : road
-                          ? "Couple portrait"
-                          : mazha && draft.mazha?.edition === "backwaters"
-                            ? "First story frame"
-                            : sky
-                              ? "Letter portrait"
-                              : mazha || noor
-                                ? "Venue photo"
-                                : undefined
-                  }
-                  photo={draft.coverImage}
-                  available={mediaAvailable}
-                  disabled={editingBlocked}
-                  issues={fieldErrors}
-                  onChange={(coverImage) =>
-                    update({
-                      coverImage,
-                      ...(scrapbook &&
-                      coverImage &&
-                      coverImage.src !== draft.coverImage?.src
-                        ? {
-                            scribbled: {
-                              ...draft.scribbled,
-                              heroMode: "photo" as const,
-                            },
-                          }
-                        : {}),
-                    })
-                  }
-                  onBusy={trackPhotoUpload}
-                  onTarget={targetPhoto}
-                />
-              )}
-              {sky && (
-                <StudioPhoto
-                  draftId={saved.id}
-                  field="gallery.0"
-                  label="Photo beside the venue"
-                  photo={draft.gallery?.[0]}
-                  available={mediaAvailable}
-                  disabled={editingBlocked || photoBusy}
-                  issues={fieldErrors}
-                  onBusy={trackPhotoUpload}
-                  onTarget={targetPhoto}
-                  onChange={(photo) =>
-                    update({ gallery: photo ? [photo] : [] })
-                  }
-                />
-              )}
-              {(baptism ||
-                mazha ||
-                temple ||
-                noor ||
-                road ||
-                (album && !sky)) && (
-                <section aria-label="Gallery photographs">
-                  <h2 className="font-editorial text-2xl">
-                    {baptism ? "Family album" : "Our Moments"}
-                  </h2>
-                  {baptism && (
-                    <p className="text-sm">
-                      Add three or four family photos. The baby portrait is
-                      uploaded separately.
-                    </p>
-                  )}
-                  {hours && (
-                    <p>
-                      Choose a cover. Add photos in order for the letter,
-                      closing portrait, sparklers, dress code and each ceremony.
-                      Removing a photo moves the next ones up. Empty slots use
-                      cover or evening details.
-                    </p>
-                  )}
-                  {issue && (
-                    <p>
-                      Choose a portrait cover and up to 19 gallery photos. The
-                      first four illustrate the letter and photo essay. The
-                      following photos illustrate the ceremonies and continue
-                      the essay. Smaller collections repeat.
-                    </p>
-                  )}
-                  {sheet && !issue && (
-                    <p>
-                      Add a cover and up to 19 more photos for the filmstrip and
-                      initials. Use the first two gallery photos for individual
-                      portraits.
-                    </p>
-                  )}
-                  {gazette && (
-                    <p>
-                      Add a cover and up to six photographs for the story and
-                      gallery. The Gazette prints them in black and white.
-                    </p>
-                  )}
-                  {album && !sheet && !hours && !gazette && (
-                    <p className="text-sm">
-                      Add a cover and up to 17 album photos. Smaller collections
-                      repeat across the wall and heart.
-                    </p>
-                  )}
-                  {noor && (
-                    <p className="text-sm">
-                      Private uploads share the five-photo draft quota with the
-                      venue photograph.
-                    </p>
-                  )}
-                  {Array.from(
-                    {
-                      length: Math.min(
-                        (draft.gallery?.length ?? 0) + 1,
-                        baptism
-                          ? BAPTISM_ALBUM_LIMIT
+              <PhotoBatch
+                total={
+                  album ||
+                  road ||
+                  (mazha && draft.mazha?.edition === "backwaters")
+                    ? albumLabels.length
+                    : undefined
+                }
+                count={
+                  (draft.gallery?.length ?? 0) + (draft.coverImage ? 1 : 0)
+                }
+                disabled={!mediaAvailable || editingBlocked || photoBusy}
+              >
+                {!entreNous && !velvet && (
+                  <StudioPhoto
+                    draftId={saved.id}
+                    label={
+                      baptism
+                        ? "Baby portrait"
+                        : kalyani
+                          ? "Couple locket"
                           : road
-                            ? 2
-                            : temple
-                              ? TEMPLE_ALBUM_LIMIT
-                              : gazette
-                                ? 6
-                                : hours
-                                  ? 4 + MAX_EVENTS
-                                  : sheet
-                                    ? 19
-                                    : album
-                                      ? 17
-                                      : noor
-                                        ? MAX_GALLERY_IMAGES
-                                        : MAZHA_STUDIO_GALLERY_LIMIT,
-                      ),
-                    },
-                    (_, index) => (
-                      <StudioPhoto
-                        key={index}
-                        draftId={saved.id}
-                        field={`gallery.${index}`}
-                        label={
+                            ? "Couple portrait"
+                            : mazha && draft.mazha?.edition === "backwaters"
+                              ? "Our story · First frame"
+                              : sky
+                                ? "Letter portrait"
+                                : mazha || noor
+                                  ? "Venue photo"
+                                  : album
+                                    ? albumLabels[0]
+                                    : undefined
+                    }
+                    photo={draft.coverImage}
+                    available={mediaAvailable}
+                    disabled={editingBlocked}
+                    issues={fieldErrors}
+                    onChange={(coverImage) =>
+                      update({
+                        coverImage,
+                        ...(scrapbook &&
+                        coverImage &&
+                        coverImage.src !== draft.coverImage?.src
+                          ? {
+                              scribbled: {
+                                ...draft.scribbled,
+                                heroMode: "photo" as const,
+                              },
+                            }
+                          : {}),
+                      })
+                    }
+                    onBusy={trackPhotoUpload}
+                    onTarget={targetPhoto}
+                  />
+                )}
+                {sky && (
+                  <StudioPhoto
+                    draftId={saved.id}
+                    field="gallery.0"
+                    label="Photo beside the venue"
+                    photo={draft.gallery?.[0]}
+                    available={mediaAvailable}
+                    disabled={editingBlocked || photoBusy}
+                    issues={fieldErrors}
+                    onBusy={trackPhotoUpload}
+                    onTarget={targetPhoto}
+                    onChange={(photo) =>
+                      update({ gallery: photo ? [photo] : [] })
+                    }
+                  />
+                )}
+                {(baptism ||
+                  mazha ||
+                  temple ||
+                  noor ||
+                  road ||
+                  (album && !sky)) && (
+                  <section aria-label="Gallery photographs">
+                    {baptism && <h2>Family album</h2>}
+                    {baptism && (
+                      <p className="text-sm">
+                        Add three or four family photos. The baby portrait is
+                        uploaded separately.
+                      </p>
+                    )}
+                    {gazette && (
+                      <p className="text-sm">
+                        The Gazette prints your photos in black and white.
+                      </p>
+                    )}
+                    {noor && (
+                      <p className="text-sm">
+                        Private uploads share the five-photo draft quota with
+                        the venue photograph.
+                      </p>
+                    )}
+                    {Array.from(
+                      {
+                        length: Math.min(
+                          (draft.gallery?.length ?? 0) + 1,
                           baptism
-                            ? `Gallery photo ${index + 1}`
-                            : (albumLabels[
-                                index +
-                                  (temple ||
-                                  noor ||
-                                  (mazha &&
-                                    draft.mazha?.edition !== "backwaters")
-                                    ? 0
-                                    : 1)
-                              ] ?? `Gallery photo ${index + 1}`)
-                        }
-                        photo={draft.gallery?.[index]}
-                        available={mediaAvailable}
-                        disabled={editingBlocked || photoBusy}
-                        issues={fieldErrors}
-                        onBusy={trackPhotoUpload}
-                        onTarget={targetPhoto}
-                        onChange={(photo) => {
-                          setDraft((current) => {
-                            const gallery = [...(current.gallery ?? [])];
-                            if (photo) gallery[index] = photo;
-                            else gallery.splice(index, 1);
-                            return { ...current, gallery };
-                          });
-                          markEdited();
-                        }}
-                      />
-                    ),
-                  )}
-                </section>
-              )}
-              {entreNous &&
-                entreNousPhotoSlots.map((slot) => (
+                            ? BAPTISM_ALBUM_LIMIT
+                            : road
+                              ? 2
+                              : temple
+                                ? TEMPLE_ALBUM_LIMIT
+                                : gazette
+                                  ? 6
+                                  : hours
+                                    ? 4 + MAX_EVENTS
+                                    : sheet
+                                      ? 19
+                                      : album
+                                        ? 17
+                                        : noor
+                                          ? MAX_GALLERY_IMAGES
+                                          : MAZHA_STUDIO_GALLERY_LIMIT,
+                        ),
+                      },
+                      (_, index) => (
+                        <StudioPhoto
+                          key={index}
+                          draftId={saved.id}
+                          field={`gallery.${index}`}
+                          label={
+                            baptism
+                              ? `Gallery photo ${index + 1}`
+                              : (albumLabels[
+                                  index +
+                                    (temple ||
+                                    noor ||
+                                    (mazha &&
+                                      draft.mazha?.edition !== "backwaters")
+                                      ? 0
+                                      : 1)
+                                ] ?? `Gallery photo ${index + 1}`)
+                          }
+                          photo={draft.gallery?.[index]}
+                          available={mediaAvailable}
+                          disabled={editingBlocked || photoBusy}
+                          issues={fieldErrors}
+                          onBusy={trackPhotoUpload}
+                          onTarget={targetPhoto}
+                          onChange={(photo) => {
+                            setDraft((current) => {
+                              const gallery = [...(current.gallery ?? [])];
+                              if (photo) gallery[index] = photo;
+                              else gallery.splice(index, 1);
+                              return { ...current, gallery };
+                            });
+                            markEdited();
+                          }}
+                        />
+                      ),
+                    )}
+                  </section>
+                )}
+                {entreNous &&
+                  entreNousPhotoSlots.map((slot) => (
+                    <StudioPhoto
+                      key={slot}
+                      field={"entreNous.photos." + slot}
+                      label={entreNousPhotoLabels[slot]}
+                      draftId={saved.id}
+                      photo={draft.entreNous?.photos?.[slot]}
+                      available={mediaAvailable}
+                      disabled={editingBlocked}
+                      issues={fieldErrors}
+                      onBusy={trackPhotoUpload}
+                      onTarget={targetPhoto}
+                      onChange={(photo) => {
+                        setDraft((current) => {
+                          const photos = { ...current.entreNous?.photos };
+                          if (photo) photos[slot] = photo;
+                          else delete photos[slot];
+                          return {
+                            ...current,
+                            entreNous: { ...current.entreNous, photos },
+                          };
+                        });
+                        markEdited();
+                      }}
+                    />
+                  ))}
+                {photoSlots.map((slot, index) => (
                   <StudioPhoto
                     key={slot}
-                    field={"entreNous.photos." + slot}
-                    label={entreNousPhotoLabels[slot]}
+                    field={"scribbled.photos." + slot}
+                    label={
+                      slot === "childhoodOne"
+                        ? "First childhood photo"
+                        : slot === "childhoodTwo"
+                          ? "Second childhood photo"
+                          : velvet
+                            ? "Photo booth photo " + (index + 1)
+                            : terrace && slot !== "storyDetail"
+                              ? TERRACE_PHOTO_LABELS[slot]
+                              : index < 2
+                                ? "Story photo " + (index + 1)
+                                : "Gallery photo " + (index - 1)
+                    }
                     draftId={saved.id}
-                    photo={draft.entreNous?.photos?.[slot]}
+                    photo={draft.scribbled?.photos?.[slot]}
                     available={mediaAvailable}
                     disabled={editingBlocked}
                     issues={fieldErrors}
                     onBusy={trackPhotoUpload}
                     onTarget={targetPhoto}
                     onChange={(photo) => {
-                      setDraft((current) => {
-                        const photos = { ...current.entreNous?.photos };
-                        if (photo) photos[slot] = photo;
-                        else delete photos[slot];
-                        return {
-                          ...current,
-                          entreNous: { ...current.entreNous, photos },
-                        };
-                      });
+                      setDraft((current) => ({
+                        ...current,
+                        scribbled: {
+                          ...current.scribbled,
+                          photos: {
+                            ...current.scribbled?.photos,
+                            [slot]: photo,
+                          },
+                        },
+                      }));
                       markEdited();
                     }}
                   />
                 ))}
-              {photoSlots.map((slot, index) => (
-                <StudioPhoto
-                  key={slot}
-                  field={"scribbled.photos." + slot}
-                  label={
-                    slot === "childhoodOne"
-                      ? "First childhood photo"
-                      : slot === "childhoodTwo"
-                        ? "Second childhood photo"
-                        : velvet
-                          ? "Photo booth photo " + (index + 1)
-                          : terrace && slot !== "storyDetail"
-                            ? TERRACE_PHOTO_LABELS[slot]
-                            : index < 2
-                              ? "Story photo " + (index + 1)
-                              : "Gallery photo " + (index - 1)
-                  }
-                  draftId={saved.id}
-                  photo={draft.scribbled?.photos?.[slot]}
-                  available={mediaAvailable}
-                  disabled={editingBlocked}
-                  issues={fieldErrors}
-                  onBusy={trackPhotoUpload}
-                  onTarget={targetPhoto}
-                  onChange={(photo) => {
-                    setDraft((current) => ({
-                      ...current,
-                      scribbled: {
-                        ...current.scribbled,
-                        photos: {
-                          ...current.scribbled?.photos,
-                          [slot]: photo,
-                        },
-                      },
-                    }));
-                    markEdited();
-                  }}
-                />
-              ))}
+              </PhotoBatch>
             </div>
             <section
               className="studio-events"

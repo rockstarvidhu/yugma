@@ -136,7 +136,7 @@ export function VowInVelvetDemo({
                 />
               </label>
               <label data-ceremony-only>
-                Time ({invitation.timeZone})
+                Time
                 <input
                   type="time"
                   name={`time-${index}`}
@@ -203,15 +203,8 @@ export function VowInVelvetDemo({
               Add reception
             </button>
           )}
-          <fieldset
-            data-guest-panel="photos"
-            aria-describedby="bp-photo-guidelines"
-          >
+          <fieldset data-guest-panel="photos">
             <legend>Photo strip and album</legend>
-            <p id="bp-photo-guidelines">
-              JPEG, PNG, or WebP. Up to {MAX_PHOTO_BYTES / 1024 ** 2} MB per
-              photo.
-            </p>
             {problem && <p role="alert">{problem}</p>}
             {PHOTOBOOTH_SLOTS.map((slot, index) =>
               photoField(slot, "Photo " + (index + 1)),

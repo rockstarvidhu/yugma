@@ -1,5 +1,6 @@
 "use client";
 
+import { PhotoPicker } from "@/components/studio/PhotoPicker";
 import { WeddingInput } from "@/components/studio/WeddingWindow";
 import { Encore, type EncorePhotos } from "../encore/Encore";
 import {
@@ -664,12 +665,7 @@ function Editor({
           initial={invitation.couple.partnerTwo}
           max={80}
         />
-        <Input
-          label="Invitation timezone"
-          name="timezone"
-          initial={invitation.timeZone}
-          max={100}
-        />
+        <input type="hidden" name="timezone" value={invitation.timeZone} />
       </div>
       <div className="swl-editor-grid" data-guest-panel="content">
         <Input
@@ -973,11 +969,7 @@ function Editor({
               <div className="swl-editor-grid">
                 <label>
                   Choose photograph
-                  <input
-                    name={`${slot}-file`}
-                    type="file"
-                    accept={IMAGE_TYPES.join(",")}
-                  />
+                  <PhotoPicker name={`${slot}-file`} limit={MAX_PHOTO_BYTES} />
                 </label>
                 <Input
                   name={`${slot}-alt`}

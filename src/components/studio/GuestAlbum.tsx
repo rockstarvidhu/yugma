@@ -1,10 +1,7 @@
 "use client";
+import { PhotoPicker } from "@/components/studio/PhotoPicker";
 import { useEffect, useRef, useState } from "react";
-import {
-  IMAGE_TYPES,
-  imageTypeSchema,
-  MAX_ORIGINAL_PHOTO_MB,
-} from "@/lib/media/contract";
+import { imageTypeSchema, MAX_ORIGINAL_PHOTO_MB } from "@/lib/media/contract";
 import type { InvitationImage } from "@/lib/invitation-schema";
 import { PhotoControls } from "./PhotoControls";
 
@@ -122,7 +119,7 @@ export function useGuestAlbum(labels: string[]) {
         (f) =>
           !imageTypeSchema.safeParse(f.type).success ||
           !f.size ||
-          f.size > MAX_ORIGINAL_PHOTO_MB * 1024 * 1024,
+          f.size > MAX_ORIGINAL_PHOTO_MB * 1_000_000,
       )
     ) {
       setError(
@@ -152,11 +149,11 @@ export function useGuestAlbum(labels: string[]) {
     <div className="ux-guest-field-group">
       <label>
         Add multiple photos
-        <input
+        <PhotoPicker
           ref={picker}
-          type="file"
+
           multiple
-          accept={IMAGE_TYPES.join(",")}
+
           disabled={images.length >= labels.length}
           onChange={(e) => select(e.currentTarget)}
         />
@@ -177,11 +174,7 @@ export function useGuestAlbum(labels: string[]) {
             <legend>{label}</legend>
             <label>
               {item ? "Replace" : "Choose"} {label.toLowerCase()}
-              <input
-                type="file"
-                accept={IMAGE_TYPES.join(",")}
-                onChange={(e) => select(e.currentTarget, i)}
-              />
+              <PhotoPicker onChange={(e) => select(e.currentTarget, i)} />
             </label>
             {item && (
               <>

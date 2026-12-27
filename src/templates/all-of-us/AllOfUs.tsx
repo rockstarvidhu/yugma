@@ -14,7 +14,10 @@ import type { InvitationTemplateProps } from "../types";
 import { MazhaRsvp } from "../mazha/MazhaRsvp";
 import { albumCalendar, mainCeremony } from "./content";
 
-type Props = InvitationTemplateProps & { demo?: boolean };
+type Props = InvitationTemplateProps & {
+  demo?: boolean;
+  rehearseRsvp?: boolean;
+};
 
 export function albumPhotos({
   demo,
@@ -168,7 +171,7 @@ function Album(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
     venueDirections({ ...v, mapsUrl: supportedMapLink(v.mapsUrl) }).link;
   const showRsvp =
     invitation.rsvp?.enabled &&
-    !!(demo || liveRsvpSlug || props.privateDraftId);
+    !!(demo || props.rehearseRsvp || liveRsvpSlug || props.privateDraftId);
   return (
     <>
       <div hidden id="sources">

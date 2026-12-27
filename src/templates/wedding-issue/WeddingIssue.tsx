@@ -12,7 +12,10 @@ import type { InvitationTemplateProps } from "../types";
 import { MazhaRsvp } from "../mazha/MazhaRsvp";
 import { albumCalendar, mainCeremony } from "../all-of-us/content";
 
-type Props = InvitationTemplateProps & { demo?: boolean };
+type Props = InvitationTemplateProps & {
+  demo?: boolean;
+  rehearseRsvp?: boolean;
+};
 
 import { sheetPhotos, sheetDirections } from "../contact-sheet/ContactSheet";
 import { layoutFor } from "./content";
@@ -129,7 +132,7 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
   const venue = main.venue;
   const showRsvp =
     invitation.rsvp?.enabled &&
-    !!(demo || liveRsvpSlug || props.privateDraftId);
+    !!(demo || props.rehearseRsvp || liveRsvpSlug || props.privateDraftId);
   const format = (iso: string, opts: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat("en-IN", { ...opts, timeZone }).format(
       Date.parse(iso),

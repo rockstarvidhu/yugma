@@ -143,13 +143,6 @@ export function EntreNousDemo({
                 setDraft({ ...draft, couple: { ...draft.couple, partnerTwo } })
               }
             />
-            <StudioField
-              path="timeZone"
-              label="Wedding timezone"
-              value={draft.timeZone}
-              issues={issues}
-              onChange={(timeZone) => setDraft({ ...draft, timeZone })}
-            />
           </div>
         </fieldset>
         <fieldset className="studio-events" data-guest-panel="content">
