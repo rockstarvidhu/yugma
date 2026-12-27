@@ -639,13 +639,14 @@ export function StudioEditor({
             restoreFocus.current = true;
             setPreview(undefined);
           },
-          purchase: checkoutUrl
-            ? async () => {
-                if (dirty || busy || photoBusy)
-                  return "Return to the editor and save your changes before purchasing.";
-                return <OpenCheckout href={checkoutUrl} />;
-              }
-            : undefined,
+          purchase: async () => {
+            if (dirty || busy || photoBusy)
+              return "Return to the editor and save your changes before purchasing.";
+            // Checkout rechecks eligibility after edits made since page load.
+            return (
+              <OpenCheckout href={checkoutUrl ?? `/checkout/${saved.id}`} />
+            );
+          },
           hint: preview.skipped
             ? "Incomplete ceremonies are hidden until their details are filled in."
             : undefined,
