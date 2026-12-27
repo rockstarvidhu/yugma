@@ -1,6 +1,9 @@
 "use client";
+import { guestTracks } from "../guest-tracks";
+import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
+import { usePhoneSection } from "@/components/studio/phoneNavigation";
 
-import { useContext, useId, useRef, type CSSProperties } from "react";
+import { useState, useContext, useId, useRef, type CSSProperties } from "react";
 import { resolveCoverPhoto, type CoverPhotoSource } from "@/lib/cover-photo";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
 import type { InvitationImage } from "@/types/invitation";
@@ -36,6 +39,7 @@ function trustedPhoto(photo: InvitationImage | undefined, origin?: string) {
 export function ScribbledWithLove({
   invitation,
   embedded,
+  gestureSoundtrack,
   privateDraftId,
   publishedCover,
   publishedPhotos,
@@ -45,7 +49,14 @@ export function ScribbledWithLove({
   const preview = useContext(ScribbledPreviewContext);
   const root = useRef<HTMLElement>(null);
   const ink = useRef<SVGSVGElement>(null);
-  useScribbledMotion(root, ink, preview?.skipOpening);
+  const editing = usePhoneSection() !== null;
+  const [opened, setOpened] = useState(false);
+  useScribbledMotion(
+    root,
+    ink,
+    preview?.skipOpening,
+    !embedded && !editing && !opened,
+  );
   const id = useId();
   const storyId = `${id}-story`;
   const eventsId = `${id}-events`;
@@ -147,6 +158,17 @@ export function ScribbledWithLove({
 
   return (
     <Page className="swl-invitation" ref={root}>
+      <InvitationOpening
+        design="scribbled-with-love"
+        couple={invitation.couple}
+        embedded={embedded}
+        soundtrack={
+          invitation.music?.enabled === false
+            ? undefined
+            : (gestureSoundtrack ?? guestTracks["scribbled-with-love"])
+        }
+        onBegin={() => setOpened(true)}
+      />
       <svg ref={ink} className="swl-ink" aria-hidden="true">
         <path clipPath={`url(#${id}-ink-safe)`} />
         <g />

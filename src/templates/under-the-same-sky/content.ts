@@ -1,6 +1,7 @@
 import type { StorefrontTemplate } from "../storefront-listing";
 import type { InvitationDraft, Invitation } from "@/lib/invitation-schema";
-export const skyMusic = "/media/soundtracks/under-the-same-sky.mp3";
+import { guestTracks } from "../guest-tracks";
+export const skyMusic = guestTracks["under-the-same-sky"];
 export const skyListing = {
   templateId: "under-the-same-sky",
   name: "Under the Same Sky",

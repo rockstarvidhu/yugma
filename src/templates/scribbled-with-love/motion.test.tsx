@@ -1,4 +1,10 @@
-import { act, cleanup, render } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ScribbledWithLove } from "./ScribbledWithLove";
 import { scribbledSample } from "./sample";
@@ -37,8 +43,12 @@ it("settles the opening on reduced motion, schedules remeasurement on resize and
   vi.stubGlobal("cancelAnimationFrame", cancel);
   const remove = vi.spyOn(window, "removeEventListener");
   const { container, unmount } = render(
-    <ScribbledWithLove invitation={scribbledSample} />,
+    <ScribbledWithLove
+      invitation={{ ...scribbledSample, music: { enabled: false } }}
+    />,
   );
+  expect(schedule).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Open Invitation" }));
   expect(schedule).toHaveBeenCalled();
   const scheduled = schedule.mock.calls.length;
   act(() => {

@@ -1,4 +1,7 @@
 "use client";
+import { usePhoneSection } from "@/components/studio/phoneNavigation";
+import { guestTracks } from "../guest-tracks";
+import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
 import { usePhonePhoto } from "@/components/studio/phoneNavigation";
 import { photoScale, sceneKey } from "@/lib/photo-framing";
 import Image from "next/image";
@@ -44,6 +47,8 @@ export function albumPhotos({
 }
 
 export function AllOfUs(props: Props) {
+  const editing = usePhoneSection() !== null;
+  const [opened, setOpened] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
   const [mount, setMount] = useState<HTMLElement | null>(null);
   useEffect(() => {
@@ -60,6 +65,17 @@ export function AllOfUs(props: Props) {
   }, []);
   return (
     <>
+      <InvitationOpening
+        onBegin={() => setOpened(true)}
+        design="all-of-us"
+        couple={props.invitation.couple}
+        embedded={props.embedded}
+        soundtrack={
+          props.invitation.music?.enabled === false
+            ? undefined
+            : (props.gestureSoundtrack ?? guestTracks["all-of-us"])
+        }
+      />
       <iframe
         ref={frame}
         title="All of Us wedding invitation"
@@ -72,12 +88,20 @@ export function AllOfUs(props: Props) {
         }}
         src="/all-of-us/frame.html"
       />
-      {mount && createPortal(<Album {...props} mount={mount} />, mount)}
+      {mount &&
+        createPortal(
+          <Album
+            {...props}
+            showCoverText={opened || editing || !!props.embedded}
+            mount={mount}
+          />,
+          mount,
+        )}
     </>
   );
 }
 
-function Album(props: Props & { mount: HTMLElement }) {
+function Album(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
   const { invitation, demo, liveRsvpSlug, mount } = props;
   const { couple, events, timeZone } = invitation;
   const main = mainCeremony(invitation);
@@ -160,7 +184,10 @@ function Album(props: Props & { mount: HTMLElement }) {
       <header id="start">
         <div className="screen">
           <div id="wall" data-editing={selected >= 0 || undefined} />
-          <div id="cover">
+          <div
+            id="cover"
+            style={{ visibility: props.showCoverText ? undefined : "hidden" }}
+          >
             <small>We’re getting married</small>
             <h1
               className={
@@ -172,7 +199,7 @@ function Album(props: Props & { mount: HTMLElement }) {
             <small>
               {day.format(Date.parse(main.startsAt))} {demo && " · Kumarakom"}
             </small>
-            <button className="cue">Scroll to open</button>
+            <span className="cue">Scroll down ↓</span>
           </div>
           <div id="letter">
             <small>

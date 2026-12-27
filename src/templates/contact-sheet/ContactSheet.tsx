@@ -1,4 +1,8 @@
 "use client";
+import { usePhoneSection } from "@/components/studio/phoneNavigation";
+import { guestTracks } from "../guest-tracks";
+import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
+
 import { photoScale, sceneKey } from "@/lib/photo-framing";
 import Image from "next/image";
 import { createPortal } from "react-dom";
@@ -38,6 +42,8 @@ export function sheetPhotos({
   return all.slice(0, 20);
 }
 export function ContactSheet(props: Props) {
+  const editing = usePhoneSection() !== null;
+  const [opened, setOpened] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
   const [mount, setMount] = useState<HTMLElement | null>(null);
   useEffect(() => {
@@ -54,6 +60,16 @@ export function ContactSheet(props: Props) {
   }, []);
   return (
     <>
+      <InvitationOpening
+        design="contact-sheet"
+        onBegin={() => setOpened(true)}
+        embedded={props.embedded}
+        soundtrack={
+          props.invitation.music?.enabled === false
+            ? undefined
+            : (props.gestureSoundtrack ?? guestTracks["contact-sheet"])
+        }
+      />
       <iframe
         ref={frame}
         title="In Every Frame wedding invitation"
@@ -68,12 +84,20 @@ export function ContactSheet(props: Props) {
         }}
         src="/contact-sheet/frame.html"
       />
-      {mount && createPortal(<Sheet {...props} mount={mount} />, mount)}
+      {mount &&
+        createPortal(
+          <Sheet
+            {...props}
+            showControls={opened || editing || !!props.embedded}
+            mount={mount}
+          />,
+          mount,
+        )}
     </>
   );
 }
 
-function Sheet(props: Props & { mount: HTMLElement }) {
+function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
   const { invitation, demo, mount, liveRsvpSlug } = props;
   const { events, couple, timeZone } = invitation;
   const main = mainCeremony(invitation);
@@ -169,7 +193,7 @@ function Sheet(props: Props & { mount: HTMLElement }) {
             <span id="first">{couple.partnerOne}</span> <i>&amp;</i>{" "}
             <span id="second">{couple.partnerTwo}</span>
           </h1>
-          <div id="swipe" hidden={images.length < 2}>
+          <div id="swipe" hidden={!props.showControls || images.length < 2}>
             ← SWIPE THE FILM →
           </div>
           <div className="date">

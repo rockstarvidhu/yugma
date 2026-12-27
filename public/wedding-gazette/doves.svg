@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 74" color="#211a14"><defs><g
+          id="bird"
+          stroke="currentColor"
+          stroke-width="1.3"
+          stroke-linejoin="round"
+          fill="#f4ead9"
+        >
+          <path
+            d="M78 33Q61 19 39 6Q33 9 46 21Q35 14 33 17Q33 21 50 32L42 30Q38 36 57 44"
+          />
+          <path
+            d="M95 31L86 26Q80 17 71 25Q66 34 57 32Q36 29 14 5Q10 7 21 21Q12 14 11 17Q11 21 25 31Q13 25 13 29Q17 35 33 40Q22 38 23 42Q29 47 44 47L24 59L26 65L33 63L31 69L40 68L56 52Q74 53 81 36Q82 29 95 31Z"
+          />
+          <path
+            d="M17 12Q40 38 58 37M18 23Q42 42 53 40M21 32Q34 40 47 42M32 62L49 50M39 63L51 52M54 48Q71 51 77 35M67 44L72 37M61 46L66 41M49 34L42 29M64 27L43 11M58 28L44 20"
+            fill="none"
+            stroke-width=".9"
+          />
+          <circle cx="81" cy="26" r="1.2" fill="currentColor" />
+        </g>
+        <symbol id="birds" viewBox="0 0 210 74">
+          <use href="#bird" />
+          <use href="#bird" transform="translate(210 0) scale(-1 1)" />
+          <path
+            fill="#95251d"
+            d="M105 46L94 34C88 24 101 21 105 28C110 20 122 25 116 34Z"
+          />
+        </symbol></defs><use href="#birds"/></svg>

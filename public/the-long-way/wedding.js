@@ -69,14 +69,14 @@ window.wedding = {
     ["dress", "Dress", "Light fabrics and garden-friendly shoes."],
     ["tag", "Hashtag", "#NinaAndJai"],
   ],
-  music: "web/sea.mp3",
+
   engine: true,
   rsvp: { enabled: true, deadline: "5 January", whatsapp: "", maxGuests: 6 },
   closing: "See you there",
   signature: "Made with love by Yugma",
   labels: {
     weds: "WEDS",
-    begin: "Tap to begin",
+
     events: "The celebrations",
     map: "Directions",
     calendar: "Add to calendar",
