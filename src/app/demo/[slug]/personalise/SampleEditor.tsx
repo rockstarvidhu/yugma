@@ -7,12 +7,14 @@ import {
   gazetteDemo,
   gazettePhotos,
 } from "@/templates/wedding-gazette/content";
+import { z } from "zod";
 import { useRouter } from "next/navigation";
-import { useState, useDeferredValue } from "react";
+import { useState, useDeferredValue, useEffect } from "react";
 import { GuestStudio } from "@/components/studio/GuestStudio";
 import { StudioField } from "@/components/studio/StudioField";
 import { StudioEventFields } from "@/components/studio/StudioEventFields";
 import {
+  invitationDraftSchema,
   invitationSchema,
   MAX_EVENTS,
   type Invitation,
@@ -164,6 +166,26 @@ function renderInvitation(
   }
 }
 
+function ceremonyTime(value: string) {
+  const date = new Date(value + "Z");
+  if (!value || Number.isNaN(date.getTime())) return "Choose a date";
+  return date.toLocaleString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "UTC",
+  });
+}
+const dateMap = z.record(z.string(), z.string());
+const session = z.object({
+  draft: invitationDraftSchema,
+  dates: dateMap,
+  ends: dateMap,
+  pins: dateMap,
+});
 export function SampleEditor({ slug, title }: { slug: string; title: string }) {
   const sample = samples[slug];
   const router = useRouter();
@@ -171,6 +193,53 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
   const [dates, setDates] = useState<DateFields>({});
   const [ends, setEnds] = useState<DateFields>({});
   const [pins, setPins] = useState<DateFields>({});
+  const storageKey = "yugma:editor:v1:" + slug;
+  const [newEvent, setNewEvent] = useState<string>();
+  const [ready, setReady] = useState(false);
+  const [status, setStatus] = useState(
+    "Text saves in this tab. Photos stay on this page.",
+  );
+  const [lastValid, setLastValid] = useState(sample);
+  useEffect(() => {
+    const id = setTimeout(() => {
+      try {
+        const saved = sessionStorage.getItem(storageKey);
+        if (saved) {
+          const state = session.parse(JSON.parse(saved));
+          setDraft(state.draft);
+          setDates(state.dates);
+          setEnds(state.ends);
+          setPins(state.pins);
+        }
+      } catch {
+        setStatus("Could not restore this tab.");
+      }
+      setReady(true);
+    }, 0);
+    return () => clearTimeout(id);
+  }, [storageKey]);
+  useEffect(() => {
+    if (!ready) return;
+    let message = "Text saved in this tab. Photos stay on this page.";
+    try {
+      if (draft === sample) sessionStorage.removeItem(storageKey);
+      if (
+        draft !== sample ||
+        Object.keys(dates).length ||
+        Object.keys(ends).length ||
+        Object.keys(pins).length
+      ) {
+        const state = { draft, dates, ends, pins };
+        if (session.safeParse(state).success)
+          sessionStorage.setItem(storageKey, JSON.stringify(state));
+        else message = "Finish incomplete fields to save changes.";
+      } else message = "Text saves in this tab. Photos stay on this page.";
+    } catch {
+      message = "Could not save. Keep this page open.";
+    }
+    const id = setTimeout(() => setStatus(message), 0);
+    return () => clearTimeout(id);
+  }, [draft, dates, ends, pins, ready, storageKey, sample]);
   const album = useGuestAlbum(
     photoTitles(
       slug,
@@ -191,7 +260,37 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
       parsed.error?.issues.map((i) => [i.path.join("."), i.message]) ??
       [],
   );
-  const invitation = useDeferredValue(parsed.data ?? sample);
+  const first = Object.keys(errors)[0];
+  const issueSection =
+    first === undefined
+      ? undefined
+      : first.startsWith("events")
+        ? first.includes(".venue")
+          ? "venue"
+          : "celebrations"
+        : first.startsWith("couple") || first.startsWith("noor")
+          ? "couple"
+          : slug === "the-long-way"
+            ? "celebrations"
+            : "content";
+  for (const path of Object.keys(errors)) {
+    if (/invalid input|undefined|expected |too small/i.test(errors[path]))
+      errors[path] = path.endsWith("startsAt")
+        ? "Choose a date and start time."
+        : path.endsWith("title")
+          ? "Enter a ceremony name."
+          : "Complete this field.";
+  }
+  useEffect(() => {
+    const { snapshot, issues } = readEditorSnapshot(draft, dates, ends, pins);
+    const result = invitationSchema.safeParse(snapshot);
+    if (!result.success || issues?.length) return;
+    const id = setTimeout(() => setLastValid(result.data), 0);
+    return () => clearTimeout(id);
+  }, [draft, dates, ends, pins]);
+  const invitation = useDeferredValue(
+    issueSection ? lastValid : (parsed.data ?? lastValid),
+  );
   const events = draft.events ?? [];
   const local = (iso?: string) =>
     iso ? localEventTime(iso, sample.timeZone) : "";
@@ -200,6 +299,9 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
   return (
     <GuestStudio
       templateKey={slug}
+      draftStatus={status}
+      issueSection={issueSection}
+      onInvalidPreview={() => setNewEvent(undefined)}
       localPhotos={album.focused}
       hasLocalPhotos={album.images.length > 0}
       title={title}
@@ -292,54 +394,89 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
         </div>
       )}
       <div data-guest-panel="celebrations venue">
-        <p>Times use {sample.timeZone}.</p>
+        <p className="text-sm">
+          Times in{" "}
+          {sample.timeZone === "Asia/Kolkata"
+            ? "India Standard Time"
+            : sample.timeZone}
+        </p>
         {events.map((event, index) => (
-          <StudioEventFields
-            key={event.id}
-            event={event}
-            index={index}
-            issues={errors}
-            disabled={false}
-            arabicTitleEnabled={slug === "noor"}
-            localDate={dates[event.id] ?? local(event.startsAt)}
-            updateDate={(value) => setDates({ ...dates, [event.id]: value })}
-            details={{
-              motifLabels: slug === "mazha" ? riverMotifLabels : undefined,
-              localEnd: ends[event.id] ?? local(event.endsAt),
-              updateEnd: (v) => setEnds({ ...ends, [event.id]: v }),
-              coordinateInput: pins[event.id] ?? "",
-              updateCoordinates: (v) => setPins({ ...pins, [event.id]: v }),
+          <details
+            className="event-fold"
+            onBlur={(e) => {
+              if (
+                newEvent === event.id &&
+                !e.currentTarget.contains(e.relatedTarget)
+              )
+                setNewEvent(undefined);
             }}
-            update={(patch) =>
-              update({
-                events: events.map((e) =>
-                  e === event ? { ...event, ...patch } : e,
-                ),
-              })
+            key={event.id}
+            open={
+              !event.title ||
+              Object.keys(errors).some((key) =>
+                key.startsWith("events." + index + "."),
+              ) ||
+              undefined
             }
-            remove={() => update({ events: events.filter((e) => e !== event) })}
-          />
+          >
+            <summary data-number={String(index + 1).padStart(2, "0")}>
+              <span>
+                {event.title || "New ceremony"}
+                <small>
+                  {ceremonyTime(dates[event.id] ?? local(event.startsAt))}
+                  {event.venue?.name ? " · " + event.venue.name : ""}
+                </small>
+              </span>
+            </summary>
+            <StudioEventFields
+              event={event}
+              index={index}
+              issues={newEvent === event.id ? {} : errors}
+              disabled={false}
+              arabicTitleEnabled={slug === "noor"}
+              localDate={dates[event.id] ?? local(event.startsAt)}
+              updateDate={(value) => setDates({ ...dates, [event.id]: value })}
+              details={{
+                motifLabels: slug === "mazha" ? riverMotifLabels : undefined,
+                localEnd: ends[event.id] ?? local(event.endsAt),
+                updateEnd: (v) => setEnds({ ...ends, [event.id]: v }),
+                coordinateInput: pins[event.id] ?? "",
+                updateCoordinates: (v) => setPins({ ...pins, [event.id]: v }),
+              }}
+              update={(patch) =>
+                update({
+                  events: events.map((e) =>
+                    e === event ? { ...event, ...patch } : e,
+                  ),
+                })
+              }
+              remove={() =>
+                update({ events: events.filter((e) => e !== event) })
+              }
+            />
+          </details>
         ))}
         {events.length < MAX_EVENTS && (
           <button
             type="button"
             data-ceremony-only
             className="yv4-button"
-            onClick={() =>
-              update({ events: [...events, { id: crypto.randomUUID() }] })
-            }
+            onClick={() => {
+              const id = crypto.randomUUID();
+              setNewEvent(id);
+              update({ events: [...events, { id }] });
+              requestAnimationFrame(() =>
+                document
+                  .getElementById("studio-events-" + events.length + "-title")
+                  ?.focus(),
+              );
+            }}
           >
             Add ceremony
           </button>
         )}
       </div>
       <div data-guest-panel="photos">{album.controls}</div>
-      {!parsed.success && (
-        <p role="alert">
-          Complete the highlighted fields to update the preview.{" "}
-          {Object.values(errors)[0]}
-        </p>
-      )}
     </GuestStudio>
   );
 }

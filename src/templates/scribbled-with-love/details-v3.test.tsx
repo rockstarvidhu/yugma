@@ -205,7 +205,9 @@ it("populates the five synthetic photo slots only in the watermarked demo and re
       name: scribbledSamplePhotos.storyPortrait.alt,
     }),
   ).not.toBeInTheDocument();
+  vi.spyOn(window, "confirm").mockReturnValueOnce(true);
   fireEvent.click(screen.getByText("Reset to Sample"));
+  vi.mocked(window.confirm).mockRestore();
   expect(
     screen.getByRole("img", { name: scribbledSamplePhotos.storyPortrait.alt }),
   ).toBeVisible();

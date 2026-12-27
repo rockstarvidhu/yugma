@@ -58,7 +58,9 @@ it("personalises the demo and previews a photo without signing in", async () => 
     "src",
     "blob:theo",
   );
+  vi.spyOn(window, "confirm").mockReturnValueOnce(true);
   fireEvent.click(screen.getByRole("button", { name: "Reset to Sample" }));
+  vi.mocked(window.confirm).mockRestore();
   expect(book.getByText("Grace Loraine")).toBeVisible();
   expect(revoke).toHaveBeenCalledWith("blob:theo");
 });

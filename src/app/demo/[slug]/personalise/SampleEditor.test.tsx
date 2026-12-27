@@ -9,7 +9,11 @@ vi.mock("@/templates/mazha/MazhaInvitation", () => ({
 vi.mock("@/templates/noor/NoorInvitation", () => ({
   NoorInvitation: () => null,
 }));
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  sessionStorage.clear();
+  vi.restoreAllMocks();
+});
 it.each([
   "the-long-way",
   "mazha",
@@ -30,6 +34,7 @@ it.each([
   fireEvent.input(first(), { target: { value: "Ananya" } });
   expect(first().value).toBe("Ananya");
   expect(screen.queryByRole("alert")).toBeNull();
+  vi.spyOn(window, "confirm").mockReturnValue(true);
   fireEvent.click(screen.getByText("Reset to Sample"));
   expect(first().value).toBe(original);
   fireEvent.click(screen.getByRole("button", { name: "Preview" }));

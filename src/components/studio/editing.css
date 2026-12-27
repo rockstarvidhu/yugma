@@ -1,0 +1,301 @@
+.ux-visual-studio.studio-shell.yugma-v4 {
+  --ux-surface: #fffefa;
+  --ux-line: #dadfd5;
+  background: #f6f5ef;
+  min-height: 100svh;
+}
+.ux-visual-studio.studio-shell .studio-header-start {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  white-space: nowrap;
+}
+.ux-visual-studio.studio-shell .ux-studio-toolbar {
+  gap: 12px;
+  align-items: center;
+  background: #f6f5ef;
+  padding: 14px 0;
+  border: none;
+}
+.ux-visual-studio .ux-guest-toolbar p {
+  margin-right: auto;
+  color: #466153;
+  font-size: 13px;
+}
+.studio-options {
+  position: relative;
+  z-index: 9;
+}
+.studio-options summary {
+  list-style: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  letter-spacing: 2px;
+}
+.studio-options > div {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background: white;
+  padding: 8px;
+  box-shadow: 0 6px 30px #122d2020;
+  border-radius: 12px;
+  width: 172px;
+}
+.studio-options button {
+  width: 100%;
+  cursor: pointer;
+}
+.studio-options button:hover {
+  background: #edf3eb;
+}
+.ux-visual-studio.studio-shell .ux-editor-sections {
+  background: transparent;
+  border: none;
+  padding: 0;
+  box-shadow: none;
+}
+.ux-visual-studio.studio-shell .ux-editor-sections button {
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  gap: 12px;
+}
+.ux-visual-studio.studio-shell .ux-editor-sections button[aria-current] {
+  background: #e0ebdf;
+  color: #123e29;
+}
+.ux-visual-studio .ux-editor-sections small {
+  font-size: 13px;
+  margin-top: 4px;
+}
+.ux-visual-studio.studio-shell .ux-studio-edit {
+  padding: clamp(20px, 2.3vw, 34px);
+  border-radius: 18px;
+  background: #fffefa;
+}
+.ux-visual-studio .studio-location {
+  color: #50715e;
+  font: 700 11px/1.4 var(--ux-font);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin: 0 0 8px;
+}
+.ux-visual-studio.studio-shell .ux-editor-heading {
+  font: 650 25px/1.25 var(--ux-font);
+  letter-spacing: -0.035em;
+  margin: 0 0 24px;
+}
+.ux-visual-studio .ux-studio-edit .studio-field label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.ux-visual-studio.studio-shell
+  .ux-studio-edit
+  .studio-field
+  :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
+  border: 1px solid #c7d0c5;
+  border-radius: 10px;
+  font-size: 16px;
+  min-height: 48px;
+  background: white;
+  padding: 11px 14px;
+  scroll-margin-top: 145px;
+}
+.ux-visual-studio .ux-studio-edit :is(input, textarea, select):focus {
+  outline: 2px solid #30714a;
+  outline-offset: 1px;
+}
+.studio-steps {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #e1e6dc;
+}
+.studio-steps button {
+  border: none;
+  cursor: pointer;
+  border-radius: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font: 650 14px/1.35 var(--ux-font);
+  min-height: 46px;
+  padding: 10px 4px;
+  color: #17432e;
+}
+.studio-steps button:last-child {
+  margin-left: auto;
+  background: #123e29;
+  color: white;
+  padding-inline: 20px;
+}
+.studio-steps button:last-child:hover {
+  background: #215839;
+}
+.ux-visual-studio .event-fold {
+  border: 1px solid #d9e1d6;
+  border-radius: 14px;
+  padding: 0 16px;
+  min-width: 0;
+  scroll-margin-top: 130px;
+}
+.event-fold summary {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  cursor: pointer;
+  list-style: none;
+  padding-block: 15px;
+  font-size: 16px;
+  font-weight: 650;
+}
+.event-fold summary:before {
+  content: attr(data-number);
+  background: #e7efe4;
+  color: #22472e;
+  font-size: 12px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+.event-fold summary:after {
+  content: "+";
+  margin-left: auto;
+  font-size: 21px;
+  font-weight: 400;
+}
+.event-fold[open] summary:after {
+  content: "−";
+}
+.event-fold summary small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: #53665c;
+  margin-top: 3px;
+}
+.event-fold[open] {
+  background: #f7faf5;
+}
+.event-fold[open] summary {
+  border-bottom: 1px solid #dae1d5;
+  margin-bottom: 16px;
+}
+.ux-guest-studio .event-fold .studio-events {
+  padding-bottom: 12px;
+}
+.ux-guest-studio .event-fold legend {
+  position: absolute;
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+}
+@media (min-width: 1101px) {
+  .ux-visual-studio.studio-shell.yugma-v4 .ux-studio-workspace {
+    grid-template-columns: clamp(215px, 18vw, 260px) minmax(0, 1fr) clamp(
+        300px,
+        26vw,
+        400px
+      );
+    gap: 24px;
+  }
+  .ux-visual-studio.studio-shell .ux-editor-sections {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100svh - 32px);
+    overflow: auto;
+  }
+}
+@media (max-width: 760px) {
+  .ux-visual-studio.studio-shell.yugma-v4 .studio-header {
+    display: flex;
+    justify-content: space-between;
+    min-height: 54px;
+    padding-block: 5px;
+  }
+  .ux-visual-studio.studio-shell.yugma-v4 .studio-header .studio-brand {
+    display: none;
+  }
+  .ux-visual-studio.studio-shell .studio-header-start {
+    gap: 10px;
+    font-size: 12px;
+  }
+  .ux-visual-studio.studio-shell .studio-header h1 {
+    font-size: 18px;
+  }
+  .ux-visual-studio.studio-shell .studio-header .yv4-button {
+    padding: 0;
+  }
+  .ux-visual-studio.studio-shell.yugma-v4 .ux-studio-toolbar {
+    padding: 7px 0;
+    gap: 5px;
+    margin: 0;
+    position: sticky;
+    top: 0;
+    z-index: 6;
+  }
+  .ux-visual-studio .ux-guest-toolbar p {
+    font-size: 11px;
+    line-height: 1.4;
+    flex: 1;
+  }
+  .ux-visual-studio.studio-shell.yugma-v4 .ux-studio-workspace .studio-live {
+    display: none;
+  }
+  .ux-visual-studio.studio-shell .ux-studio-edit {
+    padding: 16px;
+  }
+  .ux-visual-studio.studio-shell .ux-studio-edit .ux-editor-back {
+    float: right;
+    padding: 0 4px;
+    font-size: 12px;
+    margin: 0;
+    min-height: 40px;
+  }
+  .ux-visual-studio.studio-shell .ux-editor-heading {
+    font-size: 21px;
+    margin-bottom: 18px;
+    clear: both;
+  }
+  .ux-visual-studio .studio-location {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    margin: 0;
+  }
+  .studio-steps {
+    position: sticky;
+    bottom: 0;
+    background: #fffefa;
+    z-index: 2;
+    padding: 10px 0 max(10px, env(safe-area-inset-bottom));
+    margin-top: 18px;
+  }
+  .studio-steps button {
+    font-size: 12px;
+  }
+  .studio-steps button:last-child {
+    padding-inline: 12px;
+  }
+  .studio-steps button svg {
+    flex: none;
+  }
+  .ux-visual-studio.studio-shell.yugma-v4
+    .ux-studio-workspace[data-mobile-editor="false"]
+    .ux-editor-sections {
+    display: grid;
+    width: 100%;
+  }
+}

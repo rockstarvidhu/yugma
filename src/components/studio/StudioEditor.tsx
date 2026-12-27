@@ -18,6 +18,7 @@ import {
   BAPTISM_ALBUM_LIMIT,
   baptismCopyFields,
 } from "@/templates/baptism/content";
+import { StudioSteps, useInlinePreview } from "./StudioSteps";
 import { GuestDevicePreview } from "./GuestDevicePreview";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { InvitationRenderer } from "@/invitations/renderer/InvitationRenderer";
@@ -192,7 +193,8 @@ export function StudioEditor({
           ? PHOTOBOOTH_SLOTS
           : [];
   const design = templateRegistry.get(saved.templateKey);
-  const [section, setSection] = useState<string>();
+  const inlinePreview = useInlinePreview();
+  const [section, setSection] = useState<string | undefined>("couple");
   const soundtrack = design?.defaultSoundtrack;
   const [photoTarget, setPhotoTarget] = useState<{
     field: string;
@@ -694,20 +696,35 @@ export function StudioEditor({
       account={account}
       title={templateName}
       back={
-        <Link
-          href="/studio"
-          prefetch={false}
-          className="studio-link"
-          onNavigate={(event) => {
-            if (
-              (dirty || photoBusy) &&
-              !window.confirm("Leave Studio and discard your unsaved edits?")
-            )
-              event.preventDefault();
-          }}
-        >
-          Back to Studio
-        </Link>
+        <>
+          <Link
+            className="studio-link"
+            href="/templates"
+            onNavigate={(e) => {
+              if (
+                (dirty || photoBusy) &&
+                !window.confirm("Leave Studio and discard your unsaved edits?")
+              )
+                e.preventDefault();
+            }}
+          >
+            ← Templates
+          </Link>
+          <Link
+            href="/studio"
+            prefetch={false}
+            className="studio-link"
+            onNavigate={(event) => {
+              if (
+                (dirty || photoBusy) &&
+                !window.confirm("Leave Studio and discard your unsaved edits?")
+              )
+                event.preventDefault();
+            }}
+          >
+            Back to Studio
+          </Link>
+        </>
       }
     >
       <div className="ux-studio-toolbar">
@@ -815,6 +832,11 @@ export function StudioEditor({
           >
             All sections
           </button>
+          <p className="studio-location">
+            Section{" "}
+            {sections.findIndex((item) => item.id === activeSection) + 1} of{" "}
+            {sections.length}
+          </p>
           <h2 tabIndex={-1} ref={panelHeading} className="ux-editor-heading">
             {sections.find((item) => item.id === activeSection)?.label}
           </h2>
@@ -1669,6 +1691,17 @@ export function StudioEditor({
               )}
             </section>
           </form>
+          <StudioSteps
+            items={sections}
+            current={activeSection}
+            choose={(i) => {
+              setPhotoTarget(undefined);
+              setSection(sections[i].id);
+              navigate((n) => n + 1);
+              window.scrollTo({ top: 0 });
+            }}
+            review={() => previewButton.current?.click()}
+          />
           {checkoutUrl &&
             !dirty &&
             !busy &&
@@ -1681,29 +1714,31 @@ export function StudioEditor({
               </Link>
             ))}
         </div>
-        <aside className="studio-live" aria-label="Live invitation preview">
-          <h2>Live preview</h2>
-          {example && (
-            <small>
-              Sample details fill empty fields. Only your entries are saved.
-            </small>
-          )}
-          <GuestDevicePreview
-            title={templateName}
-            templateKey={saved.templateKey}
-            section={activeSection}
-            navigation={navigation}
-            photo={photoTarget?.source}
-          >
-            <InvitationRenderer
-              existingInvitation
-              templateId={saved.templateKey}
-              invitation={phone}
-              privateDraftId={saved.id}
-              embedded
-            />
-          </GuestDevicePreview>
-        </aside>
+        {inlinePreview && (
+          <aside className="studio-live" aria-label="Live invitation preview">
+            <h2>Live preview</h2>
+            {example && (
+              <small>
+                Sample details fill empty fields. Only your entries are saved.
+              </small>
+            )}
+            <GuestDevicePreview
+              title={templateName}
+              templateKey={saved.templateKey}
+              section={activeSection}
+              navigation={navigation}
+              photo={photoTarget?.source}
+            >
+              <InvitationRenderer
+                existingInvitation
+                templateId={saved.templateKey}
+                invitation={phone}
+                privateDraftId={saved.id}
+                embedded
+              />
+            </GuestDevicePreview>
+          </aside>
+        )}
       </div>
       {checkoutUrl && (dirty || busy || photoBusy) && (
         <p className="ux-studio-checkout-note">
