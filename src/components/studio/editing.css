@@ -22,35 +22,40 @@
   color: #466153;
   font-size: 13px;
 }
-.studio-options {
+
+.ux-studio-edit .studio-reset {
+  display: block;
+  margin: 16px auto 0;
+  color: #53665c;
+  font-size: 13px;
+  min-height: 44px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.event-row {
   position: relative;
-  z-index: 9;
+  min-width: 0;
 }
-.studio-options summary {
-  list-style: none;
+[data-guest-section="celebrations"] .event-row:has(.remove-event) summary {
+  padding-right: 64px;
+}
+.ux-studio-edit .remove-event {
   cursor: pointer;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  letter-spacing: 2px;
+  min-height: 44px;
+  color: #903928;
+  font-size: 13px;
+  font-weight: 600;
 }
-.studio-options > div {
+.event-row .remove-event {
   position: absolute;
-  top: 100%;
-  right: 0;
-  background: white;
-  padding: 8px;
-  box-shadow: 0 6px 30px #122d2020;
-  border-radius: 12px;
-  width: 172px;
+  top: 10px;
+  right: 9px;
+  padding: 0 6px;
 }
-.studio-options button {
-  width: 100%;
-  cursor: pointer;
-}
-.studio-options button:hover {
-  background: #edf3eb;
+.event-fold summary span {
+  overflow-wrap: anywhere;
+  min-width: 0;
 }
 .ux-visual-studio.studio-shell .ux-editor-sections {
   background: transparent;

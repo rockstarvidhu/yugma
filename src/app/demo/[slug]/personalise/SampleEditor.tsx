@@ -401,60 +401,73 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
             : sample.timeZone}
         </p>
         {events.map((event, index) => (
-          <details
-            className="event-fold"
-            onBlur={(e) => {
-              if (
-                newEvent === event.id &&
-                !e.currentTarget.contains(e.relatedTarget)
-              )
-                setNewEvent(undefined);
-            }}
-            key={event.id}
-            open={
-              !event.title ||
-              Object.keys(errors).some((key) =>
-                key.startsWith("events." + index + "."),
-              ) ||
-              undefined
-            }
-          >
-            <summary data-number={String(index + 1).padStart(2, "0")}>
-              <span>
-                {event.title || "New ceremony"}
-                <small>
-                  {ceremonyTime(dates[event.id] ?? local(event.startsAt))}
-                  {event.venue?.name ? " · " + event.venue.name : ""}
-                </small>
-              </span>
-            </summary>
-            <StudioEventFields
-              event={event}
-              index={index}
-              issues={newEvent === event.id ? {} : errors}
-              disabled={false}
-              arabicTitleEnabled={slug === "noor"}
-              localDate={dates[event.id] ?? local(event.startsAt)}
-              updateDate={(value) => setDates({ ...dates, [event.id]: value })}
-              details={{
-                motifLabels: slug === "mazha" ? riverMotifLabels : undefined,
-                localEnd: ends[event.id] ?? local(event.endsAt),
-                updateEnd: (v) => setEnds({ ...ends, [event.id]: v }),
-                coordinateInput: pins[event.id] ?? "",
-                updateCoordinates: (v) => setPins({ ...pins, [event.id]: v }),
+          <div className="event-row" key={event.id}>
+            <details
+              className="event-fold"
+              onBlur={(e) => {
+                if (
+                  newEvent === event.id &&
+                  !e.currentTarget.contains(e.relatedTarget)
+                )
+                  setNewEvent(undefined);
               }}
-              update={(patch) =>
-                update({
-                  events: events.map((e) =>
-                    e === event ? { ...event, ...patch } : e,
-                  ),
-                })
+              open={
+                !event.title ||
+                Object.keys(errors).some((key) =>
+                  key.startsWith("events." + index + "."),
+                ) ||
+                undefined
               }
-              remove={() =>
-                update({ events: events.filter((e) => e !== event) })
-              }
-            />
-          </details>
+            >
+              <summary data-number={String(index + 1).padStart(2, "0")}>
+                <span>
+                  {event.title || "New ceremony"}
+                  <small>
+                    {ceremonyTime(dates[event.id] ?? local(event.startsAt))}
+                    {event.venue?.name ? " · " + event.venue.name : ""}
+                  </small>
+                </span>
+              </summary>
+              <StudioEventFields
+                event={event}
+                index={index}
+                issues={newEvent === event.id ? {} : errors}
+                disabled={false}
+                arabicTitleEnabled={slug === "noor"}
+                localDate={dates[event.id] ?? local(event.startsAt)}
+                updateDate={(value) =>
+                  setDates({ ...dates, [event.id]: value })
+                }
+                details={{
+                  motifLabels: slug === "mazha" ? riverMotifLabels : undefined,
+                  localEnd: ends[event.id] ?? local(event.endsAt),
+                  updateEnd: (v) => setEnds({ ...ends, [event.id]: v }),
+                  coordinateInput: pins[event.id] ?? "",
+                  updateCoordinates: (v) => setPins({ ...pins, [event.id]: v }),
+                }}
+                update={(patch) =>
+                  update({
+                    events: events.map((e) =>
+                      e === event ? { ...event, ...patch } : e,
+                    ),
+                  })
+                }
+              />
+            </details>
+            {events.length > 1 && (
+              <button
+                type="button"
+                className="remove-event"
+                data-ceremony-only
+                aria-label={`Remove ceremony ${index + 1}`}
+                onClick={() =>
+                  update({ events: events.filter((e) => e !== event) })
+                }
+              >
+                Remove
+              </button>
+            )}
+          </div>
         ))}
         {events.length < MAX_EVENTS && (
           <button

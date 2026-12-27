@@ -58,7 +58,6 @@ export function GuestStudio({
   issueSection,
   onInvalidPreview,
   previewScenes,
-  close,
   soundAvailable = false,
   soundInitiallyEnabled = false,
   reset,
@@ -300,45 +299,7 @@ export function GuestStudio({
           <div className="ux-guest-studio" data-preview={fullPreview}>
             <div className="ux-studio-toolbar ux-guest-toolbar">
               <p role="status">{draftStatus ?? guestStatus}</p>
-              <details className="studio-options">
-                <summary aria-label="Editor options">•••</summary>
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (
-                        !hasLocalPhotos ||
-                        window.confirm(
-                          "Leave the editor? Photos on this page will be lost.",
-                        )
-                      )
-                        close();
-                    }}
-                  >
-                    Back to demo
-                  </button>
-                  {reset && (
-                    <button
-                      type="button"
-                      className="yv4-button"
-                      onClick={() => {
-                        if (
-                          !window.confirm(
-                            "Reset this invitation? Your edits and photos will be cleared.",
-                          )
-                        )
-                          return;
-                        clearGuest();
-                        setNames(undefined);
-                        reset();
-                        relocate();
-                      }}
-                    >
-                      Reset to Sample
-                    </button>
-                  )}
-                </div>
-              </details>
+
               <button
                 className="yv4-button yv4-button--solid"
                 type="button"
@@ -484,6 +445,26 @@ export function GuestStudio({
                   </p>
                 )}
                 {children}
+                {reset && (
+                  <button
+                    type="button"
+                    className="studio-reset"
+                    onClick={() => {
+                      if (
+                        !window.confirm(
+                          "Reset this invitation? Your edits and photos will be cleared.",
+                        )
+                      )
+                        return;
+                      clearGuest();
+                      setNames(undefined);
+                      reset();
+                      relocate();
+                    }}
+                  >
+                    Reset to Sample
+                  </button>
+                )}
                 <StudioSteps
                   items={availableSections.map((id) => ({
                     id,

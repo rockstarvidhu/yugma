@@ -166,8 +166,41 @@ export function VowInVelvetDemo({
                   defaultValue={invitation.events[index].venue.mapsUrl}
                 />
               </label>
+              {invitation.events[index].motif === "reception" &&
+                invitation.events.length > 1 && (
+                  <button
+                    type="button"
+                    data-ceremony-only
+                    onClick={() => {
+                      setInvitation({
+                        ...invitation,
+                        events: invitation.events.filter((_, i) => i !== index),
+                      });
+                      setError("");
+                    }}
+                  >
+                    Remove reception
+                  </button>
+                )}
             </fieldset>
           ))}
+          {invitation.events.length === 1 && (
+            <button
+              data-guest-panel="celebrations"
+              type="button"
+              onClick={() =>
+                setInvitation({
+                  ...invitation,
+                  events: [
+                    ...invitation.events,
+                    ...sample.events.filter((e) => e.motif === "reception"),
+                  ],
+                })
+              }
+            >
+              Add reception
+            </button>
+          )}
           <fieldset
             data-guest-panel="photos"
             aria-describedby="bp-photo-guidelines"

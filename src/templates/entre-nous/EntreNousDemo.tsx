@@ -186,15 +186,24 @@ export function EntreNousDemo({ startEditing }: { startEditing: boolean }) {
               updateDate={(value) =>
                 setDates((previous) => ({ ...previous, [item.id]: value }))
               }
-              remove={() => {
-                setDraft({
-                  ...draft,
-                  events: events.filter(
-                    (candidate) => candidate.id !== item.id,
-                  ),
-                });
-                setIssues({});
-              }}
+              remove={
+                events.length > 1
+                  ? () => {
+                      setDraft({
+                        ...draft,
+                        events: events.filter(
+                          (candidate) => candidate.id !== item.id,
+                        ),
+                      });
+                      setIssues({});
+                      const remaining = invitation.events.filter(
+                        (e) => e.id !== item.id,
+                      );
+                      if (remaining.length)
+                        setInvitation({ ...invitation, events: remaining });
+                    }
+                  : undefined
+              }
               order={{
                 moveUp: index > 0 ? () => move(index, -1) : undefined,
                 moveDown:

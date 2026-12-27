@@ -58,4 +58,10 @@ it("edits Mazha ceremonies, changes the artwork and adds or removes rows", () =>
   expect(illustration).toHaveValue("sangeet");
   fireEvent.click(screen.getByText("Add ceremony"));
   expect(rows()).toHaveLength(3);
+  fireEvent.click(screen.getByLabelText("Remove ceremony 3"));
+  fireEvent.click(screen.getByLabelText("Remove ceremony 2"));
+  expect(rows()).toHaveLength(1);
+  expect(screen.queryByLabelText("Remove ceremony 1")).toBeNull();
+  expect(screen.getByLabelText("Ceremony name")).toHaveValue("Muhurtham");
+  expect(screen.queryByLabelText("Editor options")).toBeNull();
 });

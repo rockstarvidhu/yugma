@@ -1665,7 +1665,11 @@ export function StudioEditor({
                           : undefined
                       }
                       update={(patch) => updateEvent(event.id, patch)}
-                      remove={() => removeEvent(event.id)}
+                      remove={
+                        (draft.events?.length ?? 0) > 1
+                          ? () => removeEvent(event.id)
+                          : undefined
+                      }
                       updateDate={(value) => {
                         setDates((current) => ({
                           ...current,
