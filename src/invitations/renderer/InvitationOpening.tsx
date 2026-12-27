@@ -95,9 +95,11 @@ function GuestOpening(props: Props) {
   useEffect(() => {
     const dialog = cover.current;
     if (!dialog || opened) return;
-    // Keep the modal inside the invitation's own document in device previews.
-    if (dialog.showModal) dialog.showModal();
+    // A native modal can leave nested invitation frames inert after closing
+    // in Chromium. Keep the cover in the document so scrolling stays native.
+    if (dialog.show) dialog.show();
     else dialog.open = true;
+    dialog.querySelector("button")?.focus({ preventScroll: true });
     return () => dialog.close?.();
   }, [opened]);
 
@@ -157,6 +159,11 @@ function GuestOpening(props: Props) {
           className="invitation-opening"
           data-design={design}
           aria-label="Wedding invitation"
+          aria-modal="true"
+          onKeyDown={(event) => {
+            // Open Invitation is the only focusable control on the cover.
+            if (event.key === "Tab") event.preventDefault();
+          }}
           onCancel={(event) => event.preventDefault()}
         >
           <div className="opening-face">
