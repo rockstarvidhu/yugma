@@ -1,6 +1,7 @@
 import type { StorefrontTemplate } from "../storefront-listing";
 import type { InvitationDraft, Invitation } from "@/lib/invitation-schema";
-export const hoursMusic = "/media/soundtracks/after-hours.mp3";
+import { guestTracks } from "../guest-tracks";
+export const hoursMusic = guestTracks["after-hours"];
 export const hoursListing = {
   templateId: "after-hours",
   name: "After Hours",

@@ -101,11 +101,9 @@ function Input({
 export function ScribbledDemo({
   encore = false,
   startEditing = false,
-  localSoundtrack = false,
 }: {
   encore?: boolean;
   startEditing?: boolean;
-  localSoundtrack?: boolean;
 } = {}) {
   const samplePhotos = encore ? encorePhotos : scribbledSamplePhotos;
   const sample = encore ? encoreSample : scribbledSample;
@@ -152,7 +150,7 @@ export function ScribbledDemo({
         namedPhotos={live?.photos ?? photos}
         title={encore ? "Kalyani" : "Scribbled With Love"}
         soundAvailable={encore}
-        soundInitiallyEnabled={encore}
+        soundInitiallyEnabled
         reset={edited ? reset : undefined}
         invitation={
           live
@@ -279,7 +277,6 @@ export function ScribbledDemo({
       >
         <InvitationRenderer
           presentationKey={formVersion}
-          localSoundtrack={localSoundtrack}
           templateId="scribbled-with-love"
           invitation={invitation}
         />

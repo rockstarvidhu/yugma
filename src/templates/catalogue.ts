@@ -1,3 +1,4 @@
+import { guestTracks } from "./guest-tracks";
 import { kalyaniListing } from "./encore/sample";
 import { gazetteListing } from "./wedding-gazette/content";
 import { hoursListing, hoursMusic } from "./after-hours/content";
@@ -39,7 +40,10 @@ export const catalogueDefinitions = [
   {
     id: "scribbled-with-love",
     listing: scribbledListing,
-    defaultSoundtrack: { src: "/dev/invitation-audio", localReview: true },
+    defaultSoundtrack: {
+      src: guestTracks["scribbled-with-love"],
+      startOn: "open",
+    },
   },
   {
     id: VOW_IN_VELVET_ID,
@@ -73,21 +77,38 @@ export const catalogueDefinitions = [
   {
     id: longWayListing.templateId,
     listing: longWayListing,
+    defaultSoundtrack: { src: guestTracks["the-long-way"], startOn: "open" },
   },
-  { id: "all-of-us", listing: albumListing },
+  {
+    id: "all-of-us",
+    listing: albumListing,
+    defaultSoundtrack: { src: guestTracks["all-of-us"], startOn: "open" },
+  },
   {
     id: "after-hours",
     listing: hoursListing,
-    defaultSoundtrack: { src: hoursMusic, startOn: "manual" },
+    defaultSoundtrack: { src: hoursMusic, startOn: "open" },
   },
   {
     id: "under-the-same-sky",
     listing: skyListing,
     defaultSoundtrack: { src: skyMusic, startOn: "open" },
   },
-  { id: "wedding-issue", listing: issueListing },
-  { id: "contact-sheet", listing: sheetListing },
-  { id: "wedding-gazette", listing: gazetteListing },
+  {
+    id: "wedding-issue",
+    listing: issueListing,
+    defaultSoundtrack: { src: guestTracks["wedding-issue"], startOn: "open" },
+  },
+  {
+    id: "contact-sheet",
+    listing: sheetListing,
+    defaultSoundtrack: { src: guestTracks["contact-sheet"], startOn: "open" },
+  },
+  {
+    id: "wedding-gazette",
+    listing: gazetteListing,
+    defaultSoundtrack: { src: guestTracks["wedding-gazette"], startOn: "open" },
+  },
   { id: "kalyani", listing: kalyaniListing },
 ] as const satisfies readonly Omit<TemplateDefinition, "Component">[];
 

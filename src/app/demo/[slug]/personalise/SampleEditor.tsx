@@ -1,4 +1,5 @@
 "use client";
+import { guestTracks } from "@/templates/guest-tracks";
 import { useGuestAlbum, photoTitles } from "@/components/studio/GuestAlbum";
 import { LongWay } from "@/templates/the-long-way/LongWay";
 import { longWaySample } from "@/templates/the-long-way/sample";
@@ -151,6 +152,7 @@ function renderInvitation(
       const p = hoursPhotos(props);
       return (
         <AfterHours
+          gestureSoundtrack={guestTracks["after-hours"]}
           invitation={invitation}
           publishedCover={at(0) ?? p.cover}
           publishedGallery={[
@@ -298,6 +300,7 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
     setDraft((current) => ({ ...current, ...patch }));
   return (
     <GuestStudio
+      soundInitiallyEnabled={Object.hasOwn(guestTracks, slug)}
       templateKey={slug}
       draftStatus={status}
       issueSection={issueSection}

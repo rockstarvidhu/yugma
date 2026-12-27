@@ -12,27 +12,6 @@ function init() {
   const { signal } = controller;
   const $ = (s) => document.querySelector(s),
     all = (s) => Array.from(document.querySelectorAll(s));
-  const audio = $("audio"),
-    music = $(".sound");
-  if (audio && music) {
-    const sync = () => {
-      const on = !audio.paused;
-      music.setAttribute("aria-pressed", String(on));
-      music.setAttribute("aria-label", on ? "Pause music" : "Play music");
-    };
-    music.onclick = () => {
-      if (audio.paused) {
-        audio.volume = 0.52;
-        audio.play().catch(() => {
-          music.setAttribute("aria-label", "Retry music");
-          music.title = "Music unavailable. Tap to retry.";
-        });
-      } else audio.pause();
-    };
-    audio.addEventListener("playing", sync, { signal });
-    audio.addEventListener("pause", sync, { signal });
-    sync();
-  }
   if ($("#credits")) $("#credits").onclick = () => $("#sources").showModal();
   if ($("#open")) $("#open").onclick = () => $("#reply").showModal();
   all(".close").forEach((b) => (b.onclick = () => b.closest("dialog").close()));
@@ -212,6 +191,5 @@ function init() {
     obs.disconnect();
     cancelAnimationFrame(frame);
     clearInterval(interval);
-    audio?.pause();
   };
 }

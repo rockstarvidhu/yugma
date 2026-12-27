@@ -331,3 +331,44 @@ it("loads optional manual music only on its own control and fades a pause", asyn
     vi.useRealTimers();
   }
 });
+
+it.each([
+  ["all-of-us", "new-killukil"],
+  ["wedding-issue", "mast-magan"],
+  ["after-hours", "dandelions"],
+  ["scribbled-with-love", "aankhon-mein-teri"],
+  ["wedding-gazette", "kilukil-pambaram"],
+  ["contact-sheet", "nee-neeli-kannullona"],
+  ["under-the-same-sky", "kudmayi"],
+  ["the-long-way", "kabira-encore"],
+])(
+  "starts %s only when the invitation opens and respects silent and editor modes",
+  (templateId, track) => {
+    const props = {
+      templateId,
+      invitation: { ...shellDemoInvitation, music: { enabled: true } },
+    };
+    const { container, rerender } = render(<InvitationRenderer {...props} />);
+    const opener = () =>
+      screen.queryByRole("button", { name: "Open Invitation" });
+    expect(container.querySelector("audio")).toHaveAttribute(
+      "src",
+      "/media/soundtracks/" + track + ".mp3",
+    );
+    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+    fireEvent.click(opener()!);
+    expect(opener()).toBeNull();
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
+    rerender(<InvitationRenderer {...props} embedded />);
+    expect(opener()).toBeNull();
+    expect(container.querySelector("audio")).toBeNull();
+    rerender(
+      <InvitationRenderer
+        {...props}
+        invitation={{ ...shellDemoInvitation, music: { enabled: false } }}
+      />,
+    );
+    expect(opener()).toBeVisible();
+    expect(container.querySelector("audio")).toBeNull();
+  },
+);

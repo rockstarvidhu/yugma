@@ -41,27 +41,6 @@ document.addEventListener("hours-ready", () => {
 
   tick();
   const interval = timer ? setInterval(tick, 1000) : null;
-  const music = $("audio"),
-    sound = $("#music");
-  if (music && sound) {
-    function sync() {
-      sound.setAttribute("aria-pressed", String(!music.paused));
-      sound.setAttribute(
-        "aria-label",
-        music.paused ? "Play music" : "Pause music",
-      );
-    }
-    music.onplaying = sync;
-    music.onpause = sync;
-    sound.onclick = () => {
-      if (music.paused) {
-        music.volume = 0.5;
-        music
-          .play()
-          .catch(() => sound.setAttribute("aria-label", "Retry music"));
-      } else music.pause();
-    };
-  }
   for (const [trigger, id] of [
     ["menu", "index"],
     ["credits", "details"],
@@ -222,7 +201,6 @@ document.addEventListener("hours-ready", () => {
     obs.disconnect();
     clearInterval(interval);
     cancelAnimationFrame(raf);
-    music?.pause();
   };
 
   motion();

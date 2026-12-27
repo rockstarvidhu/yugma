@@ -1,4 +1,6 @@
 "use client";
+import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
+import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { photoScale, sceneKey } from "@/lib/photo-framing";
 import Image from "next/image";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
@@ -54,6 +56,29 @@ export function hoursPhotos({
   };
 }
 export function AfterHours(props: Props) {
+  const editing = usePhoneSection() !== null;
+  const music =
+    props.embedded || editing || props.invitation.music?.enabled === false
+      ? undefined
+      : props.gestureSoundtrack;
+  const audio = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  function play() {
+    const track = audio.current;
+    if (!track) return;
+    track.volume = 0.5;
+    void track.play().catch(() => setPlaying(false));
+  }
+  function toggleMusic() {
+    if (audio.current?.paused) play();
+    else audio.current?.pause();
+  }
+  useEffect(() => {
+    const track = audio.current;
+    return () => {
+      if (track && !track.paused) track.pause();
+    };
+  }, [music]);
   const frame = useRef<HTMLIFrameElement>(null);
   const [mount, setMount] = useState<HTMLElement | null>(null);
   useEffect(() => {
@@ -69,6 +94,24 @@ export function AfterHours(props: Props) {
   }, []);
   return (
     <>
+      <InvitationOpening
+        design="after-hours"
+        embedded={props.embedded}
+        couple={props.invitation.couple}
+        onBegin={play}
+      />
+      {music && (
+        <audio
+          key={music}
+          ref={audio}
+          loop
+          preload="none"
+          src={music}
+          onPlaying={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onError={() => setPlaying(false)}
+        />
+      )}
       <iframe
         ref={frame}
         title="After Hours wedding invitation"
@@ -82,22 +125,36 @@ export function AfterHours(props: Props) {
         }}
         src="/after-hours/frame.html"
       />
-      {mount && createPortal(<Hours {...props} mount={mount} />, mount)}
+      {mount &&
+        createPortal(
+          <Hours
+            {...props}
+            mount={mount}
+            playing={playing}
+            toggleMusic={music ? toggleMusic : undefined}
+          />,
+          mount,
+        )}
     </>
   );
 }
 
-function Hours(props: Props & { mount: HTMLElement }) {
+function Hours(
+  props: Props & {
+    mount: HTMLElement;
+    playing: boolean;
+    toggleMusic?: () => void;
+  },
+) {
   const { invitation, demo, mount, liveRsvpSlug } = props;
   const { events, couple, timeZone } = invitation;
   const main = mainCeremony(invitation);
   const hasMain = Boolean(main);
   const photos = hoursPhotos(props);
-  const music = props.embedded ? undefined : props.gestureSoundtrack;
   const reply =
     invitation.rsvp?.enabled &&
     !!(demo || liveRsvpSlug || props.privateDraftId);
-  const key = sceneKey([invitation, photos, music, reply]);
+  const key = sceneKey([invitation, photos, reply]);
   useEffect(() => {
     if (!hasMain) return;
     const doc = mount.ownerDocument;
@@ -191,8 +248,13 @@ function Hours(props: Props & { mount: HTMLElement }) {
         <a className="mono" href="#start" aria-label="Back to the beginning">
           {monogram}
         </a>
-        {music ? (
-          <button id="music" aria-label="Play music" aria-pressed="false">
+        {props.toggleMusic ? (
+          <button
+            id="music"
+            aria-label={props.playing ? "Pause music" : "Play music"}
+            aria-pressed={props.playing}
+            onClick={props.toggleMusic}
+          >
             <span />
             <span />
             <span />
@@ -204,7 +266,6 @@ function Hours(props: Props & { mount: HTMLElement }) {
         )}
         <div id="progress" />
       </header>
-      {music && <audio loop preload="none" src={music} />}
       <main>
         <section id="start">
           <div className="poster">

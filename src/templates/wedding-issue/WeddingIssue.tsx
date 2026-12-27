@@ -1,4 +1,7 @@
 "use client";
+import { usePhoneSection } from "@/components/studio/phoneNavigation";
+import { guestTracks } from "../guest-tracks";
+import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
 import { photoScale, sceneKey } from "@/lib/photo-framing";
 import Image from "next/image";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
@@ -53,6 +56,8 @@ export function venueImage(
   if (demo || invitation.showVenueImage === undefined) return legacy;
 }
 export function WeddingIssue(props: Props) {
+  const editing = usePhoneSection() !== null;
+  const [opened, setOpened] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
   const [mount, setMount] = useState<HTMLElement | null>(null);
   useEffect(() => {
@@ -69,6 +74,16 @@ export function WeddingIssue(props: Props) {
   }, []);
   return (
     <>
+      <InvitationOpening
+        onBegin={() => setOpened(true)}
+        design="wedding-issue"
+        embedded={props.embedded}
+        soundtrack={
+          props.invitation.music?.enabled === false
+            ? undefined
+            : (props.gestureSoundtrack ?? guestTracks["wedding-issue"])
+        }
+      />
       <iframe
         ref={frame}
         title="The Wedding Issue wedding invitation"
@@ -82,12 +97,20 @@ export function WeddingIssue(props: Props) {
         }}
         src="/wedding-issue/frame.html"
       />
-      {mount && createPortal(<Issue {...props} mount={mount} />, mount)}
+      {mount &&
+        createPortal(
+          <Issue
+            {...props}
+            showCoverText={opened || editing || !!props.embedded}
+            mount={mount}
+          />,
+          mount,
+        )}
     </>
   );
 }
 
-function Issue(props: Props & { mount: HTMLElement }) {
+function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
   const { invitation, demo, mount, liveRsvpSlug } = props;
   const { events, couple, timeZone } = invitation;
   const main = mainCeremony(invitation);
@@ -219,9 +242,11 @@ function Issue(props: Props & { mount: HTMLElement }) {
                   <div></div>
                   {date}
                 </div>
-                <a href="#letter" className="read micro">
-                  Open issue <span>↓</span>
-                </a>
+                {props.showCoverText && (
+                  <a href="#letter" className="read micro">
+                    Open issue <span>↓</span>
+                  </a>
+                )}
               </div>
             </div>
           </div>
