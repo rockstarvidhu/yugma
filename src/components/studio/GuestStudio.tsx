@@ -1,7 +1,7 @@
 "use client";
 import { useGuestText } from "./useGuestText";
 import { WeddingWindow, useWindow } from "./WeddingWindow";
-import { retentionMessage, weddingIssue, weddingIndex } from "@/lib/wedding";
+import { weddingIssue, weddingIndex } from "@/lib/wedding";
 
 import {
   useDeferredValue,
@@ -416,9 +416,6 @@ export function GuestStudio({
                 <h2 className="ux-editor-heading" tabIndex={-1} ref={heading}>
                   {sections[section][0]}
                 </h2>
-                {templateKey !== "baptism" && (
-                  <p className="text-sm">{retentionMessage}</p>
-                )}
                 {dateError && (
                   <p className="studio-error" role="alert">
                     {dateError}
