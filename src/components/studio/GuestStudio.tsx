@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { StudioSteps, useInlinePreview } from "./StudioSteps";
 import { useGuestText } from "./useGuestText";
 import { WeddingWindow, useWindow } from "./WeddingWindow";
 import { weddingIssue, weddingIndex } from "@/lib/wedding";
@@ -52,8 +54,10 @@ export function GuestStudio({
   invitation,
   sections: availableSections,
   initialSection,
+  draftStatus,
+  issueSection,
+  onInvalidPreview,
   previewScenes,
-  close,
   soundAvailable = false,
   soundInitiallyEnabled = false,
   reset,
@@ -70,6 +74,9 @@ export function GuestStudio({
   invitation: Invitation;
   sections: readonly Section[];
   initialSection?: Section;
+  draftStatus?: string;
+  issueSection?: Section;
+  onInvalidPreview?: () => void;
   previewScenes?: PreviewScenes;
   close: () => void;
   soundAvailable?: boolean;
@@ -83,7 +90,7 @@ export function GuestStudio({
     status: guestStatus,
     clear: clearGuest,
     change: changeGuest,
-  } = useGuestText(templateKey);
+  } = useGuestText(templateKey, draftStatus !== undefined);
   const previewButton = useRef<HTMLButtonElement>(null);
   const scroll = useRef(0);
   const [section, setSection] = useState(
@@ -92,7 +99,8 @@ export function GuestStudio({
   const bounds = useWindow();
   const wedding = weddingIndex(templateKey, invitation);
   const [dateError, setDateError] = useState("");
-  const [mobileEditor, setMobileEditor] = useState(!!initialSection);
+  const [mobileEditor, setMobileEditor] = useState(true);
+  const inlinePreview = useInlinePreview();
   const [fullPreview, setFullPreview] = useState(false);
   const [sound, setSound] = useState(soundInitiallyEnabled);
   const [location, setLocation] = useState<{
@@ -137,7 +145,10 @@ export function GuestStudio({
     setLocation((previous) => ({ scene, navigation: previous.navigation + 1 }));
   }
 
+  const position = availableSections.indexOf(section);
   function select(next: Section) {
+    setDateError("");
+    window.scrollTo?.({ top: 0 });
     setActiveSrc(undefined);
     setSection(next);
     relocate();
@@ -175,6 +186,7 @@ export function GuestStudio({
     namedPhotos &&
     Object.values(namedPhotos).some((photo) => photo?.src.startsWith("blob:"));
   async function purchase() {
+    if (issueSection) return "Finish the highlighted details before checkout.";
     const issue = weddingIssue(templateKey, invitation, bounds.start);
     if (issue) return issue.message;
     const result = await createStudioDraft(
@@ -267,33 +279,40 @@ export function GuestStudio({
           title={title}
           editor
           back={
-            <button className="yv4-button" type="button" onClick={close}>
-              <V4Icon name="back" size={16} /> Back to demo
-            </button>
+            <Link
+              className="yv4-button"
+              href="/templates"
+              onClick={(e) => {
+                if (
+                  hasLocalPhotos &&
+                  !window.confirm(
+                    "Leave the editor? Photos on this page will be lost.",
+                  )
+                )
+                  e.preventDefault();
+              }}
+            >
+              <V4Icon name="back" size={16} /> Templates
+            </Link>
           }
         >
           <div className="ux-guest-studio" data-preview={fullPreview}>
             <div className="ux-studio-toolbar ux-guest-toolbar">
-              <p role="status">{guestStatus}</p>
-              {reset && (
-                <button
-                  type="button"
-                  className="yv4-button"
-                  onClick={() => {
-                    clearGuest();
-                    setNames(undefined);
-                    reset();
-                    relocate();
-                  }}
-                >
-                  Reset to Sample
-                </button>
-              )}
+              <p role="status">{draftStatus ?? guestStatus}</p>
+
               <button
                 className="yv4-button yv4-button--solid"
                 type="button"
                 ref={previewButton}
                 onClick={() => {
+                  if (issueSection) {
+                    onInvalidPreview?.();
+                    select(issueSection);
+                    setDateError(
+                      "Complete the highlighted details to preview your invitation.",
+                    );
+                    return;
+                  }
                   const issue = weddingIssue(
                     templateKey,
                     invitation,
@@ -328,6 +347,7 @@ export function GuestStudio({
                   >
                     <span>
                       {sections[key][0]}
+                      {issueSection === key && " •"}
                       <small>{sections[key][1]}</small>
                     </span>
                     <V4Icon name="arrow" size={16} />
@@ -413,6 +433,9 @@ export function GuestStudio({
                 >
                   <V4Icon name="back" size={16} /> All sections
                 </button>
+                <p className="studio-location">
+                  Section {position + 1} of {availableSections.length}
+                </p>
                 <h2 className="ux-editor-heading" tabIndex={-1} ref={heading}>
                   {sections[section][0]}
                 </h2>
@@ -422,8 +445,37 @@ export function GuestStudio({
                   </p>
                 )}
                 {children}
+                {reset && (
+                  <button
+                    type="button"
+                    className="studio-reset"
+                    onClick={() => {
+                      if (
+                        !window.confirm(
+                          "Reset this invitation? Your edits and photos will be cleared.",
+                        )
+                      )
+                        return;
+                      clearGuest();
+                      setNames(undefined);
+                      reset();
+                      relocate();
+                    }}
+                  >
+                    Reset to Sample
+                  </button>
+                )}
+                <StudioSteps
+                  items={availableSections.map((id) => ({
+                    id,
+                    label: sections[id][0],
+                  }))}
+                  current={section}
+                  choose={(i) => select(availableSections[i])}
+                  review={() => previewButton.current?.click()}
+                />
               </section>
-              {!fullPreview && (
+              {inlinePreview && !fullPreview && (
                 <section
                   className="studio-live"
                   aria-label="Live invitation preview"

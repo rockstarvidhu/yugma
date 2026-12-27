@@ -26,7 +26,7 @@ export function StudioEventFields({
   disabled: boolean;
   update: (patch: Partial<DraftEvent>) => void;
   updateDate: (value: string) => void;
-  remove: () => void;
+  remove?: () => void;
   order?: { moveUp?: () => void; moveDown?: () => void };
   details?: {
     localEnd: string;
@@ -232,13 +232,15 @@ export function StudioEventFields({
               </Button>
             </>
           )}
-          <Button
-            variant="ghost"
-            aria-label={`Remove ${eventLabel.toLowerCase()} ${n}`}
-            onClick={remove}
-          >
-            Remove {eventLabel.toLowerCase()}
-          </Button>
+          {remove && (
+            <Button
+              variant="ghost"
+              aria-label={`Remove ${eventLabel.toLowerCase()} ${n}`}
+              onClick={remove}
+            >
+              Remove {eventLabel.toLowerCase()}
+            </Button>
+          )}
         </div>
       </div>
     </fieldset>

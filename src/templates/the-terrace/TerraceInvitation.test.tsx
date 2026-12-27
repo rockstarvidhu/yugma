@@ -250,10 +250,9 @@ test("keeps a custom event’s time and venue when another event is removed", as
     celebration.queryByRole("heading", { name: "Wedding Reception" }),
   ).toBeNull();
 
-  fireEvent.click(screen.getByRole("button", { name: "Back to demo" }));
-  await screen.findByRole("button", { name: "Open Invitation" });
-  await finishOpening(openEnvelope());
-  fireEvent.click(screen.getByRole("button", { name: "Personalize" }));
+  expect(screen.queryByRole("button", { name: "Back to demo" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Preview" }));
+  fireEvent.click(screen.getByRole("button", { name: "Back to editing" }));
   const savedEvent = within(screen.getByRole("group", { name: "Mehendi" }));
   expect(savedEvent.getByLabelText("Local time")).toHaveValue("16:30");
   expect(savedEvent.getByLabelText("Maps link (optional)")).toHaveValue(map);

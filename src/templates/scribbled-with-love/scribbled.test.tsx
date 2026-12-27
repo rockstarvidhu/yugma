@@ -5,7 +5,7 @@ import {
   screen,
   within,
 } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { InvitationRenderer } from "@/invitations/renderer/InvitationRenderer";
 import {
   invitationDraftSchema,
@@ -128,7 +128,9 @@ describe("Scribbled With Love", () => {
     expect(screen.getByText(/24 Apr 2027 · 6:30/)).toBeVisible();
     expect(screen.getByText("Together at last.")).toBeVisible();
     expect(screen.getByLabelText("Demo preview")).toBeVisible();
+    vi.spyOn(window, "confirm").mockReturnValueOnce(true);
     fireEvent.click(screen.getByRole("button", { name: "Reset to Sample" }));
+    vi.mocked(window.confirm).mockRestore();
     expect(
       screen.getByRole("heading", { name: "Aarav & Meera" }),
     ).toBeVisible();
