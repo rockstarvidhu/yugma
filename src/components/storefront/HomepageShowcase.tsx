@@ -2,10 +2,10 @@
 
 import Image from "next/image";
 
-import { useContext, useEffect, useRef, useState } from "react";
+import { memo, useContext, useEffect, useRef, useState } from "react";
 import { HomeMotion } from "./StorefrontExperience";
 import { HowItWorksVideo } from "./HowItWorksVideo";
-import { TemplateCover } from "./TemplateCover";
+import { TemplateCover as Cover } from "./TemplateCover";
 import type { HeroDesign } from "./V4Hero";
 import { V4Icon } from "./V4Icon";
 
@@ -13,6 +13,8 @@ const readingMs = 2900;
 const slideMs = 1000;
 
 type Card = Omit<HeroDesign, "href"> & { caption: string };
+
+const TemplateCover = memo(Cover);
 
 export function Signature({ cards }: { cards: Card[] }) {
   const { paused, toggle } = useContext(HomeMotion);

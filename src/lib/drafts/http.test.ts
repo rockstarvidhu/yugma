@@ -19,11 +19,6 @@ vi.mock("@/lib/auth/client", () => ({
   createAuthClient: mocks.createAuthClient,
   getSupabaseConfig: () => ({}),
 }));
-vi.mock("@/templates/registry", () => ({
-  templateRegistry: {
-    get: (id: string) => (id === "noor" ? {} : undefined),
-  },
-}));
 vi.mock("./store", () => ({
   createDraft: mocks.createDraft,
   listDrafts: mocks.listDrafts,

@@ -1,7 +1,8 @@
 import "server-only";
+import { cache } from "react";
 import { getServerAuth } from "@/lib/auth/server";
 
-export async function readFavouriteTemplateKeys(ownerId: string) {
+export const readFavouriteTemplateKeys = cache(async (ownerId: string) => {
   const client = await getServerAuth();
   if (!client) throw new Error("Favourites are unavailable");
 
@@ -11,4 +12,4 @@ export async function readFavouriteTemplateKeys(ownerId: string) {
     .eq("owner_id", ownerId);
   if (error) throw error;
   return (data ?? []).map(({ template_key }) => String(template_key));
-}
+});

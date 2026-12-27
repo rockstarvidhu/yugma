@@ -6,7 +6,7 @@ import {
   invitationDraftSchema,
   type InvitationDraft,
 } from "@/lib/invitation-schema";
-import { templateRegistry } from "@/templates/registry";
+import { catalogueRegistry } from "@/templates/catalogue";
 import { studioTemplateVisible } from "@/lib/mazha-preview";
 import {
   MAX_DRAFT_BYTES,
@@ -279,7 +279,7 @@ export function createDraft(request: Request) {
     const result = await requestBody(request, createDraftSchema, 422);
     if (result.response) return result.response;
     const { templateKey, data } = result.data;
-    const design = templateRegistry.get(templateKey);
+    const design = catalogueRegistry.get(templateKey);
     const draft =
       isStorefrontTemplate(templateKey) &&
       design &&

@@ -43,6 +43,11 @@ export default async function CheckoutPage({
   const loaded = await Promise.all([
     loadDraft(session, id),
     mode ? loadCheckoutDraft(session, id) : null,
+    mode && canCreatePrivateDraft()
+      ? findTestOrder(createServiceClient(), user.id, { draftId: id })
+          .then((order) => ({ order }))
+          .catch(() => null)
+      : null,
   ]).catch(() => null);
   const edit = (
     <Link href={`/studio/${id}`} className="studio-link" prefetch={false}>
@@ -58,7 +63,7 @@ export default async function CheckoutPage({
         </Link>
       </StudioShell>
     );
-  const [draft, eligible] = loaded;
+  const [draft, eligible, payment] = loaded;
   if (!draft) {
     if (mode && (await loadOwnerPublication(session, id)))
       redirect(publishPath(id));
@@ -79,11 +84,6 @@ export default async function CheckoutPage({
   const template = getStorefrontCatalogue().find(
     ({ templateId }) => templateId === draft.templateKey,
   );
-  const payment = canCreatePrivateDraft()
-    ? await findTestOrder(createServiceClient(), user.id, { draftId: id })
-        .then((order) => ({ order }))
-        .catch(() => null)
-    : null;
   const accountEmail = user.email;
   const complete =
     mode === "test" || invitationSchema.safeParse(draft.data).success;

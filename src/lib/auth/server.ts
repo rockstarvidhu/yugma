@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createAuthClient, getSupabaseConfig } from "./client";
@@ -21,7 +22,8 @@ export async function getServerAuth({ writeCookies = false } = {}) {
   });
 }
 
-export async function getStudioUser() {
+// Share the claims check only within one server render. Mutations still verify a fresh session.
+export const getStudioUser = cache(async function getStudioUser() {
   const client = await getServerAuth();
   if (!client) return null;
 
@@ -41,7 +43,7 @@ export async function getStudioUser() {
       ? claims.user_metadata.full_name.trim().slice(0, 100)
       : undefined;
   return { id: claims.sub, email, ...(name ? { name } : {}) };
-}
+});
 
 export async function getVerifiedSession() {
   const client = await getServerAuth({ writeCookies: true });

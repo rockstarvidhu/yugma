@@ -47,6 +47,12 @@ export default async function PublishPage({
   const loaded = await Promise.all([
     loadOwnerPublication(session, id),
     loadDraft(session, id),
+    Promise.resolve()
+      .then(() =>
+        findTestOrder(createServiceClient(), user.id, { draftId: id }),
+      )
+      .then((saved) => ({ saved }))
+      .catch(() => null),
   ]).catch(() => null);
   if (!loaded)
     return (
@@ -57,11 +63,7 @@ export default async function PublishPage({
       </StudioShell>
     );
 
-  const [publication, draft] = loaded;
-  const order = await Promise.resolve()
-    .then(() => findTestOrder(createServiceClient(), user.id, { draftId: id }))
-    .then((saved) => ({ saved }))
-    .catch(() => null);
+  const [publication, draft, order] = loaded;
   let state = checkoutState(order?.saved ?? null);
   if (publication && order?.saved?.test_entitlement === "unconfirmed") {
     const response = await getCheckoutStatus(id);

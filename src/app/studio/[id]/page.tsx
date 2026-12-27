@@ -40,6 +40,7 @@ export default async function DraftStudioPage({
   const client = await getServerAuth();
   if (!client) notFound();
   const session = { client, ownerId: user.id };
+  void readAccountHeader().catch(() => undefined);
   const result = await loadDraft(session, id)
     .then((draft) => ({ draft }))
     .catch(() => null);

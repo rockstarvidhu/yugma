@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { TemplateCover } from "@/components/storefront/TemplateCover";
 import { BrandLogo } from "@/components/brand/BrandLogo";
-import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
+import { catalogueRegistry } from "@/templates/catalogue";
 import type { Draft } from "@/lib/drafts/contract";
 
 const stamp = new Intl.DateTimeFormat("en-IN", {
@@ -26,9 +26,7 @@ export function InvitationSummary({
   children?: ReactNode;
 }) {
   const key = draft?.templateKey ?? templateKey;
-  const design = getStorefrontCatalogue().find(
-    (item) => item.templateId === key,
-  );
+  const design = key ? catalogueRegistry.get(key)?.listing : undefined;
   const names =
     draft &&
     [draft.data.couple?.partnerOne, draft.data.couple?.partnerTwo]

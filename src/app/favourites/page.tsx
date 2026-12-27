@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AccountShell } from "@/components/account/AccountShell";
 import { V4Card } from "@/components/storefront/V4Card";
 import { catalogueItems } from "@/components/storefront/v4-catalogue";
-import { requireStudioUser } from "@/lib/auth/server";
+import { requireAccountReader } from "@/lib/account/store";
 import { readCheckoutPrices } from "@/lib/checkout/catalogue";
 import { checkoutMode } from "@/lib/checkout/mode";
 import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default async function FavouritesPage() {
-  const user = await requireStudioUser("/favourites");
+  const { user } = await requireAccountReader("/favourites");
   const [saved, prices, drafts] = await Promise.all([
     readFavouriteTemplateKeys(user.id).catch(() => null),
     readCheckoutPrices().catch(() => ({})),
