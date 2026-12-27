@@ -1,6 +1,6 @@
 "use client";
 import { WeddingWindow, useWindow } from "./WeddingWindow";
-import { retentionMessage, weddingIssue, weddingIndex } from "@/lib/wedding";
+import { weddingIssue, weddingIndex } from "@/lib/wedding";
 
 import Link from "next/link";
 
@@ -818,7 +818,6 @@ export function StudioEditor({
             onSubmit={save}
             noValidate
           >
-            {!baptism && <p className="text-sm">{retentionMessage}</p>}
             {dirty && notice && <p role="status">{notice}</p>}
             {problem && (
               <div
