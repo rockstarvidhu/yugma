@@ -43,6 +43,15 @@ export default async function DraftStudioPage({
   if (!client) notFound();
   const session = { client, ownerId: user.id };
   void readAccountHeader().catch(() => undefined);
+  // These owner-filtered reads only need the validated route ID.
+  const orderRequest = canCreatePrivateDraft()
+    ? findTestOrder(createServiceClient(), user.id, { draftId: id }).catch(
+        () => null,
+      )
+    : null;
+  const dismissedRequest = listDismissedCartIds(session, [id]).catch(
+    (): string[] => [],
+  );
   const result = await loadDraft(session, id)
     .then((draft) => ({ draft }))
     .catch(() => null);
@@ -76,13 +85,9 @@ export default async function DraftStudioPage({
     getCheckoutKey(user.id, user.email)
       ? loadCheckoutDraft(session, id).catch(() => null)
       : null,
-    canCreatePrivateDraft()
-      ? findTestOrder(createServiceClient(), user.id, { draftId: id }).catch(
-          () => null,
-        )
-      : null,
+    orderRequest,
     readAccountHeader(),
-    listDismissedCartIds(session, [id]).catch((): string[] => []),
+    dismissedRequest,
   ]);
   if (order && checkoutState(order) === "verified") redirect(publishPath(id));
   const eligibleCheckout = Boolean(eligible || order);

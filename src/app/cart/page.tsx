@@ -13,7 +13,7 @@ import { canCreatePrivateDraft, createServiceClient } from "@/lib/auth/service";
 import { readCheckoutPrices } from "@/lib/checkout/catalogue";
 import { listCartOrders } from "@/lib/checkout/store";
 import { draftIdSchema } from "@/lib/drafts/contract";
-import { listDrafts } from "@/lib/drafts/store";
+import { listCartDrafts, listDrafts } from "@/lib/drafts/store";
 import { invitationSchema } from "@/lib/invitation-schema";
 import { isStorefrontTemplate } from "@/lib/storefront-catalogue";
 
@@ -25,24 +25,32 @@ export const metadata: Metadata = {
 export default async function CartPage({ searchParams }: PageProps<"/cart">) {
   const reader = await requireAccountReader("/cart");
   const cursor = draftIdSchema.safeParse((await searchParams).after);
-  const drafts = listDrafts(reader, cursor.success ? cursor.data : null).catch(
-    () => null,
-  );
-  const [page, prices, [dismissed, orders]] = await Promise.all([
+  const after = cursor.success ? cursor.data : null;
+  const drafts = listCartDrafts(reader, after)
+    .catch(async (error) => {
+      // Older PostgREST schema caches may not expose the composite relation yet.
+      if (error?.code !== "PGRST200" && error?.code !== "PGRST201") throw error;
+      const page = await listDrafts(reader, after);
+      if (!page.drafts.length) return page;
+      const hidden = new Set(
+        await listDismissedCartIds(
+          reader,
+          page.drafts.map((d) => d.id),
+        ),
+      );
+      return { ...page, drafts: page.drafts.filter((d) => !hidden.has(d.id)) };
+    })
+    .catch(() => null);
+  const [page, prices, orders] = await Promise.all([
     drafts,
     readCheckoutPrices().catch((): Record<string, number | undefined> => ({})),
     drafts.then((result) => {
       const ids = result?.drafts.map(({ id }) => id) ?? [];
-      return Promise.all([
-        ids.length
-          ? listDismissedCartIds(reader, ids).catch(() => null)
-          : Array<string>(),
-        ids.length && canCreatePrivateDraft()
-          ? listCartOrders(createServiceClient(), reader.ownerId, ids).catch(
-              () => null,
-            )
-          : [],
-      ]);
+      return ids.length && canCreatePrivateDraft()
+        ? listCartOrders(createServiceClient(), reader.ownerId, ids).catch(
+            () => null,
+          )
+        : [];
     }),
   ]);
   const orderByDraft = new Map(
@@ -52,11 +60,7 @@ export default async function CartPage({ searchParams }: PageProps<"/cart">) {
     page?.drafts.flatMap((draft) => {
       const order = orderByDraft.get(draft.id);
       const amount = order?.amount_paise ?? prices[draft.templateKey];
-      if (
-        dismissed?.includes(draft.id) ||
-        !isStorefrontTemplate(draft.templateKey) ||
-        amount === undefined
-      )
+      if (!isStorefrontTemplate(draft.templateKey) || amount === undefined)
         return [];
       const state = order ? orderDisplayStatus(order) : "Ready for checkout";
       if (["Paid", "Refunded or revoked", "On hold"].includes(state)) return [];
@@ -77,7 +81,7 @@ export default async function CartPage({ searchParams }: PageProps<"/cart">) {
       title="My cart"
       description="Review your saved invitations and check out individually."
     >
-      {!page || !orders || !dismissed ? (
+      {!page || !orders ? (
         <p role="alert">We couldn’t load your cart. Try again in a moment.</p>
       ) : items.length ? (
         <div className="ux-cart-layout">

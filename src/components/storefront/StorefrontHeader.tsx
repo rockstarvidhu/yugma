@@ -18,11 +18,12 @@ export function StorefrontHeader({
         <Link className="yv4-brand-lockup" href="/" aria-label="YUGMA home">
           <BrandLogo
             decorative
+            priority
             tone="sand"
             className="yv4-brand-symbol"
             variant="emblem"
           />
-          <BrandLogo decorative tone="sand" className="yv4-brand" />
+          <BrandLogo priority decorative tone="sand" className="yv4-brand" />
         </Link>
         <nav className="yv4-header-nav" aria-label="Main navigation">
           <Link href="/templates" aria-current={current ? "page" : undefined}>

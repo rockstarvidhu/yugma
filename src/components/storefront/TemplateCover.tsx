@@ -53,6 +53,7 @@ function Layer({
       sizes={sizes}
       className={name}
       loading={priority ? "eager" : undefined}
+      fetchPriority={priority ? "high" : undefined}
     />
   );
 }
@@ -65,7 +66,11 @@ export function TemplateCover({
   priority,
   phone,
 }: Props) {
-  const banner = !hero && renderHeroBanner({ id, sizes, priority });
+  // Avoid preloading a whole photo mosaic for a single catalogue card.
+  const mosaic = id === "all-of-us" || id === "contact-sheet";
+  const banner =
+    !hero &&
+    renderHeroBanner({ id, sizes, priority: priority && (!mosaic || phone) });
   if (banner)
     return (
       <div
@@ -101,12 +106,14 @@ export function TemplateCover({
       ) : id === "scribbled-with-love" ? (
         <>
           <Layer
+            priority={priority}
             src={scribbled + "/v2/paper-fine.webp"}
             name="yv4-art-base"
             sizes={sizes}
           />
           <div className="yv4-scribbled-photo">
             <Layer
+              priority={priority}
               src={scribbled + "/v3.1/photos/gallery-02-travel.webp"}
               name="yv4-art-base"
               sizes="200px"

@@ -279,9 +279,10 @@ export default async function TemplatesPage({
             </div>
             {items.length ? (
               <ul className="yv4-catalogue-cards" role="list">
-                {items.map((item) => (
+                {items.map((item, index) => (
                   <li key={item.templateId}>
                     <V4Card
+                      priority={index === 0}
                       item={item}
                       saved={account?.wishlist.includes(item.templateId)}
                       canSave={account?.collectionsAvailable ?? true}
