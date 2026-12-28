@@ -33,6 +33,7 @@ const portraits: Record<string, { hero?: string; phone: string } | undefined> =
 const scribbled = "/invitations/scribbled-with-love";
 
 function Layer({
+  alt = "",
   src,
   name,
   priority,
@@ -40,13 +41,14 @@ function Layer({
 }: {
   src: string;
   name: string;
+  alt?: string;
   priority?: boolean;
   sizes: string;
 }) {
   return (
     <Image
       src={src}
-      alt=""
+      alt={alt}
       fill
       sizes={sizes}
       className={name}
@@ -87,6 +89,7 @@ export function TemplateCover({
     >
       {portrait ? (
         <Layer
+          alt={hero ? preview.alt : ""}
           src={
             (hero ? portrait.hero : phone ? portrait.phone : undefined) ??
             preview.src
@@ -119,7 +122,7 @@ export function TemplateCover({
       ) : (
         <Image
           {...preview}
-          alt={hero || art ? "" : (preview.alt ?? "")}
+          alt={art ? "" : (preview.alt ?? "")}
           sizes={sizes}
           className="yv4-art-base"
           priority={priority}

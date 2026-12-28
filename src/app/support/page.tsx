@@ -68,7 +68,7 @@ export default function SupportPage() {
           </li>
         </ul>
       </section>
-      <PolicyLinks />
+      <PolicyLinks publicPath="/support" />
     </StudioShell>
   );
 }

@@ -2,10 +2,7 @@ import { isStorefrontTemplate } from "@/lib/storefront-catalogue";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { notFound } from "next/navigation";
-import {
-  StudioShell,
-  StudioUnavailable,
-} from "@/components/studio/StudioShell";
+import { StudioUnavailable } from "@/components/studio/StudioShell";
 import { getServerAuth, requireStudioUser } from "@/lib/auth/server";
 import { canCreatePrivateDraft } from "@/lib/auth/service";
 import { findLatestOwnedDraft } from "@/lib/drafts/store";
@@ -64,9 +61,15 @@ export default async function CreatePage({
   if (recent && (await searchParams).new !== "1") redirect("/studio/" + recent);
   const name = design.draftOnlyName ?? design.listing?.name ?? "an invitation";
 
+  const { openError } = await searchParams;
   return (
-    <StudioShell title={name}>
-      <CreateInvitation key={template} templateKey={template} />
-    </StudioShell>
+    <CreateInvitation
+      key={template}
+      templateKey={template}
+      name={name}
+      initialError={
+        openError === undefined ? undefined : openError === "422" ? 422 : 0
+      }
+    />
   );
 }

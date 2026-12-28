@@ -24,6 +24,7 @@ describe("CreateInvitation", () => {
     const view = render(<CreateInvitation templateKey="noor" />);
     view.rerender(<CreateInvitation templateKey="noor" />);
     expect(screen.queryByText("Create private draft")).toBeNull();
+    expect(view.container).toBeEmptyDOMElement();
     expect(request).toHaveBeenCalledTimes(1);
     expect(request).toHaveBeenCalledWith(
       "/api/drafts",

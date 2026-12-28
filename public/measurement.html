@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>YUGMA</title>
+  </head>
+  <body>
+    <script>
+      // A real HTTPS document lets the tag collect events while keeping
+      // all listeners isolated from subsequent private app navigation.
+      (function () {
+        if (window === parent || location.origin !== "https://www.yugma.co.in")
+          return;
+        let path;
+        try {
+          if (localStorage.getItem("yugma.analytics.v1") !== "yes") return;
+          path = parent.location.pathname;
+        } catch {
+          return;
+        }
+        if (
+          !/^\/(?:templates(?:\/[a-z0-9-]+)?|guides\/[a-z0-9-]+|support|policies\/(?:terms|privacy|delivery-refunds))?$/.test(
+            path,
+          )
+        )
+          return;
+        history.replaceState(null, "", path);
+        document.title = "YUGMA " + path;
+        const id = "G-DXT75K41VW";
+        window.dataLayer = [];
+        function gtag() {
+          window.dataLayer.push(arguments);
+        }
+        gtag("consent", "default", {
+          analytics_storage: "granted",
+          ad_storage: "denied",
+          ad_user_data: "denied",
+          ad_personalization: "denied",
+        });
+        gtag("js", new Date());
+        gtag("config", id, {
+          page_location: location.origin + path,
+          page_title: document.title,
+          page_referrer: "",
+          cookie_domain: "none",
+          allow_google_signals: false,
+          allow_ad_personalization_signals: false,
+        });
+        const tag = document.createElement("script");
+        tag.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+        document.head.appendChild(tag);
+      })();
+    </script>
+  </body>
+</html>

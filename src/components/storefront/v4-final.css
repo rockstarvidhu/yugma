@@ -1044,12 +1044,35 @@
   }
 }
 
-/* Keep the sample lettering clear of the save button on portrait cards. */
-:is(.yv4-card-cover, .ux-summary-art, .yv4-cart-item)
-  [data-artwork="mazha"]
-  .yv4-art-base,
-:is(.yv4-card-cover, .ux-summary-art, .yv4-cart-item)
-  [data-artwork="the-long-way"]
-  .yv4-art-base {
-  object-position: left center;
+/* Keep the opening monogram and both names in the catalogue crop. */
+.yv4-card-cover [data-artwork="mazha"] .yv4-art-base,
+.yv4-card-cover [data-artwork="the-long-way"] .yv4-art-base {
+  object-position: center 10%;
+}
+/* Leave space around the names when a cover is narrow. */
+.yv4-card--catalogue
+  .yv4-card-media:has(
+    [data-artwork="mazha"],
+    [data-artwork="the-long-way"],
+    [data-artwork="noor"]
+  ) {
+  container: invitation-cover / inline-size;
+}
+
+@container invitation-cover (max-width: 185px) {
+  .yv4-card--catalogue .yv4-card-media > .ux-favourite {
+    inset: -3px -3px auto auto;
+    border: 8px solid transparent;
+    background-clip: padding-box;
+    box-shadow: none;
+  }
+  .yv4-card--catalogue .yv4-card-media > .yv4-card-play {
+    inset: auto 5px 5px auto;
+    min-width: 28px;
+    width: 28px;
+    height: 28px;
+  }
+  .yv4-card--catalogue .yv4-card-media > .yv4-card-play::before {
+    inset: -8px;
+  }
 }
