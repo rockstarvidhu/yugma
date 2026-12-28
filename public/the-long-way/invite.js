@@ -255,7 +255,7 @@ ${c.venue ? `<h2>${esc(L.venue)}</h2>${route()}<h3>${esc(c.venue.name)}</h3>${pa
 ${eventList.length ? '<button id="calendar">' + esc(L.calendar) + "</button>" : ""}
 ${info.length ? `<h2>${esc(L.info)}</h2><div class="info">${info.map(([k, n, v]) => `<details><summary>${{ travel: "✈", parking: "Ⓟ", dress: "♢", tag: "#", stay: "⌂", contact: "✆" }[k] || "✧"}　${esc(n)}</summary>${para(v)}</details>`).join("")}</div>` : ""}
 ${r?.enabled ? `<h2>${esc(L.reply)}</h2>${r.deadline ? para(L.by + " " + r.deadline) : ""}<button id="open">${esc(L.open)}</button>` : ""}</section>
-<footer><div id="clock"></div><h2>${esc(c.closing)}</h2><div class="lights"></div><small>${esc(c.signature)}</small></footer>`;
+<footer><div id="clock"></div><h2>${esc(c.closing)}</h2><div class="lights"></div></footer>`;
     const auto = q("#auto"),
       mid = q(".midway"),
       path = q("#path");

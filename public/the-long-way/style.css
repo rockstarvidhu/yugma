@@ -476,15 +476,6 @@ footer h2 {
   margin: 3cqw auto;
   font-size: 11cqw;
 }
-footer small {
-  position: absolute;
-  inset: auto 0 0;
-  background: #1d0c10a6;
-  padding: 10px;
-  font: italic 18px Corm;
-  text-transform: none;
-  letter-spacing: 0;
-}
 #clock {
   font: 4.2cqw Georgia;
   letter-spacing: 0.06em;

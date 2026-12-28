@@ -583,8 +583,7 @@
 }
 
 .mazha-link:focus-visible,
-.mazha-rsvp :is(input, select, textarea, button):focus-visible,
-.mazha-footer a:focus-visible {
+.mazha-rsvp :is(input, select, textarea, button):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
 }
@@ -1284,18 +1283,6 @@
   margin-right: calc(clamp(172px, 38vw, 520px) * -0.5);
   animation-duration: 19s;
   animation-delay: -4s;
-}
-
-.mazha-footer {
-  font-size: 1.05rem;
-}
-
-.mazha-footer a {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  text-underline-offset: 0.24em;
-  text-decoration: underline;
 }
 
 [data-mazha-motion][data-visible]

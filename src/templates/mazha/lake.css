@@ -445,19 +445,9 @@
 .lake footer {
   position: absolute;
   top: calc(100% + 65cqi);
-  display: flex;
-  gap: 4cqi;
-  align-items: center;
-  font: 12px var(--utility);
   background: #03152ab5;
   padding: 5px 12px;
   border-radius: 20px;
-}
-.lake footer a {
-  color: inherit;
-  text-decoration: none;
-}
-.lake footer span {
   font:
     15px MazhaMalayalam,
     sans-serif;
