@@ -1,3 +1,4 @@
+import { guides } from "@/lib/wedding-guides";
 import { checkoutMode } from "@/lib/checkout/mode";
 import { livePolicyLinks } from "@/lib/customer-support";
 import type { MetadataRoute } from "next";
@@ -25,6 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/",
     "/templates",
     "/support",
+    ...guides.map((g) => "/guides/" + g.slug),
     ...policyPaths,
     ...getStorefrontCatalogue().map(
       ({ templateId }) => `/templates/${templateId}`,

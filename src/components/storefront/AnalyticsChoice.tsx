@@ -52,7 +52,7 @@ export function AnalyticsChoice({ path }: { path: string }) {
     active &&
     window.location.origin === site &&
     window.location.pathname === path &&
-    /^\/(?:templates(?:\/[a-z0-9-]+)?|support|policies\/(?:terms|privacy|delivery-refunds))?$/.test(
+    /^\/(?:templates(?:\/[a-z0-9-]+)?|guides\/[a-z0-9-]+|support|policies\/(?:terms|privacy|delivery-refunds))?$/.test(
       path,
     );
   return (
