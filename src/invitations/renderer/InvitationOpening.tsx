@@ -170,9 +170,21 @@ function GuestOpening(props: Props) {
         >
           <div className="opening-face">
             {design === "noor" && (
-              <span className="nr-seal" lang="ar" dir="rtl">
-                نُور
-              </span>
+              <svg
+                aria-hidden="true"
+                className="nr-seal"
+                viewBox="0 0 100 100"
+                fill="none"
+                stroke="currentColor"
+              >
+                {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => (
+                  <g key={angle} transform={`rotate(${angle} 50 50)`}>
+                    <path d="M50 42 Q32 30 50 10 Q68 30 50 42Z M50 36V22" />
+                    <circle cx="50" cy="5" r="1.6" fill="currentColor" />
+                  </g>
+                ))}
+                <circle cx="50" cy="50" r="4" fill="currentColor" />
+              </svg>
             )}
             {design === "after-hours" && (
               <div className="opening-vinyl" aria-hidden="true">

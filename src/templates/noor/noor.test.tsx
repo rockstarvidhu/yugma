@@ -57,6 +57,7 @@ describe("Noor private invitation", () => {
       "src",
       "/media/soundtracks/arziyan.mp3",
     );
+    expect(screen.getByRole("dialog")).not.toHaveTextContent(/Noor|نُور/i);
     expect(play).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Open Invitation" }));
     expect(play).toHaveBeenCalledOnce();

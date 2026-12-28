@@ -959,7 +959,7 @@
   box-shadow: 0 0 0 4px var(--espresso);
 }
 
-/* The same light as the first scene, behind a gilt calligraphic seal. */
+/* The same light as the first scene, behind a gold rosette. */
 dialog.invitation-opening[data-design="noor"] {
   --size: clamp(32px, min(12vw, 7svh), 82px);
   color: var(--ivory);
@@ -979,31 +979,20 @@ dialog.invitation-opening[data-design="noor"] {
   padding: 2rem 0;
 }
 .noor .invitation-opening .nr-seal {
-  display: grid;
-  place-items: center;
-  position: relative;
-  width: 1.9em;
-  aspect-ratio: 1;
-  margin: 0 auto min(6svh, 3rem);
+  display: block;
+  width: clamp(60px, 12svh, 112px);
+  margin: 0 auto min(5svh, 2.5rem);
   color: var(--gold);
-  font: clamp(32px, 6svh, 62px)/1 var(--arabic);
-}
-.nr-seal::before,
-.nr-seal::after {
-  content: "";
-  position: absolute;
-  inset: 4%;
-  border: 1px solid #f6d7a790;
-  border-radius: 12%;
-}
-.nr-seal::after {
-  transform: rotate(45deg);
 }
 .noor .invitation-opening .opening-names {
   font-family: var(--serif);
   font-weight: 500;
   font-style: italic;
-  letter-spacing: -0.02em;
+  letter-spacing: normal;
+  line-height: 1.2;
+}
+.noor .invitation-opening .opening-names i {
+  margin-block: 0.38em;
 }
 .noor .opening-names i,
 .noor .opening-label {
