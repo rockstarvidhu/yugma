@@ -17,7 +17,7 @@ type Props = {
   priority?: boolean;
 };
 
-const mazha = "/invitations/mazha/river";
+const mazha = "/invitations/mazha/monsoon";
 const scribbled = "/invitations/scribbled-with-love";
 
 function Layer({
@@ -70,7 +70,13 @@ export function TemplateCover({
       data-artwork={id}
       data-hero={hero || undefined}
       role={art && !hero ? "img" : undefined}
-      aria-label={art && !hero ? preview.alt : undefined}
+      aria-label={
+        id === "mazha" && phone
+          ? "Leela & Ravi, 18 June 1978. " + (preview.alt ?? "")
+          : art && !hero
+            ? preview.alt
+            : undefined
+      }
     >
       {id === "mazha" ? (
         <>
@@ -79,7 +85,7 @@ export function TemplateCover({
               hero
                 ? mazha + "/showcase.webp"
                 : phone
-                  ? mazha + "/canoe.webp"
+                  ? mazha + "/keepsake.webp"
                   : preview.src
             }
             name="yv4-art-base"
@@ -89,13 +95,6 @@ export function TemplateCover({
           {hero && (
             <span className="yv4-art-title">
               Mazha <small lang="ml">മഴ</small>
-            </span>
-          )}
-          {phone && (
-            <span className="yv4-mazha-names">
-              Anand &amp; <br />
-              Meera
-              <small>21 June 2027</small>
             </span>
           )}
         </>

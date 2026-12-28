@@ -410,36 +410,9 @@
 .yv4-cover-art[data-artwork="noor"] .yv4-art-base {
   object-position: 53% 56%;
 }
-@font-face {
-  font-family: "Yugma Mazha Display";
-  src: url("/invitations/mazha/river/shrikhand.woff2") format("woff2");
-  font-display: swap;
-}
 .yv4-cover-art[data-artwork="mazha"] {
   background: #003f38;
   container-type: inline-size;
-}
-.ux-preview-phone [data-artwork="mazha"] .yv4-art-base {
-  height: 68% !important;
-  object-position: center 63%;
-  mask-image: linear-gradient(black 93%, transparent);
-}
-.yv4-mazha-names {
-  position: absolute;
-  inset: 70% 0 auto;
-  text-align: center;
-  font:
-    400 16cqw/1 "Yugma Mazha Display",
-    serif;
-  letter-spacing: -0.035em;
-  color: #fff0c9;
-}
-.yv4-mazha-names small {
-  display: block;
-  margin-top: 3cqw;
-  font: 700 3.7cqw/1.5 sans-serif;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
 }
 .yv4-art-title {
   position: absolute;

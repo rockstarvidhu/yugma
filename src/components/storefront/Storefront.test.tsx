@@ -68,7 +68,9 @@ describe("Final V4 storefront", () => {
     );
     expect(covers).toHaveLength(2);
     for (const image of covers)
-      expect(image.getAttribute("src")).toContain("showcase.webp");
+      expect(decodeURIComponent(image.getAttribute("src") ?? "")).toContain(
+        "/invitations/mazha/monsoon/showcase.webp",
+      );
     const gallery = screen.getByRole("group", { name: "Featured invitations" });
     expect(
       within(gallery).getByRole("link", { name: /^Explore Mazha/ }),
@@ -200,8 +202,12 @@ describe("Final V4 storefront", () => {
       "Sign in to save your favourites.",
     );
     expect(
-      document.querySelector('[data-artwork="mazha"] img')?.getAttribute("src"),
-    ).toContain("catalogue.webp");
+      decodeURIComponent(
+        document
+          .querySelector('[data-artwork="mazha"] img')
+          ?.getAttribute("src") ?? "",
+      ),
+    ).toContain("/invitations/mazha/monsoon/catalogue.webp");
     const heart = screen.getByRole("button", {
       name: /save All of Us to favourites/i,
     });
@@ -299,10 +305,12 @@ describe("Final V4 storefront", () => {
       const view = render(await TemplatePage(props));
       if (slug === "mazha")
         expect(
-          view.container
-            .querySelector(".ux-preview-phone img")
-            ?.getAttribute("src"),
-        ).toContain("canoe.webp");
+          decodeURIComponent(
+            view.container
+              .querySelector(".ux-preview-phone img")
+              ?.getAttribute("src") ?? "",
+          ),
+        ).toContain("/invitations/mazha/monsoon/keepsake.webp");
       expect(screen.getByText("₹917")).toBeVisible();
       expect(
         screen.getByText("One-time test payment. No money is charged."),
