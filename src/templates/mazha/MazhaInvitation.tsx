@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { preload } from "react-dom";
 import type { InvitationTemplateProps } from "@/templates/types";
 import { BackgroundMusic } from "@/invitations/renderer/BackgroundMusic";
+import { guestTracks } from "../guest-tracks";
 import { MazhaSections } from "./MazhaSections";
 import { mazhaAssets } from "./assets";
 import {
@@ -29,7 +30,7 @@ export function MazhaInvitation(props: MazhaProps) {
     publishedCover,
     publishedGallery,
     liveRsvpSlug,
-    gestureSoundtrack,
+    gestureSoundtrack = guestTracks.mazha,
     musicPosition,
     demoPhotos,
   } = props;
@@ -244,7 +245,7 @@ export function MazhaInvitation(props: MazhaProps) {
       data-lake={lake || undefined}
       data-mazha-stage={view}
     >
-      {gestureSoundtrack && invitation.music?.enabled !== false && (
+      {!embedded && invitation.music?.enabled !== false && (
         <BackgroundMusic
           src={gestureSoundtrack}
           activationRef={musicActivation}

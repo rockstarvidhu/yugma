@@ -10,8 +10,7 @@ import { longWayListing } from "./the-long-way/LongWay";
 import { baptismSoundtrack, BAPTISM_ID } from "./baptism/content";
 import { baptismListing } from "./baptism/listing";
 import { noorListing } from "./noor/listing";
-import { noorReviewSoundtrack } from "./noor/content";
-import { MAZHA_ID, mazhaReviewSoundtrack } from "./mazha/content";
+import { MAZHA_ID } from "./mazha/content";
 import { mazhaListing } from "./mazha/listing";
 import { scribbledListing } from "./scribbled-with-love/listing";
 import { VOW_IN_VELVET_ID } from "./vow-in-velvet/content";
@@ -35,7 +34,7 @@ export const catalogueDefinitions = [
   {
     id: "noor",
     listing: noorListing,
-    defaultSoundtrack: noorReviewSoundtrack,
+    defaultSoundtrack: { src: guestTracks.noor, startOn: "open" },
   },
   {
     id: "scribbled-with-love",
@@ -67,7 +66,7 @@ export const catalogueDefinitions = [
   {
     id: MAZHA_ID,
     listing: mazhaListing,
-    defaultSoundtrack: mazhaReviewSoundtrack,
+    defaultSoundtrack: { src: guestTracks.mazha, startOn: "open" },
   },
   {
     id: BAPTISM_ID,

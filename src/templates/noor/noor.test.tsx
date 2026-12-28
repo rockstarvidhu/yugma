@@ -29,30 +29,42 @@ beforeEach(() =>
 );
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 describe("Noor private invitation", () => {
-  it("lists the invitation publicly and keeps its original soundtrack local", () => {
+  it("lists the invitation publicly and binds Arziyan to opening", () => {
     expect(templateRegistry.get("noor")).toMatchObject({
       listing: { demoUrl: "/demo/noor" },
       Component: NoorInvitation,
     });
     expect(templateRegistry.get("noor")?.defaultSoundtrack).toEqual({
-      src: "/dev/noor-audio",
-      localReview: true,
-      startOn: "manual",
+      src: "/media/soundtracks/arziyan.mp3",
+      startOn: "open",
     });
     expect(getStorefrontCatalogue().some((x) => x.templateId === "noor")).toBe(
       true,
     );
   });
-  it("keeps the track out of ordinary rendering and respects the saved Studio music switch", () => {
+  it("waits for Open Invitation and respects the saved Studio music switch", () => {
     const props = { templateId: "noor", invitation: noorSample };
+    const play = vi
+      .spyOn(HTMLMediaElement.prototype, "play")
+      .mockResolvedValue(undefined);
     const { container, rerender } = render(<InvitationRenderer {...props} />);
-    expect(container.querySelector("audio")).toBeNull();
-    rerender(<InvitationRenderer {...props} localSoundtrack />);
     expect(container.querySelectorAll("audio")).toHaveLength(1);
-    expect(container.querySelector("audio")).not.toHaveAttribute("src");
+    expect(container.querySelector("audio")).toHaveAttribute(
+      "src",
+      "/media/soundtracks/arziyan.mp3",
+    );
+    expect(screen.getByRole("dialog")).not.toHaveTextContent(/Noor|نُور/i);
+    expect(play).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Open Invitation" }));
+    expect(play).toHaveBeenCalledOnce();
+    rerender(<InvitationRenderer {...props} embedded />);
+    expect(
+      container.querySelector("audio,dialog.invitation-opening"),
+    ).toBeNull();
     rerender(
       <InvitationRenderer
         {...props}

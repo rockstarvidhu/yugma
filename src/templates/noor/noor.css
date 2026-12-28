@@ -958,3 +958,51 @@
   outline: 2px solid var(--gold);
   box-shadow: 0 0 0 4px var(--espresso);
 }
+
+/* The same light as the first scene, behind a gold rosette. */
+dialog.invitation-opening[data-design="noor"] {
+  --size: clamp(32px, min(12vw, 7svh), 82px);
+  color: var(--ivory);
+  background:
+    linear-gradient(#21100988, #210e07c9),
+    url("/templates/noor/films/hero-desktop.webp") center / cover #21150e;
+}
+@media (max-aspect-ratio: 4/5) {
+  dialog.invitation-opening[data-design="noor"] {
+    background-image:
+      linear-gradient(#21100988, #210e07c9),
+      url("/templates/noor/films/hero-mobile.webp");
+  }
+}
+.noor .invitation-opening .opening-face {
+  width: min(92vw, 50rem);
+  padding: 2rem 0;
+}
+.noor .invitation-opening .nr-seal {
+  display: block;
+  width: clamp(60px, 12svh, 112px);
+  margin: 0 auto min(5svh, 2.5rem);
+  color: var(--gold);
+}
+.noor .invitation-opening .opening-names {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-style: italic;
+  letter-spacing: normal;
+  line-height: 1.2;
+}
+.noor .invitation-opening .opening-names i {
+  margin-block: 0.38em;
+}
+.noor .opening-names i,
+.noor .opening-label {
+  color: var(--gold);
+}
+.noor .invitation-opening button {
+  margin-top: 2svh;
+  padding: 0.45em 1.4em;
+  color: var(--gold);
+  font: italic 500 clamp(18px, 2.6svh, 25px)/1.3 var(--serif);
+  border-block: 1px solid #f6d7a780;
+  background: #21150e70;
+}

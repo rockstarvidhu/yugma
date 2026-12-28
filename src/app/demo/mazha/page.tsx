@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { mazhaDemoSoundtrack } from "@/templates/mazha/content";
+import { guestTracks } from "@/templates/guest-tracks";
 import { MazhaSamplePreview } from "@/templates/mazha/MazhaSamplePreview";
 
 export const metadata: Metadata = {
@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function MazhaDemoPage() {
-  return <MazhaSamplePreview gestureSoundtrack={mazhaDemoSoundtrack.src} />;
+  return <MazhaSamplePreview gestureSoundtrack={guestTracks.mazha} />;
 }

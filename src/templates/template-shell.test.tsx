@@ -210,7 +210,7 @@ describe("template registry and renderer", () => {
       screen.getAllByRole("link", { name: /Get Directions/i }),
     ).toHaveLength(1);
   });
-  it("uses a real watermarked Noor demo with no soundtrack configured", () => {
+  it("uses a real watermarked Noor demo with Arziyan on open", () => {
     vi.stubGlobal("matchMedia", () => ({
       matches: true,
       addEventListener() {},
@@ -236,7 +236,10 @@ describe("template registry and renderer", () => {
         screen.getByRole("complementary", { name: "Demo preview" }),
       ).toHaveTextContent("YUGMA • DEMO");
       expect(container.querySelector(".nr-hero")).toBeInTheDocument();
-      expect(container.querySelector("audio")).toBeNull();
+      expect(container.querySelector("audio")).toHaveAttribute(
+        "src",
+        "/media/soundtracks/arziyan.mp3",
+      );
       expect(metadata.robots).toEqual({ index: false, follow: false });
     } finally {
       vi.unstubAllGlobals();
