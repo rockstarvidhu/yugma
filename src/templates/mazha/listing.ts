@@ -12,9 +12,9 @@ export const mazhaListing: StorefrontTemplate = {
   personalizeUrl: "/demo/mazha/personalise#preview-editor",
   preview: {
     src: "/invitations/mazha/monsoon/catalogue.webp",
-    alt: "A couple sharing a red umbrella in a canoe on Kerala’s backwaters",
-    width: 850,
-    height: 850,
+    alt: "Leela & Ravi sharing a red umbrella in a canoe on Kerala’s backwaters",
+    width: 900,
+    height: 990,
   },
   features: [
     [

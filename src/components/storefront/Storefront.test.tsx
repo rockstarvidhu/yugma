@@ -63,14 +63,19 @@ describe("Final V4 storefront", () => {
   });
   it("starts with Mazha in front and cycles to the real Nayanakavya product using the keyboard", () => {
     render(<Storefront />);
-    const covers = document.querySelectorAll(
-      '[data-artwork="mazha"][data-hero] img',
-    );
-    expect(covers).toHaveLength(2);
-    for (const image of covers)
-      expect(decodeURIComponent(image.getAttribute("src") ?? "")).toContain(
-        "/invitations/mazha/monsoon/showcase.webp",
+    for (const [slug, path] of [
+      ["mazha", "/invitations/mazha/monsoon/showcase.webp"],
+      ["the-long-way", "/the-long-way/web/nina-jai-hero.webp"],
+    ]) {
+      const covers = document.querySelectorAll(
+        `[data-artwork="${slug}"][data-hero] img`,
       );
+      expect(covers).toHaveLength(2);
+      for (const image of covers)
+        expect(decodeURIComponent(image.getAttribute("src") ?? "")).toContain(
+          path,
+        );
+    }
     const gallery = screen.getByRole("group", { name: "Featured invitations" });
     expect(
       within(gallery).getByRole("link", { name: /^Explore Mazha/ }),
@@ -201,13 +206,19 @@ describe("Final V4 storefront", () => {
     vi.mocked(setFavourite).mockResolvedValueOnce(
       "Sign in to save your favourites.",
     );
-    expect(
-      decodeURIComponent(
-        document
-          .querySelector('[data-artwork="mazha"] img')
-          ?.getAttribute("src") ?? "",
-      ),
-    ).toContain("/invitations/mazha/monsoon/catalogue.webp");
+    for (const [slug, names, file] of [
+      ["mazha", "Leela & Ravi", "/invitations/mazha/monsoon/catalogue.webp"],
+      ["noor", "Zayn & Aisha", "/templates/noor/zayn-aisha-card.webp"],
+      ["the-long-way", "Nina & Jai", "/the-long-way/web/nina-jai-card.webp"],
+    ]) {
+      const cover = document.querySelector(`[data-artwork="${slug}"]`);
+      expect(cover?.getAttribute("aria-label")).toContain(names);
+      expect(
+        decodeURIComponent(
+          cover?.querySelector("img")?.getAttribute("src") ?? "",
+        ),
+      ).toContain(file);
+    }
     const heart = screen.getByRole("button", {
       name: /save All of Us to favourites/i,
     });
@@ -283,6 +294,11 @@ describe("Final V4 storefront", () => {
     const details = screen.getByRole("region", { name: "The Long Way" });
     expect(within(details).getByText("₹1,299")).toBeVisible();
     expect(
+      view.container
+        .querySelector(".ux-preview-phone img")
+        ?.getAttribute("src"),
+    ).toContain("nina-jai-phone.webp");
+    expect(
       within(details).getByRole("link", { name: "Personalise" }),
     ).toHaveAttribute("href", "/sign-in?next=%2Fcreate%2Fthe-long-way");
   });
@@ -303,14 +319,17 @@ describe("Final V4 storefront", () => {
         searchParams: Promise.resolve({}),
       };
       const view = render(await TemplatePage(props));
-      if (slug === "mazha")
-        expect(
-          decodeURIComponent(
-            view.container
-              .querySelector(".ux-preview-phone img")
-              ?.getAttribute("src") ?? "",
-          ),
-        ).toContain("/invitations/mazha/monsoon/keepsake.webp");
+      expect(
+        decodeURIComponent(
+          view.container
+            .querySelector(".ux-preview-phone img")
+            ?.getAttribute("src") ?? "",
+        ),
+      ).toContain(
+        slug === "mazha"
+          ? "/invitations/mazha/monsoon/keepsake.webp"
+          : "/templates/noor/zayn-aisha-phone.webp",
+      );
       expect(screen.getByText("₹917")).toBeVisible();
       expect(
         screen.getByText("One-time test payment. No money is charged."),

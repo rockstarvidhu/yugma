@@ -899,39 +899,6 @@
   }
 }
 
-/* Keep the monsoon treatment local to Mazha's homepage artwork. */
-@font-face {
-  font-family: "Yugma Mazha Malayalam";
-  src: url("/invitations/mazha/chilanka-malayalam.woff2") format("woff2");
-  font-display: swap;
-}
-.yv4-home [data-artwork="mazha"][data-hero] .yv4-art-title {
-  top: 6%;
-  left: 0;
-  width: 100%;
-  text-align: center;
-  font: italic 400 22cqw/0.96 var(--yv4-display);
-  letter-spacing: -0.055em;
-  color: #033926;
-}
-.yv4-home [data-artwork="mazha"][data-hero] .yv4-art-title small {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3cqw;
-  font:
-    400 9.5cqw/1.1 "Yugma Mazha Malayalam",
-    serif;
-  margin-top: 1.8cqw;
-}
-.yv4-home [data-artwork="mazha"][data-hero] small::before,
-.yv4-home [data-artwork="mazha"][data-hero] small::after {
-  content: "";
-  height: 1px;
-  width: 9cqw;
-  background: currentColor;
-  opacity: 0.66;
-}
 @keyframes hp-ripple {
   0% {
     opacity: 0;
