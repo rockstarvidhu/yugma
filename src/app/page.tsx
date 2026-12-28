@@ -36,5 +36,36 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  return <Storefront account={await readAccountHeader()} />;
+  const site = "https://www.yugma.co.in/";
+  const identity = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": site + "#organization",
+        name: "YUGMA",
+        url: site,
+        description: metadata.description,
+      },
+      {
+        "@type": "WebSite",
+        name: "YUGMA",
+        alternateName: "YUGMA Digital Wedding Invitations",
+        url: site,
+        description: metadata.description,
+        publisher: { "@id": site + "#organization" },
+      },
+    ],
+  };
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(identity).replace(/</g, "\\u003c"),
+        }}
+      />
+      <Storefront account={await readAccountHeader()} />
+    </>
+  );
 }

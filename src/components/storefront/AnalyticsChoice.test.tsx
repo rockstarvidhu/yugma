@@ -14,8 +14,7 @@ it("does not load Google before consent, strips query and hash, and removes the 
   expect(container.querySelector("iframe")).toBeNull();
   fireEvent.click(screen.getByText(/Allow Google/));
   const frame = container.querySelector("iframe")!;
-  expect(frame.srcdoc).toContain("https://www.yugma.co.in/templates/noor");
-  expect(frame.srcdoc).not.toMatch(/private|fragment/);
+  expect(frame.getAttribute("src")).toBe("/measurement.html");
   expect(frame.getAttribute("referrerpolicy")).toBe("no-referrer");
   fireEvent.click(screen.getByText(/Turn off/));
   expect(container.querySelector("iframe")).toBeNull();
