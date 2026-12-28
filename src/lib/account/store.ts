@@ -119,7 +119,7 @@ const orderHistory = z.object({
 export async function listOwnedOrders({ client, ownerId }: Reader, page = 1) {
   const start = (page - 1) * 20;
   if (!canCreatePrivateDraft()) throw new Error("Orders are unavailable");
-  const { data, error } = await createServiceClient()
+  const history = createServiceClient()
     .from("orders")
     .select(
       "id,invitation_id,amount_paise,currency,status,test_entitlement,payment_mode,gateway_order_id,created_at,verified_at,template_id",
@@ -128,15 +128,28 @@ export async function listOwnedOrders({ client, ownerId }: Reader, page = 1) {
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .range(start, start + 20);
-  if (error) throw error;
-  const orders = orderHistory.array().parse(data);
-  const templateIds = [...new Set(orders.map((order) => order.template_id))];
-  const templates = templateIds.length
-    ? await client
-        .from("templates")
-        .select("id,registry_key")
-        .in("id", templateIds)
-    : null;
+  // The small public name index is independent of the order page. Keep it
+  // under the customer's RLS and never cache the payment history.
+  const [result, catalogue] = await Promise.all([
+    history,
+    client.from("templates").select("id,registry_key", { count: "exact" }),
+  ]);
+  if (result.error) throw result.error;
+  const orders = orderHistory.array().parse(result.data);
+  const templateIds = [
+    ...new Set(orders.slice(0, 20).map((order) => order.template_id)),
+  ];
+  // Keep the targeted query if the catalogue ever exceeds the API row limit.
+  const templates = !templateIds.length
+    ? null
+    : !catalogue.error &&
+        catalogue.count != null &&
+        catalogue.count === catalogue.data?.length
+      ? catalogue
+      : await client
+          .from("templates")
+          .select("id,registry_key")
+          .in("id", templateIds);
   if (templates?.error) throw templates.error;
   const keys = new Map(
     (templates?.data ?? []).map((row) => [row.id, row.registry_key as string]),

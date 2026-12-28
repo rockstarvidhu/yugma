@@ -22,6 +22,7 @@ import { RsvpOverview } from "@/components/studio/RsvpOverview";
 import {
   responseTotals,
   rsvpPublicationIds,
+  templateHasOwnerResponses,
   invitationRsvpMode,
 } from "@/lib/rsvp/store";
 import { studioTemplateVisible } from "@/lib/mazha-preview";
@@ -46,57 +47,86 @@ export default async function StudioPage({
   const view =
     query.view === "drafts" || query.view === "published" ? query.view : "all";
   const cursor = draftIdSchema.safeParse(query.after);
-  const [result, publications] = await Promise.all([
-    view === "published"
-      ? null
-      : listDrafts(reader, cursor.success ? cursor.data : null).catch(
-          () => null,
-        ),
-    view === "drafts" ? [] : listOwnerPublications(reader).catch(() => null),
-  ]);
-  const drafts =
-    result?.drafts.filter((draft) => {
-      const design = catalogueDefinitions.find(
-        ({ id }) => id === draft.templateKey,
-      );
-      return !design || studioTemplateVisible(design);
-    }) ?? [];
   const mode = checkoutMode();
-  const publishedIds = publications?.map(({ id }) => id) ?? [];
-  const replies =
-    publishedIds.length && invitationRsvpMode()
-      ? rsvpPublicationIds(reader.client, reader.ownerId, publishedIds).catch(
-          () => null,
-        )
-      : Promise.resolve(new Set<string>());
-
-  const [draftOrders, rsvpIds, byId, guests, counts] = await Promise.all([
-    drafts.length && mode && canCreatePrivateDraft()
+  // Each list can request its own details as soon as it arrives.
+  async function draftSection() {
+    const result =
+      view === "published"
+        ? null
+        : await listDrafts(reader, cursor.success ? cursor.data : null).catch(
+            () => null,
+          );
+    const drafts =
+      result?.drafts.filter((draft) => {
+        const design = catalogueDefinitions.find(
+          ({ id }) => id === draft.templateKey,
+        );
+        return !design || studioTemplateVisible(design);
+      }) ?? [];
+    const draftOrders = await (drafts.length && mode && canCreatePrivateDraft()
       ? listCartOrders(
           createServiceClient(),
           reader.ownerId,
           drafts.map((x) => x.id),
         ).catch(() => null)
-      : [],
-    replies,
-    publishedDraftsById(reader, publishedIds).catch(() => null),
-    Promise.all(
-      (publications ?? []).map(({ share_slug }) =>
-        loadPublicInvitation(share_slug).catch(() => null),
-      ),
-    ),
-    replies.then((ids) =>
+      : []);
+    return { result, drafts, draftOrders };
+  }
+  async function publicationSection() {
+    const publications =
+      view === "drafts"
+        ? []
+        : await listOwnerPublications(reader).catch(() => null);
+    const publishedIds = publications?.map(({ id }) => id) ?? [];
+    const details = publishedDraftsById(reader, publishedIds).catch(() => null);
+    const replies =
+      publishedIds.length && invitationRsvpMode()
+        ? details
+            .then((drafts) => {
+              // The owner-scoped published rows already contain the template key.
+              // Fall back to the eligibility query if any draft could not be parsed.
+              if (!drafts || publishedIds.some((id) => !drafts.has(id))) {
+                return rsvpPublicationIds(
+                  reader.client,
+                  reader.ownerId,
+                  publishedIds,
+                );
+              }
+              return new Set(
+                publishedIds.filter((id) =>
+                  templateHasOwnerResponses(drafts.get(id)!.templateKey),
+                ),
+              );
+            })
+            .catch(() => null)
+        : Promise.resolve(new Set<string>());
+
+    const [rsvpIds, byId, guests, counts] = await Promise.all([
+      replies,
+      details,
       Promise.all(
-        publishedIds.map((id) =>
-          ids?.has(id)
-            ? responseTotals(reader.client, id, reader.ownerId).catch(
-                () => null,
-              )
-            : undefined,
+        (publications ?? []).map(({ share_slug }) =>
+          loadPublicInvitation(share_slug).catch(() => null),
         ),
       ),
-    ),
-  ]);
+      replies.then((ids) =>
+        Promise.all(
+          publishedIds.map((id) =>
+            ids?.has(id)
+              ? responseTotals(reader.client, id, reader.ownerId).catch(
+                  () => null,
+                )
+              : undefined,
+          ),
+        ),
+      ),
+    ]);
+    return { publications, rsvpIds, byId, guests, counts };
+  }
+  const [
+    { result, drafts, draftOrders },
+    { publications, rsvpIds, byId, guests, counts },
+  ] = await Promise.all([draftSection(), publicationSection()]);
   const paymentByDraft = new Map(
     draftOrders?.map((order) => [order.invitation_id, order]),
   );

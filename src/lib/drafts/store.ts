@@ -52,20 +52,24 @@ function toDraft(
   };
 }
 
-export async function listDrafts(
+async function draftPage(
   { client, ownerId }: DraftReader,
   after: string | null,
+  columns: string,
 ) {
   const query = client
     .from("invitations")
-    .select(ownerColumns)
+    .select(columns)
     .eq("owner_id", ownerId)
     .eq("status", "draft")
     .order("id")
     .limit(DRAFT_PAGE_SIZE + 1);
   const { data, error } = await (after ? query.gt("id", after) : query);
   if (error) throw error;
-  const rows = ownerRow.array().parse(data);
+  return data;
+}
+
+function pageFromRows(rows: z.output<typeof ownerRow>[]) {
   const drafts = rows
     .slice(0, DRAFT_PAGE_SIZE)
     .map((row) => toDraft(row, row.template.registry_key));
@@ -73,6 +77,42 @@ export async function listDrafts(
     drafts,
     nextCursor:
       rows.length > DRAFT_PAGE_SIZE ? drafts[DRAFT_PAGE_SIZE - 1].id : null,
+  };
+}
+
+export async function listDrafts(reader: DraftReader, after: string | null) {
+  return pageFromRows(
+    ownerRow.array().parse(await draftPage(reader, after, ownerColumns)),
+  );
+}
+
+// PostgREST joins on (invitation_id, owner_id) under the same customer RLS.
+// Preserve the original cursor even when a whole page has been dismissed.
+const dismissal = z.object({ invitation_id: draftIdSchema });
+const cartRow = ownerRow.extend({
+  dismissal: z.union([dismissal, z.array(dismissal), z.null()]),
+});
+
+export async function listCartDrafts(
+  reader: DraftReader,
+  after: string | null,
+) {
+  const rows = cartRow
+    .array()
+    .parse(
+      await draftPage(
+        reader,
+        after,
+        ownerColumns + ",dismissal:invitation_cart_dismissals(invitation_id)",
+      ),
+    );
+  const page = pageFromRows(rows);
+  return {
+    ...page,
+    drafts: page.drafts.filter((_, i) => {
+      const value = rows[i].dismissal;
+      return Array.isArray(value) ? !value.length : value === null;
+    }),
   };
 }
 

@@ -25,6 +25,18 @@ export function BrowseLink({
 }: Omit<ComponentProps<typeof Link>, "href"> & { href: string }) {
   const [intent, setIntent] = useState(false);
   const opening = useRef(false);
+  const warmed = useRef(false);
+  const createsDraft = href.startsWith("/create/");
+  function warm() {
+    if (createsDraft) {
+      // Fetch only the action module. Never invoke it before the actual click.
+      if (warmed.current) return;
+      warmed.current = true;
+      void import("@/app/create/open").catch(() => {
+        warmed.current = false;
+      });
+    } else if (prefetch == null && !intent) setIntent(true);
+  }
   useEffect(() => {
     if (!href.startsWith("/create/")) return;
     const reset = () => {
@@ -75,17 +87,17 @@ export function BrowseLink({
               );
           });
       }}
-      prefetch={!href.startsWith("/create/") && (prefetch ?? intent)}
+      prefetch={!createsDraft && (prefetch ?? intent)}
       onMouseEnter={(e) => {
-        setIntent(true);
+        warm();
         onMouseEnter?.(e);
       }}
       onFocus={(e) => {
-        setIntent(true);
+        warm();
         onFocus?.(e);
       }}
       onTouchStart={(e) => {
-        setIntent(true);
+        warm();
         onTouchStart?.(e);
       }}
     >

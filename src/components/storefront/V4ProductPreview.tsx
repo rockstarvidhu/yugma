@@ -45,6 +45,7 @@ export function V4ProductPreview({
             )}
             <Image
               src={environment.src}
+              loading="eager"
               alt=""
               fill
               sizes="(max-width: 850px) 100vw, 56vw"

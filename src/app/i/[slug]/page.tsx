@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { InvitationRenderer } from "@/invitations/renderer/InvitationRenderer";
-import { invitationDescription, invitationPath } from "@/lib/publish/contract";
+import {
+  invitationDescription,
+  invitationPath,
+  shareSlugSchema,
+} from "@/lib/publish/contract";
 import type { InvitationImage } from "@/lib/invitation-schema";
 import type { PublishedScrapbookPhotos } from "@/templates/types";
 import {
@@ -50,14 +54,19 @@ export default async function InvitationPage({
   params,
 }: PageProps<"/i/[slug]">) {
   const { slug } = await params;
-  const invitation = await load(slug);
+  if (!shareSlugSchema.safeParse(slug).success) notFound();
+  // Both RPCs independently enforce guest access. Never render an RSVP
+  // until publication and template eligibility have also been checked.
+  const [invitation, acceptingReplies] = await Promise.all([
+    load(slug),
+    rsvpAvailable(slug).catch(() => false),
+  ]);
   if (!invitation) notFound();
   const publishedCover = invitation.cover
     ? { ...invitation.cover, src: `${invitationPath(slug)}/cover` }
     : undefined;
   const liveRsvp =
-    templateHasOwnerResponses(invitation.registry_key) &&
-    (await rsvpAvailable(slug).catch(() => false));
+    templateHasOwnerResponses(invitation.registry_key) && acceptingReplies;
   const photos: PublishedScrapbookPhotos = {};
   const gallery: InvitationImage[] = [];
   for (const { slot, alt, focalPosition, caption } of invitation.media) {

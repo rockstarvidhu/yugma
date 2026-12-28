@@ -45,9 +45,10 @@ export default async function FavouritesPage() {
         </p>
       ) : items.length ? (
         <ul className="yv4-catalogue-cards" role="list">
-          {items.map((item) => (
+          {items.map((item, index) => (
             <li key={item.templateId}>
               <V4Card
+                priority={index === 0}
                 item={item}
                 variant="wishlist"
                 signedIn

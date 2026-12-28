@@ -33,6 +33,7 @@ const catalogueDescriptions: Readonly<Partial<Record<string, string>>> = {
 
 export function V4Card({
   item,
+  priority = false,
   variant = "catalogue",
   saved,
   returnTo = "/templates",
@@ -40,6 +41,7 @@ export function V4Card({
   signedIn = false,
 }: {
   item: CatalogueItem;
+  priority?: boolean;
   variant?: "catalogue" | "featured" | "related" | "wishlist";
   saved?: boolean;
   returnTo?: string;
@@ -67,6 +69,7 @@ export function V4Card({
           <TemplateCover
             id={item.templateId}
             preview={item.preview}
+            priority={priority}
             sizes="(max-width:680px) 44vw, (max-width:1200px) 28vw, 340px"
           />
         </BrowseLink>

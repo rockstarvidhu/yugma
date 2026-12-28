@@ -5,7 +5,15 @@ import { redirect } from "next/navigation";
 import { createAuthClient, getSupabaseConfig } from "./client";
 import { customerReturnPath } from "./studio-path";
 
-export async function getServerAuth({ writeCookies = false } = {}) {
+// Only share the read-only client within a single React server render.
+// Mutations and session refreshes must always use their own cookie writer.
+const readClient = cache(() => serverClient(false));
+
+export function getServerAuth({ writeCookies = false } = {}) {
+  return writeCookies ? serverClient(true) : readClient();
+}
+
+async function serverClient(writeCookies: boolean) {
   // Keep guards request-time even when credentials are only set at runtime.
   const store = await cookies();
   const config = getSupabaseConfig();

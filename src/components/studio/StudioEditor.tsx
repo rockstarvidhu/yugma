@@ -302,17 +302,14 @@ export function StudioEditor({
   const newEvent = useRef<string | null>(null);
   const restoreFocus = useRef(false);
   const savedHostsText = saved.data.hosts?.join("\n") ?? "";
+  // Reuse draft JSON for dirty checks and autosave, including date-only edits.
+  const draftText = useMemo(() => JSON.stringify(draft), [draft]);
+  const savedText = useMemo(() => JSON.stringify(saved.data), [saved.data]);
   const fields = useMemo(
-    () => JSON.stringify([draft, dates, endDates, pins, hosts]),
-    [draft, dates, endDates, pins, hosts],
+    () => draftText + JSON.stringify([dates, endDates, pins, hosts]),
+    [draftText, dates, endDates, pins, hosts],
   );
-  const draftChanged = useMemo(
-    () =>
-      lastAutoSave === undefined &&
-      draft !== saved.data &&
-      JSON.stringify(draft) !== JSON.stringify(saved.data),
-    [lastAutoSave, draft, saved.data],
-  );
+  const draftChanged = draftText !== savedText;
   const dirty =
     lastAutoSave !== undefined
       ? fields !== lastAutoSave
