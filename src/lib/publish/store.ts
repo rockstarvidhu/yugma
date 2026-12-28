@@ -190,6 +190,12 @@ const guestContentRow = z.object({
         assetId: draftIdSchema,
         bytes: z.number().int().min(1).max(MAX_PHOTO_BYTES),
         alt: z.string().trim().min(1).max(240),
+        position: z
+          .number()
+          .int()
+          .min(0)
+          .max(MAX_GALLERY_IMAGES - 1)
+          .optional(),
         caption: z.string().max(500).optional(),
         focalPosition: focalPositionSchema.optional(),
       }),

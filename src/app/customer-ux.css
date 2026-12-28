@@ -400,9 +400,14 @@
   font: 600 0.83rem/1 var(--ux-font);
   padding: 0 0.35rem;
 }
+/* Balance the visible gaps between the 19px heart, bag and 44px avatar. */
+.ux-account-nav > a[href="/cart"] {
+  padding-inline-end: calc((44px - 19px) / 2);
+}
 .ux-count {
   position: absolute;
-  inset: 4px 0 auto auto;
+  inset: -2px 11px auto auto;
+  line-height: 1rem;
   min-width: 1rem;
   text-align: center;
   border-radius: 10px;
@@ -878,6 +883,10 @@
 .ux-visual-studio .studio-form [data-editor-panel] {
   display: none;
 }
+.ux-visual-studio [data-section="venue"] [data-editor-panel="venue"],
+.ux-visual-studio
+  [data-section="celebrations"]
+  [data-editor-panel="celebrations"],
 .ux-visual-studio [data-section="couple"] [data-editor-panel="couple"],
 .ux-visual-studio [data-section="content"] [data-editor-panel="content"],
 .ux-visual-studio [data-section="photos"] [data-editor-panel="photos"],
@@ -1405,4 +1414,17 @@
 }
 .ux-delete-dialog [role="alert"] {
   color: #833f32;
+}
+@media (max-width: 390px) {
+  .yugma-v4 .yv4-header:has(.ux-account-nav) .yv4-brand-lockup .yv4-brand {
+    width: clamp(62px, calc(100vw - 290px), 86px);
+  }
+}
+@media (max-width: 355px) {
+  .yugma-v4 .yv4-header:has(.ux-account-nav) .yv4-brand-symbol {
+    display: none;
+  }
+  .yugma-v4 .yv4-header:has(.ux-account-nav) .yv4-header-inner {
+    padding-inline: 10px;
+  }
 }

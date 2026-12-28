@@ -3,6 +3,7 @@
 import { BrowseLink as Link } from "./BrowseLink";
 import { TemplateCover as Cover } from "./TemplateCover";
 import { memo, useRef, useState, type CSSProperties } from "react";
+import { CookieBanner } from "./AnalyticsChoice";
 import { V4Icon } from "./V4Icon";
 
 export type HeroDesign = {
@@ -187,6 +188,7 @@ export function V4Hero({ designs }: { designs: HeroDesign[] }) {
             </>
           )}
         </div>
+        <CookieBanner />
       </div>
     </section>
   );

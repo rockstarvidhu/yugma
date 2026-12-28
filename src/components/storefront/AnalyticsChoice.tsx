@@ -1,6 +1,7 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import Link from "next/link";
+import { useState, useSyncExternalStore } from "react";
 
 const preference = "yugma.analytics.v1";
 const changed = "yugma:analytics";
@@ -20,7 +21,8 @@ function subscribe(refresh: () => void) {
 
 function choice() {
   try {
-    return localStorage.getItem(preference) === "yes" ? "yes" : "no";
+    const value = localStorage.getItem(preference);
+    return value === "yes" || value === "no" ? value : "unset";
   } catch {
     return "blocked";
   }
@@ -29,7 +31,7 @@ function choose(enable: boolean) {
   try {
     localStorage.setItem(preference, enable ? "yes" : "no");
   } catch {
-    return;
+    return false;
   }
   if (!enable) {
     for (const name of ["_ga", "_ga_" + measurement.slice(2)]) {
@@ -41,13 +43,68 @@ function choose(enable: boolean) {
     }
   }
   window.dispatchEvent(new Event(changed));
+  return true;
+}
+
+function useConsent() {
+  return useSyncExternalStore(subscribe, choice, () => null);
+}
+
+export function CookieBanner() {
+  const consent = useConsent();
+  const [dismissed, setDismissed] = useState(false);
+  if (consent !== "unset" || dismissed) return null;
+  function respond(enable: boolean) {
+    if (!choose(enable)) setDismissed(true);
+  }
+  return (
+    <aside className="hp-cookies" aria-label="Cookie preferences">
+      <p>
+        We use optional analytics cookies to understand how you explore YUGMA
+        and improve your experience.
+        <Link href="/policies/privacy#analytics">Privacy Policy</Link>
+      </p>
+      <div>
+        <button type="button" onClick={() => respond(false)}>
+          Decline
+        </button>
+        <button type="button" onClick={() => respond(true)}>
+          Accept
+        </button>
+      </div>
+    </aside>
+  );
+}
+
+export function AnalyticsSettings() {
+  const consent = useConsent();
+  const [failed, setFailed] = useState(false);
+  if (!consent) return null;
+  if (consent === "blocked")
+    return <p>Analytics is off because browser storage is unavailable.</p>;
+  const active = consent === "yes";
+  return (
+    <div>
+      <button
+        type="button"
+        className="studio-link"
+        onClick={() => setFailed(!choose(!active))}
+      >
+        {active
+          ? "Turn off Google Analytics"
+          : "Allow Google Analytics cookies"}
+      </button>
+      {failed && (
+        <p role="alert">Your browser couldn’t save this preference.</p>
+      )}
+    </div>
+  );
 }
 
 // Unmount the entire tag with the public page. Never attach Google listeners
 // to the top-level router, where subsequent URLs could contain private IDs.
-export function AnalyticsChoice({ path }: { path: string }) {
-  const consent = useSyncExternalStore(subscribe, choice, () => "no");
-  const active = consent === "yes";
+export function AnalyticsMeasurement({ path }: { path: string }) {
+  const active = useConsent() === "yes";
   const allowed =
     active &&
     window.location.origin === site &&
@@ -55,29 +112,14 @@ export function AnalyticsChoice({ path }: { path: string }) {
     /^\/(?:templates(?:\/[a-z0-9-]+)?|guides\/[a-z0-9-]+|support|policies\/(?:terms|privacy|delivery-refunds))?$/.test(
       path,
     );
+  if (!allowed) return null;
   return (
-    <>
-      <button
-        type="button"
-        className="underline underline-offset-4"
-        disabled={consent === "blocked"}
-        onClick={() => choose(!active)}
-      >
-        {active
-          ? "Turn off Google Analytics"
-          : consent === "blocked"
-            ? "Analytics unavailable"
-            : "Allow Google Analytics cookies"}
-      </button>
-      {allowed && (
-        <iframe
-          hidden
-          title="Anonymous page measurement"
-          referrerPolicy="no-referrer"
-          key={path}
-          src="/measurement.html"
-        />
-      )}
-    </>
+    <iframe
+      hidden
+      title="Anonymous page measurement"
+      referrerPolicy="no-referrer"
+      key={path}
+      src="/measurement.html"
+    />
   );
 }

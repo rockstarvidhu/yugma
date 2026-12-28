@@ -1,4 +1,5 @@
 "use client";
+import { namedPanel } from "@/components/studio/photo-layout";
 
 import { useLocalPhotos } from "@/components/studio/useLocalPhotos";
 import { entreNousPhotoSlots } from "@/lib/invitation-schema";
@@ -115,13 +116,15 @@ export function EntreNousDemo({
       )}
     >
       <form noValidate onSubmit={apply}>
-        <fieldset data-guest-panel="photos">
-          <legend>Photographs</legend>
-          {problem && <p role="alert">{problem}</p>}
-          {entreNousPhotoSlots.map((slot) =>
-            field(slot, entreNousPhotoLabels[slot]),
-          )}
-        </fieldset>
+        {problem && <p role="alert">{problem}</p>}
+        {entreNousPhotoSlots.map((slot) => (
+          <fieldset
+            key={slot}
+            data-guest-panel={namedPanel("entre-nous", slot)}
+          >
+            {field(slot, entreNousPhotoLabels[slot])}
+          </fieldset>
+        ))}
         <fieldset className="studio-events" data-guest-panel="couple">
           <legend>Couple</legend>
           <div className="studio-grid">

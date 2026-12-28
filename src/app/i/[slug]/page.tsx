@@ -69,11 +69,18 @@ export default async function InvitationPage({
     templateHasOwnerResponses(invitation.registry_key) && acceptingReplies;
   const photos: PublishedScrapbookPhotos = {};
   const gallery: InvitationImage[] = [];
-  for (const { slot, alt, focalPosition, caption } of invitation.media) {
+  for (const {
+    slot,
+    alt,
+    focalPosition,
+    caption,
+    position,
+  } of invitation.media) {
     const photo = {
       src: guestPhotoPath(slug, slot),
       alt,
       focalPosition,
+      ...(position === undefined ? {} : { position }),
       caption,
     };
     if (slot.startsWith("noor-") || slot.startsWith("gallery-"))

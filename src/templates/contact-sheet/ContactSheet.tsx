@@ -3,7 +3,7 @@ import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { guestTracks } from "../guest-tracks";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
 
-import { photoScale, sceneKey } from "@/lib/photo-framing";
+import { frameAt, photoScale, sceneKey } from "@/lib/photo-framing";
 import Image from "next/image";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
@@ -129,8 +129,10 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
     events.map((e) => format(e.startsAt, { dateStyle: "short" })),
   ).size;
   const section = invitation.welcomeNote ? 2 : 1;
+  const positioned =
+    props.rehearseRsvp || images.some((p) => p.position !== undefined);
   function photo(i: number) {
-    const im = images[i % images.length],
+    const im = frameAt(images, i),
       fp = im?.focalPosition;
     return im ? (
       <Image
@@ -254,7 +256,10 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
               <div className="prints">
                 {[couple.partnerOne, couple.partnerTwo].map((name, i) => (
                   <figure key={i}>
-                    {photo(i + (demo || images.length === 2 ? 0 : 1))}
+                    {photo(
+                      i +
+                        (demo || (!positioned && images.length === 2) ? 0 : 1),
+                    )}
                     <figcaption>{name}</figcaption>
                   </figure>
                 ))}
@@ -281,7 +286,7 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
               <article key={event.id}>
                 {!!images.length && (
                   <div className="little">
-                    {photo(demo ? [9, 6, 13][i] : i + 1)}
+                    {photo(demo ? [9, 6, 13][i] : i + (positioned ? 3 : 1))}
                   </div>
                 )}
                 <div>

@@ -4,6 +4,7 @@ import type { DraftEvent } from "@/lib/studio/draft-fields";
 import { StudioField } from "./StudioField";
 
 export function StudioEventFields({
+  photo,
   event,
   index,
   eventLabel = "Ceremony",
@@ -17,6 +18,7 @@ export function StudioEventFields({
   details,
   order,
 }: {
+  photo?: React.ReactNode;
   event: DraftEvent;
   arabicTitleEnabled?: boolean;
   index: number;
@@ -211,6 +213,7 @@ export function StudioEventFields({
           onChange={(description) => update({ description })}
           issues={issues}
         />
+        {photo}
         <div className="flex flex-wrap gap-2">
           {order && (
             <>

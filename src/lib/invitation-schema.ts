@@ -64,6 +64,12 @@ export const focalPositionSchema = z.object({
   y: z.number().min(0).max(1),
 });
 export const invitationImageSchema = z.object({
+  position: z
+    .number()
+    .int()
+    .min(0)
+    .max(MAX_GALLERY_IMAGES - 1)
+    .optional(),
   src: webUrl("Image URL"),
   alt: text("Image description", 240),
   caption: optionalText("Image caption", 500),

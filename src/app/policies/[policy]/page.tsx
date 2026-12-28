@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { AnalyticsSettings } from "@/components/storefront/AnalyticsChoice";
 import { PolicyLinks } from "@/components/storefront/PolicyLinks";
 import { StudioShell } from "@/components/studio/StudioShell";
 import { checkoutMode } from "@/lib/checkout/mode";
 import { livePolicyLinks, supportMailbox } from "@/lib/customer-support";
 import { configuredSiteOrigin } from "@/lib/site-metadata";
+
+const analyticsHeading = "Optional analytics cookies";
 
 const policies = {
   privacy: {
@@ -18,8 +21,8 @@ const policies = {
         "We use your email address to sign you in and send account and order messages. We save the event details and photos you add so you can edit and publish your invitation from your account. We use cookies to keep you signed in.",
       ],
       [
-        "Optional analytics cookies",
-        "If you choose Allow Google Analytics cookies, Google receives the public page address, browser and device information and cookie identifiers to help us measure visits. We exclude query strings, Studio, checkout, guest invitations and sign-in pages. We store your choice in this browser. Select Turn off Google Analytics in the footer to withdraw consent and clear these analytics cookies.",
+        analyticsHeading,
+        "If you accept analytics cookies, Google receives the public page address, browser and device information and cookie identifiers to help us measure visits. We exclude query strings, Studio, checkout, guest invitations and sign-in pages. We store your choice in this browser. You can change your preference here at any time. Turning analytics off clears these cookies.",
       ],
       [
         "Published invitations and RSVPs",
@@ -135,9 +138,14 @@ export default async function PolicyPage({
     >
       <p>{policy.intro}</p>
       {policy.sections.map(([heading, description]) => (
-        <section key={heading} className="studio-panel grid gap-2">
+        <section
+          key={heading}
+          id={heading === analyticsHeading ? "analytics" : undefined}
+          className="studio-panel grid gap-2"
+        >
           <h2 className="font-editorial text-2xl">{heading}</h2>
           <p>{description}</p>
+          {heading === analyticsHeading && <AnalyticsSettings />}
         </section>
       ))}
       <section className="studio-panel grid gap-2">

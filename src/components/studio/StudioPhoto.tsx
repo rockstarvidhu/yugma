@@ -1,15 +1,7 @@
 "use client";
 
 import { PhotoPicker } from "@/components/studio/PhotoPicker";
-import {
-  createContext,
-  useContext,
-  useLayoutEffect,
-  type ReactNode,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useRef, useState } from "react";
 import { CoverPhoto } from "@/components/invitation/CoverPhoto";
 import { Button } from "@/components/ui/Button";
 import { resolveCoverPhoto, type CoverPhotoSource } from "@/lib/cover-photo";
@@ -32,91 +24,6 @@ type Selection = { file: File; assetId?: string };
 const center = { x: 0.5, y: 0.5 };
 const defaultAlt = "Wedding cover photograph";
 
-type UploadSlot = {
-  field: string;
-  upload: (file: File) => Promise<boolean | undefined>;
-};
-const SlotContext = createContext<Map<HTMLInputElement, UploadSlot> | null>(
-  null,
-);
-export function PhotoBatch({
-  total,
-  count,
-  children,
-  disabled,
-}: {
-  total?: number;
-  count: number;
-  children: ReactNode;
-  disabled: boolean;
-}) {
-  const [slots] = useState(() => new Map<HTMLInputElement, UploadSlot>());
-  const [message, setMessage] = useState("");
-  const [running, setRunning] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  async function add(files: File[]) {
-    if (!files.length || disabled || running) return;
-    setRunning(true);
-    const done = new Set<string>();
-    try {
-      for (const file of files) {
-        const next = Array.from(
-          root.current?.querySelectorAll<HTMLInputElement>(
-            "input[type=file]",
-          ) ?? [],
-        )
-          .map((el) => slots.get(el))
-          .find((item) => item && !done.has(item.field));
-        if (!next) {
-          setMessage(
-            `No more empty slots. ${files.length - done.size} photos were not added.`,
-          );
-          return;
-        }
-        setMessage(`Adding photo ${done.size + 1} of ${files.length}…`);
-        if (!(await next.upload(file))) {
-          setMessage(
-            `Stopped after ${done.size} of ${files.length} photos. Check the selected slot.`,
-          );
-          return;
-        }
-        done.add(next.field);
-        await new Promise<void>((resolve) =>
-          requestAnimationFrame(() => resolve()),
-        );
-      }
-      setMessage(`${done.size} photos added.`);
-    } finally {
-      setRunning(false);
-    }
-  }
-  return (
-    <SlotContext.Provider value={slots}>
-      <div className="studio-field">
-        <label htmlFor="studio-batch">Add multiple photos</label>
-        <PhotoPicker
-          id="studio-batch"
-          multiple
-          disabled={disabled || running}
-          onChange={(e) => {
-            const files = Array.from(e.currentTarget.files ?? []);
-            e.currentTarget.value = "";
-            void add(files);
-          }}
-        />
-        <p aria-live="polite" className="text-sm">
-          {!message && total && count <= total
-            ? `${count} of ${total} photos selected. `
-            : null}
-          {message || "New photos fill empty spaces in order."}
-        </p>
-      </div>
-      <div ref={root} className="studio-photo-list">
-        {children}
-      </div>
-    </SlotContext.Provider>
-  );
-}
 export function StudioPhoto({
   draftId,
   field = "coverImage",
@@ -195,15 +102,6 @@ export function StudioPhoto({
     input.current?.focus({ preventScroll: true });
   }, [uploading]);
 
-  const slots = useContext(SlotContext);
-  useLayoutEffect(() => {
-    const el = input.current;
-    if (!slots || !el || photo || disabled || !available) return;
-    slots.set(el, { field, upload: (file) => select({ file }) });
-    return () => {
-      slots.delete(el);
-    };
-  });
   async function select(selection: Selection) {
     if (disabled || !available || running.current) return;
 
@@ -289,7 +187,7 @@ export function StudioPhoto({
     <fieldset
       className="studio-events"
       data-photo-field={field}
-      disabled={disabled}
+      disabled={disabled && !uploading}
       onPointerDown={() => onTarget?.(field, display)}
       onFocus={() => onTarget?.(field, display)}
     >
@@ -313,13 +211,13 @@ export function StudioPhoto({
         <div className="studio-events">
           {available ? (
             <div className="studio-field">
-              <label htmlFor={`${prefix}-file`}>
+              <label className="sr-only" htmlFor={`${prefix}-file`}>
                 {`${current ? "Replace" : "Choose"} ${lowerLabel}`}
               </label>
               <PhotoPicker
                 id={`${prefix}-file`}
                 ref={input}
-
+                data-replace={current ? "true" : undefined}
                 aria-describedby={failure ? `${prefix}-error` : undefined}
                 aria-invalid={failure ? true : undefined}
                 disabled={uploading}

@@ -51,26 +51,24 @@ it.each([
         ),
       },
     });
-  choose(1);
+  choose(0);
   fireEvent.change(screen.getByLabelText("Zoom"), { target: { value: "175" } });
-  choose(2);
+  choose(1);
   expect(screen.getByTestId("sources")).toHaveTextContent("blob:1,blob:2");
   expect(screen.getByTestId("active")).toHaveTextContent("blob:2");
   expect(screen.getAllByLabelText("Zoom")[0]).toHaveValue("175");
   expect(revoke).not.toHaveBeenCalled();
-  choose(2);
+  choose(1);
   expect(revoke).toHaveBeenCalledWith("blob:2");
   expect(screen.getByTestId("sources")).toHaveTextContent("blob:1,blob:3");
   fireEvent.click(screen.getAllByRole("button", { name: /^Remove / })[1]);
-  choose(0);
+  choose(1);
   expect(screen.getByTestId("sources")).toHaveTextContent("blob:1,blob:4");
   if (slug !== "under-the-same-sky") {
-    choose(3);
+    choose(2);
     expect(screen.getByTestId("sources")).toHaveTextContent(
       "blob:1,blob:4,blob:5",
     );
   }
-  fireEvent.click(screen.getByText("Restore sample photos"));
-  choose(0, 2);
-  expect(screen.getAllByLabelText("Zoom")).toHaveLength(2);
+  expect(container.querySelector("input[multiple]")).toBeNull();
 });

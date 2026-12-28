@@ -69,14 +69,14 @@ export function useLocalPhotos<Slot extends string>(maxBytes?: number) {
   function field(slot: Slot, label: string) {
     const photo = photos[slot];
     return (
-      <div key={slot} data-photo-src={photo?.src}>
+      <div className="guest-photo-slot" key={slot} data-photo-src={photo?.src}>
         <label>
           {label}
           <PhotoPicker
             limit={maxBytes}
             name={slot}
             disabled={applying}
-
+            data-replace={photo ? "true" : undefined}
             onChange={(e) => {
               const file = e.currentTarget.files?.[0];
               e.currentTarget.value = "";
@@ -86,6 +86,8 @@ export function useLocalPhotos<Slot extends string>(maxBytes?: number) {
         </label>
         {photo && (
           <>
+            {/* eslint-disable-next-line @next/next/no-img-element -- Temporary file preview. */}
+            <img className="guest-photo-thumb" src={photo.src} alt={label} />
             <PhotoControls
               src={photo.src}
               value={photo.focalPosition}

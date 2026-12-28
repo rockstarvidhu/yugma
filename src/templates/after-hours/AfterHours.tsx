@@ -35,7 +35,11 @@ export function hoursPhotos({
     alt,
   });
   const cover = publishedCover ?? resolve(invitation.coverImage);
-  const photos = publishedGallery ?? invitation.gallery?.map(resolve) ?? [];
+  const gallery = publishedGallery ?? invitation.gallery?.map(resolve) ?? [];
+  const photos: (InvitationImage | undefined)[] = [];
+  gallery.forEach((image, i) => {
+    photos[image?.position ?? i] = image;
+  });
   const fallback = stock("glow");
   return {
     cover: demo

@@ -5,7 +5,11 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { GuestStudio } from "@/components/studio/GuestStudio";
 import type { Invitation } from "@/lib/invitation-schema";
-import { IMAGE_TYPES, MAX_ORIGINAL_PHOTO_MB } from "@/lib/media/contract";
+import { PhotoPicker } from "@/components/studio/PhotoPicker";
+import { PhotoControls } from "@/components/studio/PhotoControls";
+import { useGuestAlbum } from "@/components/studio/GuestAlbum";
+import type { FocalPosition } from "@/lib/invitation-schema";
+import { BAPTISM_ALBUM_LIMIT } from "./content";
 import { preparePhotoPreview } from "@/lib/media/prepare-photo";
 import { localEventTime, resolveEventStart } from "@/lib/preview-invitation";
 import { Baptism } from "./Baptism";
@@ -46,7 +50,17 @@ export function BaptismPreviewEditor() {
   const router = useRouter();
   const [invitation, setInvitation] = useState<Invitation>(sample);
   const [date, setDate] = useState(sampleDate);
-  const [photo, setPhoto] = useState<{ src: string; name: string }>();
+  const album = useGuestAlbum(
+    Array.from(
+      { length: BAPTISM_ALBUM_LIMIT },
+      (_, i) => "Family photo " + (i + 1),
+    ),
+  );
+  const [photo, setPhoto] = useState<{
+    src: string;
+    name: string;
+    focalPosition?: FocalPosition;
+  }>();
   const [photoError, setPhotoError] = useState("");
   const [previewRevision, setPreviewRevision] = useState(0);
   const photoTask = useRef<AbortController | null>(null);
@@ -95,7 +109,11 @@ export function BaptismPreviewEditor() {
   return (
     <GuestStudio
       templateKey="baptism"
-      hasLocalPhotos={!!photo}
+      hasLocalPhotos={!!photo || album.images.length > 0}
+      localPhotos={[
+        photo && { ...photo, alt: "Baby portrait" },
+        ...album.focused,
+      ]}
       title={BAPTISM_NAME}
       invitation={invitation}
       sections={["content", "celebrations", "photos"]}
@@ -106,6 +124,7 @@ export function BaptismPreviewEditor() {
         setInvitation(sample);
         setDate(sampleDate);
         clearPhoto();
+        album.clear();
         setPreviewRevision((revision) => revision + 1);
       }}
       preview={(data) => (
@@ -116,7 +135,8 @@ export function BaptismPreviewEditor() {
           previewSound
           invitation={data}
           gestureSoundtrack={baptismSoundtrack.src}
-          publishedCover={photo && { src: photo.src, alt: "Baby portrait" }}
+          publishedCover={photo && { ...photo, alt: "Baby portrait" }}
+          publishedGallery={album.images.length ? album.images : undefined}
         />
       )}
     >
@@ -203,13 +223,16 @@ export function BaptismPreviewEditor() {
           />
         </label>
       </fieldset>
-      <fieldset data-guest-panel="photos">
+      <fieldset data-guest-panel="photos">{album.controls}</fieldset>
+      <fieldset
+        className="guest-photo-slot"
+        data-guest-panel="content"
+        data-photo-src={photo?.src}
+      >
         <label>
           Baby photo
-          <input
-            type="file"
-            accept={IMAGE_TYPES.join(",")}
-            aria-describedby="baptism-photo-help"
+          <PhotoPicker
+            aria-label="Baby photo"
             onChange={(e) => {
               const file = e.currentTarget.files?.[0];
               e.currentTarget.value = "";
@@ -217,13 +240,23 @@ export function BaptismPreviewEditor() {
             }}
           />
         </label>
-        <small id="baptism-photo-help">
-          JPEG, PNG or WebP, up to {MAX_ORIGINAL_PHOTO_MB} MB.
-        </small>
         {photoError && <p role="alert">{photoError}</p>}
         {photo && (
           <>
             <p role="status">{photo.name}</p>
+            {/* eslint-disable-next-line @next/next/no-img-element -- Local image preview */}
+            <img
+              className="guest-photo-thumb"
+              alt="Selected baby photo"
+              src={photo.src}
+            />
+            <PhotoControls
+              src={photo.src}
+              value={photo.focalPosition}
+              onChange={(focalPosition) =>
+                setPhoto({ ...photo, focalPosition })
+              }
+            />
             <button type="button" className="yv4-button" onClick={clearPhoto}>
               Use sample photo
             </button>
