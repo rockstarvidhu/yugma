@@ -3,9 +3,11 @@ import { BrandLogo } from "@/components/brand/BrandLogo";
 import { PolicyLinks } from "./PolicyLinks";
 
 export function V4Footer({
+  publicPath = "/templates",
   supportEmail,
   tagline = "Digital wedding invitations for the story only you can tell.",
 }: {
+  publicPath?: string;
   supportEmail?: string;
   tagline?: string;
 }) {
@@ -37,7 +39,7 @@ export function V4Footer({
         </div>
         <div className="yv4-footer-bottom">
           <span>YUGMA</span>
-          <PolicyLinks />
+          <PolicyLinks publicPath={publicPath} />
         </div>
       </div>
     </footer>

@@ -185,7 +185,7 @@ export default async function TemplatePage({
           </section>
         )}
       </main>
-      <V4Footer />
+      <V4Footer publicPath={"/templates/" + item.templateId} />
     </div>
   );
 }

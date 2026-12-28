@@ -1,3 +1,4 @@
+import { AnalyticsChoice } from "./AnalyticsChoice";
 import Link from "next/link";
 
 export const policyLinks = [
@@ -6,7 +7,7 @@ export const policyLinks = [
   { href: "/policies/delivery-refunds", label: "Delivery and refunds" },
 ];
 
-export function PolicyLinks() {
+export function PolicyLinks({ publicPath }: { publicPath?: string }) {
   return (
     <nav aria-label="Support and policies">
       <ul className="flex flex-wrap gap-x-5 text-sm">
@@ -22,6 +23,13 @@ export function PolicyLinks() {
             </Link>
           </li>
         ))}
+        {publicPath &&
+          process.env.VERCEL_ENV === "production" &&
+          process.env.SITE_URL === "https://www.yugma.co.in" && (
+            <li>
+              <AnalyticsChoice path={publicPath} />
+            </li>
+          )}
       </ul>
     </nav>
   );
