@@ -16,7 +16,11 @@ it("does not load Google before consent, strips query and hash, and removes the 
   const frame = container.querySelector("iframe")!;
   expect(frame.getAttribute("src")).toBe("/measurement.html");
   expect(frame.getAttribute("referrerpolicy")).toBe("no-referrer");
+  document.cookie = "_ga=test; Domain=yugma.co.in; Path=/; Secure";
+  document.cookie = "_ga_DXT75K41VW=test; Path=/; Secure";
+  expect(document.cookie).toContain("_ga=test");
   fireEvent.click(screen.getByText(/Turn off/));
+  expect(document.cookie).not.toContain("_ga");
   expect(container.querySelector("iframe")).toBeNull();
 });
 it.each([
