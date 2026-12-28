@@ -132,7 +132,7 @@ export function Signature({ cards }: { cards: Card[] }) {
                 <TemplateCover
                   id={id}
                   preview={preview}
-                  hero={id === "mazha"}
+                  hero={id === "mazha" || id === "the-long-way"}
                   sizes="(max-width: 660px) 60vw, 24vw"
                 />
               </div>
@@ -196,7 +196,7 @@ const pictures = [
   "/all-of-us/4.webp",
   "/templates/entre-nous/mobile-hero.webp",
   "/under-the-same-sky/night.webp",
-  "/the-long-way/web/long-way-cover.webp",
+  "/the-long-way/web/nina-jai-hero.webp",
 ];
 export function HomepageProcess() {
   const section = useRef<HTMLElement>(null);

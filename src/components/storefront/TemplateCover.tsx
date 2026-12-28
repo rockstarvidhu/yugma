@@ -17,7 +17,19 @@ type Props = {
   priority?: boolean;
 };
 
-const mazha = "/invitations/mazha/river";
+// The lettering is composed for each crop, including the portrait demo.
+const portraits: Record<string, { hero?: string; phone: string } | undefined> =
+  {
+    mazha: {
+      hero: "/invitations/mazha/monsoon/showcase.webp",
+      phone: "/invitations/mazha/monsoon/keepsake.webp",
+    },
+    "the-long-way": {
+      hero: "/the-long-way/web/nina-jai-hero.webp",
+      phone: "/the-long-way/web/nina-jai-phone.webp",
+    },
+    noor: { phone: "/templates/noor/zayn-aisha-phone.webp" },
+  };
 const scribbled = "/invitations/scribbled-with-love";
 
 function Layer({
@@ -65,7 +77,8 @@ export function TemplateCover({
         {banner}
       </div>
     );
-  const art = id === "mazha" || id === "noor" || id === "scribbled-with-love";
+  const portrait = portraits[id];
+  const art = !!portrait || id === "scribbled-with-love";
   return (
     <div
       className="yv4-cover-art"
@@ -74,34 +87,17 @@ export function TemplateCover({
       role={art && !hero ? "img" : undefined}
       aria-label={art && !hero ? preview.alt : undefined}
     >
-      {id === "mazha" ? (
-        <>
-          <Layer
-            alt={hero ? preview.alt : ""}
-            src={
-              hero
-                ? mazha + "/showcase.webp"
-                : phone
-                  ? mazha + "/canoe.webp"
-                  : preview.src
-            }
-            name="yv4-art-base"
-            sizes={sizes}
-            priority={priority}
-          />
-          {hero && (
-            <span className="yv4-art-title">
-              Mazha <small lang="ml">മഴ</small>
-            </span>
-          )}
-          {phone && (
-            <span className="yv4-mazha-names">
-              Anand &amp; <br />
-              Meera
-              <small>21 June 2027</small>
-            </span>
-          )}
-        </>
+      {portrait ? (
+        <Layer
+          alt={hero ? preview.alt : ""}
+          src={
+            (hero ? portrait.hero : phone ? portrait.phone : undefined) ??
+            preview.src
+          }
+          name="yv4-art-base"
+          sizes={sizes}
+          priority={priority}
+        />
       ) : id === "scribbled-with-love" ? (
         <>
           <Layer

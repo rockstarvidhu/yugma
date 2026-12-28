@@ -11,10 +11,10 @@ export const mazhaListing: StorefrontTemplate = {
   demoLabel: "Open Invitation",
   personalizeUrl: "/demo/mazha/personalise#preview-editor",
   preview: {
-    src: "/invitations/mazha/river/catalogue.webp",
-    alt: "A couple sharing a red umbrella in a canoe on Kerala’s backwaters",
-    width: 960,
-    height: 960,
+    src: "/invitations/mazha/monsoon/catalogue.webp",
+    alt: "Leela & Ravi sharing a red umbrella in a canoe on Kerala’s backwaters",
+    width: 900,
+    height: 990,
   },
   features: [
     [

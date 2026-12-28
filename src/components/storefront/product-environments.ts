@@ -51,7 +51,7 @@ const environments: Record<string, Atmosphere> = {
     intensity: 0.22,
   },
   mazha: {
-    src: "/invitations/mazha/river/reeds.webp",
+    src: "/invitations/mazha/monsoon/pond.webp",
     focus: "50% 58%",
     color: "#003f38",
     kind: "rain",

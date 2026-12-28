@@ -407,39 +407,8 @@
 .yv4-cover-art[data-artwork="noor"] {
   background: #2e1d0f;
 }
-.yv4-cover-art[data-artwork="noor"] .yv4-art-base {
-  object-position: 53% 56%;
-}
-@font-face {
-  font-family: "Yugma Mazha Display";
-  src: url("/invitations/mazha/river/shrikhand.woff2") format("woff2");
-  font-display: swap;
-}
 .yv4-cover-art[data-artwork="mazha"] {
   background: #003f38;
-  container-type: inline-size;
-}
-.ux-preview-phone [data-artwork="mazha"] .yv4-art-base {
-  height: 68% !important;
-  object-position: center 63%;
-  mask-image: linear-gradient(black 93%, transparent);
-}
-.yv4-mazha-names {
-  position: absolute;
-  inset: 70% 0 auto;
-  text-align: center;
-  font:
-    400 16cqw/1 "Yugma Mazha Display",
-    serif;
-  letter-spacing: -0.035em;
-  color: #fff0c9;
-}
-.yv4-mazha-names small {
-  display: block;
-  margin-top: 3cqw;
-  font: 700 3.7cqw/1.5 sans-serif;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
 }
 .yv4-art-title {
   position: absolute;
@@ -449,15 +418,6 @@
   font: 400 clamp(22px, 4.25vw, 85px)/0.96 var(--yv4-display);
   letter-spacing: -0.06em;
   color: #f5e8ca;
-}
-.yv4-art-title small {
-  display: block;
-  font-size: 0.42em;
-  letter-spacing: 0;
-  margin-top: 0.38em;
-}
-.yv4-cover-art[data-artwork="noor"] .yv4-art-title {
-  top: 16%;
 }
 .yv4-cover-art[data-artwork="scribbled-with-love"] .yv4-art-title {
   top: 18%;
@@ -1084,12 +1044,35 @@
   }
 }
 
-/* The approved Noor cover includes lettering and a border in the image. */
-.yugma-v4 .yv4-cover-art[data-artwork="noor"] {
-  background: #251408;
+/* Keep the opening monogram and both names in the catalogue crop. */
+.yv4-card-cover [data-artwork="mazha"] .yv4-art-base,
+.yv4-card-cover [data-artwork="the-long-way"] .yv4-art-base {
+  object-position: center 10%;
 }
-.yugma-v4 .yv4-cover-art[data-artwork="noor"] .yv4-art-base {
-  object-fit: contain;
-  object-position: center;
-  transform: none;
+/* Leave space around the names when a cover is narrow. */
+.yv4-card--catalogue
+  .yv4-card-media:has(
+    [data-artwork="mazha"],
+    [data-artwork="the-long-way"],
+    [data-artwork="noor"]
+  ) {
+  container: invitation-cover / inline-size;
+}
+
+@container invitation-cover (max-width: 185px) {
+  .yv4-card--catalogue .yv4-card-media > .ux-favourite {
+    inset: -3px -3px auto auto;
+    border: 8px solid transparent;
+    background-clip: padding-box;
+    box-shadow: none;
+  }
+  .yv4-card--catalogue .yv4-card-media > .yv4-card-play {
+    inset: auto 5px 5px auto;
+    min-width: 28px;
+    width: 28px;
+    height: 28px;
+  }
+  .yv4-card--catalogue .yv4-card-media > .yv4-card-play::before {
+    inset: -8px;
+  }
 }
