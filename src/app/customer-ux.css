@@ -400,13 +400,13 @@
   font: 600 0.83rem/1 var(--ux-font);
   padding: 0 0.35rem;
 }
-/* Centre the bag and its badge as one unit without moving the tap target. */
-.ux-account-nav > a:has(.ux-count) {
-  padding-inline-end: 10px;
+/* Balance the visible gaps between the 19px heart, bag and 44px avatar. */
+.ux-account-nav > a[href="/cart"] {
+  padding-inline-end: calc((44px - 19px) / 2);
 }
 .ux-count {
   position: absolute;
-  inset: 3px 5px auto auto;
+  inset: -2px 11px auto auto;
   line-height: 1rem;
   min-width: 1rem;
   text-align: center;
