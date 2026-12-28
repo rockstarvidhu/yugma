@@ -71,14 +71,7 @@ export function AnalyticsChoice({ path }: { path: string }) {
           title="Anonymous page measurement"
           referrerPolicy="no-referrer"
           key={path}
-          srcDoc={`<!doctype html><meta name="referrer" content="no-referrer"><title>YUGMA</title>
- <script>
- window.dataLayer=[];
- function gtag(){dataLayer.push(arguments)}
- gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
- gtag('js',new Date());
- gtag('config','${measurement}',{page_location:'${site}${path}',page_title:'YUGMA ${path}',page_referrer:'',cookie_domain:'none',allow_google_signals:false,allow_ad_personalization_signals:false});
- </script><script async src="https://www.googletagmanager.com/gtag/js?id=${measurement}"></script>`}
+          src="/measurement.html"
         />
       )}
     </>
