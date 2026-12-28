@@ -1,4 +1,5 @@
 "use client";
+import { namedPanel } from "@/components/studio/photo-layout";
 
 import { useLocalPhotos } from "@/components/studio/useLocalPhotos";
 import { WeddingInput } from "@/components/studio/WeddingWindow";
@@ -356,13 +357,15 @@ export function TerraceDemo({
               {eventIds.length} of {MAX_EVENTS} events
             </p>
           </div>
-          <fieldset data-guest-panel="photos">
-            <legend>Photos</legend>
-            {problem && <p role="alert">{problem}</p>}
-            {photoFields.map((slot) =>
-              photoField(slot, TERRACE_PHOTO_LABELS[slot]),
-            )}
-          </fieldset>
+          {problem && <p role="alert">{problem}</p>}
+          {photoFields.map((slot) => (
+            <fieldset
+              key={slot}
+              data-guest-panel={namedPanel("the-terrace", slot)}
+            >
+              {photoField(slot, TERRACE_PHOTO_LABELS[slot])}
+            </fieldset>
+          ))}
           <fieldset data-guest-panel="content">
             <legend>With Love &amp; Best Wishes</legend>
             <label>

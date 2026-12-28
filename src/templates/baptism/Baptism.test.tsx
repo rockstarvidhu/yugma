@@ -43,7 +43,6 @@ it("personalises the demo and previews a photo without signing in", async () => 
   fireEvent.change(screen.getByLabelText("Son or daughter"), {
     target: { value: "son" },
   });
-  fireEvent.click(screen.getByRole("button", { name: /photo gallery/i }));
   fireEvent.change(screen.getByLabelText("Baby photo"), {
     target: { files: [photo] },
   });

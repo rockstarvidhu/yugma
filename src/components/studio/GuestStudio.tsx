@@ -39,6 +39,7 @@ import type { GuestPreviewDesign } from "./guest-preview-data";
 import { StudioFrame } from "./StudioFrame";
 import "./guest-studio.css";
 
+import { photoSection, orderSections } from "./photo-layout";
 const sections = {
   couple: ["Couple details", "Partner names"],
   content: ["Invitation content", "Cover and personal messages"],
@@ -99,11 +100,15 @@ export function GuestStudio({
     clear: clearGuest,
     change: changeGuest,
   } = useGuestText(templateKey, draftStatus !== undefined);
-  const availableSections: readonly Section[] = [
-    ...baseSections,
+  const gallery = photoSection(templateKey);
+  const availableSections = orderSections<Section>(templateKey, [
+    ...baseSections.filter((s) => s !== "photos" || gallery),
     "rsvp",
     "settings",
-  ];
+  ]);
+  function sectionTitle(key: Section) {
+    return key === "photos" && gallery ? gallery : sections[key][0];
+  }
   const key = "yugma:preferences:v1:" + templateKey;
   type Preferences = { zone?: string; replies?: boolean };
   const [prefs, setPrefs] = useState<Preferences>({});
@@ -191,15 +196,13 @@ export function GuestStudio({
     navigation: number;
   }>({ navigation: 0 });
   const [activeSrc, setActiveSrc] = useState<string>();
-  const photo =
-    section === "photos"
-      ? (localPhotos?.find((p) => p && p.src === activeSrc) ??
-        localPhotos?.find(Boolean))
-      : undefined;
+  const photo = activeSrc
+    ? localPhotos?.find((p) => p?.src === activeSrc)
+    : undefined;
   function focusPhoto(target: HTMLElement) {
     const src =
       target.closest<HTMLElement>("[data-photo-src]")?.dataset.photoSrc;
-    if (src) setActiveSrc(src);
+    setActiveSrc(src);
   }
   const [names, setNames] = useState<Couple>();
   const liveNames = useDeferredValue(names);
@@ -445,7 +448,7 @@ export function GuestStudio({
                     onClick={() => select(key)}
                   >
                     <span>
-                      {sections[key][0]}
+                      {sectionTitle(key)}
                       {issueSection === key && " •"}
                       <small>{sections[key][1]}</small>
                     </span>
@@ -473,9 +476,13 @@ export function GuestStudio({
                   if (
                     event.target instanceof HTMLInputElement &&
                     event.target.type === "file"
-                  )
-                    setActiveSrc(undefined);
-                  else focusPhoto(event.target as HTMLElement);
+                  ) {
+                    const field =
+                      event.target.closest<HTMLElement>("[data-photo-src]");
+                    requestAnimationFrame(() =>
+                      setActiveSrc(field?.dataset.photoSrc),
+                    );
+                  } else focusPhoto(event.target as HTMLElement);
                   if (
                     !(event.target instanceof HTMLInputElement) ||
                     event.target.type !== "file"
@@ -536,7 +543,7 @@ export function GuestStudio({
                   Section {position + 1} of {availableSections.length}
                 </p>
                 <h2 className="ux-editor-heading" tabIndex={-1} ref={heading}>
-                  {sections[section][0]}
+                  {sectionTitle(section)}
                 </h2>
                 {dateError && (
                   <p className="studio-error" role="alert">
@@ -551,7 +558,10 @@ export function GuestStudio({
                 )}
                 <div
                   className="studio-original-fields"
-                  hidden={section === "settings" || section === "rsvp"}
+                  hidden={
+                    section === "settings" ||
+                    (section === "rsvp" && templateKey !== "after-hours")
+                  }
                 >
                   {children}
                 </div>
@@ -624,7 +634,7 @@ export function GuestStudio({
                 <StudioSteps
                   items={availableSections.map((id) => ({
                     id,
-                    label: sections[id][0],
+                    label: sectionTitle(id),
                   }))}
                   current={section}
                   choose={(i) => select(availableSections[i])}

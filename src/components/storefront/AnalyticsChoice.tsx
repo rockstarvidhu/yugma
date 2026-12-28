@@ -60,8 +60,9 @@ export function CookieBanner() {
   return (
     <aside className="hp-cookies" aria-label="Cookie preferences">
       <p>
-        May we use Google Analytics cookies to measure visits to Yugma?{" "}
-        <Link href="/policies/privacy#analytics">Privacy</Link>
+        We use optional analytics cookies to understand how you explore YUGMA
+        and improve your experience.
+        <Link href="/policies/privacy#analytics">Privacy Policy</Link>
       </p>
       <div>
         <button type="button" onClick={() => respond(false)}>

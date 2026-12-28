@@ -59,6 +59,12 @@ it.each(["Accept", "Decline"])(
       );
     }
     const first = render(<Hero />);
+    expect(screen.getByLabelText("Cookie preferences")).toHaveTextContent(
+      "We use optional analytics cookies to understand how you explore YUGMA and improve your experience.",
+    );
+    expect(
+      screen.getByRole("link", { name: "Privacy Policy" }),
+    ).toHaveAttribute("href", "/policies/privacy#analytics");
     expect(first.container.querySelector("iframe")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: answer }));
     expect(screen.queryByLabelText("Cookie preferences")).toBeNull();

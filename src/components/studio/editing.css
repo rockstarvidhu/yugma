@@ -328,7 +328,9 @@
   gap: 16px;
   min-width: 0;
 }
-.ux-visual-studio .studio-form #studio-photos fieldset[data-photo-field],
+.ux-visual-studio
+  .studio-form
+  fieldset.studio-events[data-photo-field]:not([data-editor-panel]),
 .ux-visual-studio .ux-studio-edit .guest-photo-slot {
   border: 1px solid #dedfd8;
   border-radius: 14px;
@@ -336,11 +338,7 @@
   margin: 0;
   min-width: 0;
 }
-.ux-visual-studio
-  .studio-form
-  #studio-photos
-  fieldset[data-photo-field]
-  > legend,
+.ux-visual-studio .studio-form fieldset[data-photo-field] > legend,
 .ux-visual-studio .ux-studio-edit .guest-photo-slot legend {
   color: #1b422f;
   font: 650 15px/1.4 var(--ux-font);
@@ -368,13 +366,13 @@
   outline-offset: 2px;
 }
 .ux-visual-studio .studio-picker::before {
-  content: "Choose file";
+  content: "Choose photo";
   white-space: nowrap;
   font: 600 14px/1.4 var(--ux-font);
   color: #143e28;
 }
-.ux-visual-studio .studio-picker:has(input[multiple])::before {
-  content: "Choose files";
+.ux-visual-studio .studio-picker:has(input[data-replace])::before {
+  content: "Replace photo";
 }
 .ux-visual-studio .studio-picker:has(input:disabled) {
   opacity: 0.65;
@@ -417,6 +415,8 @@
 .ux-visual-studio .studio-picker .studio-limits {
   text-wrap: balance;
 }
+.ux-visual-studio .studio-photo-list:not(:has([data-photo-field])),
+.ux-visual-studio .studio-photo-list [data-editor-panel]:empty,
 .ux-visual-studio .studio-photo-list section:empty {
   display: none;
 }

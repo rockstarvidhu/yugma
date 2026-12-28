@@ -82,7 +82,11 @@ function Gazette(props: Props & { mount: HTMLElement }) {
   const { invitation, demo, mount, liveRsvpSlug } = props;
   const { events, couple, timeZone } = invitation;
   const main = mainCeremony(invitation);
-  const photos = resolveGazettePhotos(props); // Keep the animation running while framing.
+  const resolved: InvitationImage[] = resolveGazettePhotos(props);
+  const photos: InvitationImage[] = [];
+  resolved.forEach((image, i) => {
+    photos[image.position === undefined ? i : image.position + 1] = image;
+  }); // Keep the animation running while framing.
   const key = sceneKey([invitation, photos, liveRsvpSlug]);
   useEffect(() => {
     const doc = mount.ownerDocument;
@@ -160,10 +164,10 @@ function Gazette(props: Props & { mount: HTMLElement }) {
     </header>
   );
   const albumStart = body ? 4 : 1;
-  const album = photos.slice(albumStart);
+  const album = photos.slice(albumStart).filter(Boolean);
   const imageCaption = (i: number) => (
     <figure key={i}>
-      {picture(i + albumStart)}
+      {picture(photos.indexOf(album[i]))}
       <figcaption>
         Fig. 0{i + 1}
         {demo && photos === gazettePhotos ? " · " + album[i].alt : ""}
@@ -204,7 +208,7 @@ function Gazette(props: Props & { mount: HTMLElement }) {
             </span>
           </em>
         </h1>
-        {photos.length > 0 && (
+        {photos[0] && (
           <figure>
             {picture(0)}
             <figcaption>The happy couple, caught on film.</figcaption>

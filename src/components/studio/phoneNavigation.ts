@@ -75,7 +75,7 @@ const scenes: Record<string, Record<string, string>> = {
     content: "#invitation",
     celebrations: "#programme",
     venue: "#venue",
-    photos: "#attire",
+    rsvp: "#reply",
   },
   "all-of-us": {
     content: "#letter",
@@ -108,7 +108,7 @@ const scenes: Record<string, Record<string, string>> = {
     photos: "#album",
   },
   "the-long-way": {
-    photos: "#couple-portrait",
+    photos: "#couple-portrait, .couple-frame",
     celebrations: ".day",
     venue: ".night",
   },
@@ -190,6 +190,7 @@ export function followSection(
         }
         if (
           templateKey === "all-of-us" &&
+          (section === "couple" || section === "photos") &&
           doc &&
           Array.from(
             doc.querySelectorAll<HTMLImageElement>("#sources img"),

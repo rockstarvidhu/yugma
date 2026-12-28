@@ -73,7 +73,7 @@ begin
         'baptismCopy', jsonb_build_object('heroLine', 'of our little son', 'privateField', 'do not publish'),
         'welcomeNote', 'A message from the parents', 'closingNote', 'See you at the baptism',
         'coverImage', photo, 'gallery', jsonb_build_array(photo))
-      when template_key = 'the-long-way' then jsonb_build_object('gallery',jsonb_build_array(photo))
+      when template_key = 'the-long-way' then jsonb_build_object('gallery', jsonb_build_array(photo || jsonb_build_object('position',1)))
       when template_key in ('noor','temple-vows','mazha','all-of-us','contact-sheet','wedding-issue','wedding-gazette','after-hours','under-the-same-sky') then jsonb_build_object('gallery', jsonb_build_array(photo))
       else jsonb_build_object('scribbled', jsonb_build_object('announcement', 'We are getting married',
         'photos', jsonb_build_object(slot, photo)))
@@ -141,6 +141,7 @@ begin
     if (template_key in ('after-hours','wedding-gazette') and guest.content->'showCountdown' is distinct from 'false'::jsonb)
       or guest.content#>>'{events,0,venue,arrivalNote}' is distinct from 'South entrance'
       or guest.content::text like '%media.yugma.invalid%'
+      or (template_key = 'the-long-way' and guest.media#>>'{0,position}' is distinct from '1')
       or guest.media#>>'{0,slot}' is distinct from slot
       or (slot is not null and guest.media#>>'{0,assetId}' is distinct from photo_id::text)
       or (slot is null and guest.media is distinct from '[]'::jsonb)

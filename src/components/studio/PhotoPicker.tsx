@@ -7,7 +7,7 @@ import {
 export function PhotoPicker({
   limit,
   ...props
-}: ComponentPropsWithRef<"input"> & { limit?: number }) {
+}: Omit<ComponentPropsWithRef<"input">, "multiple"> & { limit?: number }) {
   const id = useId();
   return (
     <span className="studio-picker">

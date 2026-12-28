@@ -1,4 +1,5 @@
 "use client";
+import { namedPanel } from "@/components/studio/photo-layout";
 
 import { PhotoPicker } from "@/components/studio/PhotoPicker";
 import { WeddingInput } from "@/components/studio/WeddingWindow";
@@ -927,8 +928,8 @@ function Editor({
           Add ceremony
         </button>
       )}
-      <div className="ux-guest-field-group" data-guest-panel="photos">
-        <label className="swl-remove">
+      <div className="ux-guest-field-group">
+        <label data-guest-panel="photos" className="swl-remove">
           <input
             type="checkbox"
             name="showSlots"
@@ -949,6 +950,11 @@ function Editor({
           return (
             <fieldset
               key={slot}
+              className="guest-photo-slot"
+              data-guest-panel={namedPanel(
+                encore ? "kalyani" : "scribbled-with-love",
+                slot,
+              )}
               data-preview-scene={
                 slot === "cover"
                   ? encore
@@ -971,53 +977,63 @@ function Editor({
                   Choose photograph
                   <PhotoPicker name={`${slot}-file`} limit={MAX_PHOTO_BYTES} />
                 </label>
-                <Input
-                  name={`${slot}-alt`}
-                  label="Image description"
-                  initial={meta?.alt}
-                  max={240}
-                />
-                {!slot.startsWith("childhood") && (
-                  <Input
-                    name={`${slot}-caption`}
-                    label="Photo caption (optional)"
-                    initial={
-                      meta && "caption" in meta ? meta.caption : undefined
-                    }
-                    max={500}
+                {livePhotos?.[slot]?.src?.startsWith("blob:") && (
+                  // eslint-disable-next-line @next/next/no-img-element -- Browser local preview
+                  <img
+                    className="guest-photo-thumb"
+                    src={livePhotos[slot].src}
+                    alt={photoLabels[index]}
                   />
                 )}
-                {(["x", "y"] as const).map((axis) => (
-                  <label key={axis}>
-                    {axis === "x" ? "Horizontal" : "Vertical"} focal position
+                <div hidden={!livePhotos?.[slot] && !meta}>
+                  <Input
+                    name={`${slot}-alt`}
+                    label="Image description"
+                    initial={meta?.alt}
+                    max={240}
+                  />
+                  {!slot.startsWith("childhood") && (
+                    <Input
+                      name={`${slot}-caption`}
+                      label="Photo caption (optional)"
+                      initial={
+                        meta && "caption" in meta ? meta.caption : undefined
+                      }
+                      max={500}
+                    />
+                  )}
+                  {(["x", "y"] as const).map((axis) => (
+                    <label key={axis}>
+                      {axis === "x" ? "Horizontal" : "Vertical"} focal position
+                      <input
+                        name={`${slot}-${axis}`}
+                        data-photo-position={slot}
+                        type="range"
+                        min={0}
+                        max={100}
+                        defaultValue={Math.round(
+                          (meta?.focalPosition?.[axis] ?? 0.5) * 100,
+                        )}
+                      />
+                    </label>
+                  ))}
+                  <label className="swl-editor-zoom">
+                    <span>Zoom</span>
+                    <span aria-hidden="true">{currentZoom}%</span>
                     <input
-                      name={`${slot}-${axis}`}
-                      data-photo-position={slot}
+                      name={`${slot}-zoom`}
                       type="range"
-                      min={0}
-                      max={100}
-                      defaultValue={Math.round(
-                        (meta?.focalPosition?.[axis] ?? 0.5) * 100,
-                      )}
+                      min={photoZoom.fit}
+                      max={photoZoom.max}
+                      defaultValue={committedZoom}
+                      aria-valuetext={currentZoom + "%"}
                     />
                   </label>
-                ))}
-                <label className="swl-editor-zoom">
-                  <span>Zoom</span>
-                  <span aria-hidden="true">{currentZoom}%</span>
-                  <input
-                    name={`${slot}-zoom`}
-                    type="range"
-                    min={photoZoom.fit}
-                    max={photoZoom.max}
-                    defaultValue={committedZoom}
-                    aria-valuetext={currentZoom + "%"}
-                  />
-                </label>
-                <label className="swl-remove">
-                  <input type="checkbox" name={`${slot}-remove`} />
-                  Remove this photograph
-                </label>
+                  <label className="swl-remove">
+                    <input type="checkbox" name={`${slot}-remove`} />
+                    Remove this photograph
+                  </label>
+                </div>
               </div>
             </fieldset>
           );

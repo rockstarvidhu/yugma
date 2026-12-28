@@ -3,7 +3,7 @@ import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { guestTracks } from "../guest-tracks";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
 import { usePhonePhoto } from "@/components/studio/phoneNavigation";
-import { photoScale, sceneKey } from "@/lib/photo-framing";
+import { frameAt, photoScale, sceneKey } from "@/lib/photo-framing";
 import Image from "next/image";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
@@ -43,9 +43,8 @@ export function albumPhotos({
   ];
   if (!all.length) return [];
   // Slot four is the central portrait in the moving wall.
-  return Array.from(
-    { length: 18 },
-    (_, i) => all[(i === 4 ? 0 : i === 0 ? 4 : i) % all.length],
+  return Array.from({ length: 18 }, (_, i) =>
+    frameAt(all, i === 4 ? 0 : i === 0 ? 4 : i),
   );
 }
 

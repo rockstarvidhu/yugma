@@ -41,14 +41,20 @@ export function StorefrontExperience({ children }: { children: ReactNode }) {
     if (!home) return;
     const scenes = [...home.querySelectorAll<HTMLElement>("[data-home-scene]")];
     const visible = new Set<Element>();
+    function update(scene: HTMLElement) {
+      scene.toggleAttribute(
+        "data-idle",
+        document.hidden || !visible.has(scene),
+      );
+      if (
+        !document.hidden &&
+        visible.has(scene) &&
+        !scene.hasAttribute("data-entered")
+      )
+        scene.dataset.entered = "";
+    }
     function sync() {
-      for (const scene of scenes) {
-        scene.toggleAttribute(
-          "data-idle",
-          document.hidden || !visible.has(scene),
-        );
-        if (!document.hidden && visible.has(scene)) scene.dataset.entered = "";
-      }
+      scenes.forEach(update);
     }
     const observer =
       typeof IntersectionObserver === "function"
@@ -57,8 +63,8 @@ export function StorefrontExperience({ children }: { children: ReactNode }) {
               for (const entry of entries) {
                 if (entry.isIntersecting) visible.add(entry.target);
                 else visible.delete(entry.target);
+                update(entry.target as HTMLElement);
               }
-              sync();
             },
             { threshold: 0.12 },
           )

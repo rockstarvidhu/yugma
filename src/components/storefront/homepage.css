@@ -932,6 +932,8 @@
   font: 500 13px/1.52 var(--ux-font);
 }
 .hp-cookies a {
+  display: inline-block;
+  margin-inline-start: 0.65rem;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -978,7 +980,7 @@
 }
 @media (max-width: 740px) {
   .yv4-hero-inner:has(.hp-cookies) {
-    --hp-cards-height: clamp(174px, 100svh - 486px, min(81vw, 410px));
+    --hp-cards-height: clamp(158px, 100svh - 501px, min(81vw, 410px));
   }
   .yv4-hero-inner:has(.hp-cookies) .yv4-hero-stage {
     height: var(--hp-cards-height);
@@ -988,6 +990,14 @@
   }
 }
 @media (max-width: 350px) {
+  .hp-cookies {
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .hp-cookies a {
+    margin-inline-start: 0.5rem;
+  }
   .yv4-hero-inner:has(.hp-cookies) .yv4-how-link > span {
     display: none;
   }

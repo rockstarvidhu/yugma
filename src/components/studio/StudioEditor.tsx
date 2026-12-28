@@ -56,7 +56,6 @@ import {
   kalyaniPhotoSlots,
   timeZoneSchema,
   type Invitation,
-  MAX_GALLERY_IMAGES,
   type InvitationDraft,
 } from "@/lib/invitation-schema";
 import type { Draft } from "@/lib/drafts/contract";
@@ -86,8 +85,18 @@ import { StudioField } from "./StudioField";
 import { StudioEventFields } from "./StudioEventFields";
 import { ScribbledFields } from "./ScribbledFields";
 import type { CoverPhotoSource } from "@/lib/cover-photo";
-import { photoTitles } from "./GuestAlbum";
-import { PhotoBatch, StudioPhoto } from "./StudioPhoto";
+import {
+  visibleSlot,
+  photoSection,
+  photoPlan,
+  orderSections,
+  movePhotos,
+  placed,
+  setPhoto,
+  namedPanel,
+  type Placement,
+} from "./photo-layout";
+import { StudioPhoto } from "./StudioPhoto";
 
 type Problem = {
   message: string;
@@ -183,10 +192,56 @@ export function StudioEditor({
   const noor = saved.templateKey === "noor";
   const mazha = saved.templateKey === MAZHA_ID;
   const mazhaMusicPosition = useRef(0);
-  const albumLabels = photoTitles(
-    saved.templateKey,
-    draft.events?.map((event) => event.title || "Event"),
+  const key = saved.templateKey;
+  const story = mazha && draft.mazha?.edition === "backwaters";
+  const galleryTitle = photoSection(key, mazha && !story);
+  const plan = photoPlan(
+    key,
+    draft.events?.map((e) => e.title || "Ceremony"),
   );
+  const coverPanel =
+    (mazha && !story) || noor
+      ? "venue"
+      : story || road || temple || kalyani
+        ? "photos"
+        : album
+          ? plan[0].panel
+          : "couple";
+  const galleryPlan: Placement[] =
+    baptism || (mazha && !story) || temple
+      ? Array.from(
+          {
+            length: baptism
+              ? BAPTISM_ALBUM_LIMIT
+              : temple
+                ? TEMPLE_ALBUM_LIMIT
+                : MAZHA_STUDIO_GALLERY_LIMIT,
+          },
+          (_, i) => ({ label: "Gallery photo " + (i + 1), panel: "photos" }),
+        )
+      : noor
+        ? plan.slice(0, 4)
+        : road || story || album
+          ? plan.slice(1)
+          : [];
+  const gallery = placed(draft.gallery);
+  // Keep older drafts with additional album photographs editable.
+  for (const { position } of gallery) {
+    if (
+      !galleryPlan[position] ||
+      (galleryPlan[position].event ?? -1) >= (draft.events?.length ?? 0)
+    ) {
+      galleryPlan[position] = {
+        panel: galleryTitle ? "photos" : "content",
+        label: "Additional photo " + (position + 1),
+      };
+    }
+  }
+  function placement(field?: string) {
+    if (field === "coverImage") return album ? plan[0] : undefined;
+    if (field?.startsWith("gallery."))
+      return galleryPlan[Number(field.split(".")[1])];
+  }
   const photoSlots = kalyani
     ? kalyaniPhotoSlots
     : scrapbook
@@ -214,11 +269,11 @@ export function StudioEditor({
     );
   }
   const [navigation, navigate] = useState(0);
-  const sections = [
+  const availableSections = [
     {
       id: "couple",
       label: baptism ? "Baby and parents" : "Couple details",
-      hint: "Partner names",
+      hint: baptism ? "Child and family names" : "Partner names",
       icon: "users",
     },
     {
@@ -239,11 +294,11 @@ export function StudioEditor({
       hint: "Addresses and directions",
       icon: "pin",
     },
-    ...(mediaAvailable
+    ...(mediaAvailable && galleryTitle
       ? [
           {
             id: "photos",
-            label: "Photo gallery",
+            label: galleryTitle,
             hint: "Photographs and placement",
             icon: "photo",
           },
@@ -272,6 +327,10 @@ export function StudioEditor({
       icon: "settings",
     },
   ];
+  const sections = orderSections(
+    key,
+    availableSections.map((s) => s.id),
+  ).map((id) => availableSections.find((s) => s.id === id)!);
   const activeSection = section ?? "couple";
 
   const [hosts, setHosts] = useState(initialDraft.data.hosts?.join("\n") ?? "");
@@ -302,17 +361,14 @@ export function StudioEditor({
   const newEvent = useRef<string | null>(null);
   const restoreFocus = useRef(false);
   const savedHostsText = saved.data.hosts?.join("\n") ?? "";
+  // Reuse draft JSON for dirty checks and autosave, including date-only edits.
+  const draftText = useMemo(() => JSON.stringify(draft), [draft]);
+  const savedText = useMemo(() => JSON.stringify(saved.data), [saved.data]);
   const fields = useMemo(
-    () => JSON.stringify([draft, dates, endDates, pins, hosts]),
-    [draft, dates, endDates, pins, hosts],
+    () => draftText + JSON.stringify([dates, endDates, pins, hosts]),
+    [draftText, dates, endDates, pins, hosts],
   );
-  const draftChanged = useMemo(
-    () =>
-      lastAutoSave === undefined &&
-      draft !== saved.data &&
-      JSON.stringify(draft) !== JSON.stringify(saved.data),
-    [lastAutoSave, draft, saved.data],
-  );
+  const draftChanged = draftText !== savedText;
   const dirty =
     lastAutoSave !== undefined
       ? fields !== lastAutoSave
@@ -400,6 +456,30 @@ export function StudioEditor({
     markEdited();
   }
 
+  function withEvents(
+    current: InvitationDraft,
+    events: NonNullable<InvitationDraft["events"]>,
+  ) {
+    if (
+      !current.gallery ||
+      !["after-hours", "contact-sheet", "wedding-issue", "all-of-us"].includes(
+        key,
+      )
+    )
+      return { ...current, events };
+    const move = movePhotos(
+      key,
+      (current.events ?? []).map((e) => e.id),
+      events.map((e) => e.id),
+    );
+    const gallery = placed(current.gallery)
+      .flatMap((p) => {
+        const position = move(p.position + 1) - 1;
+        return position < 0 ? [] : [{ ...p, position }];
+      })
+      .sort((a, b) => a.position - b.position);
+    return { ...current, events, gallery };
+  }
   function moveEvent(index: number, delta: number) {
     setDraft((current) => {
       const events = [...(current.events ?? [])];
@@ -407,8 +487,7 @@ export function StudioEditor({
       if (!events[index] || !events[to]) return current;
       [events[index], events[to]] = [events[to], events[index]];
       return {
-        ...current,
-        events,
+        ...withEvents(current, events),
         ...(scrapbook &&
           !kalyani && {
             scribbled: { ...current.scribbled, customEventOrder: true },
@@ -420,10 +499,12 @@ export function StudioEditor({
 
   function removeEvent(id: string) {
     eventHeading.current?.focus();
-    setDraft((current) => ({
-      ...current,
-      events: current.events?.filter((event) => event.id !== id),
-    }));
+    setDraft((current) =>
+      withEvents(
+        current,
+        (current.events ?? []).filter((event) => event.id !== id),
+      ),
+    );
     const removeField = (current: DateFields) =>
       Object.fromEntries(Object.entries(current).filter(([key]) => key !== id));
     setDates(removeField);
@@ -438,7 +519,7 @@ export function StudioEditor({
     newEvent.current = id;
     setDraft((current) => {
       if ((current.events?.length ?? 0) >= MAX_EVENTS) return current;
-      return { ...current, events: [...(current.events ?? []), { id }] };
+      return withEvents(current, [...(current.events ?? []), { id }]);
     });
     markEdited();
   }
@@ -523,14 +604,49 @@ export function StudioEditor({
       path.startsWith("couple.")
     )
       setSection("couple");
-    else if (
-      /^(coverImage|gallery|scribbled\.photos)/.test(path) &&
-      mediaAvailable
-    )
-      setSection("photos");
+    else if (path.startsWith("coverImage")) setSection(coverPanel);
+    else if (path.startsWith("gallery."))
+      setSection(
+        galleryPlan[gallery[Number(path.split(".")[1])]?.position]?.panel ??
+          (galleryTitle ? "photos" : "content"),
+      );
+    else if (path.includes(".photos."))
+      setSection(namedPanel(key, path.split(".")[2]));
     else setSection("content");
   }
 
+  function galleryPhoto(index: number) {
+    const slot = galleryPlan[index];
+    if (!mediaAvailable || !slot) return null;
+    const savedIndex = gallery.findIndex((p) => p.position === index);
+    const issues = { ...fieldErrors };
+    for (const name of ["src", "alt", "caption"]) {
+      const path = "gallery." + index + "." + name,
+        issue = fieldErrors["gallery." + savedIndex + "." + name];
+      if (issue) issues[path] = issue;
+      else delete issues[path];
+    }
+    return (
+      <StudioPhoto
+        draftId={saved.id}
+        field={"gallery." + index}
+        label={slot.label}
+        photo={gallery[savedIndex]}
+        available={mediaAvailable}
+        disabled={editingBlocked || photoBusy}
+        issues={issues}
+        onBusy={trackPhotoUpload}
+        onTarget={targetPhoto}
+        onChange={(image) => {
+          setDraft((current) => ({
+            ...current,
+            gallery: setPhoto(current.gallery, index, image),
+          }));
+          markEdited();
+        }}
+      />
+    );
+  }
   const autoSave = useEffectEvent(() => {
     void save();
   });
@@ -1262,233 +1378,141 @@ export function StudioEditor({
                 )}
               </div>
             </fieldset>
-            <div id="studio-photos" data-editor-panel="photos">
-              <PhotoBatch
-                total={
-                  album ||
-                  road ||
-                  (mazha && draft.mazha?.edition === "backwaters")
-                    ? albumLabels.length
-                    : undefined
-                }
-                count={
-                  (draft.gallery?.length ?? 0) + (draft.coverImage ? 1 : 0)
-                }
-                disabled={!mediaAvailable || editingBlocked || photoBusy}
-              >
-                {!entreNous && !velvet && (
-                  <StudioPhoto
-                    draftId={saved.id}
-                    label={
-                      baptism
-                        ? "Baby portrait"
-                        : kalyani
-                          ? "Couple locket"
-                          : road
-                            ? "Couple portrait"
-                            : mazha && draft.mazha?.edition === "backwaters"
-                              ? "Our story · First frame"
-                              : sky
-                                ? "Letter portrait"
-                                : mazha || noor
-                                  ? "Venue photo"
-                                  : album
-                                    ? albumLabels[0]
-                                    : undefined
-                    }
-                    photo={draft.coverImage}
-                    available={mediaAvailable}
-                    disabled={editingBlocked}
-                    issues={fieldErrors}
-                    onChange={(coverImage) =>
-                      update({
-                        coverImage,
-                        ...(scrapbook &&
-                        coverImage &&
-                        coverImage.src !== draft.coverImage?.src
-                          ? {
-                              scribbled: {
-                                ...draft.scribbled,
-                                heroMode: "photo" as const,
-                              },
-                            }
-                          : {}),
-                      })
-                    }
-                    onBusy={trackPhotoUpload}
-                    onTarget={targetPhoto}
-                  />
-                )}
-                {sky && (
-                  <StudioPhoto
-                    draftId={saved.id}
-                    field="gallery.0"
-                    label="Photo beside the venue"
-                    photo={draft.gallery?.[0]}
-                    available={mediaAvailable}
-                    disabled={editingBlocked || photoBusy}
-                    issues={fieldErrors}
-                    onBusy={trackPhotoUpload}
-                    onTarget={targetPhoto}
-                    onChange={(photo) =>
-                      update({ gallery: photo ? [photo] : [] })
-                    }
-                  />
-                )}
-                {(baptism ||
-                  mazha ||
-                  temple ||
-                  noor ||
-                  road ||
-                  (album && !sky)) && (
-                  <section aria-label="Gallery photographs">
-                    {baptism && <h2>Family album</h2>}
-                    {baptism && (
-                      <p className="text-sm">
-                        Add three or four family photos. The baby portrait is
-                        uploaded separately.
-                      </p>
-                    )}
-                    {gazette && (
-                      <p className="text-sm">
-                        The Gazette prints your photos in black and white.
-                      </p>
-                    )}
-                    {noor && (
-                      <p className="text-sm">
-                        Private uploads share the five-photo draft quota with
-                        the venue photograph.
-                      </p>
-                    )}
-                    {Array.from(
-                      {
-                        length: Math.min(
-                          (draft.gallery?.length ?? 0) + 1,
-                          baptism
-                            ? BAPTISM_ALBUM_LIMIT
-                            : road
-                              ? 2
-                              : temple
-                                ? TEMPLE_ALBUM_LIMIT
-                                : gazette
-                                  ? 6
-                                  : hours
-                                    ? 4 + MAX_EVENTS
-                                    : sheet
-                                      ? 19
+            {mediaAvailable && (
+              <div id="studio-photos" className="studio-photo-list">
+                <div data-editor-panel={coverPanel}>
+                  {!entreNous && !velvet && (
+                    <StudioPhoto
+                      draftId={saved.id}
+                      label={
+                        baptism
+                          ? "Baby portrait"
+                          : kalyani
+                            ? "Couple locket"
+                            : temple
+                              ? "Album portrait"
+                              : road
+                                ? "Couple portrait"
+                                : mazha && draft.mazha?.edition === "backwaters"
+                                  ? "First frame"
+                                  : sky
+                                    ? "Letter portrait"
+                                    : mazha || noor
+                                      ? "Venue photo"
                                       : album
-                                        ? 17
-                                        : noor
-                                          ? MAX_GALLERY_IMAGES
-                                          : MAZHA_STUDIO_GALLERY_LIMIT,
-                        ),
-                      },
-                      (_, index) => (
-                        <StudioPhoto
-                          key={index}
-                          draftId={saved.id}
-                          field={`gallery.${index}`}
-                          label={
-                            baptism
-                              ? `Gallery photo ${index + 1}`
-                              : (albumLabels[
-                                  index +
-                                    (temple ||
-                                    noor ||
-                                    (mazha &&
-                                      draft.mazha?.edition !== "backwaters")
-                                      ? 0
-                                      : 1)
-                                ] ?? `Gallery photo ${index + 1}`)
-                          }
-                          photo={draft.gallery?.[index]}
-                          available={mediaAvailable}
-                          disabled={editingBlocked || photoBusy}
-                          issues={fieldErrors}
-                          onBusy={trackPhotoUpload}
-                          onTarget={targetPhoto}
-                          onChange={(photo) => {
-                            setDraft((current) => {
-                              const gallery = [...(current.gallery ?? [])];
-                              if (photo) gallery[index] = photo;
-                              else gallery.splice(index, 1);
-                              return { ...current, gallery };
-                            });
-                            markEdited();
-                          }}
-                        />
-                      ),
-                    )}
-                  </section>
+                                        ? plan[0].label
+                                        : undefined
+                      }
+                      photo={draft.coverImage}
+                      available={mediaAvailable}
+                      disabled={editingBlocked}
+                      issues={fieldErrors}
+                      onChange={(coverImage) =>
+                        update({
+                          coverImage,
+                          ...(scrapbook &&
+                          coverImage &&
+                          coverImage.src !== draft.coverImage?.src
+                            ? {
+                                scribbled: {
+                                  ...draft.scribbled,
+                                  heroMode: "photo" as const,
+                                },
+                              }
+                            : {}),
+                        })
+                      }
+                      onBusy={trackPhotoUpload}
+                      onTarget={targetPhoto}
+                    />
+                  )}
+                </div>
+                {galleryPlan.map(
+                  (slot, i) =>
+                    slot.event === undefined &&
+                    (!slot.dressCode ||
+                      draft.events?.some((e) => e.dressCode?.trim()) ||
+                      gallery.some((image) => image.position === i)) &&
+                    visibleSlot(galleryPlan, i, (n) =>
+                      gallery.some((image) => image.position === n),
+                    ) && (
+                      <div key={i} data-editor-panel={slot.panel}>
+                        {galleryPhoto(i)}
+                      </div>
+                    ),
                 )}
                 {entreNous &&
                   entreNousPhotoSlots.map((slot) => (
+                    <div key={slot} data-editor-panel={namedPanel(key, slot)}>
+                      <StudioPhoto
+                        key={slot}
+                        field={"entreNous.photos." + slot}
+                        label={entreNousPhotoLabels[slot]}
+                        draftId={saved.id}
+                        photo={draft.entreNous?.photos?.[slot]}
+                        available={mediaAvailable}
+                        disabled={editingBlocked}
+                        issues={fieldErrors}
+                        onBusy={trackPhotoUpload}
+                        onTarget={targetPhoto}
+                        onChange={(photo) => {
+                          setDraft((current) => {
+                            const photos = { ...current.entreNous?.photos };
+                            if (photo) photos[slot] = photo;
+                            else delete photos[slot];
+                            return {
+                              ...current,
+                              entreNous: { ...current.entreNous, photos },
+                            };
+                          });
+                          markEdited();
+                        }}
+                      />
+                    </div>
+                  ))}
+                {photoSlots.map((slot, index) => (
+                  <div key={slot} data-editor-panel={namedPanel(key, slot)}>
                     <StudioPhoto
                       key={slot}
-                      field={"entreNous.photos." + slot}
-                      label={entreNousPhotoLabels[slot]}
+                      field={"scribbled.photos." + slot}
+                      label={
+                        slot === "childhoodOne"
+                          ? "First childhood photo"
+                          : slot === "childhoodTwo"
+                            ? "Second childhood photo"
+                            : velvet
+                              ? "Photo booth photo " + (index + 1)
+                              : terrace && slot !== "storyDetail"
+                                ? TERRACE_PHOTO_LABELS[slot]
+                                : index < 2
+                                  ? "Story photo " + (index + 1)
+                                  : "Gallery photo " + (index - 1)
+                      }
                       draftId={saved.id}
-                      photo={draft.entreNous?.photos?.[slot]}
+                      photo={draft.scribbled?.photos?.[slot]}
                       available={mediaAvailable}
                       disabled={editingBlocked}
                       issues={fieldErrors}
                       onBusy={trackPhotoUpload}
                       onTarget={targetPhoto}
                       onChange={(photo) => {
-                        setDraft((current) => {
-                          const photos = { ...current.entreNous?.photos };
-                          if (photo) photos[slot] = photo;
-                          else delete photos[slot];
-                          return {
-                            ...current,
-                            entreNous: { ...current.entreNous, photos },
-                          };
-                        });
+                        setDraft((current) => ({
+                          ...current,
+                          scribbled: {
+                            ...current.scribbled,
+                            photos: {
+                              ...current.scribbled?.photos,
+                              [slot]: photo,
+                            },
+                          },
+                        }));
                         markEdited();
                       }}
                     />
-                  ))}
-                {photoSlots.map((slot, index) => (
-                  <StudioPhoto
-                    key={slot}
-                    field={"scribbled.photos." + slot}
-                    label={
-                      slot === "childhoodOne"
-                        ? "First childhood photo"
-                        : slot === "childhoodTwo"
-                          ? "Second childhood photo"
-                          : velvet
-                            ? "Photo booth photo " + (index + 1)
-                            : terrace && slot !== "storyDetail"
-                              ? TERRACE_PHOTO_LABELS[slot]
-                              : index < 2
-                                ? "Story photo " + (index + 1)
-                                : "Gallery photo " + (index - 1)
-                    }
-                    draftId={saved.id}
-                    photo={draft.scribbled?.photos?.[slot]}
-                    available={mediaAvailable}
-                    disabled={editingBlocked}
-                    issues={fieldErrors}
-                    onBusy={trackPhotoUpload}
-                    onTarget={targetPhoto}
-                    onChange={(photo) => {
-                      setDraft((current) => ({
-                        ...current,
-                        scribbled: {
-                          ...current.scribbled,
-                          photos: {
-                            ...current.scribbled?.photos,
-                            [slot]: photo,
-                          },
-                        },
-                      }));
-                      markEdited();
-                    }}
-                  />
+                  </div>
                 ))}
-              </PhotoBatch>
-            </div>
+              </div>
+            )}
             <section
               className="studio-events"
               data-editor-panel="events"
@@ -1597,12 +1621,15 @@ export function StudioEditor({
                   {draft.events?.map((event, index) => (
                     <StudioEventFields
                       key={event.id}
+                      photo={galleryPhoto(
+                        galleryPlan.findIndex((p) => p.event === index),
+                      )}
                       arabicTitleEnabled={noor}
                       event={event}
                       index={index}
                       eventLabel={terrace || entreNous ? "Event" : "Ceremony"}
                       issues={fieldErrors}
-                      disabled={editingBlocked}
+                      disabled={editingBlocked || photoBusy}
                       localDate={
                         Object.hasOwn(dates, event.id)
                           ? dates[event.id]
@@ -1736,6 +1763,7 @@ export function StudioEditor({
               templateKey={saved.templateKey}
               section={activeSection}
               navigation={navigation}
+              scene={placement(photoTarget?.field)?.scene}
               photo={photoTarget?.source}
             >
               <LiveInvitation

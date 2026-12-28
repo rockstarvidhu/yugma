@@ -883,6 +883,10 @@
 .ux-visual-studio .studio-form [data-editor-panel] {
   display: none;
 }
+.ux-visual-studio [data-section="venue"] [data-editor-panel="venue"],
+.ux-visual-studio
+  [data-section="celebrations"]
+  [data-editor-panel="celebrations"],
 .ux-visual-studio [data-section="couple"] [data-editor-panel="couple"],
 .ux-visual-studio [data-section="content"] [data-editor-panel="content"],
 .ux-visual-studio [data-section="photos"] [data-editor-panel="photos"],

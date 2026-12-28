@@ -2,7 +2,7 @@
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { guestTracks } from "../guest-tracks";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
-import { photoScale, sceneKey } from "@/lib/photo-framing";
+import { frameAt, photoScale, sceneKey } from "@/lib/photo-framing";
 import Image from "next/image";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
 import { createPortal } from "react-dom";
@@ -138,7 +138,7 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
       Date.parse(iso),
     );
   function photo(i: number, hero = false) {
-    return renderPhoto(images[i % images.length], hero);
+    return renderPhoto(frameAt(images, i), hero);
   }
   function renderPhoto(im: InvitationImage | undefined, hero = false) {
     const fp = im?.focalPosition;
@@ -197,7 +197,9 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
     demo || addressPhoto === images[postcard]
       ? postcard + 1
       : 5 + events.length;
-  const extra = images.slice(essayStart);
+  const extra = images.some((p) => p.position !== undefined)
+    ? images.filter((p) => (p.position ?? -1) >= 9)
+    : images.slice(essayStart);
   const number = (i: number) => String(i).padStart(2, "0");
   const maps = (place: typeof venue) => (
     <a
@@ -356,7 +358,7 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
               {extra.map((im, i) => (
                 <div className="spread" key={im.src + i}>
                   <figure>
-                    <div className="crop">{photo(i + essayStart)}</div>
+                    <div className="crop">{renderPhoto(extra[i])}</div>
                     <figcaption>
                       {number(i + 4)} / {month}
                     </figcaption>

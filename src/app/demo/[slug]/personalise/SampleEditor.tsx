@@ -1,6 +1,12 @@
 "use client";
 import { guestTracks } from "@/templates/guest-tracks";
-import { useGuestAlbum, photoTitles } from "@/components/studio/GuestAlbum";
+import {
+  visibleSlot,
+  photoPlan,
+  movePhotos,
+  type PhotoPanel,
+} from "@/components/studio/photo-layout";
+import { useGuestAlbum } from "@/components/studio/GuestAlbum";
 import { LongWay } from "@/templates/the-long-way/LongWay";
 import { longWaySample } from "@/templates/the-long-way/sample";
 import { WeddingGazette } from "@/templates/wedding-gazette/WeddingGazette";
@@ -70,7 +76,12 @@ function renderInvitation(
   const at = (n: number) => album.slots[n]?.image;
   const local = photos.length ? photos : undefined;
   function fill(defaults: InvitationImage[]) {
-    const last = Math.max(-1, ...Object.keys(album.slots).map(Number));
+    const last = Math.max(
+      defaults.length - 1,
+      ...Object.keys(album.slots)
+        .map(Number)
+        .filter((i) => i < 20),
+    );
     return local
       ? Array.from(
           { length: last + 1 },
@@ -122,7 +133,7 @@ function renderInvitation(
         <AllOfUs
           rehearseRsvp
           invitation={invitation}
-          publishedGallery={local ?? album}
+          publishedGallery={fill(album)}
         />
       );
     }
@@ -143,6 +154,7 @@ function renderInvitation(
           rehearseRsvp
           invitation={invitation}
           publishedGallery={fill(demoPhotos)}
+          publishedPhotos={{ issueVenue: at(20) }}
         />
       );
     case "under-the-same-sky": {
@@ -253,12 +265,25 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
     const id = setTimeout(() => setStatus(message), 0);
     return () => clearTimeout(id);
   }, [draft, dates, ends, pins, ready, storageKey, sample]);
-  const album = useGuestAlbum(
-    photoTitles(
-      slug,
-      draft.events?.map((e) => e.title || "Event"),
-    ),
+  const plan = photoPlan(
+    slug,
+    draft.events?.map((e) => e.title || "Event"),
   );
+  if (slug === "wedding-issue")
+    plan.push({ panel: "venue", label: "Venue photo", scene: "#venue" });
+  const album = useGuestAlbum(plan.map((p) => p.label));
+  function fields(panel: PhotoPanel, event?: number) {
+    return plan.map((p, i) =>
+      p.panel === panel &&
+      p.event === event &&
+      (!p.dressCode ||
+        draft.events?.some((e) => e.dressCode?.trim()) ||
+        album.slots[i]) &&
+      visibleSlot(plan, i, (n) => !!album.slots[n])
+        ? album.field(i, p.scene)
+        : null,
+    );
+  }
   function reset() {
     setDraft(sample);
     setDates({});
@@ -356,6 +381,7 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
               }
             />
           ))}
+        {fields("couple")}
       </div>
       {slug !== "the-long-way" && (
         <div data-guest-panel="content">
@@ -395,6 +421,7 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
               Show countdown
             </label>
           )}
+          {fields("content")}
         </div>
       )}
       <div data-guest-panel="celebrations venue">
@@ -451,6 +478,7 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
                   })
                 }
               />
+              <div data-ceremony-only>{fields("celebrations", index)}</div>
             </details>
             {events.length > 1 && (
               <button
@@ -458,9 +486,17 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
                 className="remove-event"
                 data-ceremony-only
                 aria-label={`Remove ceremony ${index + 1}`}
-                onClick={() =>
-                  update({ events: events.filter((e) => e !== event) })
-                }
+                onClick={() => {
+                  const next = events.filter((e) => e !== event);
+                  album.remap(
+                    movePhotos(
+                      slug,
+                      events.map((e) => e.id),
+                      next.map((e) => e.id),
+                    ),
+                  );
+                  update({ events: next });
+                }}
               >
                 Remove
               </button>
@@ -474,6 +510,13 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
             className="yv4-button"
             onClick={() => {
               const id = crypto.randomUUID();
+              album.remap(
+                movePhotos(
+                  slug,
+                  events.map((e) => e.id),
+                  [...events.map((e) => e.id), id],
+                ),
+              );
               setNewEvent(id);
               update({ events: [...events, { id }] });
               requestAnimationFrame(() =>
@@ -487,7 +530,12 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
           </button>
         )}
       </div>
-      <div data-guest-panel="photos">{album.controls}</div>
+      <div data-guest-panel="celebrations">{fields("celebrations")}</div>
+      <div data-guest-panel="venue">{fields("venue")}</div>
+      <div data-guest-panel="photos">{fields("photos")}</div>
+      {slug === "after-hours" && (
+        <div data-guest-panel="rsvp">{fields("rsvp")}</div>
+      )}
     </GuestStudio>
   );
 }

@@ -115,6 +115,9 @@
 }
 
 .ux-guest-studio
+  [data-guest-section="rsvp"]
+  [data-guest-panel]:not([data-guest-panel~="rsvp"]),
+.ux-guest-studio
   [data-guest-section="couple"]
   [data-guest-panel]:not([data-guest-panel~="couple"]),
 .ux-guest-studio

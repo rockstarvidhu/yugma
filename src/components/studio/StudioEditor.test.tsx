@@ -169,13 +169,14 @@ describe("Studio private cover photo", () => {
       target: { value: "Holy Baptism" },
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /^Photo gallery/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Baby and parents/ }));
     fireEvent.change(screen.getByLabelText("Choose baby portrait"), {
       target: { files: [pngFile()] },
     });
     await waitFor(() =>
       expect(screen.getByLabelText("Replace baby portrait")).toBeVisible(),
     );
+    fireEvent.click(screen.getByRole("button", { name: /^Photo gallery/ }));
     fireEvent.change(screen.getByLabelText("Choose gallery photo 1"), {
       target: { files: [pngFile()] },
     });
@@ -982,25 +983,32 @@ it.each([
   fireEvent.change(selected, { target: { value: "100" } });
   expect(selected).toHaveValue("100");
 });
-it("uploads a batch into empty private slots in order without blank cover previews", async () => {
+it("places single uploads with the letter and venue without a gallery step", async () => {
   vi.stubGlobal("matchMedia", () => ({ matches: false }));
   mockLocalPhotos();
   upload
     .mockResolvedValueOnce(originalAsset)
     .mockResolvedValueOnce(replacementAsset);
   edit({ ...fixture, templateKey: "under-the-same-sky" }, true);
-  fireEvent.click(screen.getByRole("button", { name: /^Photo gallery/ }));
-  expect(document.querySelector(".studio-cover-window")).toBeNull();
-  fireEvent.change(screen.getByLabelText("Add multiple photos"), {
-    target: { files: [pngFile(), pngFile()] },
-  });
-  await screen.findByText("2 photos added.");
-  expect(screen.getByAltText("Letter portrait")).toHaveAttribute(
-    "src",
-    privateMediaSource(originalAsset),
-  );
-  expect(screen.getByAltText("Photo beside the venue")).toHaveAttribute(
-    "src",
-    privateMediaSource(replacementAsset),
-  );
+  expect(screen.queryByRole("button", { name: /^Photo gallery/ })).toBeNull();
+  expect(
+    document.querySelector(".studio-cover-window,input[multiple]"),
+  ).toBeNull();
+  for (const [label, section, asset] of [
+    ["Letter portrait", "content", originalAsset],
+    ["Photo beside the venue", "venue", replacementAsset],
+  ] as const) {
+    const field = screen.getByLabelText("Choose " + label.toLowerCase());
+    expect(field.closest("[data-editor-panel]")).toHaveAttribute(
+      "data-editor-panel",
+      section,
+    );
+    fireEvent.change(field, { target: { files: [pngFile()] } });
+    await waitFor(() =>
+      expect(screen.getByAltText(label)).toHaveAttribute(
+        "src",
+        privateMediaSource(asset),
+      ),
+    );
+  }
 });

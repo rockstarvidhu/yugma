@@ -3,7 +3,7 @@ import { getServerAuth, getStudioUser } from "@/lib/auth/server";
 import { canCreatePrivateDraft } from "@/lib/auth/service";
 import { getCheckoutKey } from "./gateway";
 import { checkoutMode } from "./mode";
-import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
+import { readEligibleListings } from "@/lib/eligible-listings";
 export async function readCheckoutPrices() {
   const mode = checkoutMode();
   if (
@@ -20,18 +20,15 @@ export async function readCheckoutPrices() {
     return {};
   const client = await getServerAuth();
   if (!client) return {};
-  const { data } = await client
-    .from("templates")
-    .select("registry_key,price_in_paise")
-    .in(
-      "registry_key",
-      getStorefrontCatalogue().map(({ templateId }) => templateId),
-    )
-    .eq("status", "active")
-    .eq("draft_eligible", true)
-    .eq("currency", "INR")
-    .gte("price_in_paise", 100);
+  const listings = await readEligibleListings(client);
   return Object.fromEntries(
-    (data ?? []).map((row) => [row.registry_key, Number(row.price_in_paise)]),
+    listings
+      .filter(
+        (row) =>
+          row.status === "active" &&
+          row.currency === "INR" &&
+          Number(row.price_in_paise) >= 100,
+      )
+      .map((row) => [row.registry_key, Number(row.price_in_paise)]),
   );
 }
