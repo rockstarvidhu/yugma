@@ -5,7 +5,11 @@ import {
   invitationSchema,
 } from "@/lib/invitation-schema";
 import { MazhaInvitation } from "./MazhaInvitation";
-import { mazhaSample as sample, mazhaSamplePhotos as photos } from "./sample";
+import {
+  mazhaKeepsake,
+  mazhaSample as sample,
+  mazhaSamplePhotos as photos,
+} from "./sample";
 
 const disconnect = vi.fn();
 beforeEach(() => {
@@ -131,6 +135,12 @@ it("rehearses a guest response without network writes", () => {
   const fetch = vi.fn();
   vi.stubGlobal("fetch", fetch);
   render(<MazhaInvitation embedded invitation={sample} demoPhotos={photos} />);
+  const dialog = document.querySelector(
+    ".lake-reply dialog",
+  ) as HTMLDialogElement;
+  dialog.showModal = () => dialog.setAttribute("open", "");
+  fireEvent.click(screen.getByRole("button", { name: "RSVP" }));
+  expect(dialog).toHaveAttribute("open");
   fireEvent.click(screen.getByLabelText(/Yes, I/));
   fireEvent.change(screen.getByLabelText("Your name"), {
     target: { value: "Sample Guest" },
@@ -179,15 +189,11 @@ it("keeps one illustrated opening and readable headings across the invitation", 
   expect(container.querySelector(".lake-steps time")?.textContent).toContain(
     "Sunday, 20 June 2027",
   );
-  expect(
-    screen.getByRole("heading", { name: "The Celebrations" }),
-  ).toBeVisible();
+  expect(screen.getByRole("heading", { name: "Celebrations" })).toBeVisible();
   expect(
     screen.getByRole("heading", { name: "Will you join us?" }),
   ).toBeVisible();
-  expect(
-    screen.getByRole("heading", { name: "ഇനി ഒരുമിച്ച്" }),
-  ).toHaveAttribute("lang", "ml");
+  expect(screen.getByText("ഇനി ഒരുമിച്ച്")).toHaveAttribute("lang", "ml");
   expect(
     container.querySelector(".lake-formal time span:last-child")?.textContent,
   ).toContain("9:30 am");
@@ -236,4 +242,45 @@ it("keeps the artwork with a renamed ceremony and reflows on removal and additio
     ]),
   );
   expect(list().at(-1)).toBe("sangeet");
+});
+
+it("renders the seven keepsake scenes in order, with directions and a calendar after the date", () => {
+  const { container } = render(
+    <MazhaInvitation embedded invitation={mazhaKeepsake} demoPhotos={photos} />,
+  );
+  expect(
+    [...container.querySelectorAll(".lake-scroll > section")].map((e) =>
+      e.classList.item(e.classList.length - 1),
+    ),
+  ).toEqual([
+    "lake-hero",
+    "lake-formal",
+    "lake-steps",
+    "lake-venue",
+    "lake-story",
+    "lake-count",
+    "lake-reply",
+  ]);
+  expect(
+    container.querySelector(".lake-month [data-circled]"),
+  ).toHaveTextContent("18");
+  expect(container.querySelector(".lake-month span")).toHaveStyle({
+    gridColumnStart: "4",
+  });
+  expect(container.querySelector(".lake-venue a")).toHaveAttribute(
+    "href",
+    mazhaKeepsake.events[1].venue.mapsUrl,
+  );
+  expect(screen.queryByRole("timer")).toBeNull();
+});
+it("builds the calendar from the local wedding day even across midnight and in leap years", () => {
+  const event = { ...sample.events[2], startsAt: "2028-02-28T23:30:00Z" };
+  const { container } = render(
+    <MazhaInvitation embedded invitation={{ ...sample, events: [event] }} />,
+  );
+  expect(container.querySelectorAll(".lake-month span")).toHaveLength(29);
+  expect(container.querySelector("[data-circled]")).toHaveTextContent("29");
+  expect(container.querySelector(".lake-steps h2")).toHaveTextContent(
+    "The ceremony",
+  );
 });

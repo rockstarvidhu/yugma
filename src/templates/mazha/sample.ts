@@ -44,18 +44,46 @@ export const mazhaSample = invitationSchema.parse({
   ].map((event) => ({ ...event, venue })),
 });
 
-// Demo only. Source links and credits in public/all-of-us/photo-credits.txt.
+// The public invitation is a keepsake from the reel. The editor starts
+// with a future wedding so couples can also preview the countdown.
+export const mazhaKeepsake = invitationSchema.parse({
+  couple: { partnerOne: "Leela", partnerTwo: "Ravi" },
+  timeZone: "Asia/Kolkata",
+  mazha: { edition: "backwaters", mainEventId: "wedding" },
+  rsvp: { enabled: true },
+  events: [
+    {
+      id: "haldi",
+      title: "Haldi",
+      motif: "haldi",
+      startsAt: "1978-06-17T16:00:00+05:30",
+    },
+    {
+      id: "wedding",
+      title: "Wedding",
+      motif: "wedding-rings",
+      startsAt: "1978-06-18T10:00:00+05:30",
+    },
+    {
+      id: "sadya",
+      title: "Sadya",
+      motif: "welcome-dinner",
+      startsAt: "1978-06-18T12:00:00+05:30",
+    },
+  ].map((event) => ({
+    ...event,
+    venue: {
+      name: "Kumarakom Lake Resort",
+      address: "Vembanad Lake, Kerala",
+      mapsUrl:
+        "https://www.google.com/maps/search/?api=1&query=Kumarakom+Lake+Resort+Kerala",
+    },
+  })),
+});
+
+// Picnu, Unsplash. Source links in public/all-of-us/photo-credits.txt.
 export const mazhaSamplePhotos = [
-  {
-    src: "/all-of-us/1.webp",
-    alt: "Newlyweds embracing among their families in Guruvayur",
-  },
-  {
-    src: "/all-of-us/8.webp",
-    alt: "A couple walking hand in hand at their wedding in Angamaly",
-  },
-  {
-    src: "/all-of-us/2.webp",
-    alt: "Bride and groom in red and ivory beneath the trees",
-  },
+  { src: "/all-of-us/9.webp", alt: "A couple laughing among the lotus leaves" },
+  { src: "/all-of-us/4.webp", alt: "The couple holding pink lotuses" },
+  { src: "/all-of-us/10.webp", alt: "A kiss behind a lotus flower" },
 ];

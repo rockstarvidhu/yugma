@@ -1,7 +1,7 @@
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import type { InvitationTemplateProps } from "@/templates/types";
 import { MazhaInvitation } from "./MazhaInvitation";
-import { mazhaSample, mazhaSamplePhotos } from "./sample";
+import { mazhaKeepsake, mazhaSamplePhotos } from "./sample";
 
 export function MazhaSamplePreview({
   gestureSoundtrack,
@@ -10,7 +10,7 @@ export function MazhaSamplePreview({
     <div className="mazha-demo-surface">
       <DemoWatermark />
       <MazhaInvitation
-        invitation={mazhaSample}
+        invitation={mazhaKeepsake}
         demoPhotos={mazhaSamplePhotos}
         gestureSoundtrack={gestureSoundtrack}
       />
