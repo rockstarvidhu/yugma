@@ -36,15 +36,18 @@ function openSupabaseStorage({
     key: string,
     method: "GET" | "POST",
     bytes?: Uint8Array<ArrayBuffer>,
+    contentType: "image/webp" | "audio/mpeg" = "image/webp",
+    range?: string,
   ) {
     const path = method === "GET" ? "object/authenticated" : "object";
     return fetch(`${url}/storage/v1/${path}/${bucket}/${key}`, {
       method,
       headers: {
         apikey: secret,
+        ...(range && { Range: range }),
         Authorization: `Bearer ${secret}`,
         ...(bytes && {
-          "Content-Type": "image/webp",
+          "Content-Type": contentType,
           "Cache-Control": "private, no-store",
           "x-upsert": "false",
         }),
@@ -65,6 +68,22 @@ function openSupabaseStorage({
           return new Response(null, { status: 404 });
       }
       return result;
+    },
+    async readMusic(draft: string, id: string, range?: string) {
+      return objectRequest(
+        finalKey(draft, id),
+        "GET",
+        undefined,
+        "audio/mpeg",
+        range,
+      );
+    },
+    async writeMusic(
+      draft: string,
+      id: string,
+      bytes: Uint8Array<ArrayBuffer>,
+    ) {
+      return objectRequest(finalKey(draft, id), "POST", bytes, "audio/mpeg");
     },
     async writeFinal(
       draft: string,

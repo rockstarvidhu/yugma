@@ -16,6 +16,7 @@ export function InvitationRenderer({
   publishedPhotos,
   publishedGallery,
   embedded,
+  guestSlug,
   liveRsvpSlug,
   productionRsvp,
   localSoundtrack = false,
@@ -24,6 +25,7 @@ export function InvitationRenderer({
   registry = templateRegistry,
   existingInvitation = false,
 }: InvitationTemplateProps & {
+  guestSlug?: string;
   templateId: string;
   localSoundtrack?: boolean;
   presentationKey?: number;
@@ -45,6 +47,16 @@ export function InvitationRenderer({
     (!track.localReview || localSoundtrack)
       ? track
       : undefined;
+  const custom =
+    !embedded && invitation.music?.enabled && invitation.music.useUpload;
+  const soundtrack: InvitationTemplateProps["gestureSoundtrack"] =
+    custom && privateDraftId && invitation.music?.uploadId
+      ? `/api/drafts/${privateDraftId}/music/${invitation.music.uploadId}`
+      : custom && guestSlug
+        ? `/i/${guestSlug}/music`
+        : permittedTrack?.startOn
+          ? permittedTrack.src
+          : undefined;
   return (
     <>
       {permittedTrack && !permittedTrack.startOn && !embedded && (
@@ -61,9 +73,7 @@ export function InvitationRenderer({
         embedded={embedded}
         liveRsvpSlug={liveRsvpSlug}
         productionRsvp={productionRsvp}
-        gestureSoundtrack={
-          permittedTrack?.startOn ? permittedTrack.src : undefined
-        }
+        gestureSoundtrack={soundtrack}
         musicPosition={musicPosition}
       />
       {sharedRsvpDesigns.includes(templateId) &&

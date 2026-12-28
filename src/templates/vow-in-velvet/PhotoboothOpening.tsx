@@ -1,5 +1,6 @@
 "use client";
 
+import { guestTracks } from "../guest-tracks";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
@@ -39,6 +40,7 @@ export function PhotoboothOpening({
   photos,
   embedded,
   music,
+  soundtrackSrc,
   children,
 }: {
   className: string;
@@ -51,6 +53,7 @@ export function PhotoboothOpening({
   photos: StripPhoto[];
   embedded?: boolean;
   music: boolean;
+  soundtrackSrc?: string;
   children: ReactNode;
 }) {
   const inPhone = usePhoneSection() !== null;
@@ -139,7 +142,7 @@ export function PhotoboothOpening({
       {music && !embedded && (
         <audio
           ref={soundtrack}
-          src="/media/soundtracks/vow-in-velvet-i-want-you.mp3"
+          src={soundtrackSrc ?? guestTracks["vow-in-velvet"]}
           preload="auto"
           muted={muted}
           loop

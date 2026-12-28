@@ -89,6 +89,7 @@ export default async function InvitationPage({
   }
   return (
     <InvitationRenderer
+      guestSlug={slug}
       existingInvitation
       templateId={invitation.registry_key}
       invitation={{

@@ -347,7 +347,13 @@ export const invitationSchema = z
     temple: templeDetailsSchema.optional(),
     timeZone: timeZoneSchema,
     rsvp: z.strictObject({ enabled: z.boolean() }).optional(),
-    music: z.strictObject({ enabled: z.boolean() }).optional(),
+    music: z
+      .strictObject({
+        enabled: z.boolean(),
+        uploadId: z.uuid().optional(),
+        useUpload: z.boolean().optional(),
+      })
+      .optional(),
     welcomeNote: optionalText("Welcome note", 500),
     closingNote: optionalText("Closing note", 500),
     hosts: z.array(text("Host name", 80)).max(10).optional(),

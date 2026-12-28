@@ -26,7 +26,10 @@ export type InvitationTemplateProps = {
   embedded?: boolean;
   liveRsvpSlug?: string;
   productionRsvp?: boolean;
-  gestureSoundtrack?: TemplateSoundtrack["src"];
+  gestureSoundtrack?:
+    | TemplateSoundtrack["src"]
+    | `/api/drafts/${string}/music/${string}`
+    | `/i/${string}/music`;
   musicPosition?: RefObject<number>;
 };
 export type TemplateSoundtrack = (
