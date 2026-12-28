@@ -156,7 +156,7 @@ function HomepageFooter({ signedIn }: { signedIn: boolean }) {
         </div>
         <div className="hp-footer-bottom">
           <span>© YUGMA</span>
-          <PolicyLinks />
+          <PolicyLinks publicPath="/" />
         </div>
       </div>
     </footer>

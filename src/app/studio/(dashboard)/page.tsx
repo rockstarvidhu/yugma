@@ -3,6 +3,7 @@ import { DeleteDraft } from "@/components/studio/DeleteDraft";
 import { RefreshReplies } from "@/components/studio/RefreshReplies";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BrowseLink } from "@/components/storefront/BrowseLink";
 import { AccountShell } from "@/components/account/AccountShell";
 import { InvitationSummary } from "@/components/account/InvitationSummary";
 import { StudioDraftLink } from "@/components/studio/StudioDraftLink";
@@ -203,13 +204,13 @@ export default async function StudioPage({
                     </>
                   )}{" "}
                   {isStorefrontTemplate(draft.templateKey) && (
-                    <Link
+                    <BrowseLink
                       className="yv4-button"
                       prefetch={false}
                       href={"/create/" + draft.templateKey + "?new=1"}
                     >
                       Start another
-                    </Link>
+                    </BrowseLink>
                   )}
                   {!order && status === "Draft" && (
                     <DeleteDraft

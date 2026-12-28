@@ -18,6 +18,10 @@ const policies = {
         "We use your email address to sign you in and send account and order messages. We save the event details and photos you add so you can edit and publish your invitation from your account. We use cookies to keep you signed in.",
       ],
       [
+        "Optional analytics cookies",
+        "If you choose Allow Google Analytics cookies, Google receives the public page address, browser and device information and cookie identifiers to help us measure visits. We exclude query strings, Studio, checkout, guest invitations and sign-in pages. We store your choice in this browser. Select Turn off Google Analytics in the footer to withdraw consent and clear these analytics cookies.",
+      ],
+      [
         "Published invitations and RSVPs",
         "Anyone with a published invitation link can view and share the details and photos included in that invitation. If a design supports RSVPs, we collect the guest names, attendance details and optional messages guests submit, and make those responses available to the invitation owner.",
       ],
@@ -154,7 +158,7 @@ export default async function PolicyPage({
             : "."}
         </p>
       </section>
-      <PolicyLinks />
+      <PolicyLinks publicPath={policy.path} />
     </StudioShell>
   );
 }
