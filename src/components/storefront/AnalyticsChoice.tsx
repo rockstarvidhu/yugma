@@ -33,7 +33,11 @@ function choose(enable: boolean) {
   }
   if (!enable) {
     for (const name of ["_ga", "_ga_" + measurement.slice(2)]) {
-      document.cookie = name + "=; Max-Age=0; Path=/; Secure; SameSite=Lax";
+      const expired = name + "=; Max-Age=0; Path=/; Secure; SameSite=Lax";
+      document.cookie = expired;
+      if (window.location.origin === site) {
+        document.cookie = expired + "; Domain=yugma.co.in";
+      }
     }
   }
   window.dispatchEvent(new Event(changed));
