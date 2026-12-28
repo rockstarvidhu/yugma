@@ -400,9 +400,14 @@
   font: 600 0.83rem/1 var(--ux-font);
   padding: 0 0.35rem;
 }
+/* Centre the bag and its badge as one unit without moving the tap target. */
+.ux-account-nav > a:has(.ux-count) {
+  padding-inline-end: 10px;
+}
 .ux-count {
   position: absolute;
-  inset: 4px 0 auto auto;
+  inset: 3px 5px auto auto;
+  line-height: 1rem;
   min-width: 1rem;
   text-align: center;
   border-radius: 10px;
@@ -1405,4 +1410,17 @@
 }
 .ux-delete-dialog [role="alert"] {
   color: #833f32;
+}
+@media (max-width: 390px) {
+  .yugma-v4 .yv4-header:has(.ux-account-nav) .yv4-brand-lockup .yv4-brand {
+    width: clamp(62px, calc(100vw - 290px), 86px);
+  }
+}
+@media (max-width: 355px) {
+  .yugma-v4 .yv4-header:has(.ux-account-nav) .yv4-brand-symbol {
+    display: none;
+  }
+  .yugma-v4 .yv4-header:has(.ux-account-nav) .yv4-header-inner {
+    padding-inline: 10px;
+  }
 }

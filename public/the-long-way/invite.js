@@ -362,10 +362,6 @@ ${r?.enabled ? `<h2>${esc(L.reply)}</h2>${r.deadline ? para(L.by + " " + r.deadl
           o.start();
           o.stop(t + 1.3);
         }
-        scrollBy({
-          top: main.clientWidth * 0.42,
-          behavior: still.matches ? "instant" : "smooth",
-        });
       },
       { once: true },
     );

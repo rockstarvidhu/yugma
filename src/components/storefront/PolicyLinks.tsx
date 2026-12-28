@@ -1,4 +1,4 @@
-import { AnalyticsChoice } from "./AnalyticsChoice";
+import { AnalyticsMeasurement } from "./AnalyticsChoice";
 import Link from "next/link";
 
 export const policyLinks = [
@@ -23,14 +23,12 @@ export function PolicyLinks({ publicPath }: { publicPath?: string }) {
             </Link>
           </li>
         ))}
-        {publicPath &&
-          process.env.VERCEL_ENV === "production" &&
-          process.env.SITE_URL === "https://www.yugma.co.in" && (
-            <li>
-              <AnalyticsChoice path={publicPath} />
-            </li>
-          )}
       </ul>
+      {publicPath &&
+        process.env.VERCEL_ENV === "production" &&
+        process.env.SITE_URL === "https://www.yugma.co.in" && (
+          <AnalyticsMeasurement path={publicPath} />
+        )}
     </nav>
   );
 }
