@@ -2,7 +2,7 @@ import "server-only";
 
 import { open } from "node:fs/promises";
 
-function byteRange(value: string, size: number) {
+export function byteRange(value: string, size: number) {
   const match = /^bytes=(\d*)-(\d*)$/.exec(value);
   if (!match || (!match[1] && !match[2])) return;
   const start = match[1]

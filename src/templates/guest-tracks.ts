@@ -1,4 +1,6 @@
 export const guestTracks = {
+  kalyani: "/media/soundtracks/encore-paadam-pootha-kaalam.mp3",
+  "vow-in-velvet": "/media/soundtracks/vow-in-velvet-i-want-you.mp3",
   noor: "/media/soundtracks/arziyan.mp3",
   mazha: "/media/soundtracks/mazhathullikal.mp3",
   "scribbled-with-love": "/media/soundtracks/aankhon-mein-teri.mp3",

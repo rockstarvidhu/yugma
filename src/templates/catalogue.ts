@@ -47,6 +47,7 @@ export const catalogueDefinitions = [
   {
     id: VOW_IN_VELVET_ID,
     listing: photoboothListing,
+    defaultSoundtrack: { src: guestTracks["vow-in-velvet"], startOn: "open" },
   },
   {
     id: THE_TERRACE_ID,
@@ -108,7 +109,11 @@ export const catalogueDefinitions = [
     listing: gazetteListing,
     defaultSoundtrack: { src: guestTracks["wedding-gazette"], startOn: "open" },
   },
-  { id: "kalyani", listing: kalyaniListing },
+  {
+    id: "kalyani",
+    listing: kalyaniListing,
+    defaultSoundtrack: { src: guestTracks.kalyani, startOn: "open" },
+  },
 ] as const satisfies readonly Omit<TemplateDefinition, "Component">[];
 
 const byId = new Map<string, Omit<TemplateDefinition, "Component">>(

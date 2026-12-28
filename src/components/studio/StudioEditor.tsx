@@ -22,6 +22,7 @@ import {
 } from "@/templates/baptism/content";
 import { StudioSteps, useInlinePreview } from "./StudioSteps";
 import { GuestDevicePreview } from "./GuestDevicePreview";
+import { StudioMusic } from "./StudioMusic";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { InvitationRenderer } from "@/invitations/renderer/InvitationRenderer";
 import { NoorFields } from "@/templates/noor/NoorFields";
@@ -343,7 +344,8 @@ export function StudioEditor({
   const backgroundError = useRef(false);
   const [notice, setNotice] = useState("");
   const [photoUploads, setPhotoUploads] = useState(0);
-  const photoBusy = photoUploads > 0;
+  const [musicUploading, setMusicUploading] = useState(false);
+  const mediaBusy = photoUploads > 0 || musicUploading;
   function trackPhotoUpload(running: boolean) {
     setPhotoUploads((count) => count + (running ? 1 : -1));
   }
@@ -390,13 +392,13 @@ export function StudioEditor({
   );
 
   useEffect(() => {
-    if (!dirty && !photoBusy && busy !== "auto") return;
+    if (!dirty && !mediaBusy && busy !== "auto") return;
     function protect(event: BeforeUnloadEvent) {
       event.preventDefault();
     }
     window.addEventListener("beforeunload", protect);
     return () => window.removeEventListener("beforeunload", protect);
-  }, [dirty, photoBusy, busy]);
+  }, [dirty, mediaBusy, busy]);
 
   useEffect(() => {
     if (problem && !backgroundError.current) errorRef.current?.focus();
@@ -633,7 +635,7 @@ export function StudioEditor({
         label={slot.label}
         photo={gallery[savedIndex]}
         available={mediaAvailable}
-        disabled={editingBlocked || photoBusy}
+        disabled={editingBlocked || mediaBusy}
         issues={issues}
         onBusy={trackPhotoUpload}
         onTarget={targetPhoto}
@@ -651,17 +653,17 @@ export function StudioEditor({
     void save();
   });
   useEffect(() => {
-    if (!dirty || busy || problem || photoBusy || confirmReload || paused)
+    if (!dirty || busy || problem || mediaBusy || confirmReload || paused)
       return;
     const timer = window.setTimeout(() => autoSave(), 700);
     return () => window.clearTimeout(timer);
-  }, [dirty, fields, busy, problem, photoBusy, confirmReload, paused]);
+  }, [dirty, fields, busy, problem, mediaBusy, confirmReload, paused]);
   async function save(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
     const automatic = !event;
     if (
       running.current ||
-      photoBusy ||
+      mediaBusy ||
       confirmReload ||
       problem?.status === 409 ||
       problem?.status === 404
@@ -712,7 +714,7 @@ export function StudioEditor({
   }
 
   async function reload() {
-    if (running.current || photoBusy) return;
+    if (running.current || mediaBusy) return;
     running.current = true;
     setBusy("reload");
     const result = await getStudioDraft(saved.id);
@@ -798,7 +800,7 @@ export function StudioEditor({
             setPreview(undefined);
           },
           purchase: async () => {
-            if (dirty || busy || photoBusy)
+            if (dirty || busy || mediaBusy)
               return "Return to the editor and save your changes before purchasing.";
             // Checkout rechecks eligibility after edits made since page load.
             return (
@@ -815,7 +817,6 @@ export function StudioEditor({
                 existingInvitation
                 templateId={saved.templateKey}
                 invitation={preview.invitation}
-                embedded={mazha}
                 musicPosition={mazha ? mazhaMusicPosition : undefined}
                 privateDraftId={saved.id}
                 localSoundtrack={localSoundtrack}
@@ -839,7 +840,7 @@ export function StudioEditor({
             href="/templates"
             onNavigate={(e) => {
               if (
-                (dirty || photoBusy) &&
+                (dirty || mediaBusy) &&
                 !window.confirm("Leave Studio and discard your unsaved edits?")
               )
                 e.preventDefault();
@@ -853,7 +854,7 @@ export function StudioEditor({
             className="studio-link"
             onNavigate={(event) => {
               if (
-                (dirty || photoBusy) &&
+                (dirty || mediaBusy) &&
                 !window.confirm("Leave Studio and discard your unsaved edits?")
               )
                 event.preventDefault();
@@ -868,30 +869,32 @@ export function StudioEditor({
         <div>
           <span className="ux-status-badge">Private draft</span>
           <span role="status">
-            {busy === "auto"
-              ? "Saving…"
-              : busy === "save"
-                ? "Saving draft…"
-                : busy === "reload"
-                  ? "Loading latest draft…"
-                  : problem
-                    ? dirty
-                      ? "Unsaved changes. Draft needs attention."
-                      : "Draft needs attention"
-                    : dirty
-                      ? paused
-                        ? "Autosave paused. Select Save draft to review your details."
-                        : photoBusy
-                          ? "Uploading photos…"
-                          : "Saving…"
-                      : notice || "All changes saved"}
+            {musicUploading
+              ? "Uploading music…"
+              : busy === "auto"
+                ? "Saving…"
+                : busy === "save"
+                  ? "Saving draft…"
+                  : busy === "reload"
+                    ? "Loading latest draft…"
+                    : problem
+                      ? dirty
+                        ? "Unsaved changes. Draft needs attention."
+                        : "Draft needs attention"
+                      : dirty
+                        ? paused
+                          ? "Autosave paused. Select Save draft to review your details."
+                          : mediaBusy
+                            ? "Uploading photos…"
+                            : "Saving…"
+                        : notice || "All changes saved"}
           </span>
         </div>
         <div className="ux-row-actions">
           <Button
             ref={previewButton}
             variant="secondary"
-            disabled={Boolean(busy) || photoBusy}
+            disabled={Boolean(busy) || mediaBusy}
             onClick={showPreview}
           >
             Preview invitation
@@ -901,7 +904,7 @@ export function StudioEditor({
             form="studio-edit-form"
             disabled={
               Boolean(busy) ||
-              photoBusy ||
+              mediaBusy ||
               confirmReload ||
               problem?.status === 409 ||
               problem?.status === 404
@@ -911,10 +914,10 @@ export function StudioEditor({
           </Button>
           {checkoutUrl && (
             <Link
-              aria-disabled={dirty || Boolean(busy) || photoBusy}
+              aria-disabled={dirty || Boolean(busy) || mediaBusy}
               className="yv4-button yv4-button--solid"
               onNavigate={(event) => {
-                if (dirty || busy || photoBusy) event.preventDefault();
+                if (dirty || busy || mediaBusy) event.preventDefault();
               }}
               href={checkoutUrl}
               prefetch={false}
@@ -1036,7 +1039,7 @@ export function StudioEditor({
                       <div className="flex flex-wrap gap-2">
                         <Button
                           variant="secondary"
-                          disabled={Boolean(busy) || photoBusy}
+                          disabled={Boolean(busy) || mediaBusy}
                           onClick={reload}
                         >
                           Discard edits and reload
@@ -1288,29 +1291,14 @@ export function StudioEditor({
               </div>
               {soundtrack && (
                 <div data-editor-panel="music">
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={draft.music?.enabled ?? true}
-                      aria-describedby={
-                        soundtrack.localReview
-                          ? "studio-music-status"
-                          : undefined
-                      }
-                      onChange={(event) =>
-                        update({
-                          music: { enabled: event.currentTarget.checked },
-                        })
-                      }
-                    />
-                    Play background music
-                  </label>
-                  {soundtrack.localReview && (
-                    <p id="studio-music-status" className="text-sm">
-                      The soundtrack is available only for local review. A
-                      published track requires rights approval.
-                    </p>
-                  )}
+                  <StudioMusic
+                    draftId={saved.id}
+                    music={draft.music}
+                    available={mediaAvailable}
+                    disabled={editingBlocked || mediaBusy}
+                    trackUpload={setMusicUploading}
+                    change={(music) => update({ music })}
+                  />
                 </div>
               )}
               <div data-editor-panel="rsvp">
@@ -1552,7 +1540,7 @@ export function StudioEditor({
                     <input
                       type="checkbox"
                       checked={draft.showVenueImage !== false}
-                      disabled={Boolean(busy) || photoBusy}
+                      disabled={Boolean(busy) || mediaBusy}
                       onChange={(e) =>
                         update({ showVenueImage: e.target.checked })
                       }
@@ -1573,7 +1561,7 @@ export function StudioEditor({
                       label="Venue photo"
                       photo={draft.issueVenue}
                       available={mediaAvailable}
-                      disabled={editingBlocked || photoBusy}
+                      disabled={editingBlocked || mediaBusy}
                       issues={fieldErrors}
                       onBusy={trackPhotoUpload}
                       onTarget={targetPhoto}
@@ -1629,7 +1617,7 @@ export function StudioEditor({
                       index={index}
                       eventLabel={terrace || entreNous ? "Event" : "Ceremony"}
                       issues={fieldErrors}
-                      disabled={editingBlocked || photoBusy}
+                      disabled={editingBlocked || mediaBusy}
                       localDate={
                         Object.hasOwn(dates, event.id)
                           ? dates[event.id]
@@ -1741,7 +1729,7 @@ export function StudioEditor({
           {checkoutUrl &&
             !dirty &&
             !busy &&
-            !photoBusy &&
+            !mediaBusy &&
             (cartDismissed ? (
               <CartButton id={saved.id} />
             ) : (
@@ -1777,7 +1765,7 @@ export function StudioEditor({
           </aside>
         )}
       </div>
-      {checkoutUrl && (dirty || busy || photoBusy) && (
+      {checkoutUrl && (dirty || busy || mediaBusy) && (
         <p className="ux-studio-checkout-note">
           Save your changes before continuing to{" "}
           {checkoutLabel === "Test checkout"

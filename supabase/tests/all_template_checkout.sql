@@ -15,6 +15,7 @@ declare
   fixture_price integer;
   draft uuid;
   photo_id uuid;
+  song uuid;
   order_row record;
   details jsonb;
   photo jsonb;
@@ -59,6 +60,15 @@ begin
       and status='active' and draft_eligible and price_in_paise=fixture_price and currency='INR')
     then raise exception '%: launch catalogue mismatch', template_key; end if;
     select id into strict draft from public.create_private_draft(owner_id, template_key, '{}');
+    song := gen_random_uuid();
+    if public.reserve_invitation_music(other_id,draft,song,4096) <> 'missing'
+      or public.reserve_invitation_music(owner_id,draft,song,4096) <> 'reserved' then
+      raise exception 'Incorrect audio reservation ownership';
+    end if;
+    if not public.finish_invitation_music(owner_id,draft,song)
+      or exists(select from public.get_owner_music(other_id,draft,song)) then
+      raise exception 'Incorrect audio upload access';
+    end if;
     photo_id := gen_random_uuid();
     if public.reserve_draft_media(owner_id, draft, photo_id, 'image/webp', 40) <> 'reserved'
       or not public.register_draft_media(owner_id, draft, photo_id, 20, 30, 50) then
@@ -92,7 +102,10 @@ begin
       end;
       details := details || jsonb_build_object('showVenueImage',true,'issueVenue',photo);
     end if;
+    details := details || jsonb_build_object('music',
+      jsonb_build_object('enabled',true,'useUpload',true,'uploadId',song));
     perform public.save_private_draft(owner_id, draft, 1, base_data || details);
+    if exists(select from public.get_guest_music(slug,payment_mode)) then raise exception 'Unpublished track'; end if;
     if exists (select 1 from public.reserve_razorpay_order(other_id, draft, payment_mode))
       or public.publish_checkout_invitation(owner_id, draft, 2, 'Invitation', slug, payment_mode) <> 'unpaid'
       or exists (select 1 from public.get_checkout_guest_content(slug, payment_mode)) then
@@ -138,6 +151,12 @@ begin
     end if;
 
     select * into strict guest from public.get_checkout_guest_content(slug, payment_mode);
+    if guest.content#>'{music,useUpload}' is distinct from 'true'::jsonb
+      or guest.content::text like '%'||song::text||'%'
+      or not exists(select from public.get_guest_music(slug,payment_mode) where track_id=song)
+      or exists(select from public.get_guest_music(slug,other_mode)) then
+      raise exception '%: incorrect guest audio', template_key;
+    end if;
     if (template_key in ('after-hours','wedding-gazette') and guest.content->'showCountdown' is distinct from 'false'::jsonb)
       or guest.content#>>'{events,0,venue,arrivalNote}' is distinct from 'South entrance'
       or guest.content::text like '%media.yugma.invalid%'
@@ -179,6 +198,7 @@ begin
       raise exception '%: refund did not revoke entitlement', template_key;
     end if;
     if exists (select 1 from public.get_checkout_guest_content(slug, payment_mode))
+      or exists(select from public.get_guest_music(slug,payment_mode))
       or public.checkout_rsvp_is_open(slug, payment_mode) then
       raise exception '%: revoked payment still grants guest access', template_key;
     end if;
@@ -190,7 +210,8 @@ begin
       update public.invitations set wedding_expires_at=statement_timestamp() where id=draft;
       alter table public.invitations enable trigger invitations_wedding_window;
       if public.purge_due_wedding(draft) is distinct from draft then raise exception '%: purge failed',template_key; end if;
-      if exists(select from public.assets where invitation_id=draft)
+      if exists(select from yugma_private.invitation_music where draft_id=draft)
+        or exists(select from public.assets where invitation_id=draft)
         or not exists(select from public.invitations where id=draft and data='{}' and share_slug is null)
         or not exists(select from public.orders where id=order_row.id)
         then raise exception '%: cleanup or financial retention failed',template_key; end if;

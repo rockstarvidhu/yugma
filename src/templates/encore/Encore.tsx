@@ -19,14 +19,13 @@ import {
   photoFraming,
   type ScribbledPhoto,
 } from "../scribbled-with-love/photo-framing";
+import { guestTracks } from "../guest-tracks";
 import { encoreIllustrations } from "./sample";
 import "./encore.css";
 
 export type EncorePhotos = Partial<
   Record<Slot | "childhoodOne" | "childhoodTwo", ScribbledPhoto | null>
 >;
-
-const encoreSoundtrack = "/media/soundtracks/encore-paadam-pootha-kaalam.mp3";
 
 function Countdown({ event, names }: { event: WeddingEvent; names: string }) {
   const [now, setNow] = useState<number>();
@@ -76,6 +75,7 @@ export function Encore({
   publishedPhotos,
   liveRsvpSlug,
   productionRsvp,
+  gestureSoundtrack,
   embedded = false,
   showPhotoSlots = false,
 }: InvitationTemplateProps & {
@@ -202,9 +202,13 @@ export function Encore({
     <article className="encore">
       {!embedded && invitation.music?.enabled !== false && (
         <BackgroundMusic
-          src={encoreSoundtrack}
+          src={gestureSoundtrack ?? guestTracks.kalyani}
           activationRef={startMusic}
-          preload="auto"
+          preload={
+            gestureSoundtrack?.startsWith("/media/") || !gestureSoundtrack
+              ? "auto"
+              : "none"
+          }
           showControls={stage !== "closed"}
         />
       )}

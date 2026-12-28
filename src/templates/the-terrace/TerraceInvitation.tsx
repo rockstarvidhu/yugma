@@ -101,6 +101,7 @@ function privatePhoto(
 
 export function TerraceInvitation({
   invitation,
+  gestureSoundtrack,
   privateDraftId,
   publishedCover,
   publishedPhotos,
@@ -178,6 +179,7 @@ export function TerraceInvitation({
       data-embedded={embedded || undefined}
     >
       <TerraceOpening
+        soundtrackSrc={gestureSoundtrack}
         embedded={embedded}
         music={!embedded && invitation.music?.enabled !== false}
       >

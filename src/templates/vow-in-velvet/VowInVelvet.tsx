@@ -57,6 +57,7 @@ function EventCard({
 
 export function VowInVelvet({
   invitation,
+  gestureSoundtrack,
   privateDraftId,
   publishedPhotos,
   embedded,
@@ -102,6 +103,7 @@ export function VowInVelvet({
 
   return (
     <PhotoboothOpening
+      soundtrackSrc={gestureSoundtrack}
       className={`${script.variable} ${body.variable}`}
       names={names}
       connector="&"

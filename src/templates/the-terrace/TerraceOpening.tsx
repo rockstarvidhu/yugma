@@ -10,10 +10,12 @@ export function TerraceOpening({
   children,
   embedded,
   music,
+  soundtrackSrc,
 }: {
   children: ReactNode;
   embedded?: boolean;
   music: boolean;
+  soundtrackSrc?: string;
 }) {
   const inPhone = usePhoneSection() !== null;
   const [stage, setStage] = useState<OpeningStage>(
@@ -119,7 +121,7 @@ export function TerraceOpening({
       {music && (
         <audio
           ref={audio}
-          src={terraceSoundtrack.src}
+          src={soundtrackSrc ?? terraceSoundtrack.src}
           preload="none"
           loop
           onPlaying={() => setPlaying(true)}
