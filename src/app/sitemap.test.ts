@@ -1,3 +1,4 @@
+import { guides } from "@/lib/wedding-guides";
 // @vitest-environment node
 import { afterEach, beforeEach, it, vi, expect } from "vitest";
 import sitemap from "./sitemap";
@@ -25,6 +26,7 @@ it("lists every public design once, excluding private screens and redirected pol
     "/",
     "/templates",
     "/support",
+    ...guides.map((g) => "/guides/" + g.slug),
     "/policies/privacy",
     "/policies/delivery-refunds",
     ...getStorefrontCatalogue().map((t) => "/templates/" + t.templateId),

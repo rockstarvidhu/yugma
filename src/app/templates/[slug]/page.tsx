@@ -1,3 +1,4 @@
+import { siteMetadataBase } from "@/lib/site-metadata";
 import { readAccountHeader } from "@/lib/account/store";
 import { FavouriteButton } from "@/components/storefront/FavouriteButton";
 import { notFound } from "next/navigation";
@@ -20,6 +21,23 @@ import { readDraftTemplateKeys } from "@/lib/drafts/eligibility";
 import "@/components/storefront/v4.css";
 import "@/components/storefront/v4-final.css";
 
+const themes: Record<string, string> = {
+  mazha: "Kerala monsoon",
+  noor: "Nikah",
+  "scribbled-with-love": "scrapbook",
+  "the-long-way": "Goa road trip",
+  "the-terrace": "garden",
+  "under-the-same-sky": "moonlit",
+  "temple-vows": "temple",
+  nayanakavya: "portrait",
+  kalyani: "illustrated",
+  "vow-in-velvet": "photo booth",
+  "wedding-gazette": "newspaper",
+  "wedding-issue": "magazine",
+  "contact-sheet": "film strip",
+  "after-hours": "evening",
+  "all-of-us": "photo album",
+};
 async function listing(params: PageProps<"/templates/[slug]">["params"]) {
   const { slug } = await params;
   const item = getStorefrontCatalogue().find(
@@ -33,21 +51,31 @@ export async function generateMetadata({
 }: PageProps<"/templates/[slug]">) {
   const item = await listing(params);
   const url = `/templates/${item.templateId}`;
+  const title =
+    item.name +
+    " – " +
+    (themes[item.templateId] ?? "digital") +
+    " wedding invitation";
+  const description =
+    "Preview " +
+    item.name +
+    " and personalise your digital invitation. " +
+    item.description;
   return {
-    title: `${item.name} wedding invitation`,
-    description: item.description,
+    title,
+    description,
     alternates: { canonical: url },
     openGraph: {
-      title: item.name,
-      description: item.description,
+      title,
+      description,
       url,
       type: "website",
       images: [{ ...item.preview, url: item.preview.src }],
     },
     twitter: {
       card: "summary_large_image",
-      title: item.name,
-      description: item.description,
+      title,
+      description,
       images: [item.preview.src],
     },
   };
@@ -72,10 +100,35 @@ export default async function TemplatePage({
     .filter(({ templateId }) => templateId !== item.templateId)
     .slice(0, 3);
 
+  const origin = siteMetadataBase();
+  const crumb = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Templates",
+        item: new URL("/templates", origin).href,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: item.name,
+        item: new URL("/templates/" + item.templateId, origin).href,
+      },
+    ],
+  };
   const editHref = personaliseHref(item, Boolean(account));
   return (
     <div className="yugma-v4 ux-functional">
       <ProductTransition />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(crumb).replace(/</g, "\\u003c"),
+        }}
+      />
       <a href="#main" className="yv4-skip">
         Skip to content
       </a>

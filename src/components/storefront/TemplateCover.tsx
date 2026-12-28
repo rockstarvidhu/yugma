@@ -21,6 +21,7 @@ const mazha = "/invitations/mazha/river";
 const scribbled = "/invitations/scribbled-with-love";
 
 function Layer({
+  alt = "",
   src,
   name,
   priority,
@@ -28,13 +29,14 @@ function Layer({
 }: {
   src: string;
   name: string;
+  alt?: string;
   priority?: boolean;
   sizes: string;
 }) {
   return (
     <Image
       src={src}
-      alt=""
+      alt={alt}
       fill
       sizes={sizes}
       className={name}
@@ -75,6 +77,7 @@ export function TemplateCover({
       {id === "mazha" ? (
         <>
           <Layer
+            alt={hero ? preview.alt : ""}
             src={
               hero
                 ? mazha + "/showcase.webp"
@@ -123,7 +126,7 @@ export function TemplateCover({
       ) : (
         <Image
           {...preview}
-          alt={hero || art ? "" : (preview.alt ?? "")}
+          alt={art ? "" : (preview.alt ?? "")}
           sizes={sizes}
           className="yv4-art-base"
           priority={priority}
