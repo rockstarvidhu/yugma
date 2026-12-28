@@ -958,3 +958,62 @@
   outline: 2px solid var(--gold);
   box-shadow: 0 0 0 4px var(--espresso);
 }
+
+/* The same light as the first scene, behind a gilt calligraphic seal. */
+dialog.invitation-opening[data-design="noor"] {
+  --size: clamp(32px, min(12vw, 7svh), 82px);
+  color: var(--ivory);
+  background:
+    linear-gradient(#21100988, #210e07c9),
+    url("/templates/noor/films/hero-desktop.webp") center / cover #21150e;
+}
+@media (max-aspect-ratio: 4/5) {
+  dialog.invitation-opening[data-design="noor"] {
+    background-image:
+      linear-gradient(#21100988, #210e07c9),
+      url("/templates/noor/films/hero-mobile.webp");
+  }
+}
+.noor .invitation-opening .opening-face {
+  width: min(92vw, 50rem);
+  padding: 2rem 0;
+}
+.noor .invitation-opening .nr-seal {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 1.9em;
+  aspect-ratio: 1;
+  margin: 0 auto min(6svh, 3rem);
+  color: var(--gold);
+  font: clamp(32px, 6svh, 62px)/1 var(--arabic);
+}
+.nr-seal::before,
+.nr-seal::after {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  border: 1px solid #f6d7a790;
+  border-radius: 12%;
+}
+.nr-seal::after {
+  transform: rotate(45deg);
+}
+.noor .invitation-opening .opening-names {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-style: italic;
+  letter-spacing: -0.02em;
+}
+.noor .opening-names i,
+.noor .opening-label {
+  color: var(--gold);
+}
+.noor .invitation-opening button {
+  margin-top: 2svh;
+  padding: 0.45em 1.4em;
+  color: var(--gold);
+  font: italic 500 clamp(18px, 2.6svh, 25px)/1.3 var(--serif);
+  border-block: 1px solid #f6d7a780;
+  background: #21150e70;
+}

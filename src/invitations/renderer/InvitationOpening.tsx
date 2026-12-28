@@ -14,6 +14,7 @@ type Props = {
 } & (
   | {
       design:
+        | "noor"
         | "all-of-us"
         | "after-hours"
         | "under-the-same-sky"
@@ -124,6 +125,7 @@ function GuestOpening(props: Props) {
     }
     const face = dialog.querySelector(".opening-face");
     const exit = {
+      noor: null,
       "all-of-us": null,
       "after-hours": "translateY(-12px)",
       "scribbled-with-love": "translateY(-24px)",
@@ -134,7 +136,7 @@ function GuestOpening(props: Props) {
       "under-the-same-sky": "translateY(-28px)",
     }[design];
     const timing = {
-      duration: design === "all-of-us" ? 1450 : 520,
+      duration: !exit ? 1450 : 520,
       easing: "cubic-bezier(.5,0,.2,1)",
       fill: "forwards" as const,
     };
@@ -167,6 +169,11 @@ function GuestOpening(props: Props) {
           onCancel={(event) => event.preventDefault()}
         >
           <div className="opening-face">
+            {design === "noor" && (
+              <span className="nr-seal" lang="ar" dir="rtl">
+                نُور
+              </span>
+            )}
             {design === "after-hours" && (
               <div className="opening-vinyl" aria-hidden="true">
                 <span>

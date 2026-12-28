@@ -1,4 +1,6 @@
 export const guestTracks = {
+  noor: "/media/soundtracks/arziyan.mp3",
+  mazha: "/media/soundtracks/mazhathullikal.mp3",
   "scribbled-with-love": "/media/soundtracks/aankhon-mein-teri.mp3",
   "wedding-gazette": "/media/soundtracks/kilukil-pambaram.mp3",
   "contact-sheet": "/media/soundtracks/nee-neeli-kannullona.mp3",
