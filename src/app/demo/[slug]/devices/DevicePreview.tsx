@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { BrowseLink } from "@/components/storefront/BrowseLink";
 import { createPortal } from "react-dom";
 import {
   type ReactNode,
@@ -222,9 +223,9 @@ export function DevicePreview({
             </a>
           )}
           {editHref && (
-            <Link href={editHref} className="demo-preview__personalise">
+            <BrowseLink href={editHref} className="demo-preview__personalise">
               Personalise
-            </Link>
+            </BrowseLink>
           )}
         </div>
       </header>
