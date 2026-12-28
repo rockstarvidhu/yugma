@@ -73,7 +73,6 @@ window.wedding = {
   engine: true,
   rsvp: { enabled: true, deadline: "5 January", whatsapp: "", maxGuests: 6 },
   closing: "See you there",
-  signature: "Made with love by Yugma",
   labels: {
     weds: "WEDS",
 

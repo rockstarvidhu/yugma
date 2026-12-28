@@ -2,7 +2,6 @@
 /* eslint-disable @next/next/no-img-element -- Authenticated photo paths must be served directly. */
 import { usePhonePhoto } from "@/components/studio/phoneNavigation";
 import { photoScale } from "@/lib/photo-framing";
-import Link from "next/link";
 import {
   useEffect,
   useRef,
@@ -562,9 +561,6 @@ export function Backwaters({
             ))}
           <footer>
             <span lang="ml">ഇനി ഒരുമിച്ച്</span>
-            <Link prefetch={false} href="/">
-              Made with YUGMA
-            </Link>
           </footer>
         </Scene>
       </div>

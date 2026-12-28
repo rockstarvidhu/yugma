@@ -1,7 +1,6 @@
 "use client";
 
 import { photoScale } from "@/lib/photo-framing";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type {
   Invitation,
@@ -457,11 +456,6 @@ export function MazhaSections({
             <Vessel src={mazhaAssets.closingCanoe} />
           </div>
         </div>
-        <footer className="mazha-footer">
-          <Link href="/" prefetch={false}>
-            Made with YUGMA
-          </Link>
-        </footer>
       </section>
     </div>
   );
