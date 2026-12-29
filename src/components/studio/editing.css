@@ -448,3 +448,29 @@
     width: 100%;
   }
 }
+
+/* The photo panel contains every frame. Scene metadata still directs the live preview. */
+.ux-visual-studio
+  .ux-studio-workspace:not([data-section="photos"])
+  #studio-photos {
+  display: none;
+}
+.ux-visual-studio
+  [data-section="photos"]
+  #studio-photos
+  [data-editor-panel]:not(:empty) {
+  display: grid;
+  min-width: 0;
+}
+@media (min-width: 761px) {
+  .ux-visual-studio
+    :is(
+      [data-section="rsvp"],
+      [data-section="music"],
+      [data-guest-section="rsvp"],
+      [data-guest-section="music"]
+    )
+    .studio-steps {
+    margin-top: 40px;
+  }
+}

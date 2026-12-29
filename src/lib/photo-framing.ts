@@ -3,10 +3,13 @@ import type { FocalPosition, InvitationImage } from "./invitation-schema";
 
 // A gallery position excludes the opening portrait. Old invitations use dense arrays.
 export function frameAt(images: InvitationImage[], frame: number) {
-  return (
-    images.find((p) => p.position === frame - 1) ??
-    images[frame % images.length]
-  );
+  if (images.length === 1 || images.some((p) => p.position !== undefined)) {
+    return frame === 0
+      ? images.find((p) => p.position === undefined)
+      : images.find((p) => p.position === frame - 1);
+  }
+  // Unpositioned albums from older invitations used a repeating sequence.
+  return images[frame % images.length];
 }
 
 // Clip the scaled pixels back to the original frame, even on unmasked stationery.

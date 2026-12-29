@@ -1,0 +1,119 @@
+.studio-crop .crop-dialog {
+  margin: auto;
+  border: 0;
+  border-radius: 20px;
+  background: #fffefa;
+  padding: 20px;
+  max-width: 96vw;
+  max-height: 96dvh;
+  color: #143d2b;
+}
+.crop-dialog::backdrop {
+  background: rgb(8 25 16 / 65%);
+}
+.crop-dialog .crop-stage {
+  position: relative;
+  margin: auto;
+  width: fit-content;
+  border-radius: 14px;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  cursor: move;
+}
+.crop-dialog .crop-stage img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(82vw, 880px);
+  max-height: 70dvh;
+  pointer-events: none;
+}
+.crop-box {
+  position: absolute;
+  box-shadow:
+    0 0 0 200vmax rgb(0 0 0 / 54%),
+    inset 0 0 0 1px white;
+  background:
+    linear-gradient(to right, transparent calc(100% - 1px), #fffd 0) 0 0 /
+      calc(100% / 3) 100%,
+    linear-gradient(to bottom, transparent calc(100% - 1px), #fffd 0) 0 0 / 100%
+      calc(100% / 3);
+}
+.crop-box [data-edge] {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.crop-box [data-edge]::after {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border: 0 solid white;
+}
+.crop-box [data-edge*="n"] {
+  top: 0;
+}
+.crop-box [data-edge*="s"] {
+  top: 100%;
+}
+.crop-box [data-edge*="w"] {
+  left: 0;
+}
+.crop-box [data-edge*="e"] {
+  left: 100%;
+}
+.crop-box [data-edge="n"],
+.crop-box [data-edge="s"] {
+  cursor: ns-resize;
+}
+.crop-box [data-edge="w"],
+.crop-box [data-edge="e"] {
+  cursor: ew-resize;
+}
+.crop-box :is([data-edge="nw"], [data-edge="se"]) {
+  cursor: nwse-resize;
+}
+.crop-box :is([data-edge="ne"], [data-edge="sw"]) {
+  cursor: nesw-resize;
+}
+.crop-box [data-edge^="n"]::after {
+  border-top-width: 4px;
+  align-self: end;
+}
+.crop-box [data-edge^="s"]::after {
+  border-bottom-width: 4px;
+  align-self: start;
+}
+.crop-box [data-edge$="e"]::after {
+  border-right-width: 4px;
+  justify-self: start;
+}
+.crop-box [data-edge$="w"]::after {
+  border-left-width: 4px;
+  justify-self: end;
+}
+.crop-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
+}
+.studio-crop .crop-action {
+  padding: 9px 18px;
+  border-radius: 40px;
+  border: 1px solid #143d2b;
+  background: white;
+  color: #143d2b;
+  font: 600 14px/1.5 var(--ux-font, sans-serif);
+  cursor: pointer;
+}
+.crop-actions .crop-action:last-child {
+  background: #143d2b;
+  color: white;
+}

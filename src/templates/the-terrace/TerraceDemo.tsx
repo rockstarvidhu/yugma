@@ -130,7 +130,7 @@ export function TerraceDemo({
         ...invitation,
         timeZone: zone.data,
         terrace: details,
-        music: { enabled: data.has("openingMusic") },
+
         closingNote: read("closingNote"),
         events: edits.map(({ id, original, title, description }) => ({
           ...original,
@@ -191,14 +191,7 @@ export function TerraceDemo({
         title={TERRACE_NAME}
         soundAvailable
         invitation={invitation}
-        sections={[
-          "couple",
-          "content",
-          "celebrations",
-          "venue",
-          "photos",
-          "music",
-        ]}
+        sections={["couple", "content", "celebrations", "venue", "photos"]}
         close={() => {
           restoreFocus.current = true;
           setEditing(false);
@@ -237,17 +230,7 @@ export function TerraceDemo({
               The main ceremony sets the cover date and countdown.
             </p>
           </fieldset>
-          <fieldset data-guest-panel="music">
-            <legend>Playback preference</legend>
-            <label className="terrace-span terrace-toggle">
-              <input
-                type="checkbox"
-                name="openingMusic"
-                defaultChecked={invitation.music?.enabled !== false}
-              />
-              Play music when the invitation opens
-            </label>
-          </fieldset>
+
           <div data-guest-panel="content">
             <TerraceFields details={details} onChange={setDetails} />
           </div>

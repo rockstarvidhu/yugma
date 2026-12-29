@@ -17,7 +17,6 @@ import {
 } from "@/lib/media/upload-client";
 import type { FocalPosition, InvitationDraft } from "@/lib/invitation-schema";
 import { PhotoControls } from "./PhotoControls";
-import { StudioField } from "./StudioField";
 
 type Photo = NonNullable<InvitationDraft["coverImage"]>;
 type Selection = { file: File; assetId?: string };
@@ -82,11 +81,11 @@ export function StudioPhoto({
   const display = candidate ?? current;
   const unavailable = display && failedSource === display.src;
   const focal = photo?.focalPosition ?? center;
-  const fieldIssues = {
-    ...issues,
-    [`${field}.alt`]: issues[`${field}.alt`] ?? issues[`${field}.src`],
-  };
-
+  const issue =
+    issues[field] ??
+    issues[field + ".src"] ??
+    issues[field + ".alt"] ??
+    issues[field + ".caption"];
   useEffect(
     () => () => {
       const active = running.current;
@@ -302,43 +301,18 @@ export function StudioPhoto({
           </div>
         </div>
       </div>
+      {issue && (
+        <p role="alert" className="studio-error">
+          {issue}
+        </p>
+      )}
       {current && photo && (
-        <>
-          <StudioField
-            path={`${field}.alt`}
-            label="Photo description"
-            value={photo.alt}
-            onChange={(alt) => onChange({ ...photo, alt })}
-            issues={fieldIssues}
-            disabled={uploading}
-            hint="Describe what the photo shows for guests who use screen readers."
-          />
-          {field !== "coverImage" && (
-            <StudioField
-              path={`${field}.caption`}
-              label="Photo caption"
-              value={photo.caption}
-              onChange={(caption) => onChange({ ...photo, caption })}
-              disabled={uploading}
-              issues={issues}
-            />
-          )}
-          <PhotoControls
-            prefix={prefix}
-            disabled={uploading}
-            value={focal}
-            onChange={crop}
-          />
-          <div>
-            <Button
-              variant="secondary"
-              disabled={uploading}
-              onClick={() => crop(center)}
-            >
-              Center photo
-            </Button>
-          </div>
-        </>
+        <PhotoControls
+          src={current.src}
+          disabled={disabled || uploading}
+          value={focal}
+          onChange={crop}
+        />
       )}
     </fieldset>
   );

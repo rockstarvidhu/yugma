@@ -88,7 +88,6 @@ import { StudioEventFields } from "./StudioEventFields";
 import { ScribbledFields } from "./ScribbledFields";
 import type { CoverPhotoSource } from "@/lib/cover-photo";
 import {
-  visibleSlot,
   photoSection,
   photoPlan,
   orderSections,
@@ -98,6 +97,7 @@ import {
   namedPanel,
   type Placement,
 } from "./photo-layout";
+import { previewFrames } from "./preview-frames";
 import { StudioPhoto } from "./StudioPhoto";
 
 type Problem = {
@@ -243,6 +243,7 @@ export function StudioEditor({
   }
   function placement(field?: string) {
     if (field === "coverImage") return album ? plan[0] : undefined;
+    if (field === "issueVenue") return { panel: "venue", scene: "#venue" };
     if (field?.startsWith("gallery."))
       return galleryPlan[Number(field.split(".")[1])];
   }
@@ -298,11 +299,11 @@ export function StudioEditor({
       hint: "Addresses and directions",
       icon: "pin",
     },
-    ...(mediaAvailable && galleryTitle
+    ...(mediaAvailable
       ? [
           {
             id: "photos",
-            label: galleryTitle,
+            label: galleryTitle ?? "Photos",
             hint: "Photographs and placement",
             icon: "photo",
           },
@@ -331,10 +332,9 @@ export function StudioEditor({
       icon: "settings",
     },
   ];
-  const sections = orderSections(
-    key,
-    availableSections.map((s) => s.id),
-  ).map((id) => availableSections.find((s) => s.id === id)!);
+  const sections = orderSections(availableSections.map((s) => s.id)).map((id) =>
+    availableSections.find((s) => s.id === id)!,
+  );
   const activeSection = section ?? "couple";
 
   const [hosts, setHosts] = useState(initialDraft.data.hosts?.join("\n") ?? "");
@@ -601,7 +601,7 @@ export function StudioEditor({
         /\.venue\b|\.location\b/.test(path) ? "venue" : "celebrations",
       );
     else if (path.startsWith("issueVenue") || path === "showVenueImage")
-      setSection("venue");
+      setSection("photos");
     else if (path === "timeZone") setSection("settings");
     else if (
       path === "babyName" ||
@@ -609,14 +609,12 @@ export function StudioEditor({
       path.startsWith("couple.")
     )
       setSection("couple");
-    else if (path.startsWith("coverImage")) setSection(coverPanel);
-    else if (path.startsWith("gallery."))
-      setSection(
-        galleryPlan[gallery[Number(path.split(".")[1])]?.position]?.panel ??
-          (galleryTitle ? "photos" : "content"),
-      );
-    else if (path.includes(".photos."))
-      setSection(namedPanel(key, path.split(".")[2]));
+    else if (
+      path.startsWith("coverImage") ||
+      path.startsWith("gallery.") ||
+      path.includes(".photos.")
+    )
+      setSection("photos");
     else setSection("content");
   }
 
@@ -789,7 +787,7 @@ export function StudioEditor({
     } else setNotice(next.guidance);
   }
 
-  const { phone, example } = useMemo(() => {
+  const { phone, example, frames } = useMemo(() => {
     if (!inlinePreview || preview) return {};
     const current = readEditorSnapshot(draft, dates, endDates, pins).snapshot;
     const phone = phoneInvitation({
@@ -814,8 +812,27 @@ export function StudioEditor({
         (e) => !e.startsAt || !e.title || !e.venue?.address || !e.venue.name,
       );
 
-    return { phone, example };
-  }, [inlinePreview, preview, draft, dates, endDates, pins, saved.data, hosts]);
+    return {
+      phone,
+      example,
+      frames:
+        phone && mediaAvailable
+          ? previewFrames(key, phone, saved.id)
+          : undefined,
+    };
+  }, [
+    inlinePreview,
+    preview,
+    draft,
+    dates,
+    endDates,
+    pins,
+    saved.data,
+    hosts,
+    key,
+    saved.id,
+    mediaAvailable,
+  ]);
 
   if (preview)
     return (
@@ -1465,15 +1482,57 @@ export function StudioEditor({
                     />
                   )}
                 </div>
+                {issue && (
+                  <section aria-label="Venue image" className="grid gap-3 py-4">
+                    <label className="flex items-center gap-3">
+                      <input
+                        type="checkbox"
+                        checked={draft.showVenueImage !== false}
+                        disabled={Boolean(busy) || mediaBusy}
+                        onChange={(e) =>
+                          update({ showVenueImage: e.target.checked })
+                        }
+                      />
+                      Show venue image
+                    </label>
+                    <p className="text-sm">
+                      {draft.showVenueImage === false
+                        ? "Guests will see the venue details and directions only. Turn this on to add a photo."
+                        : draft.showVenueImage === undefined &&
+                            !draft.issueVenue
+                          ? "Choose a landscape photograph for the venue."
+                          : "Choose a landscape photograph. The address and directions stay visible without a photo."}
+                    </p>
+                    {(draft.showVenueImage !== false || draft.issueVenue) && (
+                      <StudioPhoto
+                        draftId={saved.id}
+                        field="issueVenue"
+                        label="Venue photo"
+                        photo={draft.issueVenue}
+                        available={mediaAvailable}
+                        disabled={editingBlocked || mediaBusy}
+                        issues={fieldErrors}
+                        onBusy={trackPhotoUpload}
+                        onTarget={targetPhoto}
+                        onChange={(photo) =>
+                          update({
+                            issueVenue: photo,
+                            showVenueImage: photo
+                              ? draft.showVenueImage !== false
+                              : false,
+                          })
+                        }
+                      />
+                    )}
+                  </section>
+                )}
                 {galleryPlan.map(
                   (slot, i) =>
-                    slot.event === undefined &&
+                    (slot.event === undefined ||
+                      slot.event < (draft.events?.length ?? 0)) &&
                     (!slot.dressCode ||
                       draft.events?.some((e) => e.dressCode?.trim()) ||
-                      gallery.some((image) => image.position === i)) &&
-                    visibleSlot(galleryPlan, i, (n) =>
-                      gallery.some((image) => image.position === n),
-                    ) && (
+                      gallery.some((image) => image.position === i)) && (
                       <div key={i} data-editor-panel={slot.panel}>
                         {galleryPhoto(i)}
                       </div>
@@ -1580,53 +1639,7 @@ export function StudioEditor({
                   Show wedding countdown
                 </label>
               )}
-              {issue && (
-                <section
-                  data-venue-only
-                  aria-label="Venue image"
-                  className="grid gap-3 py-4"
-                >
-                  <label className="flex items-center gap-3">
-                    <input
-                      type="checkbox"
-                      checked={draft.showVenueImage !== false}
-                      disabled={Boolean(busy) || mediaBusy}
-                      onChange={(e) =>
-                        update({ showVenueImage: e.target.checked })
-                      }
-                    />
-                    Show venue image
-                  </label>
-                  <p className="text-sm">
-                    {draft.showVenueImage === false
-                      ? "Guests will see the venue details and directions only. Turn this on to add a photo."
-                      : draft.showVenueImage === undefined && !draft.issueVenue
-                        ? "This invitation uses a gallery photo. Upload a venue photo to replace it."
-                        : "Choose a landscape photograph. The address and directions stay visible without a photo."}
-                  </p>
-                  {(draft.showVenueImage !== false || draft.issueVenue) && (
-                    <StudioPhoto
-                      draftId={saved.id}
-                      field="issueVenue"
-                      label="Venue photo"
-                      photo={draft.issueVenue}
-                      available={mediaAvailable}
-                      disabled={editingBlocked || mediaBusy}
-                      issues={fieldErrors}
-                      onBusy={trackPhotoUpload}
-                      onTarget={targetPhoto}
-                      onChange={(photo) =>
-                        update({
-                          issueVenue: photo,
-                          showVenueImage: photo
-                            ? draft.showVenueImage !== false
-                            : false,
-                        })
-                      }
-                    />
-                  )}
-                </section>
-              )}
+
               <p className="text-sm" data-ceremony-only>
                 {baptism
                   ? "The first ceremony sets the countdown. Add the date, time and venue guests should use."
@@ -1659,9 +1672,6 @@ export function StudioEditor({
                   {draft.events?.map((event, index) => (
                     <StudioEventFields
                       key={event.id}
-                      photo={galleryPhoto(
-                        galleryPlan.findIndex((p) => p.event === index),
-                      )}
                       arabicTitleEnabled={noor}
                       event={event}
                       index={index}
@@ -1791,6 +1801,13 @@ export function StudioEditor({
         {inlinePreview && phone && (
           <aside className="studio-live" aria-label="Live invitation preview">
             <h2>Live preview</h2>
+            {activeSection === "photos" &&
+              frames &&
+              Object.keys(frames).length > 0 && (
+                <small>
+                  Sample photos fill empty frames in this editor only.
+                </small>
+              )}
             {example && (
               <small>
                 Sample details fill empty fields. Only your entries are saved.
@@ -1799,12 +1816,20 @@ export function StudioEditor({
             <GuestDevicePreview
               title={templateName}
               templateKey={saved.templateKey}
-              section={activeSection}
+              section={
+                activeSection === "photos" && photoTarget
+                  ? (placement(photoTarget.field)?.panel ??
+                    (photoTarget.field === "coverImage"
+                      ? coverPanel
+                      : namedPanel(key, photoTarget.field.split(".")[2] ?? "")))
+                  : activeSection
+              }
               navigation={navigation}
               scene={placement(photoTarget?.field)?.scene}
               photo={photoTarget?.source}
             >
               <LiveInvitation
+                {...frames}
                 existingInvitation
                 templateId={saved.templateKey}
                 invitation={phone}

@@ -358,7 +358,7 @@
   box-shadow: 0 3px 10px #14030970;
   cursor: zoom-in;
 }
-.lake-line:not([data-count="2"]) .lake-photo:first-child {
+.lake-line:not([data-count="2"]) .lake-photo:first-child:not([data-position]) {
   grid-column: 1/-1;
   aspect-ratio: 743/423;
 }

@@ -205,6 +205,7 @@ function Story({ photos }: { photos: Photo[] }) {
   const swipe = useRef<number | null>(null);
   const [index, setIndex] = useState(0);
   const editing = usePhonePhoto();
+  const positioned = photos.some((p) => p.position !== undefined);
   const visible = photos.slice(0, 3);
   const selected = photos.findIndex((p) => p.src === editing);
   if (selected >= 3) visible[2] = photos[selected];
@@ -221,14 +222,25 @@ function Story({ photos }: { photos: Photo[] }) {
   return (
     <Scene name="story" label="Our story in frames">
       <h2>Our moments</h2>
-      <div className="lake-line" data-count={visible.length}>
+      <div className="lake-line" data-count={positioned ? 3 : visible.length}>
         {visible.map((photo, i) => (
           <button
             className="lake-photo"
+            data-position={photo.position}
+            style={
+              positioned && photo.position !== undefined
+                ? { gridColumn: (photo.position % 2) + 1 }
+                : undefined
+            }
             key={photo.src + i}
             onClick={() => show(photos.indexOf(photo))}
             type="button"
-            aria-label={"Open photo " + (i + 1) + ": " + photo.alt}
+            aria-label={
+              "Open photo " +
+              (photo.position === undefined ? i + 1 : photo.position + 2) +
+              ": " +
+              photo.alt
+            }
           >
             <Photograph photo={photo} />
           </button>

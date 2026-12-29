@@ -42,10 +42,7 @@ export function namedPanel(key: string, slot: string): PhotoPanel {
 }
 
 // Invitation order, independent of the order in which files are selected.
-export function orderSections<T extends string>(
-  key: string,
-  sections: readonly T[],
-): T[] {
+export function orderSections<T extends string>(sections: readonly T[]): T[] {
   const order = [
     "couple",
     "content",
@@ -56,24 +53,6 @@ export function orderSections<T extends string>(
     "music",
     "settings",
   ];
-  if (
-    [
-      "all-of-us",
-      "noor",
-      "mazha",
-      "wedding-issue",
-      "wedding-gazette",
-      "baptism",
-      "contact-sheet",
-    ].includes(key)
-  ) {
-    order.splice(4, 1);
-    order.splice(2, 0, "photos");
-  }
-  if (key === "the-long-way") {
-    order.splice(4, 1);
-    order.splice(3, 0, "photos");
-  }
   return [...sections].sort((a, b) => order.indexOf(a) - order.indexOf(b));
 }
 export function photoPlan(
@@ -170,16 +149,6 @@ export function photoPlan(
     default:
       return more("Album photo", 5);
   }
-}
-
-// Show one empty continuation at a time, keeping existing uploads visible.
-export function visibleSlot(
-  plan: Placement[],
-  i: number,
-  filled: (n: number) => boolean,
-) {
-  if (!plan[i].extra || filled(i)) return true;
-  return !plan.slice(0, i).some((p, n) => p.extra && !filled(n));
 }
 
 type Gallery = NonNullable<InvitationDraft["gallery"]>;

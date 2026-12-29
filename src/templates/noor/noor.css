@@ -335,14 +335,16 @@
   aspect-ratio: 1000/1200;
   margin-right: 1%;
 }
-.nr-sweep:nth-child(even) {
+.nr-sweep[data-landscape="true"] {
   --mask: url("/templates/noor/landscape-sweep.svg");
   --rim: url("/templates/noor/landscape-sweep-rim.svg");
   align-self: flex-start;
   width: min(60%, 790px);
   aspect-ratio: 1200/900;
-  margin-top: -19%;
   margin-left: 2%;
+}
+.nr-sweep[data-landscape="true"][data-first="false"] {
+  margin-top: -19%;
 }
 .nr-photo-frame {
   position: absolute;
@@ -765,7 +767,7 @@
   .nr-sweep {
     width: 80%;
   }
-  .nr-sweep:nth-child(even) {
+  .nr-sweep[data-landscape="true"] {
     width: 83%;
     margin-top: -10%;
   }

@@ -36,5 +36,5 @@ it("uses only resolved images for customer albums and keeps the cover in the cen
   });
   expect(photos).toHaveLength(18);
   expect(photos[4]).toEqual(cover);
-  expect(photos.every((p) => p.src.startsWith("/i/slug/"))).toBe(true);
+  expect(photos.every((p) => p?.src.startsWith("/i/slug/"))).toBe(true);
 });

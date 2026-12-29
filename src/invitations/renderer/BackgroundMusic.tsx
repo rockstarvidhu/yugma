@@ -81,7 +81,7 @@ export function BackgroundMusic({
       stopFade();
       const start = performance.now();
       function frame(now: number) {
-        const progress = Math.min((now - start) / duration, 1);
+        const progress = Math.min(Math.max(0, now - start) / duration, 1);
         const next = from + (to - from) * progress;
         audio.volume = next;
         // Some mobile browsers reserve output volume for the device.

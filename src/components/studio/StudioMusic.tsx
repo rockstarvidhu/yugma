@@ -2,11 +2,27 @@
 import { useRef, useState } from "react";
 import { draftIdSchema } from "@/lib/drafts/contract";
 import type { InvitationDraft } from "@/lib/invitation-schema";
-import { MAX_MUSIC_BYTES, musicError } from "@/lib/media/music";
+import { MAX_MUSIC_BYTES, musicError, mp3Frames } from "@/lib/media/music";
 import "./studio-music.css";
 type Music = NonNullable<InvitationDraft["music"]>;
 
+export async function sendMusic(draftId: string, file: File) {
+  const response = await fetch(`/api/drafts/${draftId}/music`, {
+    method: "POST",
+    body: file,
+    headers: { "Content-Type": "audio/mpeg" },
+    signal: AbortSignal.timeout(90000),
+  });
+  const result = await response.json();
+  if (!response.ok)
+    return {
+      error: String(result.message || "Upload failed. Please try again."),
+    };
+  return { uploadId: draftIdSchema.parse(result.id) };
+}
+
 export function StudioMusic({
+  local,
   draftId,
   music = { enabled: true },
   available,
@@ -14,7 +30,8 @@ export function StudioMusic({
   change,
   trackUpload,
 }: {
-  draftId: string;
+  draftId?: string;
+  local?: { file?: File; select: (file: File) => void };
   music?: Music;
   available: boolean;
   disabled: boolean;
@@ -25,7 +42,8 @@ export function StudioMusic({
   const [uploading, setUploading] = useState(false);
   const [uploaded, setUploaded] = useState<{ id: string; name: string }>();
   const [error, setError] = useState("");
-  const custom = Boolean(music.useUpload && music.uploadId);
+  const hasFile = Boolean(music.uploadId || local?.file);
+  const custom = Boolean(music.useUpload && hasFile);
   async function upload(file: File) {
     setError("");
     if (
@@ -39,18 +57,22 @@ export function StudioMusic({
     setUploading(true);
     trackUpload(true);
     try {
-      const response = await fetch(`/api/drafts/${draftId}/music`, {
-        method: "POST",
-        body: file,
-        headers: { "Content-Type": "audio/mpeg" },
-        signal: AbortSignal.timeout(90000),
-      });
-      const result = await response.json();
-      if (!response.ok) {
-        setError(result.message || "Upload failed. Please try again.");
+      if (local) {
+        if (!mp3Frames(new Uint8Array(await file.arrayBuffer()))) {
+          setError(musicError);
+          return;
+        }
+        local.select(file);
+        change({ enabled: true, useUpload: true });
         return;
       }
-      const uploadId = draftIdSchema.parse(result.id);
+      if (!draftId) return;
+      const result = await sendMusic(draftId, file);
+      if (!result.uploadId) {
+        setError(result.error ?? musicError);
+        return;
+      }
+      const uploadId = result.uploadId;
       setUploaded({ id: uploadId, name: file.name });
       change({ enabled: true, useUpload: true, uploadId });
     } catch {
@@ -93,7 +115,7 @@ export function StudioMusic({
                 Template music<small>The original music from the demo</small>
               </span>
             </label>
-            {music.uploadId && (
+            {hasFile && (
               <label data-selected={custom}>
                 <input
                   type="radio"
@@ -146,7 +168,7 @@ export function StudioMusic({
               </svg>
               {uploading
                 ? "Uploading…"
-                : music.uploadId
+                : hasFile
                   ? "Replace my music"
                   : "Upload my music"}
             </button>
@@ -162,7 +184,7 @@ export function StudioMusic({
               "Music uploads are currently unavailable."
             ) : uploading ? (
               "Uploading music…"
-            ) : !error && music.uploadId ? (
+            ) : !error && hasFile ? (
               <>
                 <svg
                   aria-hidden="true"
@@ -182,8 +204,10 @@ export function StudioMusic({
                   />
                 </svg>
                 <span>
-                  Music uploaded
-                  {uploaded?.id === music.uploadId && (
+                  {local?.file
+                    ? "Selected · " + local.file.name
+                    : "Music uploaded"}
+                  {uploaded && uploaded.id === music.uploadId && (
                     <>
                       {" "}
                       · <bdi>{uploaded.name}</bdi>

@@ -4,7 +4,7 @@ import {
   movePhotos,
   photoSection,
   setPhoto,
-  visibleSlot,
+  orderSections,
 } from "./photo-layout";
 import { frameAt } from "@/lib/photo-framing";
 describe("invitation photographs", () => {
@@ -13,6 +13,8 @@ describe("invitation photographs", () => {
     const first = setPhoto(undefined, 5, image);
     const second = setPhoto(first, 0, { ...image, alt: "Other" });
     expect(setPhoto(second, 0)).toEqual(first);
+    expect(frameAt(first, 0)).toBeUndefined();
+    expect(frameAt(first, 1)).toBeUndefined();
     expect(frameAt(second, 6)).toMatchObject({ ...image, position: 5 });
     expect(setPhoto([image], 1, image).map((p) => p.position)).toEqual([0, 1]);
   });
@@ -41,9 +43,28 @@ describe("invitation photographs", () => {
         photoPlan(key, ["Wedding"]).some((p) => p.panel === "photos"),
       ).toBe(false);
     }
-    const plan = photoPlan("all-of-us", ["Wedding"]);
+  });
+  it("places RSVP and music immediately after photos", () => {
     expect(
-      plan.filter((p, i) => p.extra && visibleSlot(plan, i, () => false)),
-    ).toHaveLength(1);
+      orderSections([
+        "rsvp",
+        "photos",
+        "venue",
+        "music",
+        "settings",
+        "content",
+        "celebrations",
+        "couple",
+      ]),
+    ).toEqual([
+      "couple",
+      "content",
+      "celebrations",
+      "venue",
+      "photos",
+      "rsvp",
+      "music",
+      "settings",
+    ]);
   });
 });

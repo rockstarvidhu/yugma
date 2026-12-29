@@ -6,6 +6,8 @@ import Link from "next/link";
 import { sharedRsvpDesigns } from "@/lib/rsvp/designs";
 import { MazhaRsvp } from "@/templates/mazha/MazhaRsvp";
 import "@/invitations/renderer/shared-rsvp.css";
+import { StudioMusic } from "./StudioMusic";
+import { BackgroundMusic } from "@/invitations/renderer/BackgroundMusic";
 import { StudioSteps, useInlinePreview } from "./StudioSteps";
 import { useGuestText } from "./useGuestText";
 import { WeddingWindow, useWindow } from "./WeddingWindow";
@@ -59,6 +61,7 @@ export function GuestStudio({
   templateKey,
   hasLocalPhotos,
   namedPhotos,
+  album,
   localPhotos,
   invitation: original,
   sections: baseSections,
@@ -68,7 +71,7 @@ export function GuestStudio({
   onInvalidPreview,
   previewScenes,
   soundAvailable = false,
-  soundInitiallyEnabled = false,
+  soundInitiallyEnabled = true,
   reset,
   preview,
   children,
@@ -79,6 +82,7 @@ export function GuestStudio({
   localPhotos?: readonly (
     import("@/lib/cover-photo").CoverPhotoSource | undefined
   )[];
+  album?: Parameters<typeof saveGuestPhotos>[3];
   namedPhotos?: GuestPreviewDesign["photos"];
   invitation: Invitation;
   sections: readonly Section[];
@@ -101,9 +105,10 @@ export function GuestStudio({
     change: changeGuest,
   } = useGuestText(templateKey, draftStatus !== undefined);
   const gallery = photoSection(templateKey);
-  const availableSections = orderSections<Section>(templateKey, [
-    ...baseSections.filter((s) => s !== "photos" || gallery),
+  const availableSections = orderSections<Section>([
+    ...baseSections,
     "rsvp",
+    "music",
     "settings",
   ]);
   function sectionTitle(key: Section) {
@@ -190,7 +195,19 @@ export function GuestStudio({
   const [mobileEditor, setMobileEditor] = useState(true);
   const inlinePreview = useInlinePreview();
   const [fullPreview, setFullPreview] = useState(false);
-  const [sound, setSound] = useState(soundInitiallyEnabled);
+  const [sound, setSound] = useState(
+    original.music?.enabled ?? soundInitiallyEnabled,
+  );
+  const [musicBusy, setMusicBusy] = useState(false);
+  const [localTrack, setLocalTrack] = useState<{ file: File; src: string }>();
+  const [useUpload, setUseUpload] = useState(false);
+  useEffect(
+    () => () => {
+      if (localTrack) URL.revokeObjectURL(localTrack.src);
+    },
+    [localTrack],
+  );
+  const custom = sound && useUpload ? localTrack : undefined;
   const [location, setLocation] = useState<{
     scene?: string;
     navigation: number;
@@ -211,7 +228,7 @@ export function GuestStudio({
   const previewInvitation = {
     ...invitation,
     couple: liveNames ?? invitation.couple,
-    music: { enabled: sound && invitation.music?.enabled !== false },
+    music: { enabled: sound && !custom },
   };
   const sharedReply = sharedRsvpDesigns.includes(templateKey) &&
     invitation.rsvp?.enabled && (
@@ -279,8 +296,11 @@ export function GuestStudio({
   }
 
   const uploadPhotos =
-    namedPhotos &&
-    Object.values(namedPhotos).some((photo) => photo?.src.startsWith("blob:"));
+    (album && Object.keys(album).length > 0) ||
+    (namedPhotos &&
+      Object.values(namedPhotos).some((photo) =>
+        photo?.src.startsWith("blob:"),
+      ));
   async function purchase() {
     if (zoneError) return zoneError;
     if (issueSection) return "Finish the highlighted details before checkout.";
@@ -291,18 +311,24 @@ export function GuestStudio({
       {
         ...invitation,
         couple: names ?? invitation.couple,
+        music: { enabled: sound },
       },
       bounds.start,
     );
     if ("draft" in result && result.draft.templateKey === templateKey) {
-      if (namedPhotos && uploadPhotos) {
+      if (uploadPhotos || custom) {
         try {
-          await saveGuestPhotos(result.draft, namedPhotos);
+          await saveGuestPhotos(
+            result.draft,
+            namedPhotos ?? {},
+            custom?.file,
+            album,
+          );
         } catch {
-          return "We couldn't save your photos. Your preview is still here. Check your photos before retrying.";
+          return "We couldn't save your media. Your preview is still here. Check the files and try again.";
         }
       }
-      if (hasLocalPhotos)
+      if (hasLocalPhotos && !album)
         return (
           <>
             Your text is saved.{" "}
@@ -362,6 +388,7 @@ export function GuestStudio({
                 {typeof preview === "function"
                   ? preview(previewInvitation)
                   : phoneData && <GuestInvitation {...phoneData} full />}
+                {custom && <BackgroundMusic src={custom.src} />}
                 {sharedReply}
               </div>
             ),
@@ -402,6 +429,7 @@ export function GuestStudio({
                 className="yv4-button yv4-button--solid"
                 type="button"
                 ref={previewButton}
+                disabled={musicBusy}
                 onClick={() => {
                   if (zoneError) {
                     select("settings");
@@ -560,11 +588,29 @@ export function GuestStudio({
                   className="studio-original-fields"
                   hidden={
                     section === "settings" ||
-                    (section === "rsvp" && templateKey !== "after-hours")
+                    section === "rsvp" ||
+                    section === "music"
                   }
                 >
                   {children}
                 </div>
+                {section === "music" && (
+                  <StudioMusic
+                    local={{
+                      file: localTrack?.file,
+                      select: (file) =>
+                        setLocalTrack({ file, src: URL.createObjectURL(file) }),
+                    }}
+                    available
+                    disabled={musicBusy}
+                    trackUpload={setMusicBusy}
+                    music={{ enabled: sound, useUpload }}
+                    change={(next) => {
+                      setSound(next.enabled);
+                      setUseUpload(!!next.useUpload);
+                    }}
+                  />
+                )}
                 {section === "rsvp" && (
                   <div className="ux-guest-field-group">
                     <label className="flex items-center gap-2">
@@ -581,8 +627,9 @@ export function GuestStudio({
                       Accept RSVP responses on the published invitation
                     </label>
                     <p className="text-sm">
-                      View guest replies and headcounts in Studio after
-                      publishing.
+                      In Studio, open RSVP responses from All or Published to
+                      see your private guest list, messages and headcount. Only
+                      you can see the replies.
                     </p>
                   </div>
                 )}
@@ -610,7 +657,7 @@ export function GuestStudio({
                     {zoneError && <p role="alert">{zoneError}</p>}
                   </div>
                 )}
-                {reset && (
+                {reset && section !== "music" && section !== "rsvp" && (
                   <button
                     type="button"
                     className="studio-reset"
@@ -622,6 +669,11 @@ export function GuestStudio({
                       )
                         return;
                       clearGuest();
+                      setLocalTrack(undefined);
+                      setSound(
+                        original.music?.enabled ?? soundInitiallyEnabled,
+                      );
+                      setUseUpload(false);
                       savePrefs({});
                       setNames(undefined);
                       reset();
@@ -647,7 +699,7 @@ export function GuestStudio({
                   aria-label="Live invitation preview"
                 >
                   <h2>Invitation preview</h2>
-                  {soundAvailable && !phoneData && (
+                  {soundAvailable && !phoneData && !localTrack && (
                     <button
                       type="button"
                       className="yv4-button ux-guest-sound"

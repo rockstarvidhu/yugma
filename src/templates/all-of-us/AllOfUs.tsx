@@ -2,7 +2,7 @@
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { guestTracks } from "../guest-tracks";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
-import { usePhonePhoto } from "@/components/studio/phoneNavigation";
+
 import { frameAt, photoScale, sceneKey } from "@/lib/photo-framing";
 import Image from "next/image";
 import { createPortal } from "react-dom";
@@ -25,7 +25,7 @@ export function albumPhotos({
   privateDraftId,
   publishedCover,
   publishedGallery,
-}: Props) {
+}: Props): (InvitationImage | undefined)[] {
   if (demo)
     return Array.from({ length: 18 }, (_, i) => ({
       src: "/all-of-us/" + i + ".webp",
@@ -108,14 +108,9 @@ function Album(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
   const { couple, events, timeZone } = invitation;
   const main = mainCeremony(invitation);
   const hasMain = Boolean(main);
-  const images: InvitationImage[] = albumPhotos(props);
-  // Some photographs occur only in the moving wall, outside the visible tiles.
-  // Keep the chosen one in its central tile while editing, without changing the album.
-  const active = usePhonePhoto();
-  const selected = active ? images.findIndex((p) => p.src === active) : -1;
-  if (selected >= 0 && selected !== 4)
-    [images[4], images[selected]] = [images[selected], images[4]];
-  const sourceKey = sceneKey([selected >= 0, images]);
+  const editingPhotos = usePhoneSection() === "photos";
+  const images = albumPhotos(props);
+  const sourceKey = sceneKey(images);
   const dialog = useRef<HTMLDialogElement>(null);
   const names = couple.partnerOne + " & " + couple.partnerTwo;
   const fmt = (opts: Intl.DateTimeFormatOptions) =>
@@ -185,7 +180,7 @@ function Album(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
       />
       <header id="start">
         <div className="screen">
-          <div id="wall" data-editing={selected >= 0 || undefined} />
+          <div id="wall" data-editing={editingPhotos || undefined} />
           <div
             id="cover"
             style={{ visibility: props.showCoverText ? undefined : "hidden" }}
