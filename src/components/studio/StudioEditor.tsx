@@ -82,6 +82,7 @@ import {
 import { CartButton } from "@/components/account/CartButton";
 
 import type { AccountHeaderData } from "@/lib/account/model";
+import { SharingPreview } from "./SharingPreview";
 import { StudioField } from "./StudioField";
 import { StudioEventFields } from "./StudioEventFields";
 import { ScribbledFields } from "./ScribbledFields";
@@ -1117,6 +1118,13 @@ export function StudioEditor({
                   hint="Use a timezone such as Asia/Kolkata or Europe/London. Dates and times below use this timezone."
                   issues={fieldErrors}
                 />
+                {!baptism && activeSection === "settings" && (
+                  <SharingPreview
+                    draft={draft}
+                    draftId={saved.id}
+                    onChange={(sharingPhoto) => update({ sharingPhoto })}
+                  />
+                )}
               </div>
               <div data-editor-panel="content">
                 {baptism && (

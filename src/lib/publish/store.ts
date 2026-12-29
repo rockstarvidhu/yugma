@@ -232,6 +232,19 @@ export async function loadPublicInvitation(slug: string) {
             data: guest.content,
             cover,
             media: guest.media,
+            coverFile:
+              test.cover &&
+              test.cover_asset_id &&
+              test.cover_draft_id &&
+              test.cover_size
+                ? {
+                    slot: "cover",
+                    assetId: test.cover_asset_id,
+                    draftId: test.cover_draft_id,
+                    bytes: test.cover_size,
+                    focalPosition: test.cover.focalPosition,
+                  }
+                : null,
           }
         : null;
     }

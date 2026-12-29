@@ -15,7 +15,8 @@ import {
   templateHasOwnerResponses,
 } from "@/lib/rsvp/store";
 import { guestPhotoPath, loadPublicInvitation } from "@/lib/publish/store";
-import { brandSocialImage } from "@/lib/site-metadata";
+import { sharingImage } from "@/lib/publish/share-image";
+import { weddingCard, ringsImage } from "@/lib/publish/sharing";
 
 export const dynamic = "force-dynamic";
 const load = cache(loadPublicInvitation);
@@ -27,25 +28,39 @@ export async function generateMetadata({
   const invitation = await load(slug);
   if (!invitation) notFound();
   const title = invitation.title;
-  const description = invitationDescription(title);
+  const card =
+    invitation.registry_key === "baptism"
+      ? { title, description: invitationDescription(title) }
+      : weddingCard(title);
+  const { description } = card;
   const url = invitationPath(slug);
+  const selected = await sharingImage(slug, invitation).catch(() => null);
+  const image = selected
+    ? {
+        url: url + "/share/" + selected.version + ".jpg",
+        width: 600,
+        height: 600,
+        type: "image/jpeg",
+        alt: title,
+      }
+    : ringsImage;
   return {
     title,
     description,
     robots: { index: false, follow: false },
     alternates: { canonical: url },
     openGraph: {
-      title,
+      title: card.title,
       description,
       url,
       type: "website",
-      images: [brandSocialImage],
+      images: [image],
     },
     twitter: {
-      card: "summary_large_image",
-      title,
+      card: "summary",
+      title: card.title,
       description,
-      images: [brandSocialImage.url],
+      images: [image.url],
     },
   };
 }
