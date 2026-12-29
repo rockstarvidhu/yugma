@@ -11,13 +11,19 @@ async function findGuide({ params }: Props) {
   return guides.find((g) => g.slug === topic) ?? notFound();
 }
 export async function generateMetadata(props: Props) {
-  const { title, description, slug } = await findGuide(props);
+  const { title, description, slug, modified } = await findGuide(props);
   const url = "/guides/" + slug;
   return {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url, type: "article" },
+    openGraph: {
+      title,
+      description,
+      url,
+      type: "article",
+      modifiedTime: modified,
+    },
   };
 }
 export default async function Guide(props: Props) {

@@ -22,6 +22,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
         : [];
     },
   );
+  const modified = new Map(
+    guides.map((g) => ["/guides/" + g.slug, g.modified]),
+  );
   return [
     "/",
     "/templates",
@@ -31,5 +34,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...getStorefrontCatalogue().map(
       ({ templateId }) => `/templates/${templateId}`,
     ),
-  ].map((path) => ({ url: new URL(path, origin).href }));
+  ].map((path) => ({
+    url: new URL(path, origin).href,
+    lastModified: modified.get(path),
+  }));
 }
