@@ -29,6 +29,8 @@ vi.mock("@/lib/media/upload-client", async (importOriginal) => ({
 
 const upload = vi.mocked(uploadPrivatePhoto);
 const originalAsset = "a1000000-0000-4000-8000-000000000001";
+const portrait = { src: privatePhotoReference(originalAsset), alt: "Couple" };
+const completeAlbum = { coverImage: portrait, gallery: [portrait, portrait] };
 const replacementAsset = "a1000000-0000-4000-8000-000000000002";
 const privateMediaSource = (id: string) =>
   new URL(draftMediaPath(fixture.id, id), window.location.origin).href;
@@ -187,7 +189,7 @@ describe("Studio private cover photo", () => {
       expect(screen.getByLabelText("Replace gallery photo 1")).toBeVisible(),
     );
 
-    fireEvent.click(button("Save draft"));
+    fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
     expect(await screen.findByText("Draft saved.")).toBeVisible();
     expect(JSON.parse(request.mock.calls[0][1].body).data).toMatchObject({
       babyName: "Mira",
@@ -241,12 +243,12 @@ describe("Studio private cover photo", () => {
     ).toBeInTheDocument();
     fireEvent.click(button("Back to editor"));
     expect(button("Preview invitation")).toHaveFocus();
-    fireEvent.click(button("Save draft"));
+    fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "couldn’t confirm the save",
     );
     expect(button("Crop")).toHaveAttribute("data-zoom", "1.25");
-    fireEvent.click(button("Save draft"));
+    fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
     expect(await screen.findByText("Draft saved.")).toBeVisible();
     for (const [, init] of request.mock.calls) {
       const { data } = JSON.parse(init.body);
@@ -278,7 +280,7 @@ describe("Studio private cover photo", () => {
     fireEvent.click(button("Remove cover photo"));
     expect(screen.getByLabelText("Choose cover photo")).toHaveFocus();
     expect(screen.queryByText("No cover photo")).toBeNull();
-    fireEvent.click(button("Save draft"));
+    fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
     expect(await screen.findByText("Draft saved.")).toBeVisible();
     expect(saved.data).not.toHaveProperty("coverImage");
     expect(revokeObjectURL).toHaveBeenCalledWith(
@@ -442,7 +444,11 @@ describe("Studio draft editor", () => {
       {
         ...fixture,
         templateKey: "mazha",
-        data: { timeZone: "Asia/Kolkata", mazha: { edition: "backwaters" } },
+        data: {
+          ...completeAlbum,
+          timeZone: "Asia/Kolkata",
+          mazha: { edition: "backwaters" },
+        },
       },
       true,
     );
@@ -502,9 +508,9 @@ describe("Studio draft editor", () => {
     });
     expect(screen.getByLabelText("Map link")).toHaveValue("");
     expect(screen.getByRole("status")).toHaveTextContent("Saving…");
-    fireEvent.click(button("Save draft"));
+    fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
     expect(screen.getByRole("status")).toHaveTextContent("Saving draft");
-    expect(button("Save draft")).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Save draft" })).toBeNull();
     const [url, init] = request.mock.calls[0];
     const sent = JSON.parse(init.body);
     expect(url).toBe(`/api/drafts/${fixture.id}`);
@@ -523,7 +529,7 @@ describe("Studio draft editor", () => {
     await waitFor(() =>
       expect(screen.getByRole("status")).toHaveTextContent("Draft saved"),
     );
-    fireEvent.click(button("Save draft"));
+    fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
     await waitFor(() =>
       expect(screen.getByRole("status")).toHaveTextContent("Draft saved"),
     );
@@ -546,7 +552,7 @@ describe("Studio draft editor", () => {
     fireEvent.change(nameField(), { target: { value: "Asha" } });
     fireEvent.click(button("Add ceremony"));
     expect(screen.getByLabelText("Ceremony name")).toHaveFocus();
-    fireEvent.click(button("Save draft"));
+    fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
     await waitFor(() =>
       expect(screen.getByRole("status")).toHaveTextContent("Draft saved"),
     );
@@ -590,7 +596,7 @@ describe("Studio draft editor", () => {
     ]) {
       fireEvent.change(event.getByLabelText(label), { target: { value } });
     }
-    fireEvent.click(button("Save draft"));
+    fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
     await waitFor(() =>
       expect(screen.getByRole("status")).toHaveTextContent("Draft saved"),
     );
@@ -623,12 +629,12 @@ describe("Studio draft editor", () => {
     vi.stubGlobal("fetch", request);
     edit();
     fireEvent.change(nameField(), { target: { value: "My changes" } });
-    fireEvent.click(button("Save draft"));
+    fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "changed in another session",
     );
     expect(nameField()).toHaveValue("My changes");
-    expect(button("Save draft")).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Save draft" })).toBeNull();
     fireEvent.click(button("Load latest saved copy"));
     expect(
       screen.getByText(
@@ -656,7 +662,7 @@ describe("Studio draft editor", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(failure(status)));
     edit();
     fireEvent.change(nameField(), { target: { value: "Unsaved" } });
-    fireEvent.click(button("Save draft"));
+    fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
     expect(nameField()).toHaveValue("Unsaved");
     expect(screen.getByRole("status")).toHaveTextContent("Unsaved changes");
@@ -681,14 +687,14 @@ describe("Studio draft editor", () => {
     fireEvent.change(map, {
       target: { value: "https://user:password@maps.example.com/" },
     });
-    fireEvent.click(button("Save draft"));
+    fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
     expect(map).toHaveAttribute("aria-invalid", "true");
     expect(map).toHaveAccessibleDescription(
       /must use HTTP\/HTTPS without credentials/,
     );
     expect(request).not.toHaveBeenCalled();
     fireEvent.change(map, { target: { value: "" } });
-    fireEvent.click(button("Save draft"));
+    fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
     await waitFor(() =>
       expect(nameField()).toHaveAccessibleDescription("Use valid text."),
     );
@@ -708,7 +714,7 @@ describe("Studio draft editor", () => {
     vi.stubGlobal("fetch", request);
     edit({ ...fixture, data: { ...fixture.data, hosts } });
     fireEvent.change(nameField(), { target: { value: "Tara edited" } });
-    fireEvent.click(button("Save draft"));
+    fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
     await waitFor(() =>
       expect(screen.getByRole("status")).toHaveTextContent("Draft saved"),
     );
@@ -716,7 +722,7 @@ describe("Studio draft editor", () => {
     fireEvent.change(screen.getByLabelText("Hosts", { selector: "textarea" }), {
       target: { value: "" },
     });
-    fireEvent.click(button("Save draft"));
+    fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
     await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
     expect(JSON.parse(request.mock.calls[1][1].body).data).not.toHaveProperty(
       "hosts",
@@ -727,7 +733,7 @@ describe("Studio draft editor", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(failure(500)));
     edit();
     expect(screen.getByRole("status")).toHaveTextContent("All changes saved");
-    fireEvent.click(button("Save draft"));
+    fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "couldn’t confirm the save",
     );
@@ -751,7 +757,7 @@ describe("Studio draft editor", () => {
     // Chromium reports an empty value with badInput=true while date parts are incomplete.
     Object.defineProperty(date, "validity", { value: nativeState });
 
-    fireEvent.click(button("Save draft"));
+    fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Complete the ceremony date and time",
     );
@@ -763,7 +769,7 @@ describe("Studio draft editor", () => {
     expect(date).toHaveAttribute("aria-invalid", "true");
 
     nativeState.badInput = false;
-    fireEvent.click(button("Save draft"));
+    fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
     await waitFor(() =>
       expect(screen.getByRole("status")).toHaveTextContent("Draft saved"),
     );
@@ -782,7 +788,7 @@ describe("Studio draft editor", () => {
     vi.stubGlobal("fetch", request);
     edit();
     fireEvent.change(nameField(), { target: { value: "Local unsaved" } });
-    fireEvent.click(button("Save draft"));
+    fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "changed in another session",
     );
@@ -794,7 +800,7 @@ describe("Studio draft editor", () => {
       ),
     );
     expect(nameField()).toHaveValue("Local unsaved");
-    expect(button("Save draft")).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Save draft" })).toBeNull();
     fireEvent.click(button("Discard edits and reload"));
     await waitFor(() => expect(nameField()).toHaveValue("Tara"));
     expect(screen.getByRole("status")).toHaveTextContent(
@@ -838,7 +844,7 @@ it("saves and reloads a disabled soundtrack through the versioned draft API", as
   });
   expect(toggle).toBeChecked();
   fireEvent.click(toggle);
-  fireEvent.click(button("Save draft"));
+  fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
   await waitFor(() => expect(saved.data.music).toEqual({ enabled: false }));
   expect(JSON.parse(fetchDraft.mock.calls[0][1].body).expectedVersion).toBe(
     fixture.version,
@@ -880,7 +886,7 @@ it.each([
     });
     fireEvent.click(button("Move ceremony 3 up"));
     fireEvent.click(button("Remove ceremony 3"));
-    fireEvent.click(button("Save draft"));
+    fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
     await waitFor(() =>
       expect(screen.getByRole("status")).toHaveTextContent("Draft saved"),
     );
@@ -918,8 +924,7 @@ it("keeps a hidden venue upload private in the draft and removes it independentl
   );
   vi.stubGlobal("fetch", request);
   edit(initial, true);
-  fireEvent.click(button("Review"));
-  fireEvent.click(button("Edit Venue details"));
+  fireEvent.click(button("Photos"));
   const toggle = screen.getByLabelText("Show venue image");
   expect(toggle).not.toBeChecked();
   fireEvent.click(toggle);
@@ -930,7 +935,7 @@ it("keeps a hidden venue upload private in the draft and removes it independentl
     expect(screen.getByLabelText("Replace venue photo")).toBeVisible(),
   );
   fireEvent.click(toggle);
-  fireEvent.click(button("Save draft"));
+  fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
   expect(await screen.findByText("Draft saved.")).toBeVisible();
   expect(JSON.parse(request.mock.calls[0][1].body).data).toMatchObject({
     showVenueImage: false,
@@ -940,7 +945,7 @@ it("keeps a hidden venue upload private in the draft and removes it independentl
   fireEvent.click(toggle);
   fireEvent.click(button("Remove venue photo"));
   expect(toggle).not.toBeChecked();
-  fireEvent.click(button("Save draft"));
+  fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
   await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
   const data = JSON.parse(request.mock.calls[1][1].body).data;
   expect(data.issueVenue).toBeUndefined();
@@ -1010,7 +1015,7 @@ it("stops autosaving on a version conflict without losing edits", async () => {
     expect(screen.getByRole("status")).toHaveTextContent("Unsaved changes");
     expect(nameField()).toHaveValue("Ria");
     await act(() => vi.advanceTimersByTimeAsync(3000));
-    expect(request).toHaveBeenCalledTimes(1);
+    expect(request).toHaveBeenCalledTimes(2);
   } finally {
     vi.useRealTimers();
   }
@@ -1163,14 +1168,18 @@ it("guides Mazha from its three frames to RSVP, Music and Review", () => {
     {
       ...fixture,
       templateKey: "mazha",
-      data: { ...complete.data, mazha: { edition: "backwaters" } },
+      data: {
+        ...complete.data,
+        ...completeAlbum,
+        mazha: { edition: "backwaters" },
+      },
     },
     true,
   );
   fireEvent.click(button("Photos"));
   for (const label of ["first", "middle", "last"])
     expect(
-      screen.getByLabelText("Choose " + label + " frame"),
+      screen.getByLabelText("Replace " + label + " frame"),
     ).toBeInTheDocument();
   fireEvent.click(button("Next · RSVP"));
   expect(screen.getByText("Section 6 of 7")).toBeInTheDocument();
@@ -1189,4 +1198,107 @@ it("guides Mazha from its three frames to RSVP, Music and Review", () => {
   fireEvent.click(button("Edit Music"));
   fireEvent.click(button("Previous"));
   expect(rsvp).toBeChecked();
+});
+
+it("holds Review at the first missing couple frame while allowing an incomplete draft", () => {
+  vi.stubGlobal("matchMedia", () => ({
+    matches: true,
+    addEventListener() {},
+    removeEventListener() {},
+  }));
+  edit(
+    {
+      ...complete,
+      templateKey: "mazha",
+      data: { ...complete.data, mazha: { edition: "backwaters" } },
+    },
+    true,
+  );
+  fireEvent.click(button("Review"));
+  expect(screen.getByText("Please add this photo to continue.")).toBeVisible();
+  expect(screen.getByLabelText("Choose first frame")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  expect(screen.queryByRole("button", { name: "Save draft" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Full preview" })).toBeNull();
+});
+
+it("adds a separate venue and artwork without moving the Mazha wedding or saving cancelled changes", async () => {
+  vi.stubGlobal("matchMedia", () => ({
+    matches: true,
+    addEventListener() {},
+    removeEventListener() {},
+  }));
+  const initial = {
+    ...complete,
+    templateKey: "mazha",
+    data: { ...complete.data, mazha: { edition: "backwaters" as const } },
+  };
+  const request = vi.fn((_url, init) =>
+    Promise.resolve(
+      response({ ...initial, version: 3, data: JSON.parse(init.body).data }),
+    ),
+  );
+  vi.stubGlobal("fetch", request);
+  edit(initial, true);
+  fireEvent.click(button("+ Add celebration"));
+  fireEvent.click(button("Cancel"));
+  expect(request).not.toHaveBeenCalled();
+  fireEvent.click(button("+ Add celebration"));
+  const dialog = within(screen.getByRole("dialog"));
+  fireEvent.click(dialog.getByText("Same venue as the wedding"));
+  fireEvent.change(dialog.getByLabelText("Venue name"), {
+    target: { value: "Lake" },
+  });
+  fireEvent.change(dialog.getByLabelText("Venue address"), {
+    target: { value: "Kumarakom" },
+  });
+  fireEvent.click(dialog.getByText("Illustration · Auto (Haldi)"));
+  fireEvent.click(dialog.getByText("Lamp"));
+  fireEvent.submit(dialog.getByText("Cancel").closest("form")!);
+  fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
+  await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
+  const data = JSON.parse(request.mock.calls[0][1].body).data;
+  expect(data.mazha.mainEventId).toBe("ceremony");
+  expect(data.events).toHaveLength(2);
+  expect(data.events[1]).toMatchObject({
+    title: "Haldi",
+    startsAt: "2027-12-12T16:00:00+05:30",
+    motif: "wedding-rings",
+    venue: { name: "Lake", address: "Kumarakom" },
+  });
+});
+
+it("retries a disjoint change once with the fresh server version and keeps both edits", async () => {
+  vi.useFakeTimers();
+  try {
+    const remote = {
+      ...complete,
+      version: 3,
+      data: { ...complete.data, welcomeNote: "A greeting" },
+    };
+    const request = vi
+      .fn()
+      .mockResolvedValueOnce(failure(409))
+      .mockResolvedValueOnce(response(remote))
+      .mockImplementationOnce((_url, init) =>
+        Promise.resolve(
+          response({ ...remote, version: 4, data: JSON.parse(init.body).data }),
+        ),
+      );
+    vi.stubGlobal("fetch", request);
+    edit(complete);
+    fireEvent.change(nameField(), { target: { value: "Ria" } });
+    await act(() => vi.advanceTimersByTimeAsync(800));
+    await act(() => vi.advanceTimersByTimeAsync(900));
+    expect(request).toHaveBeenCalledTimes(3);
+    expect(JSON.parse(request.mock.calls[2][1].body)).toMatchObject({
+      expectedVersion: 3,
+      data: { couple: { partnerOne: "Ria" }, welcomeNote: "A greeting" },
+    });
+    expect(screen.getByRole("status")).toHaveTextContent("All changes saved");
+  } finally {
+    vi.useRealTimers();
+  }
 });

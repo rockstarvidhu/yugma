@@ -1,0 +1,228 @@
+body:has(.celebration-dialog[open]) {
+  overflow: hidden;
+}
+dialog.celebration-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  max-height: calc(100dvh - 40px);
+  width: min(500px, calc(100vw - 24px));
+  max-width: none;
+  background: var(--paper-edit);
+  color: #192f23;
+  border: 0;
+  border-radius: 24px;
+  overflow: auto;
+  padding: 28px;
+  overscroll-behavior: contain;
+  font: 650 14px/1.35 var(--ux-font);
+  &::backdrop {
+    background: #0b231887;
+    backdrop-filter: blur(5px);
+  }
+  & form,
+  & fieldset:not([hidden]) {
+    display: grid;
+    gap: 15px;
+    min-width: 0;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  & [hidden] {
+    display: none;
+  }
+  & header,
+  & footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  & h2 {
+    font: 400 32px/1.1 var(--yv4-display);
+    letter-spacing: -0.035em;
+    color: var(--forest-edit);
+    margin: 0;
+  }
+  & label {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+  & input:not([type="checkbox"]) {
+    display: block;
+    width: 100%;
+    height: 44px;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #ced3c6;
+    border-radius: 10px;
+    background: #fffefa;
+    color: inherit;
+    font: 500 16px var(--ux-font);
+    padding: 0 14px;
+  }
+  & input:focus-visible {
+    outline: 2px solid #47795a;
+    outline-offset: 1px;
+  }
+  & button,
+  & summary {
+    font: inherit;
+    cursor: pointer;
+    color: var(--forest-edit);
+  }
+  & button {
+    background: transparent;
+    border: none;
+    padding: 0;
+  }
+  & .celebration-close {
+    border: 1px solid #dce1dc;
+    border-radius: 50%;
+    width: 38px;
+    height: 38px;
+    font: 300 24px/1 var(--ux-font);
+    background: #fff9;
+  }
+  & .celebration-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  & .celebration-presets button {
+    padding: 8px 13px;
+    border-radius: 99px;
+    border: 1px solid #c4d2c1;
+    font-size: 13px;
+  }
+  & .celebration-when {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  & .celebration-same,
+  & .celebration-map summary {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer;
+  }
+  & .celebration-same input {
+    width: 19px;
+    height: 19px;
+    accent-color: var(--forest-edit);
+  }
+  & .celebration-map span {
+    font-weight: 450;
+    color: #606860;
+  }
+  & .celebration-map summary::-webkit-details-marker {
+    display: none;
+  }
+  & .celebration-map label {
+    margin-top: 10px;
+  }
+  & .celebration-illustrations {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    margin-top: 14px;
+  }
+  & .celebration-illustrations button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+    font-size: 12px;
+    min-height: 96px;
+    padding: 8px 2px;
+    border-radius: 10px;
+    background: white;
+    border: var(--rule-edit);
+  }
+  & .celebration-illustrations button[aria-pressed="true"],
+  & .celebration-presets button:hover {
+    background: #e5ecdf;
+    border-color: #15452e;
+    box-shadow: inset 0 0 0 1px #15452e;
+  }
+  & .celebration-illustrations button span {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 54px;
+    border-radius: 6px;
+    font-size: 22px;
+  }
+  & .celebration-illustrations .river-art:not(.lake-rite) {
+    background-color: #064a41;
+  }
+  & .celebration-illustrations span:not(.river-art) {
+    background: center/contain no-repeat;
+  }
+  & footer {
+    border-top: var(--rule-edit);
+    padding-top: 17px;
+  }
+  & footer button:last-child {
+    background: var(--forest-edit);
+    color: white;
+    padding: 14px 26px;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 99px;
+  }
+  @media (max-width: 460px) {
+    padding: 18px;
+    & h2 {
+      font-size: 26px;
+    }
+    & .celebration-when {
+      gap: 8px;
+    }
+    & input:not([type="checkbox"]) {
+      padding: 0 6px;
+    }
+    & .celebration-presets {
+      gap: 5px;
+    }
+    & .celebration-presets button {
+      font-size: 12px;
+      padding: 8px;
+    }
+  }
+  @media (max-width: 365px) {
+    & .celebration-when {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+.added-celebrations > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: var(--rule-edit);
+  padding-block: 10px;
+  gap: 8px;
+}
+.added-celebrations button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--forest-edit);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.added-celebrations button:last-child {
+  font-size: 20px;
+  min-width: 34px;
+  justify-content: center;
+}

@@ -17,6 +17,7 @@ import {
 } from "@/lib/checkout/store";
 import { draftIdSchema } from "@/lib/drafts/contract";
 import { loadDraft } from "@/lib/drafts/store";
+import { photoRequirements } from "@/components/studio/photo-requirements";
 import { invitationSchema } from "@/lib/invitation-schema";
 import { publishPath } from "@/lib/publish/contract";
 import { loadOwnerPublication, publishingMode } from "@/lib/publish/store";
@@ -85,8 +86,13 @@ export default async function CheckoutPage({
     ({ templateId }) => templateId === draft.templateKey,
   );
   const accountEmail = user.email;
+  const needsPhotos =
+    mode === "live" &&
+    !payment?.order &&
+    photoRequirements(draft.templateKey, draft.data).missingPhotos().length > 0;
   const complete =
-    mode === "test" || invitationSchema.safeParse(draft.data).success;
+    mode === "test" ||
+    (!needsPhotos && invitationSchema.safeParse(draft.data).success);
   const keyId =
     eligible && complete ? getCheckoutKey(user.id, user.email) : undefined;
   const amount =
@@ -198,8 +204,17 @@ export default async function CheckoutPage({
               <PolicyLinks />
             </>
           )}
-          {!complete && (
-            <p>Complete your invitation in Studio before paying.</p>
+          {needsPhotos ? (
+            <p>
+              <Link className="studio-link" href={"/studio/" + id}>
+                Add your required photos in Studio
+              </Link>{" "}
+              before paying.
+            </p>
+          ) : (
+            !complete && (
+              <p>Complete your invitation in Studio before paying.</p>
+            )
           )}
           {showPolicies && (
             <nav
@@ -243,9 +258,11 @@ export default async function CheckoutPage({
               publishUrl={publishingMode() ? publishPath(id) : undefined}
             />
           ) : (
-            <p role="status">
-              Checkout is temporarily unavailable. Your draft is saved.
-            </p>
+            complete && (
+              <p role="status">
+                Checkout is temporarily unavailable. Your draft is saved.
+              </p>
+            )
           )}
         </section>
       </div>

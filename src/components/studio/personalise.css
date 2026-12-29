@@ -4,6 +4,7 @@
   --forest-edit: #123d29;
   --rule-edit: 1px solid #d9d9ce;
   --head-edit: 74px;
+  padding: 0;
   background: var(--paper-edit);
   color: #192f23;
   & .studio-container {
@@ -15,6 +16,8 @@
     margin: 0;
   }
   & .studio-header {
+    position: sticky;
+    top: 0;
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
@@ -373,9 +376,13 @@
 }
 
 .ux-visual-studio.studio-shell.yugma-v4 .personal-workspace .studio-live {
-  --frame-width: min(82%, 410px, calc((100dvh - 210px) * 0.563));
+  --frame-width: min(
+    calc(100% - 112px),
+    410px,
+    calc((100dvh - var(--head-edit) - 122px) * 390 / 844 + 16px)
+  );
   position: sticky;
-  top: 0;
+  top: var(--head-edit);
   grid-column: 2;
   grid-row: 1;
   align-self: start;
@@ -407,26 +414,6 @@
     width: 100%;
     inline-size: 100%;
     max-width: none;
-    --rim: 4px;
-  }
-  & .demo-preview__lid {
-    border-radius: 26px;
-    background: #fff9;
-    box-shadow:
-      0 18px 42px #16332228,
-      0 3px 6px #13251815;
-  }
-  & .demo-preview__device[data-device="phone"] .demo-preview__screen {
-    border-radius: 22px;
-    aspect-ratio: 9/16;
-  }
-  & .demo-preview__screen iframe {
-    height: 693px;
-  }
-  & .demo-preview__device:before,
-  & .demo-preview__device:after,
-  & .demo-preview__lid:after {
-    display: none;
   }
   & > small {
     display: block;
@@ -447,21 +434,13 @@
     padding: 0 5px;
     height: 64px;
   }
-  & .personal-live-top h2 {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    font: 700 12px var(--ux-font);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-  & .personal-live-top h2:before {
-    content: "";
-    width: 7px;
-    height: 7px;
-    background: #447858;
-    border-radius: 50%;
-    box-shadow: 0 0 0 4px #76977520;
+  & .personal-live-top {
+    position: absolute;
+    top: 14px;
+    right: 12px;
+    width: auto;
+    height: auto;
+    z-index: 2;
   }
   & .personal-live-top button {
     border-radius: 50%;
@@ -530,39 +509,68 @@
     font-size: 12px;
     font-weight: 400;
   }
-  & .studio-events .studio-events {
+
+  & .photo-actions {
     grid-column: 3;
-    min-width: 0;
-    max-width: 190px;
-    justify-self: end;
-    display: grid;
-    justify-items: end;
-    gap: 2px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    max-width: 260px;
   }
-  & .studio-picker {
+  & .photo-actions .studio-field[hidden],
+  & .studio-limits {
+    display: none;
+  }
+  & .photo-actions .studio-picker,
+  & .photo-actions .photo-remove,
+  & .studio-crop > .crop-action,
+  & .photo-actions[data-uploading="true"] button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
     margin: 0;
-    border: 0;
-    background: none;
-    min-height: 40px;
-    padding: 6px;
+    color: var(--forest-edit);
+    background: transparent;
+    border: 1px solid #b4c2b7;
+    border-radius: 99px;
+    min-height: 38px;
+    font-size: 13px;
+    padding: 0 13px;
+    cursor: pointer;
+  }
+  & .photo-actions .studio-picker:has(input[data-replace]),
+  & .photo-actions .photo-remove {
+    width: 38px;
+    min-width: 38px;
+    padding: 0;
   }
   & .studio-picker::before {
     content: "+  Add photo";
     font-size: 13px;
   }
   & .studio-picker:has(input[data-replace])::before {
-    content: "Replace photo";
-  }
-  & .studio-limits {
-    display: none;
+    content: none;
   }
   & .studio-crop {
-    margin-top: 10px;
+    margin: 0;
   }
-  & .studio-events .studio-events button {
+  & .photo-actions :is(.studio-picker, .photo-remove, .crop-action):hover {
+    background: #e5ecdf;
+  }
+  & .photo-progress {
+    display: grid;
+    gap: 7px;
     font-size: 12px;
-    min-height: 28px;
-    padding: 4px 6px;
+    min-width: 105px;
+  }
+  & .photo-progress progress {
+    width: 100%;
+    height: 5px;
+    accent-color: #174630;
+    border-radius: 5px;
+    overflow: hidden;
   }
 }
 @media (max-width: 1100px) {
@@ -674,12 +682,16 @@
       width: 54px;
       height: 54px;
     }
-    & .personal-workspace #studio-photos .studio-events .studio-events {
-      max-width: min(122px, 34vw);
-      & button {
-        white-space: normal;
-        overflow-wrap: anywhere;
-      }
+    & .personal-workspace #studio-photos .photo-actions {
+      gap: 5px;
+      max-width: min(150px, 42vw);
+    }
+    & .personal-workspace #studio-photos .photo-actions[data-uploading="true"] {
+      grid-row: 2;
+      grid-column: 1/-1;
+      max-width: none;
+      width: 100%;
+      justify-content: space-between;
     }
   }
 }

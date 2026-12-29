@@ -6,11 +6,13 @@ import {
 } from "@/lib/media/contract";
 export function PhotoPicker({
   limit,
+  children,
   ...props
 }: Omit<ComponentPropsWithRef<"input">, "multiple"> & { limit?: number }) {
   const id = useId();
   return (
     <span className="studio-picker">
+      {children}
       <input
         {...props}
         type="file"

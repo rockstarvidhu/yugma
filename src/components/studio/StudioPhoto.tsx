@@ -29,6 +29,7 @@ export function StudioPhoto({
   field = "coverImage",
   label = "Cover photo",
   photo,
+  required = false,
   available,
   disabled,
   issues,
@@ -40,6 +41,7 @@ export function StudioPhoto({
   field?: string;
   label?: string;
   photo?: Photo;
+  required?: boolean;
   available: boolean;
   disabled: boolean;
   issues: Record<string, string>;
@@ -146,7 +148,7 @@ export function StudioPhoto({
         alt: description,
         focalPosition: center,
       });
-      setNotice("Photo ready.");
+
       return true;
     } catch (error) {
       if (running.current !== controller) return;
@@ -187,6 +189,7 @@ export function StudioPhoto({
     <fieldset
       className="studio-events"
       data-photo-field={field}
+      data-missing={required && !current ? "true" : undefined}
       disabled={disabled && !uploading}
       onPointerDown={(e) => {
         if (!(e.target as Element).closest("dialog"))
@@ -196,7 +199,9 @@ export function StudioPhoto({
         if (!e.target.closest("dialog")) onTarget?.(field, display);
       }}
     >
-      <legend className="sr-only">{label} (optional)</legend>
+      <legend className="sr-only">
+        {label} ({required ? "required" : "optional"})
+      </legend>
       <div className="studio-grid">
         {!display && (
           <div className="personal-placeholder">
@@ -205,7 +210,7 @@ export function StudioPhoto({
         )}
         <div className="personal-slot">
           {label}
-          <small>Optional</small>
+          <small>{required ? "Required" : "Optional"}</small>
         </div>
         {display && (
           <div className="heirloom-cover studio-cover-window">
@@ -222,9 +227,13 @@ export function StudioPhoto({
             {unavailable && <span>{label} preview unavailable</span>}
           </div>
         )}
-        <div className="studio-events">
+        <div className="photo-actions" data-uploading={uploading}>
           {available ? (
-            <div className="studio-field">
+            <div
+              className="studio-field"
+              hidden={uploading}
+              title={current ? "Replace photo" : "Add photo"}
+            >
               <label className="sr-only" htmlFor={`${prefix}-file`}>
                 {`${current ? "Replace" : "Choose"} ${lowerLabel}`}
               </label>
@@ -232,41 +241,69 @@ export function StudioPhoto({
                 id={`${prefix}-file`}
                 ref={input}
                 data-replace={current ? "true" : undefined}
-                aria-describedby={failure ? `${prefix}-error` : undefined}
-                aria-invalid={failure ? true : undefined}
+                aria-describedby={
+                  failure
+                    ? `${prefix}-error`
+                    : issue
+                      ? `${prefix}-issue`
+                      : undefined
+                }
+                aria-invalid={failure || issue ? true : undefined}
+                aria-required={required}
                 disabled={uploading}
                 onChange={(event) => {
                   const file = event.currentTarget.files?.[0];
                   event.currentTarget.value = "";
                   if (file) void select({ file });
                 }}
-              />
+              >
+                {current && <V4Icon name="edit" size={17} />}
+              </PhotoPicker>
             </div>
           ) : (
             <p className="text-sm">Photo uploads are currently unavailable.</p>
           )}
-          <p aria-live="polite" className="text-sm">
-            {progress === "preparing"
-              ? "Preparing photo…"
-              : progress === "verifying"
-                ? "Verifying photo…"
-                : typeof progress === "number"
-                  ? "Uploading photo…"
-                  : notice}
-          </p>
-          {typeof progress === "number" && (
-            <progress
-              aria-label={`${label} upload progress`}
-              value={progress}
-              max={100}
-            />
+          <span aria-live="polite" className="sr-only">
+            {notice}
+          </span>
+          {uploading && (
+            <div className="photo-progress" role="status">
+              <span>
+                {progress === "preparing"
+                  ? "Preparing photo…"
+                  : "Uploading photo…"}
+              </span>
+              <progress
+                aria-label={label + " upload progress"}
+                value={
+                  typeof progress === "number"
+                    ? progress
+                    : progress === "verifying"
+                      ? 100
+                      : undefined
+                }
+                max={100}
+              />
+            </div>
+          )}
+          {!uploading && (
+            <>
+              {current && photo && (
+                <PhotoControls
+                  src={current.src}
+                  disabled={disabled || uploading}
+                  value={focal}
+                  onChange={crop}
+                />
+              )}
+            </>
           )}
           {failure && (
             <p id={`${prefix}-error`} role="alert" className="studio-error">
               {failure}
             </p>
           )}
-          <div className="flex flex-wrap gap-2">
+          <>
             {uploading && (
               <Button
                 variant="secondary"
@@ -293,8 +330,11 @@ export function StudioPhoto({
                 Retry {field === "coverImage" ? "cover" : lowerLabel} preview
               </Button>
             )}
-            {current && (
+            {current && !uploading && (
               <Button
+                className="photo-remove"
+                title="Remove"
+                aria-label={"Remove " + lowerLabel}
                 variant="ghost"
                 disabled={disabled || uploading}
                 onClick={() => {
@@ -308,24 +348,28 @@ export function StudioPhoto({
                   onTarget?.(field);
                 }}
               >
-                Remove {lowerLabel}
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.65"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
+                </svg>
               </Button>
             )}
-          </div>
+          </>
         </div>
       </div>
       {issue && (
-        <p role="alert" className="studio-error">
+        <p id={`${prefix}-issue`} role="alert" className="studio-error">
           {issue}
         </p>
-      )}
-      {current && photo && (
-        <PhotoControls
-          src={current.src}
-          disabled={disabled || uploading}
-          value={focal}
-          onChange={crop}
-        />
       )}
     </fieldset>
   );
