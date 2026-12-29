@@ -180,7 +180,7 @@ it("keeps the edits through device changes and creates a private draft only on p
   expect(
     screen.getByRole("heading", { name: "Dev & Meera", level: 1 }),
   ).toBeVisible();
-  window.history.back();
+  click("Close full screen");
   await screen.findByRole("button", { name: "Laptop" });
   expect(play).not.toHaveBeenCalled();
   click("Laptop");
@@ -194,14 +194,14 @@ it("keeps the edits through device changes and creates a private draft only on p
   click("Preview");
   expect(request).not.toHaveBeenCalled();
   click("Purchase Now");
-  await screen.findByText("Continue to checkout");
+  await waitFor(() => expect(push).toHaveBeenCalledWith("/checkout/" + id));
+  expect(screen.queryByText("Continue to checkout")).toBeNull();
   expect(request).toHaveBeenCalledTimes(1);
   expect(request.mock.calls[0][0]).toBe("/api/drafts");
   expect(JSON.parse(request.mock.calls[0][1].body)).toMatchObject({
     templateKey: "kalyani",
     data: { couple: { partnerOne: "Dev" } },
   });
-  await waitFor(() => expect(push).toHaveBeenCalledWith("/checkout/" + id));
 });
 
 it("keeps the couple portrait in the lockets even for legacy photo covers", () => {

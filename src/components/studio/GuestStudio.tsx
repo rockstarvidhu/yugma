@@ -1,7 +1,7 @@
 "use client";
 import { localEventTime, resolveEventStart } from "@/lib/preview-invitation";
 import { useEffect, useMemo } from "react";
-import { timeZoneSchema } from "@/lib/invitation-schema";
+
 import Link from "next/link";
 import { sharedRsvpDesigns } from "@/lib/rsvp/designs";
 import { MazhaRsvp } from "@/templates/mazha/MazhaRsvp";
@@ -49,7 +49,7 @@ const sections = {
   venue: ["Venue details", "Addresses and directions"],
   photos: ["Photo gallery", "Photographs and placement"],
   rsvp: ["RSVP", "Guest response options"],
-  settings: ["Settings", "Wedding timezone"],
+
   music: ["Music", "Invitation playback"],
 } as const;
 
@@ -109,20 +109,18 @@ export function GuestStudio({
     ...baseSections,
     "rsvp",
     "music",
-    "settings",
   ]);
   function sectionTitle(key: Section) {
     return key === "photos" && gallery ? gallery : sections[key][0];
   }
   const key = "yugma:preferences:v1:" + templateKey;
-  type Preferences = { zone?: string; replies?: boolean };
+  type Preferences = { replies?: boolean };
   const [prefs, setPrefs] = useState<Preferences>({});
   useEffect(() => {
     const timer = setTimeout(() => {
       try {
         const saved = JSON.parse(sessionStorage.getItem(key) ?? "{}");
         setPrefs({
-          zone: timeZoneSchema.safeParse(saved.zone).data,
           replies:
             typeof saved.replies === "boolean" ? saved.replies : undefined,
         });
@@ -140,19 +138,7 @@ export function GuestStudio({
       setDateError("Settings apply on this page only.");
     }
   }
-  const zone = prefs.zone ?? original.timeZone;
-  const zones = useMemo(
-    () =>
-      Array.from(
-        new Set([
-          original.timeZone,
-          "UTC",
-          "Asia/Kolkata",
-          ...(Intl.supportedValuesOf?.("timeZone") ?? []),
-        ]),
-      ),
-    [original.timeZone],
-  );
+  const zone = "Asia/Kolkata";
   const { invitation, zoneError } = useMemo(() => {
     let zoneError = "";
     function adjust(iso: string) {
@@ -432,7 +418,8 @@ export function GuestStudio({
                 disabled={musicBusy}
                 onClick={() => {
                   if (zoneError) {
-                    select("settings");
+                    select("celebrations");
+                    setDateError(zoneError);
                     return;
                   }
                   if (issueSection) {
@@ -586,11 +573,7 @@ export function GuestStudio({
                 )}
                 <div
                   className="studio-original-fields"
-                  hidden={
-                    section === "settings" ||
-                    section === "rsvp" ||
-                    section === "music"
-                  }
+                  hidden={section === "rsvp" || section === "music"}
                 >
                   {children}
                 </div>
@@ -631,30 +614,6 @@ export function GuestStudio({
                       see your private guest list, messages and headcount. Only
                       you can see the replies.
                     </p>
-                  </div>
-                )}
-                {section === "settings" && (
-                  <div className="ux-guest-field-group">
-                    <label htmlFor="guest-zone">Wedding timezone</label>
-                    <select
-                      id="guest-zone"
-                      value={zone}
-                      onChange={(e) =>
-                        savePrefs({ ...prefs, zone: e.currentTarget.value })
-                      }
-                    >
-                      {zones.map((z) => (
-                        <option key={z} value={z}>
-                          {z.replaceAll("_", " ")}
-                        </option>
-                      ))}
-                    </select>
-
-                    <p className="text-sm">
-                      The times you entered stay the same in the selected
-                      timezone.
-                    </p>
-                    {zoneError && <p role="alert">{zoneError}</p>}
                   </div>
                 )}
                 {reset && section !== "music" && section !== "rsvp" && (

@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { SampleEditor } from "./SampleEditor";
 
@@ -66,29 +72,27 @@ it("edits Mazha ceremonies, changes the artwork and adds or removes rows", () =>
   expect(screen.queryByLabelText("Editor options")).toBeNull();
 });
 
-it("restores RSVP and timezone settings and keeps the ceremony clock time", async () => {
+it("restores RSVP and keeps the ceremony clock on IST", async () => {
   const mount = () => render(<SampleEditor slug="mazha" title="Mazha" />);
   const first = mount();
   const rsvp = () =>
     fireEvent.click(screen.getByRole("button", { name: /^RSVP/ }));
-  const settings = () =>
-    fireEvent.click(screen.getByRole("button", { name: /^Settings/ }));
   rsvp();
   const input = screen.getByLabelText(/Accept RSVP/) as HTMLInputElement;
   const before = input.checked;
   fireEvent.click(input);
-  settings();
-  fireEvent.change(screen.getByLabelText("Wedding timezone"), {
-    target: { value: "Europe/London" },
-  });
+  expect(screen.queryByLabelText("Wedding timezone")).toBeNull();
   first.unmount();
   mount();
-  settings();
-  await screen.findByDisplayValue("Europe/London");
   rsvp();
+  await waitFor(() =>
+    expect(
+      (screen.getByLabelText(/Accept RSVP/) as HTMLInputElement).checked,
+    ).toBe(!before),
+  );
   expect(
     (screen.getByLabelText(/Accept RSVP/) as HTMLInputElement).checked,
   ).toBe(!before);
   fireEvent.click(screen.getByRole("button", { name: /^Celebrations/ }));
-  expect(screen.getByText("Times in Europe/London")).toBeTruthy();
+  expect(screen.getByText("Times in India Standard Time")).toBeTruthy();
 });

@@ -146,7 +146,7 @@ export function StudioPhoto({
         alt: description,
         focalPosition: center,
       });
-      setNotice("Photo ready. Save the draft to keep it.");
+      setNotice("Photo ready.");
       return true;
     } catch (error) {
       if (running.current !== controller) return;
@@ -188,8 +188,13 @@ export function StudioPhoto({
       className="studio-events"
       data-photo-field={field}
       disabled={disabled && !uploading}
-      onPointerDown={() => onTarget?.(field, display)}
-      onFocus={() => onTarget?.(field, display)}
+      onPointerDown={(e) => {
+        if (!(e.target as Element).closest("dialog"))
+          onTarget?.(field, display);
+      }}
+      onFocus={(e) => {
+        if (!e.target.closest("dialog")) onTarget?.(field, display);
+      }}
     >
       <legend className="sr-only">{label} (optional)</legend>
       <div className="studio-grid">
@@ -298,9 +303,7 @@ export function StudioPhoto({
                   setFailedSource(undefined);
                   onChange(undefined);
 
-                  setNotice(
-                    "Photo removed. Save the draft to keep this change.",
-                  );
+                  setNotice("Photo removed.");
                   input.current?.focus({ preventScroll: true });
                   onTarget?.(field);
                 }}

@@ -97,55 +97,6 @@
   &:has(.studio-live) .personal-actions button[title] {
     display: none;
   }
-  & .personal-menu {
-    position: relative;
-    order: 3;
-  }
-  & .personal-menu summary {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    cursor: pointer;
-    list-style: none;
-  }
-  & .personal-sections {
-    position: absolute;
-    right: 0;
-    top: calc(100% + 8px);
-    background: #fffefa;
-    color: #173b2b;
-    padding: 8px;
-    box-shadow: 0 10px 45px #132d1f30;
-    border: var(--rule-edit);
-    border-radius: 16px;
-    width: min(280px, 76vw);
-    max-height: 75dvh;
-    overflow: auto;
-  }
-  & .personal-sections button {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    text-align: left;
-    text-transform: none;
-    letter-spacing: 0;
-    white-space: normal;
-    width: 100%;
-    padding: 9px 14px;
-    border-radius: 10px;
-    font: 600 14px/1.4 var(--ux-font);
-    color: inherit;
-    cursor: pointer;
-  }
-  & .personal-sections button:is(:hover, [aria-current]) {
-    background: #eaf0e7;
-  }
-  & .personal-sections small {
-    display: block;
-    font-size: 12px;
-    font-weight: 400;
-  }
   & .personal-workspace {
     display: grid;
     align-items: start;
@@ -161,7 +112,7 @@
     display: block;
     min-width: 0;
     background: transparent;
-    padding: clamp(28px, 5vh, 48px) 0 48px;
+    padding: 26px 0 48px;
     width: min(84%, 566px);
     margin: auto;
     margin-block: 0;
@@ -176,7 +127,7 @@
       [data-section="review"]
     )
     .ux-editor-heading {
-    font: 400 clamp(33px, 3.25vw, 45px)/1.15 var(--yv4-display);
+    font: 400 clamp(33px, 3.25vw, 40px)/1.15 var(--yv4-display);
     color: #122f21;
     letter-spacing: -0.05em;
     margin: 0 0 10px;
@@ -191,13 +142,13 @@
     margin-inline: -32px;
   }
   & .personal-intro {
-    font: 400 14px/1.5 var(--ux-font);
-    color: #54615a;
-    margin: 0 0 28px;
+    font: 400 15px/1.5 var(--ux-font);
+    color: #606760;
+    margin: 0 0 21px;
   }
   & .personal-workspace .ux-studio-edit .studio-field {
     min-width: 0;
-    gap: 7px;
+    gap: 5px;
   }
   &
     .personal-workspace
@@ -217,22 +168,45 @@
     box-shadow: 0 1px 3px #3331;
   }
   & .personal-workspace[data-section="couple"] .studio-form {
-    gap: 21px;
+    gap: 15px;
     display: grid;
+    & .studio-field label,
+    & .personal-date label {
+      font: 700 14px/1.4 var(--ux-font);
+      color: #192e22;
+    }
+    &
+      .studio-field
+      input:not([type="checkbox"], [type="radio"], [type="file"]) {
+      min-height: 44px;
+      padding: 9px 14px;
+      box-shadow: none;
+      &:focus {
+        outline: none;
+        border-color: #4e7963;
+        box-shadow: 0 0 0 3px #153c2915;
+      }
+    }
+    & [data-main-event="true"] {
+      gap: 15px;
+    }
+    & [data-main-event="true"] [data-venue-only] {
+      gap: 15px;
+    }
   }
   & .personal-workspace[data-section="couple"] #studio-details {
     margin: 0;
     padding: 0;
     border: 0;
   }
-  & .personal-workspace [data-editor-panel="couple"],
+  & .personal-workspace #studio-details [data-editor-panel="couple"],
   & .personal-date {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
   }
   & .personal-date {
     display: grid;
-    margin-bottom: 20px;
+    margin-bottom: 0;
   }
   & .personal-date label {
     display: grid;
@@ -279,7 +253,7 @@
 .personal-steps {
   display: flex;
   align-items: center;
-  margin: 0 0 42px;
+  margin: 0 0 26px;
   gap: 10px;
 }
 .personal-steps button {
@@ -326,13 +300,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-top: 32px;
-  padding-top: 24px;
+  margin-top: 20px;
+  padding-top: 17px;
   border-top: var(--rule-edit);
 }
 .personal-next button,
-.personal-next a,
-.personal-preview {
+.personal-next a {
   font: 600 14px/1.4 var(--ux-font);
   color: var(--forest-edit);
   cursor: pointer;
@@ -340,7 +313,7 @@
 .personal-next :is(button, a):last-child {
   background: var(--forest-edit);
   color: white;
-  padding: 15px 26px;
+  padding: 14px 26px;
   border-radius: 44px;
 }
 .personal-next :is(button, a):last-child:hover {
@@ -350,16 +323,6 @@
 .personal-next button:disabled {
   opacity: 0.55;
   cursor: default;
-}
-.personal-preview {
-  width: 100%;
-  padding: 14px 20px;
-  border-radius: 40px;
-  border: 1px solid #c4c9bc;
-  margin-top: 15px;
-}
-.personal-preview:hover {
-  background: #eff3e8;
 }
 .personal-review {
   border-top: var(--rule-edit);
@@ -523,6 +486,10 @@
 }
 .ux-visual-studio .personal-workspace #studio-photos {
   gap: 0;
+  & [data-editor-panel] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
   & fieldset[data-photo-field] {
     border: 0;
     border-top: var(--rule-edit);
@@ -532,7 +499,7 @@
   }
   & fieldset[data-photo-field] > .studio-grid {
     display: grid;
-    grid-template-columns: 74px minmax(0, 1fr) auto;
+    grid-template-columns: 74px minmax(0, 1fr) minmax(0, max-content);
     align-items: center;
     gap: 13px;
   }
@@ -567,6 +534,7 @@
     grid-column: 3;
     min-width: 0;
     max-width: 190px;
+    justify-self: end;
     display: grid;
     justify-items: end;
     gap: 2px;
@@ -678,7 +646,7 @@
       padding: 13px 15px;
     }
     & .personal-date,
-    & .personal-workspace [data-editor-panel="couple"] {
+    & .personal-workspace #studio-details [data-editor-panel="couple"] {
       gap: 10px;
     }
     &
@@ -696,7 +664,7 @@
       #studio-photos
       fieldset[data-photo-field]
       > .studio-grid {
-      grid-template-columns: 54px minmax(0, 1fr) auto;
+      grid-template-columns: 54px minmax(0, 1fr) minmax(0, max-content);
       gap: 9px;
     }
     &
@@ -707,7 +675,15 @@
       height: 54px;
     }
     & .personal-workspace #studio-photos .studio-events .studio-events {
-      max-width: 122px;
+      max-width: min(122px, 34vw);
+      & button {
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
     }
   }
+}
+
+.personal-workspace[data-section="review"] .personal-next {
+  justify-content: flex-end;
 }

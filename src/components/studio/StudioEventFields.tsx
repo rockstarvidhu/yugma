@@ -60,6 +60,10 @@ export function StudioEventFields({
     });
   }
 
+  const dateError =
+    issues[prefix + ".date"] ??
+    (date ? issues[prefix + ".startsAt"] : undefined);
+  const timeError = issues[prefix + ".time"];
   return (
     <fieldset
       disabled={disabled}
@@ -75,6 +79,11 @@ export function StudioEventFields({
             Date
             <WeddingInput
               type="date"
+              required
+              aria-label="Date"
+              id={"studio-events-" + index + "-date"}
+              aria-invalid={!!dateError}
+              aria-describedby={dateError ? prefix + "-date-error" : undefined}
               name={"date-" + event.id}
               value={date}
               onChange={(e) =>
@@ -82,23 +91,53 @@ export function StudioEventFields({
                   e.target.value || time ? e.target.value + "T" + time : "",
                 )
               }
-            />
+            />{" "}
+            {dateError && (
+              <span
+                className={
+                  dateError === "Please fill in this field."
+                    ? "sr-only"
+                    : "studio-error text-sm"
+                }
+                id={prefix + "-date-error"}
+              >
+                {dateError}
+              </span>
+            )}
           </label>
           <label className="studio-field">
             Time ({quickZone === "Asia/Kolkata" ? "IST" : quickZone})
             <input
               type="time"
+              required
+              aria-label={
+                quickZone === "Asia/Kolkata"
+                  ? "Time (IST)"
+                  : "Time (" + quickZone + ")"
+              }
+              id={"studio-events-" + index + "-time"}
+              aria-invalid={!!timeError}
+              aria-describedby={timeError ? prefix + "-time-error" : undefined}
               value={time.slice(0, 5)}
               onChange={(e) =>
                 updateDate(
                   date || e.target.value ? date + "T" + e.target.value : "",
                 )
               }
-            />
+            />{" "}
+            {timeError && (
+              <span
+                className={
+                  timeError === "Please fill in this field."
+                    ? "sr-only"
+                    : "studio-error text-sm"
+                }
+                id={prefix + "-time-error"}
+              >
+                {timeError}
+              </span>
+            )}
           </label>
-          {issues[prefix + ".startsAt"] && (
-            <p className="studio-error">{issues[prefix + ".startsAt"]}</p>
-          )}
         </div>
       )}
       <div className="studio-grid">

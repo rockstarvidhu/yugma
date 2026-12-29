@@ -58,6 +58,10 @@ const fixture: Draft = {
     ],
   },
 };
+const complete: Draft = {
+  ...fixture,
+  data: { ...fixture.data, events: fixture.data.events?.slice(0, 1) },
+};
 const response = (draft: Draft) => Response.json({ draft });
 const failure = (status: number) =>
   Response.json({ error: { message: "Request failed" } }, { status });
@@ -139,7 +143,7 @@ describe("Studio private cover photo", () => {
     upload
       .mockResolvedValueOnce(originalAsset)
       .mockResolvedValueOnce(replacementAsset);
-    const initial = { ...fixture, templateKey: "baptism" };
+    const initial = { ...complete, templateKey: "baptism" };
     const request = vi.fn((_url, init) =>
       Promise.resolve(
         response({
@@ -161,22 +165,21 @@ describe("Studio private cover photo", () => {
     fireEvent.change(screen.getByLabelText("Baby name"), {
       target: { value: "Mira" },
     });
-    fireEvent.click(
-      screen.getByRole("button", { name: /^Invitation content/ }),
-    );
+    fireEvent.click(button("Review"));
+    fireEvent.click(button("Edit Invitation content"));
     fireEvent.click(screen.getByText("Customize invitation wording"));
     fireEvent.change(screen.getByLabelText("Invitation heading"), {
       target: { value: "Holy Baptism" },
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /^Baby and parents/ }));
+    fireEvent.click(button("Details"));
     fireEvent.change(screen.getByLabelText("Choose baby portrait"), {
       target: { files: [pngFile()] },
     });
     await waitFor(() =>
       expect(screen.getByLabelText("Replace baby portrait")).toBeVisible(),
     );
-    fireEvent.click(screen.getByRole("button", { name: /^Photo gallery/ }));
+    fireEvent.click(button("Photos"));
     fireEvent.change(screen.getByLabelText("Choose gallery photo 1"), {
       target: { files: [pngFile()] },
     });
@@ -197,7 +200,7 @@ describe("Studio private cover photo", () => {
   it("reuses the verified asset after a save failure and restores its description and crop after reload", async () => {
     const { revokeObjectURL } = mockLocalPhotos();
     upload.mockResolvedValue(originalAsset);
-    let saved = fixture;
+    let saved = complete;
     const request = vi
       .fn()
       .mockResolvedValueOnce(failure(500))
@@ -210,7 +213,7 @@ describe("Studio private cover photo", () => {
         return Promise.resolve(response(saved));
       });
     vi.stubGlobal("fetch", request);
-    edit(fixture, true);
+    edit(saved, true);
     expect(screen.queryByText("No cover photo")).toBeNull();
     chooseCover(pngFile());
     const image = await photoFields().findByAltText("Wedding cover photograph");
@@ -383,6 +386,56 @@ describe("Studio private cover photo", () => {
 });
 
 describe("Studio draft editor", () => {
+  it("blocks navigation at missing essentials but leaves maps and photos optional", () => {
+    edit(
+      {
+        ...complete,
+        data: { ...complete.data, couple: { partnerTwo: "Neel" } },
+      },
+      true,
+    );
+    expect(screen.queryByLabelText(/timezone/i)).toBeNull();
+    expect(screen.queryByLabelText("All sections")).toBeNull();
+    expect(nameField()).toBeRequired();
+    expect(
+      screen.getByLabelText("Map link", { selector: "input" }),
+    ).not.toBeRequired();
+    for (const action of [
+      "Photos",
+      "Review",
+      "Continue to photos",
+      "Preview invitation",
+    ]) {
+      fireEvent.click(button(action));
+      expect(nameField()).toHaveAttribute("aria-invalid", "true");
+      expect(screen.getByText("Your wedding details")).toBeInTheDocument();
+    }
+    fireEvent.change(nameField(), { target: { value: "Tara" } });
+    fireEvent.click(button("Review"));
+    expect(button("Full preview")).toBeInTheDocument();
+  });
+  it("requires details for each retained ceremony before opening checkout", () => {
+    edit();
+    fireEvent.click(button("Review"));
+    expect(screen.getAllByLabelText("Date and time")[1]).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+    fireEvent.click(button("Remove ceremony 2"));
+    fireEvent.click(button("Review"));
+    expect(button("Full preview")).toBeInTheDocument();
+  });
+  it("links directly from a saved full preview to its own checkout", () => {
+    edit(complete);
+    fireEvent.click(button("Review"));
+    fireEvent.click(button("Full preview"));
+    expect(screen.getByRole("link", { name: "Purchase Now" })).toHaveAttribute(
+      "href",
+      "/checkout/" + complete.id,
+    );
+    expect(screen.queryByText("Continue to checkout")).toBeNull();
+  });
+
   it("keeps a new Mazha wedding in place through Photos, RSVP, Music and Review", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true }));
     edit(
@@ -403,11 +456,11 @@ describe("Studio draft editor", () => {
     change("Date", "2027-06-18");
     change("Time (IST)", "10:30");
     change("Venue name", "Kumarakom Lake Resort");
+    change("Venue address", "Kumarakom, Kottayam, Kerala");
     for (const action of [
       "Continue to photos",
       "Next · RSVP",
       "Next · Music",
-      "Next · Settings",
       "Review invitation",
     ])
       fireEvent.click(button(action));
@@ -501,7 +554,10 @@ describe("Studio draft editor", () => {
     expect(data.couple).toEqual({ partnerOne: "Asha" });
     expect(data.events).toEqual([{ id: expect.any(String) }]);
     fireEvent.click(button("Preview invitation"));
-    expect(screen.getByText(/You can save your draft before/)).toBeVisible();
+    expect(screen.getByLabelText("Partner 2 name")).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
   });
 
   it("saves a custom Terrace event with its own local time and venue", async () => {
@@ -704,9 +760,7 @@ describe("Studio draft editor", () => {
     );
     expect(request).not.toHaveBeenCalled();
     fireEvent.click(button("Preview invitation"));
-    expect(screen.getByRole("alert")).toHaveTextContent(
-      "Fix the highlighted details before previewing",
-    );
+    expect(date).toHaveAttribute("aria-invalid", "true");
 
     nativeState.badInput = false;
     fireEvent.click(button("Save draft"));
@@ -749,7 +803,7 @@ describe("Studio draft editor", () => {
   });
 
   it("previews the actual renderer with a watermark and preserves editor state on return", () => {
-    edit();
+    edit(complete);
     fireEvent.change(nameField(), { target: { value: "Asha" } });
     fireEvent.click(button("Preview invitation"));
     expect(
@@ -760,7 +814,7 @@ describe("Studio draft editor", () => {
         name: /Asha.*Neel/,
       }),
     ).toBeVisible();
-    expect(screen.getByText(/Incomplete ceremonies are hidden/)).toBeVisible();
+    expect(screen.queryByText(/Incomplete ceremonies are hidden/)).toBeNull();
     fireEvent.click(button("Back to editor"));
     expect(nameField()).toHaveValue("Asha");
     expect(button("Preview invitation")).toHaveFocus();
@@ -846,7 +900,7 @@ it("keeps a hidden venue upload private in the draft and removes it independentl
     ...fixture,
     templateKey: "wedding-issue",
     data: {
-      ...fixture.data,
+      ...complete.data,
       showVenueImage: false,
       gallery: [
         { src: privatePhotoReference(replacementAsset), alt: "Portrait" },
@@ -864,7 +918,8 @@ it("keeps a hidden venue upload private in the draft and removes it independentl
   );
   vi.stubGlobal("fetch", request);
   edit(initial, true);
-  fireEvent.click(screen.getByRole("button", { name: /^Venue/ }));
+  fireEvent.click(button("Review"));
+  fireEvent.click(button("Edit Venue details"));
   const toggle = screen.getByLabelText("Show venue image");
   expect(toggle).not.toBeChecked();
   fireEvent.click(toggle);
@@ -1025,6 +1080,10 @@ it.each([
   });
   fireEvent.click(button("Cancel"));
   expect(selected).toHaveAttribute("data-zoom", "1.25");
+  fireEvent.click(selected);
+  fireEvent.click(button("Reset"));
+  fireEvent.click(button("Apply crop"));
+  expect(selected).toHaveAttribute("data-zoom", "1");
 });
 it("places single uploads with the letter and venue without a gallery step", async () => {
   vi.stubGlobal("matchMedia", () => ({ matches: false }));
@@ -1094,7 +1153,7 @@ it("only publishes changes on explicit save, with no second purchase", async () 
   expect(screen.queryByText(/Purchase Now/i)).not.toBeInTheDocument();
 });
 
-it("guides Mazha from its three frames to RSVP, Music and Settings", () => {
+it("guides Mazha from its three frames to RSVP, Music and Review", () => {
   vi.stubGlobal("matchMedia", () => ({
     matches: true,
     addEventListener() {},
@@ -1104,26 +1163,30 @@ it("guides Mazha from its three frames to RSVP, Music and Settings", () => {
     {
       ...fixture,
       templateKey: "mazha",
-      data: { ...fixture.data, mazha: { edition: "backwaters" } },
+      data: { ...complete.data, mazha: { edition: "backwaters" } },
     },
     true,
   );
-  fireEvent.click(screen.getByRole("button", { name: /^Our story/ }));
+  fireEvent.click(button("Photos"));
   for (const label of ["first", "middle", "last"])
     expect(
       screen.getByLabelText("Choose " + label + " frame"),
     ).toBeInTheDocument();
   fireEvent.click(button("Next · RSVP"));
-  expect(screen.getByText("Section 6 of 8")).toBeInTheDocument();
+  expect(screen.getByText("Section 6 of 7")).toBeInTheDocument();
   const rsvp = screen.getByLabelText(/Accept RSVP responses/);
   fireEvent.click(rsvp);
   fireEvent.click(button("Next · Music"));
-  expect(screen.getByText("Section 7 of 8")).toBeInTheDocument();
+  expect(screen.getByText("Section 7 of 7")).toBeInTheDocument();
   expect(screen.getByLabelText("Play background music")).toBeChecked();
   expect(screen.getByLabelText(/Template music/)).toBeChecked();
   expect(button("Upload my music")).toBeEnabled();
-  fireEvent.click(button("Next · Settings"));
-  fireEvent.click(button("Previous"));
+  fireEvent.click(button("Review invitation"));
+  expect(screen.getByText("Sharing preview")).toBeVisible();
+  expect(screen.queryByText("Preview as a guest")).toBeNull();
+  expect(screen.queryByText("Back")).toBeNull();
+  expect(button("Full preview")).toBeEnabled();
+  fireEvent.click(button("Edit Music"));
   fireEvent.click(button("Previous"));
   expect(rsvp).toBeChecked();
 });
