@@ -17,6 +17,7 @@ import { draftIdSchema } from "@/lib/drafts/contract";
 import {
   loadDraft,
   loadOwnedPublishedInvitation,
+  withinEditWindow,
   weddingLocked,
 } from "@/lib/drafts/store";
 import { invitationSchema } from "@/lib/invitation-schema";
@@ -107,10 +108,20 @@ export default async function PublishPage({
           >
             View My Invitation <span aria-hidden="true">→</span>
           </a>
+          {withinEditWindow(published) && (
+            <Link
+              className="ready-manage"
+              prefetch={false}
+              href={"/studio/" + id}
+            >
+              Edit invitation
+            </Link>
+          )}
           <Link className="ready-manage" href="/studio">
             Manage Invitation
           </Link>
           <ShareInvitation
+            version={published?.version}
             slug={publication.share_slug}
             title={publication.test_publication_title}
           />

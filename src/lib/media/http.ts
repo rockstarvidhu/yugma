@@ -48,9 +48,7 @@ async function withOwnedDraft(
     if (!uuid(draft)) return missingDraft();
     const current =
       (await loadDraft(session, draft)) ??
-      (readPublished
-        ? await loadOwnedPublishedInvitation(session, draft)
-        : null);
+      (await loadOwnedPublishedInvitation(session, draft));
     if (!current) return missingDraft();
     if (!readPublished && current.locksAt && (await weddingLocked(current)))
       return failure(423, "Customization is locked.");
@@ -166,7 +164,7 @@ export function beginMedia(request: Request, draft: string) {
     if (data === "quota")
       return failure(
         429,
-        "Photo upload limit reached. A draft can have up to five uploads and three pending at once.",
+        "Photo upload limit reached. Wait for pending uploads or contact support.",
       );
     if (data !== "reserved") throw new Error("Unexpected reservation response");
     await cleanupExpired(service, bucket, ownerId, draft).catch(

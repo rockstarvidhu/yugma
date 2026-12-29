@@ -232,8 +232,11 @@ export async function saveDraft(
   return toDraft(row, row.registry_key);
 }
 
+export function withinEditWindow(draft?: Draft | null) {
+  return Boolean(draft?.locksAt && Date.parse(draft.locksAt) > Date.now());
+}
 export async function weddingLocked(draft: Draft) {
-  if (!draft.locksAt || Date.parse(draft.locksAt) > Date.now()) return false;
+  if (!draft.locksAt || withinEditWindow(draft)) return false;
   const { data, error } = await createServiceClient().rpc("wedding_locked", {
     p_id: draft.id,
   });
@@ -252,4 +255,27 @@ export async function deleteDraft(
   );
   if (error) throw error;
   return data === true;
+}
+
+export async function savePublished(
+  reader: DraftReader,
+  id: string,
+  version: number,
+  content: InvitationDraft,
+  mode: "test" | "live",
+) {
+  const { data, error } = await createServiceClient().rpc(
+    "edit_published_wedding",
+    {
+      p_owner: reader.ownerId,
+      p_id: id,
+      p_version: version,
+      p_data: content,
+      p_mode: mode,
+    },
+  );
+  if (error) throw error;
+  if (data !== true) return null;
+  const saved = await loadOwnedPublishedInvitation(reader, id);
+  return saved?.version === version + 1 ? saved : null;
 }

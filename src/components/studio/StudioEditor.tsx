@@ -153,6 +153,7 @@ const LiveInvitation = memo(InvitationRenderer);
 
 export function StudioEditor({
   initialDraft,
+  published = false,
   account,
   cartDismissed = false,
   templateName,
@@ -163,6 +164,7 @@ export function StudioEditor({
   localSoundtrack = false,
 }: {
   initialDraft: Draft;
+  published?: boolean;
   account?: AccountHeaderData;
   cartDismissed?: boolean;
   templateName: string;
@@ -654,11 +656,28 @@ export function StudioEditor({
     void save();
   });
   useEffect(() => {
-    if (!dirty || busy || problem || mediaBusy || confirmReload || paused)
+    if (
+      published ||
+      !dirty ||
+      busy ||
+      problem ||
+      mediaBusy ||
+      confirmReload ||
+      paused
+    )
       return;
     const timer = window.setTimeout(() => autoSave(), 700);
     return () => window.clearTimeout(timer);
-  }, [dirty, fields, busy, problem, mediaBusy, confirmReload, paused]);
+  }, [
+    published,
+    dirty,
+    fields,
+    busy,
+    problem,
+    mediaBusy,
+    confirmReload,
+    paused,
+  ]);
   async function save(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
     const automatic = !event;
@@ -688,11 +707,15 @@ export function StudioEditor({
     setBusy(automatic ? "auto" : "save");
     setProblem(undefined);
     setNotice("");
-    const result = await saveStudioDraft(saved.id, {
-      data: parsed.snapshot,
-      schemaVersion: saved.schemaVersion,
-      expectedVersion: saved.version,
-    });
+    const result = await saveStudioDraft(
+      saved.id,
+      {
+        data: parsed.snapshot,
+        schemaVersion: saved.schemaVersion,
+        expectedVersion: saved.version,
+      },
+      published,
+    );
     if (
       "draft" in result &&
       result.draft.id === saved.id &&
@@ -703,7 +726,11 @@ export function StudioEditor({
         // Advance the server version without replacing newer input or moving the caret.
         setSaved(result.draft);
         setLastAutoSave(fields);
-      } else accept(result.draft, "Draft saved.");
+      } else
+        accept(
+          result.draft,
+          published ? "Invitation updated." : "Draft saved.",
+        );
     } else
       setProblem(
         "status" in result
@@ -718,7 +745,7 @@ export function StudioEditor({
     if (running.current || mediaBusy) return;
     running.current = true;
     setBusy("reload");
-    const result = await getStudioDraft(saved.id);
+    const result = await getStudioDraft(saved.id, published);
     if (
       "draft" in result &&
       result.draft.id === saved.id &&
@@ -800,14 +827,16 @@ export function StudioEditor({
             restoreFocus.current = true;
             setPreview(undefined);
           },
-          purchase: async () => {
-            if (dirty || busy || mediaBusy)
-              return "Return to the editor and save your changes before purchasing.";
-            // Checkout rechecks eligibility after edits made since page load.
-            return (
-              <OpenCheckout href={checkoutUrl ?? `/checkout/${saved.id}`} />
-            );
-          },
+          purchase: published
+            ? undefined
+            : async () => {
+                if (dirty || busy || mediaBusy)
+                  return "Return to the editor and save your changes before purchasing.";
+                // Checkout rechecks eligibility after edits made since page load.
+                return (
+                  <OpenCheckout href={checkoutUrl ?? `/checkout/${saved.id}`} />
+                );
+              },
           hint: preview.skipped
             ? "Incomplete ceremonies are hidden until their details are filled in."
             : undefined,
@@ -868,30 +897,43 @@ export function StudioEditor({
     >
       <div className="ux-studio-toolbar">
         <div>
-          <span className="ux-status-badge">Private draft</span>
+          <span className="ux-status-badge">
+            {published ? "Published" : "Private draft"}
+          </span>
           <span role="status">
             {musicUploading
               ? "Uploading music…"
               : busy === "auto"
                 ? "Saving…"
                 : busy === "save"
-                  ? "Saving draft…"
+                  ? published
+                    ? "Saving changes…"
+                    : "Saving draft…"
                   : busy === "reload"
                     ? "Loading latest draft…"
-                    : problem
-                      ? dirty
-                        ? "Unsaved changes. Draft needs attention."
-                        : "Draft needs attention"
-                      : dirty
-                        ? paused
-                          ? "Autosave paused. Select Save draft to review your details."
-                          : mediaBusy
-                            ? "Uploading photos…"
-                            : "Saving…"
-                        : notice || "All changes saved"}
+                    : published && problem
+                      ? "Check your changes before saving."
+                      : problem
+                        ? dirty
+                          ? "Unsaved changes. Draft needs attention."
+                          : "Draft needs attention"
+                        : dirty
+                          ? paused
+                            ? "Autosave paused. Select Save draft to review your details."
+                            : mediaBusy
+                              ? "Uploading photos…"
+                              : published
+                                ? "Unsaved changes. Save to update your guest link."
+                                : "Saving…"
+                          : notice || "All changes saved"}
           </span>
         </div>
         <div className="ux-row-actions">
+          {published && !busy && !mediaBusy && !dirty && (
+            <a className="studio-link" href={"/publish/" + saved.id}>
+              Manage and share
+            </a>
+          )}{" "}
           <Button
             ref={previewButton}
             variant="secondary"
@@ -911,7 +953,7 @@ export function StudioEditor({
               problem?.status === 404
             }
           >
-            Save draft
+            {published ? "Save changes" : "Save draft"}
           </Button>
           {checkoutUrl && (
             <Link

@@ -220,11 +220,14 @@ export function guestPhotoPath(slug: string, slot: string) {
 
 export async function loadPublicInvitation(slug: string) {
   if (!shareSlugSchema.safeParse(slug).success) return null;
-  const test = await loadTestPublication(slug);
+  // Both reads independently verify the same guest link and entitlement.
+  const [test, guest] = await Promise.all([
+    loadTestPublication(slug),
+    loadCheckoutGuestContent(slug).catch(() => null),
+  ]);
   if (test) {
     const { registry_key, title, data, cover } = test;
     if (isStorefrontTemplate(registry_key)) {
-      const guest = await loadCheckoutGuestContent(slug);
       return guest
         ? {
             registry_key,

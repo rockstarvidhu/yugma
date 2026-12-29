@@ -68,14 +68,22 @@ it("keeps crawler guidance public and dates limited to reviewed guide content", 
     expect(entry.url).toContain("/guides/");
     expect(entry.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   }
-  expect(robots().rules).toMatchObject({
-    disallow: expect.arrayContaining([
-      "/api/",
-      "/i/",
-      "/auth/",
-      "/reset-password",
-      "/personalize-preview",
-      "/studio",
-    ]),
-  });
+  expect(robots().rules).toMatchObject([
+    {
+      userAgent: ["WhatsApp", "facebookexternalhit"],
+      allow: "/",
+      disallow: expect.not.arrayContaining(["/i/"]),
+    },
+    {
+      userAgent: "*",
+      disallow: expect.arrayContaining([
+        "/api/",
+        "/i/",
+        "/auth/",
+        "/reset-password",
+        "/personalize-preview",
+        "/studio",
+      ]),
+    },
+  ]);
 });

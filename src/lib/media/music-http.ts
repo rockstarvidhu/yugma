@@ -37,7 +37,9 @@ export async function uploadMusic(request: Request, id: string) {
       return error(422, musicError);
     const session = await getVerifiedSession();
     if (!session) return error(401, "Sign in to upload music.");
-    const draft = await loadDraft(session, id);
+    const draft =
+      (await loadDraft(session, id)) ??
+      (await loadOwnedPublishedInvitation(session, id));
     if (!draft) return error(404);
     if (await weddingLocked(draft))
       return error(423, "Customization is locked.");

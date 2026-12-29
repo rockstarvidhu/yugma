@@ -10,6 +10,8 @@ const mocks = vi.hoisted(() => ({
   createDraft: vi.fn(),
   listDrafts: vi.fn(),
   loadDraft: vi.fn(),
+  loadOwnedPublishedInvitation: vi.fn(),
+  savePublished: vi.fn(),
   deleteDraft: vi.fn(),
   saveDraft: vi.fn(),
 }));
@@ -19,10 +21,15 @@ vi.mock("@/lib/auth/client", () => ({
   createAuthClient: mocks.createAuthClient,
   getSupabaseConfig: () => ({}),
 }));
+vi.mock("@/lib/publish/store", () => ({
+  existingPublicationMode: () => "test",
+}));
 vi.mock("./store", () => ({
   createDraft: mocks.createDraft,
   listDrafts: mocks.listDrafts,
   loadDraft: mocks.loadDraft,
+  loadOwnedPublishedInvitation: mocks.loadOwnedPublishedInvitation,
+  savePublished: mocks.savePublished,
   weddingLocked: async () => true,
   deleteDraft: mocks.deleteDraft,
   saveDraft: mocks.saveDraft,
@@ -607,4 +614,63 @@ describe("owner draft deletion", () => {
     mocks.deleteDraft.mockResolvedValue(false);
     expect((await remove()).status).toBe(409);
   });
+});
+
+it("rejects incomplete, stale, locked and non-owner published edits", async () => {
+  const save = () => saveDraft(json("PUT", updateInput), draft.id, "published");
+  expect((await save()).status).toBe(404);
+  mocks.loadOwnedPublishedInvitation.mockResolvedValue(draft);
+  expect((await save()).status).toBe(400);
+  mocks.loadOwnedPublishedInvitation.mockResolvedValue({
+    ...draft,
+    version: 2,
+  });
+  expect((await save()).status).toBe(409);
+  mocks.loadOwnedPublishedInvitation.mockResolvedValue({
+    ...draft,
+    locksAt: "2025-01-01T00:00:00Z",
+  });
+  expect((await save()).status).toBe(423);
+  expect(mocks.savePublished).not.toHaveBeenCalled();
+  expect(mocks.saveDraft).not.toHaveBeenCalled();
+});
+
+it("saves complete guest edits under the verified owner with their sharing selection", async () => {
+  const data = {
+    couple: { partnerOne: "Tara", partnerTwo: "Neel" },
+    timeZone: "Asia/Kolkata",
+    sharingPhoto: draft.id,
+    coverImage: {
+      src: "https://media.yugma.invalid/" + draft.id,
+      alt: "Together",
+    },
+    events: [
+      {
+        id: "ceremony",
+        title: "Wedding",
+        startsAt: "2027-01-12T17:30:00+05:30",
+        venue: {
+          name: "Garden",
+          address: "Kochi",
+          mapsUrl: "https://maps.example.com/location",
+        },
+      },
+    ],
+  };
+  mocks.loadOwnedPublishedInvitation.mockResolvedValue(draft);
+  mocks.savePublished.mockResolvedValue({ ...draft, data, version: 2 });
+  const result = await saveDraft(
+    json("PUT", { ...updateInput, data }),
+    draft.id,
+    "published",
+  );
+  expect(result.status).toBe(200);
+  expect(mocks.savePublished).toHaveBeenCalledWith(
+    { ownerId, client },
+    draft.id,
+    1,
+    data,
+    "test",
+  );
+  expect(mocks.saveDraft).not.toHaveBeenCalled();
 });
