@@ -12,6 +12,8 @@ it("guards responses while keeping same-origin invitation frames usable", async 
     common.headers.map(({ key, value }) => [key, value]),
   );
   expect(headers).toMatchObject({
+    "Content-Security-Policy":
+      "base-uri 'self'; object-src 'none'; frame-ancestors 'self'",
     "X-Frame-Options": "SAMEORIGIN",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
@@ -19,7 +21,10 @@ it("guards responses while keeping same-origin invitation frames usable", async 
   });
   for (const rule of rules) {
     for (const { key, value } of rule.headers) {
-      expect(key).not.toBe("Content-Security-Policy");
+      if (key === "Content-Security-Policy")
+        expect(value).toBe(
+          "base-uri 'self'; object-src 'none'; frame-ancestors 'self'",
+        );
       if (key !== "Content-Security-Policy-Report-Only") continue;
       expect(value).toContain("frame-ancestors 'self'");
       expect(value).toContain("object-src 'none'");
@@ -35,6 +40,18 @@ it("limits the consent script to the isolated measurement frame and permits clie
       .filter((h) => h.key === "Content-Security-Policy-Report-Only")
       .map((h) => ({ source: rule.source, value: h.value })),
   );
+  const home = readFileSync(
+    "src/components/storefront/StorefrontExperience.tsx",
+    "utf8",
+  ).replace(/\r\n/g, "\n");
+  const arrival = home.match(/const arrivalScript = `([\s\S]*?)`;/)![1];
+  const digest = createHash("sha256").update(arrival).digest("base64");
+  const app = policies.find((p) =>
+    p.value.includes("script-src 'self' https://checkout.razorpay.com"),
+  )!;
+  expect(
+    policies.filter((p) => p.value.includes("'sha256-" + digest + "'")),
+  ).toEqual([app]);
   const telemetry = policies.flatMap(({ source, value }) =>
     value
       .split("; ")
@@ -43,9 +60,7 @@ it("limits the consent script to the isolated measurement frame and permits clie
   );
   expect(telemetry).toEqual([
     {
-      source: policies.find((p) =>
-        p.value.includes("script-src 'self' https://checkout.razorpay.com"),
-      )!.source,
+      source: app.source,
       directive: "connect-src",
     },
   ]);
