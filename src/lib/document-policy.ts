@@ -1,9 +1,6 @@
 // Evaluate in the browser only. Sending raw CSP reports to a collector
 // would expose private document URLs, including invitation links.
-export function reportPolicy(
-  surface: "app" | "frame" | "analytics",
-  nonce?: string,
-) {
+export function reportPolicy(surface: "app" | "frame" | "analytics") {
   // A client-side transition to checkout retains the first document’s CSP.
   const checkout = surface === "app";
   const analytics = surface === "analytics";
@@ -32,7 +29,6 @@ export function reportPolicy(
       "object-src 'none'",
       "frame-ancestors 'self'",
       "script-src 'self'" +
-        (nonce ? " 'nonce-" + nonce + "'" : "") +
         (checkout
           ? " https://checkout.razorpay.com" + arrival
           : analytics
