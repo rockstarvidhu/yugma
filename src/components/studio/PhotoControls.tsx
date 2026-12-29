@@ -5,7 +5,7 @@ import "./photo-crop.css";
 const clamp = (x: number, max = 1) => Math.max(0, Math.min(max, x));
 const edges = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
 
-// The template fixes the frame shape. Store the same relative offsets used
+// A square selection uses the original height / width. Store relative offsets used
 // by object-position so the crop survives a change in display size.
 function bounds(focus: FocalPosition, ratio: number) {
   const width = Math.min(1, ratio) / (focus.zoom ?? 1);
@@ -53,29 +53,6 @@ export function dragCrop(
   };
 }
 
-function frameAspect(src: string) {
-  // The editor owns the same-origin live preview, including nested stationery.
-  function find(doc: Document): number | undefined {
-    for (const img of doc.images) {
-      if (
-        img.src === src &&
-        img.clientWidth &&
-        img.clientHeight &&
-        getComputedStyle(img).objectFit === "cover"
-      )
-        return img.clientWidth / img.clientHeight;
-    }
-    for (const frame of doc.querySelectorAll("iframe")) {
-      const ratio = frame.contentDocument && find(frame.contentDocument);
-      if (ratio) return ratio;
-    }
-  }
-  const preview = document.querySelector<HTMLIFrameElement>(
-    ".studio-live iframe",
-  )?.contentDocument;
-  return (preview && find(preview)) || 5 / 6;
-}
-
 export function PhotoControls({
   value = { x: 0.5, y: 0.5 },
   onChange,
@@ -87,10 +64,12 @@ export function PhotoControls({
   disabled?: boolean;
   src: string;
 }) {
+  const [resizing, setResizing] = useState<FocalPosition>();
   const hint = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState<FocalPosition>();
-  const [ratio, setRatio] = useState(1);
+  const [ratio, setRatio] = useState<number>();
+  const [failed, setFailed] = useState(false);
   const drag = useRef<{
     id: number;
     edge: string;
@@ -98,19 +77,27 @@ export function PhotoControls({
     y: number;
     start: FocalPosition;
   } | null>(null);
-  const box = bounds(draft ?? value, ratio);
+  const box = bounds(draft ?? value, ratio ?? 1);
+  // Draw the selection over the starting view as a handle moves. On release
+  // fit the selected pixels to the entire square without changing the source.
+  const view =
+    resizing && ratio && (draft?.zoom ?? 1) > (resizing.zoom ?? 1)
+      ? bounds(resizing, ratio)
+      : box;
   function move(event: PointerEvent<HTMLDivElement>) {
     const d = drag.current;
-    if (!d || d.id !== event.pointerId) return;
+    if (!ratio || !d || d.id !== event.pointerId) return;
     const { width, height } = event.currentTarget.getBoundingClientRect();
+    const start = bounds(d.start, ratio);
+    const direction = d.edge ? 1 : -1;
     if (width && height)
       setDraft(
         dragCrop(
           d.start,
           ratio,
           d.edge,
-          (event.clientX - d.x) / width,
-          (event.clientY - d.y) / height,
+          (direction * start.width * (event.clientX - d.x)) / width,
+          (direction * start.height * (event.clientY - d.y)) / height,
         ),
       );
   }
@@ -119,6 +106,7 @@ export function PhotoControls({
     if (el.close) el.close();
     else el.removeAttribute("open");
     drag.current = null;
+    setResizing(undefined);
     setDraft(undefined);
   }
   return (
@@ -129,6 +117,8 @@ export function PhotoControls({
         data-zoom={value.zoom ?? 1}
         disabled={disabled}
         onClick={() => {
+          setRatio(undefined);
+          setFailed(false);
           setDraft(value);
           const el = dialog.current!;
           if (el.showModal) el.showModal();
@@ -152,20 +142,32 @@ export function PhotoControls({
               aria-label="Crop area"
               aria-describedby={hint}
               onPointerDown={(e) => {
-                if (!e.isPrimary || e.button !== 0) return;
+                if (!ratio || !e.isPrimary || e.button !== 0) return;
                 e.preventDefault();
                 e.currentTarget.setPointerCapture(e.pointerId);
+                const edge = (e.target as HTMLElement).dataset.edge ?? "";
+                if (edge) setResizing(draft);
                 drag.current = {
                   id: e.pointerId,
                   start: draft,
                   x: e.clientX,
                   y: e.clientY,
-                  edge: (e.target as HTMLElement).dataset.edge ?? "",
+                  edge,
                 };
               }}
               onPointerMove={move}
-              onLostPointerCapture={() => {
-                drag.current = null;
+              onPointerUp={(e) => {
+                if (drag.current?.id === e.pointerId) {
+                  move(e);
+                  setResizing(undefined);
+                  drag.current = null;
+                }
+              }}
+              onLostPointerCapture={(e) => {
+                if (drag.current?.id === e.pointerId) {
+                  drag.current = null;
+                  setResizing(undefined);
+                }
               }}
               onKeyDown={(e) => {
                 const step = e.shiftKey ? 0.25 : 0.05;
@@ -189,20 +191,30 @@ export function PhotoControls({
                 src={src}
                 alt=""
                 draggable={false}
-                onLoad={({ currentTarget: img }) =>
-                  setRatio(
-                    (frameAspect(img.src) * img.naturalHeight) /
-                      img.naturalWidth,
-                  )
-                }
+                style={{
+                  width: 100 / view.width + "%",
+                  height: 100 / view.height + "%",
+                  left: (-view.left * 100) / view.width + "%",
+                  top: (-view.top * 100) / view.height + "%",
+                  visibility: ratio ? "visible" : "hidden",
+                }}
+                onError={() => setFailed(true)}
+                onLoad={({ currentTarget: img }) => {
+                  if (img.naturalWidth && img.naturalHeight) {
+                    setRatio(img.naturalHeight / img.naturalWidth);
+                    if (document.activeElement === dialog.current)
+                      img.parentElement?.focus({ preventScroll: true });
+                  }
+                }}
               />
               <div
                 className="crop-box"
+                hidden={!ratio || failed}
                 style={{
-                  width: box.width * 100 + "%",
-                  height: box.height * 100 + "%",
-                  left: box.left * 100 + "%",
-                  top: box.top * 100 + "%",
+                  width: (box.width / view.width) * 100 + "%",
+                  height: (box.height / view.height) * 100 + "%",
+                  left: ((box.left - view.left) / view.width) * 100 + "%",
+                  top: ((box.top - view.top) / view.height) * 100 + "%",
                 }}
               >
                 {edges.map((edge) => (
@@ -214,6 +226,11 @@ export function PhotoControls({
               Drag to move or resize using the handles. Use arrow keys to move
               and plus or minus to resize.
             </span>
+            {failed && (
+              <p role="alert">
+                Couldn’t load this photo. Close the cropper and try again.
+              </p>
+            )}
             <div className="crop-actions">
               <button type="button" className="crop-action" onClick={close}>
                 Cancel
@@ -221,10 +238,17 @@ export function PhotoControls({
               <button
                 type="button"
                 className="crop-action"
-                disabled={disabled}
+                onClick={() => setDraft({ x: 0.5, y: 0.5, zoom: 1 })}
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                className="crop-action"
+                disabled={disabled || failed}
                 onClick={() => {
-                  onChange(draft);
                   close();
+                  onChange(draft);
                 }}
               >
                 Apply crop

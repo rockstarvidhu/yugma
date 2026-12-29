@@ -14,7 +14,8 @@
 .crop-dialog .crop-stage {
   position: relative;
   margin: auto;
-  width: fit-content;
+  width: min(82vw, 640px, calc(96vw - 40px), calc(96dvh - 124px));
+  aspect-ratio: 1;
   border-radius: 14px;
   overflow: hidden;
   touch-action: none;
@@ -23,14 +24,14 @@
 }
 .crop-dialog .crop-stage img {
   display: block;
-  width: auto;
-  height: auto;
-  max-width: min(82vw, 880px);
-  max-height: 70dvh;
+  position: absolute;
+  max-width: none;
+  max-height: none;
   pointer-events: none;
 }
 .crop-box {
   position: absolute;
+  outline: 1px solid #0005;
   box-shadow:
     0 0 0 200vmax rgb(0 0 0 / 54%),
     inset 0 0 0 1px white;
@@ -52,6 +53,7 @@
 }
 .crop-box [data-edge]::after {
   content: "";
+  filter: drop-shadow(0 1px 2px #0009);
   width: 18px;
   height: 18px;
   border: 0 solid white;
@@ -116,4 +118,20 @@
 .crop-actions .crop-action:last-child {
   background: #143d2b;
   color: white;
+}
+
+@media (max-width: 440px) {
+  .studio-crop .crop-dialog {
+    padding: 14px;
+  }
+  .crop-actions {
+    gap: 6px;
+  }
+  .studio-crop .crop-actions .crop-action {
+    padding: 9px clamp(8px, 3vw, 14px);
+    font-size: 13px;
+  }
+}
+body:has(.crop-dialog[open]) {
+  overflow: hidden;
 }

@@ -129,7 +129,7 @@ export function prepareStudioPreview(draft: InvitationDraft) {
   if (!parsed.success)
     return {
       guidance:
-        "To preview, add both partner names, a timezone, and at least one ceremony with a name, date and time, venue name, and address. You can save your draft before those details are complete.",
+        "To preview, add both partner names and at least one ceremony with a name, date and time, venue name, and address. You can save your draft before those details are complete.",
     };
   return {
     invitation: parsed.data,

@@ -29,6 +29,10 @@ export function StudioField({
     id,
     value,
     disabled,
+    required:
+      /^(couple\.partner(One|Two)|events\.\d+\.(title|startsAt|venue\.(name|address)))$/.test(
+        path,
+      ),
     "aria-invalid": error ? true : undefined,
     "aria-describedby": describedBy,
   };
@@ -55,7 +59,14 @@ export function StudioField({
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="studio-error text-sm">
+        <p
+          id={`${id}-error`}
+          className={
+            error === "Please fill in this field."
+              ? "sr-only"
+              : "studio-error text-sm"
+          }
+        >
           {error}
         </p>
       )}

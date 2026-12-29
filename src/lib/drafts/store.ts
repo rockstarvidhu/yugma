@@ -203,7 +203,7 @@ export async function createDraft(
       p_start: startedOn ?? null,
       p_owner_id: ownerId,
       p_registry_key: templateKey,
-      p_data: draft,
+      p_data: { ...draft, timeZone: "Asia/Kolkata" },
     })
     .maybeSingle();
   if (error) throw error;
@@ -223,7 +223,7 @@ export async function saveDraft(
       p_owner_id: ownerId,
       p_draft_id: id,
       p_expected_version: expectedVersion,
-      p_data: draft,
+      p_data: { ...draft, timeZone: "Asia/Kolkata" },
     })
     .maybeSingle();
   if (error) throw error;
@@ -270,7 +270,7 @@ export async function savePublished(
       p_owner: reader.ownerId,
       p_id: id,
       p_version: version,
-      p_data: content,
+      p_data: { ...content, timeZone: "Asia/Kolkata" },
       p_mode: mode,
     },
   );

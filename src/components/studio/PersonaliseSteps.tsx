@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import type { InvitationDraft } from "@/lib/invitation-schema";
 import { V4Icon } from "../storefront/V4Icon";
 
@@ -21,9 +22,7 @@ export function PersonaliseSteps({
   ].filter(([id]) => id === "review" || sections.some((s) => s.id === id));
   const active = Math.max(
     0,
-    stages.findIndex(
-      ([id]) => id === (current === "settings" ? "review" : current),
-    ),
+    stages.findIndex(([id]) => id === current),
   );
   return (
     <nav className="personal-steps" aria-label="Personalise invitation">
@@ -58,7 +57,7 @@ export function InvitationReview({
   draft: InvitationDraft;
   when: string;
   choose: (id: string) => void;
-  inspect: (id: string) => void;
+  inspect: (id: string, event: MouseEvent<HTMLButtonElement>) => void;
   selected: string;
   baptism: boolean;
 }) {
@@ -103,7 +102,6 @@ export function InvitationReview({
         : draft.music?.useUpload
           ? "Uploaded music"
           : "Template music",
-    settings: draft.timeZone || "Choose a time zone",
   };
   const titles: Record<string, string> = {
     couple: baptism ? "Baptism details" : "Wedding details",
@@ -117,7 +115,8 @@ export function InvitationReview({
         <div key={id}>
           <button
             type="button"
-            onClick={() => inspect(id)}
+            id={"studio-review-" + id}
+            onClick={(event) => inspect(id, event)}
             aria-pressed={selected === id}
           >
             <V4Icon name={id === "couple" ? "heart" : icon} size={22} />

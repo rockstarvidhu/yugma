@@ -3,6 +3,7 @@ import {
   MAX_ORIGINAL_PHOTO_MB,
   MAX_ORIGINAL_PHOTO_MEGAPIXELS,
 } from "@/lib/media/contract";
+import { followSection, PhoneSectionProvider } from "./phoneNavigation";
 import { WeddingWindow, useWindow } from "./WeddingWindow";
 import { weddingIssue, weddingIndex } from "@/lib/wedding";
 
@@ -59,7 +60,6 @@ import {
   entreNousPhotoSlots,
   scribbledPhotoSlots,
   kalyaniPhotoSlots,
-  timeZoneSchema,
   type Invitation,
   type InvitationDraft,
 } from "@/lib/invitation-schema";
@@ -78,10 +78,7 @@ import {
   type DraftEvent,
 } from "@/lib/studio/draft-fields";
 import { StudioShell } from "./StudioShell";
-import {
-  DevicePreview,
-  OpenCheckout,
-} from "@/app/demo/[slug]/devices/DevicePreview";
+import { DevicePreview } from "@/app/demo/[slug]/devices/DevicePreview";
 
 import { CartButton } from "@/components/account/CartButton";
 
@@ -180,7 +177,10 @@ export function StudioEditor({
   localSoundtrack?: boolean;
 }) {
   const [saved, setSaved] = useState(initialDraft);
-  const [draft, setDraft] = useState(initialDraft.data);
+  const [draft, setDraft] = useState<InvitationDraft>({
+    ...initialDraft.data,
+    timeZone: "Asia/Kolkata",
+  });
   const [dates, setDates] = useState<DateFields>({});
   const [endDates, setEndDates] = useState<DateFields>({});
   const [pins, setPins] = useState<DateFields>({});
@@ -284,25 +284,21 @@ export function StudioEditor({
     {
       id: "couple",
       label: baptism ? "Baby and parents" : "Couple details",
-      hint: baptism ? "Child and family names" : "Partner names",
       icon: "users",
     },
     {
       id: "content",
       label: "Invitation content",
-      hint: "Cover and personal messages",
       icon: "edit",
     },
     {
       id: "celebrations",
       label: baptism ? "Baptism ceremony" : "Celebrations",
-      hint: "Ceremonies and venues",
       icon: "calendar",
     },
     {
       id: "venue",
       label: "Venue details",
-      hint: "Addresses and directions",
       icon: "pin",
     },
     ...(mediaAvailable
@@ -310,7 +306,6 @@ export function StudioEditor({
           {
             id: "photos",
             label: galleryTitle ?? "Photos",
-            hint: "Photographs and placement",
             icon: "photo",
           },
         ]
@@ -318,7 +313,6 @@ export function StudioEditor({
     {
       id: "rsvp",
       label: "RSVP",
-      hint: "Guest response options",
       icon: "receipt",
     },
     ...(soundtrack
@@ -326,17 +320,10 @@ export function StudioEditor({
           {
             id: "music",
             label: "Music",
-            hint: "Background music preference",
             icon: "play",
           },
         ]
       : []),
-    {
-      id: "settings",
-      label: "Settings",
-      hint: baptism ? "Ceremony timezone" : "Wedding timezone",
-      icon: "settings",
-    },
   ];
   const sections = orderSections(availableSections.map((s) => s.id)).map((id) =>
     availableSections.find((s) => s.id === id)!,
@@ -345,15 +332,19 @@ export function StudioEditor({
 
   const [hosts, setHosts] = useState(initialDraft.data.hosts?.join("\n") ?? "");
   const panelHeading = useRef<HTMLHeadingElement>(null);
-  const menu = useRef<HTMLDetailsElement>(null);
   const [reviewSection, setReviewSection] = useState("couple");
+  const focusInvalid = useRef(false);
+  const [navigationErrors, setNavigationErrors] = useState<
+    Record<string, string>
+  >({});
   function choose(id: string) {
-    if (menu.current) menu.current.open = false;
+    if (id === activeSection || !canContinue(id)) return false;
     setPhotoTarget(undefined);
     setSection(id);
     setReviewSection("couple");
     navigate((n) => n + 1);
     if (window.scrollY) window.scrollTo({ top: 0 });
+    return true;
   }
   const lastScroll = useRef(0);
   const [busy, setBusy] = useState<"save" | "reload" | "auto">();
@@ -372,6 +363,7 @@ export function StudioEditor({
   const [preview, setPreview] = useState<{
     invitation: Invitation;
     skipped: number;
+    section?: string;
   }>();
   const running = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -384,7 +376,10 @@ export function StudioEditor({
   const savedHostsText = saved.data.hosts?.join("\n") ?? "";
   // Reuse draft JSON for dirty checks and autosave, including date-only edits.
   const draftText = useMemo(() => JSON.stringify(draft), [draft]);
-  const savedText = useMemo(() => JSON.stringify(saved.data), [saved.data]);
+  const savedText = useMemo(
+    () => JSON.stringify({ ...saved.data, timeZone: "Asia/Kolkata" }),
+    [saved.data],
+  );
   const fields = useMemo(
     () => draftText + JSON.stringify([dates, endDates, pins, hosts]),
     [draftText, dates, endDates, pins, hosts],
@@ -399,16 +394,19 @@ export function StudioEditor({
         Object.keys(pins).length > 0 ||
         hosts !== savedHostsText;
   const signIn = `/sign-in?next=${encodeURIComponent(`/studio/${saved.id}`)}`;
-  const zone = timeZoneSchema.safeParse(draft.timeZone);
+
   const bounds = useWindow(initialDraft.startedOn);
   const wedding = weddingIndex(saved.templateKey, draft);
-  const displayZone = zone.success ? zone.data : "UTC";
-  const fieldErrors = Object.fromEntries(
-    (problem?.issues ?? []).map(({ path, message }) => [
-      path.replace(/^data\./, ""),
-      message,
-    ]),
-  );
+  const displayZone = "Asia/Kolkata";
+  const fieldErrors: Record<string, string> = {
+    ...Object.fromEntries(
+      (problem?.issues ?? []).map(({ path, message }) => [
+        path.replace(/^data\./, ""),
+        message,
+      ]),
+    ),
+    ...navigationErrors,
+  };
 
   useEffect(() => {
     if (!dirty && !mediaBusy && busy !== "auto") return;
@@ -549,6 +547,104 @@ export function StudioEditor({
     markEdited();
   }
 
+  // Navigation validates visible fields separately from incomplete draft saves.
+  function canContinue(destination: string, parsed = snapshot()) {
+    const final = destination === "review" || destination === "preview";
+    const names = activeSection === "couple" || final;
+    const main = Math.max(0, wedding);
+    const problems: Record<string, string> = {};
+    function requireText(path: string, value?: string) {
+      if (!value?.trim()) problems[path] = "Please fill in this field.";
+    }
+    if (names) {
+      requireText("couple.partnerOne", draft.couple?.partnerOne);
+      requireText("couple.partnerTwo", draft.couple?.partnerTwo);
+    }
+    const items = draft.events?.length ? draft.events : [defaultEvent];
+    const leavingDetails = ![
+      "couple",
+      "celebrations",
+      "venue",
+      "content",
+    ].includes(destination);
+    items.forEach((item, index) => {
+      const primary = index === main;
+      const quickFields =
+        primary &&
+        !temple &&
+        (activeSection === "couple" || (!draft.events?.length && final));
+      const checkDate =
+        quickFields || leavingDetails || activeSection === "celebrations";
+      const checkVenue =
+        quickFields ||
+        leavingDetails ||
+        (activeSection === "venue" && destination !== "celebrations");
+      const path = "events." + index;
+      const value =
+        dates[item.id] ??
+        (item.startsAt ? localEventTime(item.startsAt, displayZone) : "");
+      if (checkDate) {
+        requireText(path + ".title", item.title);
+        if (quickFields) {
+          const [date, time] = value.split("T");
+          requireText(path + ".date", date);
+          requireText(path + ".time", time);
+        } else if (!value.split("T")[0] || !value.split("T")[1])
+          problems[path + ".startsAt"] = value
+            ? "Enter the date and time."
+            : "Please fill in this field.";
+      }
+      if (checkVenue) {
+        requireText(path + ".venue.name", item.venue?.name);
+        requireText(path + ".venue.address", item.venue?.address);
+      }
+    });
+    for (const issue of parsed.issues ?? []) {
+      if (
+        issue.path.endsWith(".startsAt") &&
+        (problems[issue.path.replace(".startsAt", ".date")] ||
+          problems[issue.path.replace(".startsAt", ".time")])
+      )
+        continue;
+      problems[issue.path] ??= issue.message;
+    }
+    setNavigationErrors(problems);
+    const first = Object.keys(problems)[0];
+    if (!first) return true;
+    focusInvalid.current = true;
+    const quickPath =
+      first.startsWith("events." + main + ".") &&
+      !temple &&
+      (activeSection === "couple" || !draft.events?.length) &&
+      /\.(date|time|startsAt|venue\.(name|address|mapsUrl))$/.test(first);
+    if (quickPath) setSection("couple");
+    else revealIssue([{ path: first, message: problems[first] }]);
+    return false;
+  }
+  useEffect(() => {
+    if (!focusInvalid.current) return;
+    focusInvalid.current = false;
+    const field = Array.from(
+      formRef.current?.querySelectorAll<HTMLElement>('[aria-invalid="true"]') ??
+        [],
+    ).find((el) => el.getClientRects().length);
+    field?.focus({ preventScroll: true });
+    field?.scrollIntoView({ block: "center", behavior: "instant" });
+    if (
+      field instanceof HTMLInputElement ||
+      field instanceof HTMLTextAreaElement
+    ) {
+      // The draft may be saved incomplete. Show the browser prompt only on navigation.
+      if (field.required && !field.value.trim() && !field.validity.badInput) {
+        field.setCustomValidity("Please fill in this field.");
+        field.addEventListener("input", () => field.setCustomValidity(""), {
+          once: true,
+        });
+      }
+      field.reportValidity();
+    }
+  }, [navigationErrors]);
+
   function snapshot(): ReturnType<typeof readEditorSnapshot> {
     const invalidDates = Array.from(
       formRef.current?.querySelectorAll<HTMLInputElement>(
@@ -581,6 +677,7 @@ export function StudioEditor({
     const result = readEditorSnapshot(
       {
         ...draft,
+        timeZone: displayZone,
         hosts:
           hosts === savedHostsText || entries?.length ? entries : undefined,
       },
@@ -603,7 +700,8 @@ export function StudioEditor({
     setLastAutoSave(undefined);
     setPaused(false);
     setSaved(current);
-    setDraft(current.data);
+    setDraft({ ...current.data, timeZone: "Asia/Kolkata" });
+    setNavigationErrors({});
     setDates({});
     setEndDates({});
     setPins({});
@@ -622,7 +720,6 @@ export function StudioEditor({
       );
     else if (path.startsWith("issueVenue") || path === "showVenueImage")
       setSection("photos");
-    else if (path === "timeZone") setSection("settings");
     else if (
       path === "babyName" ||
       path === "baptismChild" ||
@@ -670,32 +767,6 @@ export function StudioEditor({
       />
     );
   }
-  const autoSave = useEffectEvent(() => {
-    void save();
-  });
-  useEffect(() => {
-    if (
-      published ||
-      !dirty ||
-      busy ||
-      problem ||
-      mediaBusy ||
-      confirmReload ||
-      paused
-    )
-      return;
-    const timer = window.setTimeout(() => autoSave(), 700);
-    return () => window.clearTimeout(timer);
-  }, [
-    published,
-    dirty,
-    fields,
-    busy,
-    problem,
-    mediaBusy,
-    confirmReload,
-    paused,
-  ]);
   async function save(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
     const automatic = !event;
@@ -759,6 +830,32 @@ export function StudioEditor({
     setBusy(undefined);
   }
 
+  const autoSave = useEffectEvent(() => {
+    void save();
+  });
+  useEffect(() => {
+    if (
+      published ||
+      !dirty ||
+      busy ||
+      problem ||
+      mediaBusy ||
+      confirmReload ||
+      paused
+    )
+      return;
+    const timer = window.setTimeout(() => autoSave(), 700);
+    return () => window.clearTimeout(timer);
+  }, [
+    published,
+    dirty,
+    fields,
+    busy,
+    problem,
+    mediaBusy,
+    confirmReload,
+    paused,
+  ]);
   async function reload() {
     if (running.current || mediaBusy) return;
     running.current = true;
@@ -785,26 +882,24 @@ export function StudioEditor({
     setBusy(undefined);
   }
 
-  function showPreview(event: React.MouseEvent<HTMLButtonElement>) {
+  function showPreview(
+    event: React.MouseEvent<HTMLButtonElement>,
+    section?: string,
+  ) {
+    const parsed = snapshot();
+    if (!canContinue("preview", parsed) || !parsed.snapshot) return;
     previewButtonId.current = event.currentTarget.id;
     backgroundError.current = false;
-    const parsed = snapshot();
-    if (!parsed.snapshot) {
-      if (problem?.status === 409 || problem?.status === 404) {
-        setNotice("Correct the draft details before previewing.");
-      } else {
-        revealIssue(parsed.issues);
-        setProblem({
-          message: "Fix the highlighted details before previewing.",
-          issues: parsed.issues,
-        });
-      }
-      return;
-    }
     const next = prepareStudioPreview(parsed.snapshot);
     if (next.invitation) {
       lastScroll.current = window.scrollY;
-      setPreview({ invitation: next.invitation, skipped: next.skipped });
+      setPreview({
+        invitation: next.invitation,
+        skipped: next.skipped,
+        section,
+      });
+    } else if (!inlinePreview && !problem) {
+      setProblem({ message: next.guidance });
     } else setNotice(next.guidance);
   }
 
@@ -855,7 +950,21 @@ export function StudioEditor({
     mediaAvailable,
   ]);
 
-  if (preview)
+  if (preview) {
+    const content = (
+      <>
+        <DemoWatermark mode="personalized" />
+        <InvitationRenderer
+          embedded={preview.section ? true : undefined}
+          existingInvitation
+          templateId={saved.templateKey}
+          invitation={preview.invitation}
+          musicPosition={mazha ? mazhaMusicPosition : undefined}
+          privateDraftId={saved.id}
+          localSoundtrack={localSoundtrack}
+        />
+      </>
+    );
     return (
       <DevicePreview
         name={templateName}
@@ -865,36 +974,40 @@ export function StudioEditor({
             restoreFocus.current = true;
             setPreview(undefined);
           },
+          saving:
+            !published &&
+            !problem &&
+            !paused &&
+            (dirty || Boolean(busy) || mediaBusy),
+          checkoutHref:
+            !published && !dirty && !busy && !mediaBusy
+              ? (checkoutUrl ?? "/checkout/" + saved.id)
+              : undefined,
           purchase: published
             ? undefined
-            : async () => {
-                if (dirty || busy || mediaBusy)
-                  return "Return to the editor and save your changes before purchasing.";
-                // Checkout rechecks eligibility after edits made since page load.
-                return (
-                  <OpenCheckout href={checkoutUrl ?? `/checkout/${saved.id}`} />
-                );
-              },
+            : async () =>
+                "Return to the editor and save your changes before purchasing.",
           hint: preview.skipped
             ? "Incomplete ceremonies are hidden until their details are filled in."
             : undefined,
-          content: (
-            <>
-              <DemoWatermark mode="personalized" />
-              <InvitationRenderer
-                existingInvitation
-                templateId={saved.templateKey}
-                invitation={preview.invitation}
-                musicPosition={mazha ? mazhaMusicPosition : undefined}
-                privateDraftId={saved.id}
-                localSoundtrack={localSoundtrack}
-              />
-            </>
+          content: preview.section ? (
+            <PhoneSectionProvider value={preview.section}>
+              <div
+                ref={(node) => {
+                  if (node && preview.section)
+                    return followSection(node, key, preview.section);
+                }}
+              >
+                <div className="guest-device-content">{content}</div>
+              </div>
+            </PhoneSectionProvider>
+          ) : (
+            content
           ),
         }}
       />
     );
-
+  }
   const editingBlocked = busy === "reload" || busy === "save";
   const primary = Math.max(0, wedding);
   const quick = activeSection === "couple" && !temple;
@@ -1026,37 +1139,6 @@ export function StudioEditor({
               </Button>
             </div>
           </div>
-          <details
-            ref={menu}
-            className="personal-menu"
-            onKeyDown={(e) => {
-              if (e.key === "Escape") e.currentTarget.open = false;
-            }}
-          >
-            <summary aria-label="All sections" title="All sections">
-              <V4Icon name="menu" size={19} />
-            </summary>
-            <nav
-              className="personal-sections"
-              aria-label="Editor sections"
-              tabIndex={-1}
-            >
-              {sections.map(({ id, label, hint }) => (
-                <button
-                  key={id}
-                  type="button"
-                  aria-current={activeSection === id ? "true" : undefined}
-                  onClick={() => choose(id)}
-                >
-                  <span>
-                    {label}
-                    <small>{hint}</small>
-                  </span>
-                  <V4Icon name="arrow" size={16} />
-                </button>
-              ))}
-            </nav>
-          </details>
         </>
       }
     >
@@ -1095,20 +1177,23 @@ export function StudioEditor({
                   choose={choose}
                   baptism={baptism}
                   selected={reviewSection}
-                  inspect={(id) => {
+                  inspect={(id, event) => {
+                    // Small screens have no inline phone to navigate. Use the existing preview instead.
+                    if (!inlinePreview) {
+                      if (!busy && !mediaBusy) showPreview(event, id);
+                      return;
+                    }
                     setReviewSection(id);
                     navigate((n) => n + 1);
                   }}
                 />
-                <button
-                  type="button"
-                  className="personal-preview"
-                  disabled={Boolean(busy) || mediaBusy}
-                  id="studio-preview-review"
-                  onClick={showPreview}
-                >
-                  Preview as a guest
-                </button>
+                {!baptism && (
+                  <SharingPreview
+                    draft={draft}
+                    draftId={saved.id}
+                    onChange={(sharingPhoto) => update({ sharingPhoto })}
+                  />
+                )}
               </>
             )}
             <form
@@ -1121,6 +1206,23 @@ export function StudioEditor({
                 setPhotoTarget(undefined);
                 if (event.target.matches("input,textarea,select"))
                   navigate((n) => n + 1);
+              }}
+              onChangeCapture={(event) => {
+                const id = event.target.id;
+                if (!id || !Object.keys(navigationErrors).length) return;
+                const path = id.replace(/^studio-/, "").replaceAll("-", ".");
+                setNavigationErrors((errors) =>
+                  Object.fromEntries(
+                    Object.entries(errors).filter(
+                      ([key]) =>
+                        key !== path &&
+                        !(
+                          key.endsWith(".startsAt") &&
+                          path.replace(/\.(date|time)$/, ".startsAt") === key
+                        ),
+                    ),
+                  ),
+                );
               }}
               onSubmit={save}
               noValidate
@@ -1238,23 +1340,6 @@ export function StudioEditor({
                     }
                     issues={fieldErrors}
                   />
-                </div>
-                <div data-editor-panel="settings">
-                  <StudioField
-                    path="timeZone"
-                    label={baptism ? "Ceremony timezone" : "Wedding timezone"}
-                    value={draft.timeZone}
-                    onChange={(timeZone) => update({ timeZone })}
-                    hint="Use a timezone such as Asia/Kolkata or Europe/London. Dates and times below use this timezone."
-                    issues={fieldErrors}
-                  />
-                  {!baptism && activeSection === "settings" && (
-                    <SharingPreview
-                      draft={draft}
-                      draftId={saved.id}
-                      onChange={(sharingPhoto) => update({ sharingPhoto })}
-                    />
-                  )}
                 </div>
                 <div data-editor-panel="content">
                   {baptism && (
@@ -1724,8 +1809,8 @@ export function StudioEditor({
                       : entreNous
                         ? `Add up to ${MAX_EVENTS} events. Each event can have its own map link.`
                         : terrace
-                          ? `Add up to ${MAX_EVENTS} events. Each event has its own venue and time in the wedding timezone. The main ceremony sets the cover date and countdown.`
-                          : "Set the wedding date and time on the main ceremony. A date and time you enter is interpreted in the wedding timezone."}
+                          ? `Add up to ${MAX_EVENTS} events. Each event has its own venue and time in IST. The main ceremony sets the cover date and countdown.`
+                          : "Set the wedding date and time on the main ceremony. A date and time you enter is interpreted in IST."}
                 </p>
                 {temple ? (
                   <TempleProgrammeEditor
@@ -1861,7 +1946,7 @@ export function StudioEditor({
                   type="button"
                   disabled={editingBlocked || mediaBusy}
                   onClick={() => {
-                    choose("celebrations");
+                    if (!choose("celebrations")) return;
                     if (
                       !temple &&
                       draft.events?.length &&
@@ -1885,34 +1970,14 @@ export function StudioEditor({
               </div>
             ) : activeSection === "review" ? (
               <div className="personal-next">
-                <button type="button" onClick={() => choose("settings")}>
-                  Back
+                <button
+                  type="button"
+                  disabled={Boolean(busy) || mediaBusy}
+                  id="studio-preview-full"
+                  onClick={showPreview}
+                >
+                  Full preview
                 </button>
-                {checkoutUrl && (
-                  <Link
-                    aria-disabled={dirty || Boolean(busy) || mediaBusy}
-                    className="yv4-button yv4-button--solid"
-                    onNavigate={(event) => {
-                      if (dirty || busy || mediaBusy) event.preventDefault();
-                    }}
-                    href={checkoutUrl}
-                    prefetch={false}
-                  >
-                    {checkoutLabel === "Test checkout"
-                      ? "Continue to checkout"
-                      : "Purchase Now"}
-                  </Link>
-                )}
-                {!checkoutUrl && (
-                  <button
-                    type="button"
-                    disabled={Boolean(busy) || mediaBusy}
-                    id="studio-preview-full"
-                    onClick={showPreview}
-                  >
-                    Full preview
-                  </button>
-                )}
               </div>
             ) : (
               <StudioSteps
