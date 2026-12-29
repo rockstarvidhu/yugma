@@ -1,11 +1,6 @@
 "use client";
 import { guestTracks } from "@/templates/guest-tracks";
-import {
-  visibleSlot,
-  photoPlan,
-  movePhotos,
-  type PhotoPanel,
-} from "@/components/studio/photo-layout";
+import { photoPlan, movePhotos } from "@/components/studio/photo-layout";
 import { useGuestAlbum } from "@/components/studio/GuestAlbum";
 import { LongWay } from "@/templates/the-long-way/LongWay";
 import { longWaySample } from "@/templates/the-long-way/sample";
@@ -114,7 +109,7 @@ function renderInvitation(
           invitation={invitation}
           publishedCover={at(4)}
           publishedGallery={
-            local ? [0, 1, 2, 3].flatMap((i) => at(i) ?? []) : undefined
+            local ? fill(noorDemoPhotos).slice(0, 4) : undefined
           }
           demoPhotos={local ? undefined : noorDemoPhotos}
         />
@@ -127,7 +122,7 @@ function renderInvitation(
         />
       );
     case "all-of-us": {
-      const album = albumPhotos(props);
+      const album = albumPhotos(props).filter((p): p is InvitationImage => !!p);
       [album[0], album[4]] = [album[4], album[0]];
       return (
         <AllOfUs
@@ -272,18 +267,6 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
   if (slug === "wedding-issue")
     plan.push({ panel: "venue", label: "Venue photo", scene: "#venue" });
   const album = useGuestAlbum(plan.map((p) => p.label));
-  function fields(panel: PhotoPanel, event?: number) {
-    return plan.map((p, i) =>
-      p.panel === panel &&
-      p.event === event &&
-      (!p.dressCode ||
-        draft.events?.some((e) => e.dressCode?.trim()) ||
-        album.slots[i]) &&
-      visibleSlot(plan, i, (n) => !!album.slots[n])
-        ? album.field(i, p.scene)
-        : null,
-    );
-  }
   function reset() {
     setDraft(sample);
     setDates({});
@@ -342,6 +325,7 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
       issueSection={issueSection}
       onInvalidPreview={() => setNewEvent(undefined)}
       localPhotos={album.focused}
+      album={album.slots}
       hasLocalPhotos={album.images.length > 0}
       title={title}
       invitation={invitation}
@@ -381,7 +365,6 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
               }
             />
           ))}
-        {fields("couple")}
       </div>
       {slug !== "the-long-way" && (
         <div data-guest-panel="content">
@@ -421,7 +404,6 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
               Show countdown
             </label>
           )}
-          {fields("content")}
         </div>
       )}
       <div data-guest-panel="celebrations venue">
@@ -478,7 +460,6 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
                   })
                 }
               />
-              <div data-ceremony-only>{fields("celebrations", index)}</div>
             </details>
             {events.length > 1 && (
               <button
@@ -530,12 +511,16 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
           </button>
         )}
       </div>
-      <div data-guest-panel="celebrations">{fields("celebrations")}</div>
-      <div data-guest-panel="venue">{fields("venue")}</div>
-      <div data-guest-panel="photos">{fields("photos")}</div>
-      {slug === "after-hours" && (
-        <div data-guest-panel="rsvp">{fields("rsvp")}</div>
-      )}
+      <div data-guest-panel="photos">
+        {plan.map((p, i) =>
+          (p.event === undefined || p.event < (draft.events?.length ?? 0)) &&
+          (!p.dressCode ||
+            draft.events?.some((e) => e.dressCode?.trim()) ||
+            album.slots[i])
+            ? album.field(i, p.scene)
+            : null,
+        )}
+      </div>
     </GuestStudio>
   );
 }

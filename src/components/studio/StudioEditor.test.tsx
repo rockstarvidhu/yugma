@@ -218,24 +218,19 @@ describe("Studio private cover photo", () => {
     expect(image).not.toHaveAttribute("srcset");
     fireEvent.load(image);
     await waitFor(() => expect(image).toBeVisible());
-    fireEvent.change(screen.getByLabelText("Photo description"), {
-      target: { value: "Tara and Neel in a garden" },
-    });
-    fireEvent.change(screen.getByLabelText("Horizontal crop position"), {
-      target: { value: "25" },
-    });
-    fireEvent.change(screen.getByLabelText("Vertical crop position"), {
-      target: { value: "75" },
-    });
-    fireEvent.change(screen.getByLabelText("Zoom"), {
-      target: { value: "165" },
-    });
+    expect(screen.queryByLabelText("Photo description")).toBeNull();
+    expect(screen.queryByRole("slider")).toBeNull();
+    fireEvent.click(button("Crop"));
+    const area = screen.getByLabelText("Crop area");
+    for (const key of ["ArrowLeft", "ArrowDown", "+"])
+      fireEvent.keyDown(area, { key, shiftKey: true });
+    fireEvent.click(button("Apply crop"));
     expect(image).toHaveStyle({
       objectPosition: "25% 75%",
-      scale: "var(--yugma-frame-scale, 1.65)",
+      scale: "var(--yugma-frame-scale, 1.25)",
     });
     fireEvent.click(button("Preview invitation"));
-    expect(screen.getByAltText("Tara and Neel in a garden")).toHaveStyle({
+    expect(screen.getByAltText("Wedding cover photograph")).toHaveStyle({
       objectPosition: "25% 75%",
     });
     expect(
@@ -247,35 +242,36 @@ describe("Studio private cover photo", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "couldn’t confirm the save",
     );
-    expect(screen.getByLabelText("Horizontal crop position")).toHaveValue("25");
+    expect(button("Crop")).toHaveAttribute("data-zoom", "1.25");
     fireEvent.click(button("Save draft"));
     expect(await screen.findByText("Draft saved.")).toBeVisible();
     for (const [, init] of request.mock.calls) {
       const { data } = JSON.parse(init.body);
       expect(data.coverImage).toEqual({
         src: privatePhotoReference(originalAsset),
-        alt: "Tara and Neel in a garden",
-        focalPosition: { x: 0.25, y: 0.75, zoom: 1.65 },
+        alt: "Wedding cover photograph",
+        focalPosition: { x: 0.25, y: 0.75, zoom: 1.25 },
       });
       expect(init.body).not.toMatch(/blob:|private-name|X-Amz-/);
     }
     expect(upload).toHaveBeenCalledTimes(1);
     cleanup();
     edit(saved, true);
-    expect(screen.getByLabelText("Horizontal crop position")).toHaveValue("25");
-    expect(photoFields().getByAltText("Tara and Neel in a garden")).toHaveStyle(
-      {
-        objectPosition: "25% 75%",
-      },
-    );
-    expect(screen.getByLabelText("Zoom")).toHaveValue("165");
-    fireEvent.click(button("Center photo"));
-    expect(screen.getByLabelText("Zoom")).toHaveValue("100");
-    expect(photoFields().getByAltText("Tara and Neel in a garden")).toHaveStyle(
-      {
-        objectPosition: "50% 50%",
-      },
-    );
+    expect(button("Crop")).toHaveAttribute("data-zoom", "1.25");
+    expect(photoFields().getByAltText("Wedding cover photograph")).toHaveStyle({
+      objectPosition: "25% 75%",
+    });
+    fireEvent.click(button("Crop"));
+    for (const key of ["ArrowRight", "ArrowUp", "-"])
+      fireEvent.keyDown(screen.getByLabelText("Crop area"), {
+        key,
+        shiftKey: true,
+      });
+    fireEvent.click(button("Apply crop"));
+    expect(button("Crop")).toHaveAttribute("data-zoom", "1");
+    expect(photoFields().getByAltText("Wedding cover photograph")).toHaveStyle({
+      objectPosition: "50% 50%",
+    });
     fireEvent.click(button("Remove cover photo"));
     expect(screen.getByLabelText("Choose cover photo")).toHaveFocus();
     expect(screen.queryByText("No cover photo")).toBeNull();
@@ -967,21 +963,28 @@ it.each([
     entreNous: { photos: { partnerOneEyes: photo, partnerTwoEyes: second } },
   };
   edit({ ...fixture, templateKey, data }, true);
-  const controls = Array.from(
-    document.querySelectorAll<HTMLInputElement>(
-      "[data-photo-field] input[type=range]",
-    ),
-  );
-  expect(controls.length).toBeGreaterThanOrEqual(3);
-  expect(new Set(controls.map((x) => x.id)).size).toBe(controls.length);
-  const zoom = controls.filter((x) => x.id.endsWith("-zoom"));
-  const selected = zoom.at(-1)!;
-  fireEvent.focus(selected);
-  fireEvent.change(selected, { target: { value: "250" } });
-  expect(selected).toHaveValue("250");
-  expect(zoom.slice(0, -1).every((x) => x.value === "100")).toBe(true);
-  fireEvent.change(selected, { target: { value: "100" } });
-  expect(selected).toHaveValue("100");
+  const controls = screen.getAllByRole("button", { name: "Crop" });
+  expect(controls.length).toBeGreaterThanOrEqual(1);
+  expect(
+    document.querySelector("[data-photo-field] input[type=range]"),
+  ).toBeNull();
+  const selected = controls.at(-1)!;
+  fireEvent.click(selected);
+  fireEvent.keyDown(screen.getByLabelText("Crop area"), {
+    key: "+",
+    shiftKey: true,
+  });
+  fireEvent.click(button("Apply crop"));
+  expect(selected).toHaveAttribute("data-zoom", "1.25");
+  for (const other of controls.slice(0, -1))
+    expect(other).toHaveAttribute("data-zoom", "1");
+  fireEvent.click(selected);
+  fireEvent.keyDown(screen.getByLabelText("Crop area"), {
+    key: "-",
+    shiftKey: true,
+  });
+  fireEvent.click(button("Cancel"));
+  expect(selected).toHaveAttribute("data-zoom", "1.25");
 });
 it("places single uploads with the letter and venue without a gallery step", async () => {
   vi.stubGlobal("matchMedia", () => ({ matches: false }));
@@ -1049,4 +1052,38 @@ it("only publishes changes on explicit save, with no second purchase", async () 
   );
   fireEvent.click(button("Preview invitation"));
   expect(screen.queryByText(/Purchase Now/i)).not.toBeInTheDocument();
+});
+
+it("guides Mazha from its three frames to RSVP, Music and Settings", () => {
+  vi.stubGlobal("matchMedia", () => ({
+    matches: true,
+    addEventListener() {},
+    removeEventListener() {},
+  }));
+  edit(
+    {
+      ...fixture,
+      templateKey: "mazha",
+      data: { ...fixture.data, mazha: { edition: "backwaters" } },
+    },
+    true,
+  );
+  fireEvent.click(screen.getByRole("button", { name: /^Our story/ }));
+  for (const label of ["first", "middle", "last"])
+    expect(
+      screen.getByLabelText("Choose " + label + " frame"),
+    ).toBeInTheDocument();
+  fireEvent.click(button("Next · RSVP"));
+  expect(screen.getByText("Section 6 of 8")).toBeInTheDocument();
+  const rsvp = screen.getByLabelText(/Accept RSVP responses/);
+  fireEvent.click(rsvp);
+  fireEvent.click(button("Next · Music"));
+  expect(screen.getByText("Section 7 of 8")).toBeInTheDocument();
+  expect(screen.getByLabelText("Play background music")).toBeChecked();
+  expect(screen.getByLabelText(/Template music/)).toBeChecked();
+  expect(button("Upload my music")).toBeEnabled();
+  fireEvent.click(button("Next · Settings"));
+  fireEvent.click(button("Previous"));
+  fireEvent.click(button("Previous"));
+  expect(rsvp).toBeChecked();
 });

@@ -45,12 +45,10 @@ export function hoursPhotos({
     cover: demo
       ? stock("street", "Newlyweds under an arch of lights")
       : (cover ?? fallback),
-    letter: demo
-      ? stock("veil", "A bride smiling behind her veil")
-      : (photos[0] ?? cover),
+    letter: demo ? stock("veil", "A bride smiling behind her veil") : photos[0],
     closing: demo
       ? stock("last", "Cutting the cake under a spotlight")
-      : (photos[1] ?? cover ?? fallback),
+      : (photos[1] ?? fallback),
     evening: demo
       ? stock("toast", "Guests holding sparklers")
       : (photos[2] ?? fallback),
@@ -58,7 +56,7 @@ export function hoursPhotos({
     events: invitation.events.map((_, i) =>
       demo
         ? stock(["light", "dinner", "party"][i] ?? "glow")
-        : (photos[i + 4] ?? cover ?? fallback),
+        : (photos[i + 4] ?? fallback),
     ),
   };
 }

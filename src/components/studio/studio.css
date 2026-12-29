@@ -721,24 +721,3 @@
 .studio-create-menu li a:hover {
   background: #e9eee2;
 }
-
-.studio-crop .crop-label {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-}
-.studio-crop .crop-label span {
-  color: #45614d;
-  font-variant-numeric: tabular-nums;
-}
-.studio-crop .studio-field input[type="range"] {
-  width: 100%;
-  min-height: 2.25rem;
-  accent-color: #194531;
-  cursor: pointer;
-  padding: 0;
-}
-.studio-crop .studio-field:last-child {
-  grid-column: 1/-1;
-}

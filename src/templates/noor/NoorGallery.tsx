@@ -71,7 +71,9 @@ export function NoorGallery({
             key={photo.src + "-" + i}
             href={photo.src}
             className="nr-sweep"
-            aria-label={`Open photograph ${i + 1}: ${photo.alt}`}
+            data-landscape={(photo.position ?? i) % 2 === 1}
+            data-first={i === 0}
+            aria-label={`Open photograph ${(photo.position ?? i) + 1}: ${photo.alt}`}
             onClick={(event) => {
               if (
                 !dialog.current?.showModal ||

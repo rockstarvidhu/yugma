@@ -33,6 +33,7 @@ import {
 } from "@/lib/media/contract";
 import { ScribbledPreviewContext, slots as scrapbookSlots } from "./art";
 import { scribbledSample, scribbledSamplePhotos } from "./sample";
+import { PhotoControls } from "@/components/studio/PhotoControls";
 import { photoZoom } from "./photo-framing";
 
 type Slot = keyof EncorePhotos;
@@ -334,7 +335,7 @@ function Editor({
   const formRef = useRef<HTMLFormElement>(null);
   const newEventId = useRef<string | null>(null);
   const slots = encore ? encoreSlots : scrapbookSlots;
-  const defaults: EncorePhotos = encore ? encorePhotos : scribbledSamplePhotos;
+
   const photoUrl = useGuestPhotoUrls(MAX_PHOTO_BYTES);
   const eventLabel = encore ? "celebration" : "ceremony";
   useEffect(() => {
@@ -499,7 +500,9 @@ function Editor({
     const read = (key: string) =>
       String(form.get(slot + "-" + key) ?? "").trim();
     return {
-      alt: read("alt"),
+      alt: (form.get(slot + "-file") as File | null)?.size
+        ? photoLabels[slots.findIndex((s) => s === slot)]
+        : read("alt"),
       focalPosition: { x: Number(read("x")) / 100, y: Number(read("y")) / 100 },
       zoom: (Number(read("zoom")) || photoZoom.fit) / 100,
       caption: read("caption") || undefined,
@@ -575,12 +578,6 @@ function Editor({
             );
             continue;
           }
-          if (!alt || alt === defaults[slot]?.alt) {
-            problems.push(
-              `Add a description for the new ${photoLabels[index].toLowerCase()}.`,
-            );
-            continue;
-          }
           files[slot] = file;
         }
         if (
@@ -623,26 +620,9 @@ function Editor({
         const field = event.target;
         const artwork = event.currentTarget.elements.namedItem("heroMode");
         if (field instanceof HTMLInputElement) {
-          const positionSlot = field.dataset.photoPosition;
-          if (positionSlot) {
-            const zoom = event.currentTarget.elements.namedItem(
-              positionSlot + "-zoom",
-            );
-            // A photo at fit has no room to pan on at least one axis.
-            if (
-              zoom instanceof HTMLInputElement &&
-              zoom.valueAsNumber === photoZoom.fit
-            )
-              zoom.valueAsNumber = photoZoom.framing;
-          }
           const coverUpload =
             field.name === "cover-file" && photoUrl("cover", field.files?.[0]);
-          if (
-            artwork instanceof HTMLSelectElement &&
-            (coverUpload ||
-              positionSlot === "cover" ||
-              field.name === "cover-zoom")
-          )
+          if (artwork instanceof HTMLSelectElement && coverUpload)
             artwork.value = "photo";
         }
         showLive(event.currentTarget);
@@ -943,10 +923,8 @@ function Editor({
             (slot === "cover" && photos.cover !== null
               ? invitation.coverImage
               : undefined);
-          const committedZoom = Math.round((photos[slot]?.zoom ?? 1) * 100);
-          const currentZoom = Math.round(
-            (livePhotos?.[slot]?.zoom ?? photos[slot]?.zoom ?? 1) * 100,
-          );
+          const selected = livePhotos?.[slot] ?? photos[slot];
+          const source = selected?.src ?? meta?.src;
           return (
             <fieldset
               key={slot}
@@ -986,49 +964,69 @@ function Editor({
                   />
                 )}
                 <div hidden={!livePhotos?.[slot] && !meta}>
-                  <Input
+                  <input
+                    type="hidden"
                     name={`${slot}-alt`}
-                    label="Image description"
-                    initial={meta?.alt}
-                    max={240}
+                    value={meta?.alt || photoLabels[index]}
                   />
-                  {!slot.startsWith("childhood") && (
-                    <Input
-                      name={`${slot}-caption`}
-                      label="Photo caption (optional)"
-                      initial={
-                        meta && "caption" in meta ? meta.caption : undefined
+                  <input
+                    type="hidden"
+                    name={`${slot}-caption`}
+                    value={
+                      meta && "caption" in meta ? (meta.caption ?? "") : ""
+                    }
+                  />
+                  {(["x", "y", "zoom"] as const).map((axis) => (
+                    <input
+                      key={axis}
+                      type="hidden"
+                      name={`${slot}-${axis}`}
+                      defaultValue={
+                        100 *
+                        (axis === "zoom"
+                          ? (photos[slot]?.zoom ?? 1)
+                          : (meta?.focalPosition?.[axis] ?? 0.5))
                       }
-                      max={500}
+                    />
+                  ))}
+                  {source && (
+                    <PhotoControls
+                      src={source}
+                      value={{
+                        x:
+                          selected?.focalPosition?.x ??
+                          meta?.focalPosition?.x ??
+                          0.5,
+                        y:
+                          selected?.focalPosition?.y ??
+                          meta?.focalPosition?.y ??
+                          0.5,
+                        zoom: selected?.zoom ?? 1,
+                      }}
+                      onChange={({ x, y, zoom = 1 }) => {
+                        const form = formRef.current;
+                        if (!form) return;
+                        for (const [axis, value] of Object.entries({
+                          x,
+                          y,
+                          zoom,
+                        })) {
+                          const input = form.elements.namedItem(
+                            slot + "-" + axis,
+                          );
+                          if (input instanceof HTMLInputElement)
+                            input.value = String(value * 100);
+                        }
+                        const artwork = form.elements.namedItem("heroMode");
+                        if (
+                          slot === "cover" &&
+                          artwork instanceof HTMLSelectElement
+                        )
+                          artwork.value = "photo";
+                        showLive(form);
+                      }}
                     />
                   )}
-                  {(["x", "y"] as const).map((axis) => (
-                    <label key={axis}>
-                      {axis === "x" ? "Horizontal" : "Vertical"} focal position
-                      <input
-                        name={`${slot}-${axis}`}
-                        data-photo-position={slot}
-                        type="range"
-                        min={0}
-                        max={100}
-                        defaultValue={Math.round(
-                          (meta?.focalPosition?.[axis] ?? 0.5) * 100,
-                        )}
-                      />
-                    </label>
-                  ))}
-                  <label className="swl-editor-zoom">
-                    <span>Zoom</span>
-                    <span aria-hidden="true">{currentZoom}%</span>
-                    <input
-                      name={`${slot}-zoom`}
-                      type="range"
-                      min={photoZoom.fit}
-                      max={photoZoom.max}
-                      defaultValue={committedZoom}
-                      aria-valuetext={currentZoom + "%"}
-                    />
-                  </label>
                   <label className="swl-remove">
                     <input type="checkbox" name={`${slot}-remove`} />
                     Remove this photograph

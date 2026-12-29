@@ -192,12 +192,16 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
     new Set([day(sorted[0]), day(sorted[sorted.length - 1])]),
   ).join(" — ");
   const postcard = Math.min(5 + events.length, images.length - 1);
-  const addressPhoto = venueImage(props, images[postcard]);
+  const positioned = images.some((p) => p.position !== undefined);
+  const addressPhoto = venueImage(
+    props,
+    positioned ? undefined : images[postcard],
+  );
   const essayStart =
     demo || addressPhoto === images[postcard]
       ? postcard + 1
       : 5 + events.length;
-  const extra = images.some((p) => p.position !== undefined)
+  const extra = positioned
     ? images.filter((p) => (p.position ?? -1) >= 9)
     : images.slice(essayStart);
   const number = (i: number) => String(i).padStart(2, "0");

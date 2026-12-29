@@ -52,11 +52,16 @@ it.each([
       },
     });
   choose(0);
-  fireEvent.change(screen.getByLabelText("Zoom"), { target: { value: "175" } });
+  fireEvent.click(screen.getByText("Crop"));
+  fireEvent.keyDown(screen.getByLabelText("Crop area"), {
+    key: "+",
+    shiftKey: true,
+  });
+  fireEvent.click(screen.getByText("Apply crop"));
   choose(1);
   expect(screen.getByTestId("sources")).toHaveTextContent("blob:1,blob:2");
   expect(screen.getByTestId("active")).toHaveTextContent("blob:2");
-  expect(screen.getAllByLabelText("Zoom")[0]).toHaveValue("175");
+  expect(screen.getAllByText("Crop")[0]).toHaveAttribute("data-zoom", "1.25");
   expect(revoke).not.toHaveBeenCalled();
   choose(1);
   expect(revoke).toHaveBeenCalledWith("blob:2");

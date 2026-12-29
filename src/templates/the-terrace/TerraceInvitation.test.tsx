@@ -160,11 +160,13 @@ test("applies typography, event, and story edits and removes the optional palett
   fireEvent.click(
     screen.getByRole("checkbox", { name: "Show Dress to Celebrate" }),
   );
+  fireEvent.click(screen.getByRole("button", { name: /^Music/ }));
   fireEvent.click(
     screen.getByRole("checkbox", {
-      name: "Play music when the invitation opens",
+      name: "Play background music",
     }),
   );
+  fireEvent.click(screen.getByRole("button", { name: /^Couple details/ }));
   fireEvent.click(screen.getByRole("button", { name: "Preview invitation" }));
   await screen.findByRole("button", { name: "Open Invitation" });
   await finishOpening(openEnvelope(), fireEvent.error);

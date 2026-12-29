@@ -2,7 +2,12 @@
 let stop;
 document.addEventListener("album-ready", () => {
   stop?.();
-  stop = animate([...document.querySelectorAll("#sources img")]);
+  // Preserve empty tiles so every source retains its template index.
+  stop = animate(
+    [...document.querySelectorAll("#sources > span")].map(
+      (slot) => slot.firstElementChild ?? slot,
+    ),
+  );
 });
 document.addEventListener("album-stop", () => {
   stop?.();

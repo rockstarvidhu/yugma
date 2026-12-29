@@ -252,7 +252,9 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
               )}
             </h2>
             <p>{invitation.welcomeNote}</p>
-            {images.length >= 2 && (
+            {(positioned
+              ? frameAt(images, 1) || frameAt(images, 2)
+              : images.length >= 2) && (
               <div className="prints">
                 {[couple.partnerOne, couple.partnerTwo].map((name, i) => (
                   <figure key={i}>

@@ -22,7 +22,7 @@ import {
 import { useChapterMotion } from "./chapter-motion";
 import { MazhaRsvp } from "./MazhaRsvp";
 
-type Photo = CoverPhotoSource & { caption?: string };
+type Photo = CoverPhotoSource & { caption?: string; position?: number };
 
 const motifs: Partial<Record<NonNullable<WeddingEvent["motif"]>, string>> = {
   haldi: mazhaAssets.haldi,
