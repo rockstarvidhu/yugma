@@ -394,6 +394,7 @@ const draftImageSchema = invitationImageSchema
 export const invitationDraftSchema = z
   .strictObject({
     ...invitationSchema.shape,
+    sharingPhoto: z.uuid(),
     couple: coupleSchema.partial().strict(),
     coverImage: draftImageSchema,
     gallery: z.array(draftImageSchema).max(MAX_GALLERY_IMAGES),
