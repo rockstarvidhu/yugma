@@ -50,7 +50,7 @@ export async function GET(
     if (format !== "webp" || !width || !height) return fail(502);
     const { x = 0.5, y = 0.5, zoom = 1 } = photo.focalPosition ?? {};
     const side = Math.max(1, Math.round(Math.min(width, height) / zoom));
-    const jpeg = await image
+    const square = image
       .extract({
         left: Math.round((width - side) * x),
         top: Math.round((height - side) * y),
@@ -58,9 +58,10 @@ export async function GET(
         height: side,
       })
       .resize(600, 600)
-      .flatten({ background: "#f7f3ea" })
-      .jpeg({ quality: 84 })
-      .toBuffer();
+      .flatten({ background: "#f7f3ea" });
+    let jpeg = await square.clone().jpeg({ quality: 80 }).toBuffer();
+    if (jpeg.length > 250000)
+      jpeg = await square.jpeg({ quality: 60 }).toBuffer();
     return new Response(new Uint8Array(jpeg), {
       headers: {
         ...headers,

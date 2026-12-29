@@ -14,10 +14,17 @@ import { getServerAuth, requireStudioUser } from "@/lib/auth/server";
 import { canCreatePrivateDraft } from "@/lib/auth/service";
 import { checkoutMode } from "@/lib/checkout/mode";
 import { draftIdSchema } from "@/lib/drafts/contract";
-import { loadDraft, weddingLocked } from "@/lib/drafts/store";
+import {
+  loadDraft,
+  loadOwnedPublishedInvitation,
+  weddingLocked,
+} from "@/lib/drafts/store";
 import { privateMediaConfigured } from "@/lib/media/storage";
 import { publishPath } from "@/lib/publish/contract";
-import { loadOwnerPublication } from "@/lib/publish/store";
+import {
+  loadOwnerPublication,
+  loadPublicInvitation,
+} from "@/lib/publish/store";
 import { noorReviewAudioFile } from "@/lib/noor-preview";
 import { localInvitationAudioEnabled } from "@/lib/local-invitation-audio";
 import { templateRegistry } from "@/templates/registry";
@@ -69,11 +76,19 @@ export default async function DraftStudioPage({
         </div>
       </StudioShell>
     );
-  if (!result.draft) {
-    if (await loadOwnerPublication(session, id)) redirect(publishPath(id));
-    notFound();
+  const published = !result.draft;
+  const draft =
+    result.draft ?? (await loadOwnedPublishedInvitation(session, id));
+  if (!draft) notFound();
+  if (published) {
+    const publication = await loadOwnerPublication(session, id);
+    if (
+      !publication ||
+      !draft.locksAt ||
+      !(await loadPublicInvitation(publication.share_slug))
+    )
+      redirect(publishPath(id));
   }
-  const draft = result.draft;
   if (draft.locksAt && (await weddingLocked(draft))) redirect(publishPath(id));
 
   const design = templateRegistry.get(draft.templateKey);
@@ -89,13 +104,15 @@ export default async function DraftStudioPage({
     readAccountHeader(),
     dismissedRequest,
   ]);
-  if (order && checkoutState(order) === "verified") redirect(publishPath(id));
-  const eligibleCheckout = Boolean(eligible || order);
+  if (!published && order && checkoutState(order) === "verified")
+    redirect(publishPath(id));
+  const eligibleCheckout = !published && Boolean(eligible || order);
 
   return (
     <StudioEditor
       key={draft.id}
       initialDraft={draft}
+      published={published}
       account={account}
       cartDismissed={dismissed.includes(id) && Boolean(eligible)}
       templateName={templateName}

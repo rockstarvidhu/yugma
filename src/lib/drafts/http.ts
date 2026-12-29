@@ -3,6 +3,7 @@ import "server-only";
 import { z } from "zod";
 import { getVerifiedSession } from "@/lib/auth/server";
 import {
+  invitationSchema,
   invitationDraftSchema,
   type InvitationDraft,
 } from "@/lib/invitation-schema";
@@ -306,10 +307,12 @@ export function createDraft(request: Request) {
   }, 422);
 }
 
-export function loadDraft(id: string) {
+export function loadDraft(id: string, published = false) {
   return withDraftSession(async (session) => {
     if (!draftIdSchema.safeParse(id).success) return notFound();
-    const draft = await store.loadDraft(session, id);
+    const draft = published
+      ? await store.loadOwnedPublishedInvitation(session, id)
+      : await store.loadDraft(session, id);
     return draft
       ? Response.json({ draft } satisfies DraftResponse, { headers })
       : notFound();
@@ -319,14 +322,18 @@ export function loadDraft(id: string) {
 export function saveDraft(
   request: Request,
   id: string,
-  mode: "merge" | "replace" = "merge",
+  mode: "merge" | "replace" | "published" = "merge",
 ) {
   return withDraftSession(async (session) => {
     if (!draftIdSchema.safeParse(id).success) return notFound();
     const result = await requestBody(request, saveDraftSchema, 400);
     if (result.response) return result.response;
     const { data, expectedVersion } = result.data;
-    const current = await store.loadDraft(session, id);
+    const read =
+      mode === "published"
+        ? store.loadOwnedPublishedInvitation
+        : store.loadDraft;
+    const current = await read(session, id);
     if (!current) return notFound();
     if (current.locksAt && (await store.weddingLocked(current)))
       return failure(423, {
@@ -342,6 +349,29 @@ export function saveDraft(
     if (!next.success) return invalidFields(400, next.error.issues, ["data"]);
     if (exceedsDraftLimit(next.data)) return failure(413, sizeError);
 
+    if (mode === "published") {
+      const { existingPublicationMode } = await import("@/lib/publish/store");
+      const paymentMode = existingPublicationMode();
+      if (!paymentMode) return notFound();
+      const complete = invitationSchema.safeParse(next.data);
+      if (!complete.success)
+        return invalidFields(400, complete.error.issues, ["data"]);
+      const saved = await store.savePublished(
+        session,
+        id,
+        expectedVersion,
+        next.data,
+        paymentMode,
+      );
+      if (saved)
+        return Response.json({ draft: saved } satisfies DraftResponse, {
+          headers,
+        });
+      const latest = await read(session, id);
+      if (latest && latest.version !== expectedVersion)
+        return versionConflict(latest.version);
+      return notFound();
+    }
     const draft = await store.saveDraft(
       session.ownerId,
       id,

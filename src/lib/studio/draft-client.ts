@@ -79,13 +79,19 @@ export function createStudioDraft(
   );
 }
 
-export function getStudioDraft(id: string) {
-  return requestDraft(`/api/drafts/${encodeURIComponent(id)}`);
+export function getStudioDraft(id: string, published = false) {
+  return requestDraft(
+    `/api/${published ? "published" : "drafts"}/${encodeURIComponent(id)}`,
+  );
 }
 
-export function saveStudioDraft(id: string, snapshot: SaveDraftRequest) {
+export function saveStudioDraft(
+  id: string,
+  snapshot: SaveDraftRequest,
+  published = false,
+) {
   return requestDraft(
-    `/api/drafts/${encodeURIComponent(id)}`,
+    `/api/${published ? "published" : "drafts"}/${encodeURIComponent(id)}`,
     json("PUT", snapshot),
   );
 }

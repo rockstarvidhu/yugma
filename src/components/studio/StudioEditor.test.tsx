@@ -1012,3 +1012,41 @@ it("places single uploads with the letter and venue without a gallery step", asy
     );
   }
 });
+
+it("only publishes changes on explicit save, with no second purchase", async () => {
+  const initial = {
+    ...fixture,
+    data: { ...fixture.data, events: fixture.data.events?.slice(0, 1) },
+  };
+  const fetcher = vi.fn().mockResolvedValue(
+    response({
+      ...initial,
+      version: 3,
+      data: {
+        ...initial.data,
+        couple: { partnerOne: "Isha", partnerTwo: "Neel" },
+      },
+    }),
+  );
+  vi.stubGlobal("fetch", fetcher);
+  render(
+    <StudioEditor initialDraft={initial} published templateName="Afterglow" />,
+  );
+  fireEvent.change(nameField(), { target: { value: "Isha" } });
+  expect(
+    screen.getByText(/Save to update your guest link/),
+  ).toBeInTheDocument();
+  expect(fetcher).not.toHaveBeenCalled();
+  fireEvent.click(button("Save changes"));
+  expect(await screen.findByText("Invitation updated.")).toBeInTheDocument();
+  expect(fetcher).toHaveBeenCalledWith(
+    "/api/published/" + fixture.id,
+    expect.objectContaining({ method: "PUT" }),
+  );
+  expect(screen.getByText("Manage and share")).toHaveAttribute(
+    "href",
+    "/publish/" + fixture.id,
+  );
+  fireEvent.click(button("Preview invitation"));
+  expect(screen.queryByText(/Purchase Now/i)).not.toBeInTheDocument();
+});

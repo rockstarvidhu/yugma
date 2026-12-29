@@ -1,3 +1,4 @@
+import { siteMetadataBase } from "@/lib/site-metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -23,6 +24,7 @@ const load = cache(loadPublicInvitation);
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: PageProps<"/i/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const invitation = await load(slug);
@@ -35,9 +37,12 @@ export async function generateMetadata({
   const { description } = card;
   const url = invitationPath(slug);
   const selected = await sharingImage(slug, invitation).catch(() => null);
+  const revision = (await searchParams)?.v;
+  const imagePath = selected ? url + "/share/" + selected.version + ".jpg" : "";
   const image = selected
     ? {
-        url: url + "/share/" + selected.version + ".jpg",
+        url: imagePath,
+        secureUrl: new URL(imagePath, siteMetadataBase()).href,
         width: 600,
         height: 600,
         type: "image/jpeg",
@@ -52,7 +57,10 @@ export async function generateMetadata({
     openGraph: {
       title: card.title,
       description,
-      url,
+      url:
+        typeof revision === "string" && /^[1-9]\d{0,9}$/.test(revision)
+          ? url + "?v=" + revision
+          : url,
       type: "website",
       images: [image],
     },

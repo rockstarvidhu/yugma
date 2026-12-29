@@ -31,7 +31,7 @@ export async function sharingImage(slug: string, invitation: Published) {
   const photo = choosePhoto(files, data.choice);
   if (!photo) return null;
   const version = createHash("sha256")
-    .update(JSON.stringify([slug, photo.assetId, photo.focalPosition]))
+    .update(JSON.stringify(["v2", slug, photo.assetId, photo.focalPosition]))
     .digest("hex")
     .slice(0, 16);
   return { photo, version };

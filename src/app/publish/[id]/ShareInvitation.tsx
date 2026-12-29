@@ -10,12 +10,14 @@ const serverOrigin = () => "";
 
 export function ShareInvitation({
   slug,
+  version,
   title,
 }: {
   slug: string;
+  version?: number;
   title: string;
 }) {
-  const path = invitationPath(slug);
+  const path = invitationPath(slug) + (version ? "?v=" + version : "");
   const origin = useSyncExternalStore(subscribe, browserOrigin, serverOrigin);
   const nativeShare = origin && typeof navigator.share === "function";
   const [status, setStatus] = useState("");

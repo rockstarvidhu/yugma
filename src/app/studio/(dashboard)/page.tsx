@@ -12,7 +12,11 @@ import { checkoutMode } from "@/lib/checkout/mode";
 import { canCreatePrivateDraft, createServiceClient } from "@/lib/auth/service";
 import { listCartOrders } from "@/lib/checkout/store";
 import { draftIdSchema } from "@/lib/drafts/contract";
-import { listDrafts, publishedDraftsById } from "@/lib/drafts/store";
+import {
+  withinEditWindow,
+  listDrafts,
+  publishedDraftsById,
+} from "@/lib/drafts/store";
 import { invitationPath, publishPath } from "@/lib/publish/contract";
 import {
   listOwnerPublications,
@@ -268,6 +272,15 @@ export default async function StudioPage({
                     href={publishPath(publication.id)}
                   >
                     {guest ? "Manage and share" : "Manage invitation"}
+                  </Link>
+                )}
+                {guest && withinEditWindow(draft) && (
+                  <Link
+                    className="yv4-button"
+                    prefetch={false}
+                    href={"/studio/" + publication.id}
+                  >
+                    Edit invitation
                   </Link>
                 )}
                 {guest && (
