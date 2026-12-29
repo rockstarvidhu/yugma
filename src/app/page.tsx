@@ -44,6 +44,7 @@ export default async function Home() {
         "@type": "Organization",
         "@id": site + "#organization",
         name: "YUGMA",
+        logo: site + "brand/yugma-icon.png",
         url: site,
         description: metadata.description,
       },

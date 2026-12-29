@@ -1,0 +1,19 @@
+# YUGMA
+
+> YUGMA helps couples create digital wedding invitations, share a link with guests and collect RSVPs.
+
+Choose a design, personalise names, photographs, music, celebrations and venues, and preview the invitation on a phone or laptop. Features vary by design. After purchase, the owner publishes the invitation and can review guest replies privately in Studio when RSVP is enabled.
+
+## Designs and support
+
+- [YUGMA](https://www.yugma.co.in/): How digital invitations work.
+- [Wedding invitation templates](https://www.yugma.co.in/templates): Explore individual designs, current displayed prices and demos.
+- [Invitation support](https://www.yugma.co.in/support): Contact YUGMA for help with saved drafts, payment status or an unavailable guest link. Do not send passwords or payment details.
+
+## Wedding guides
+
+- [Creating a digital invitation](https://www.yugma.co.in/guides/digital-wedding-invitations)
+- [Wedding card wording](https://www.yugma.co.in/guides/online-wedding-cards)
+- [Planning multiple events](https://www.yugma.co.in/guides/indian-wedding-invitations)
+- [Sharing on WhatsApp](https://www.yugma.co.in/guides/whatsapp-wedding-invitations)
+- [Managing RSVPs](https://www.yugma.co.in/guides/wedding-website-with-rsvp)

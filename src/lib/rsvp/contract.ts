@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/browser-schema";
 
 export const rsvpSubmissionSchema = z
   .strictObject({

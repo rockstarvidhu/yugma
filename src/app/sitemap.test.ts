@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { guides } from "@/lib/wedding-guides";
 // @vitest-environment node
 import { afterEach, beforeEach, it, vi, expect } from "vitest";
@@ -47,4 +48,34 @@ it.each([
   vi.stubEnv(key, value);
   expect(sitemap()).toEqual([]);
   expect(robots().rules).toEqual({ userAgent: "*", disallow: "/" });
+});
+
+it("keeps crawler guidance public and dates limited to reviewed guide content", () => {
+  const listing = sitemap();
+  const text = readFileSync("public/llms.txt", "utf8");
+  const links = [...text.matchAll(/\((https:[^)]+)\)/g)].map(
+    (match) => new URL(match[1]),
+  );
+  const paths = listing.map((entry) => new URL(entry.url).pathname);
+  expect(links.length).toBeGreaterThan(0);
+  for (const link of links) {
+    expect(link.origin).toBe("https://www.yugma.co.in");
+    expect(paths).toContain(link.pathname);
+  }
+  const dated = listing.filter((entry) => entry.lastModified);
+  expect(dated).toHaveLength(guides.length);
+  for (const entry of dated) {
+    expect(entry.url).toContain("/guides/");
+    expect(entry.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  }
+  expect(robots().rules).toMatchObject({
+    disallow: expect.arrayContaining([
+      "/api/",
+      "/i/",
+      "/auth/",
+      "/reset-password",
+      "/personalize-preview",
+      "/studio",
+    ]),
+  });
 });

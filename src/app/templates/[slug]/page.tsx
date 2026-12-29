@@ -85,7 +85,7 @@ export default async function TemplatePage({
 }: PageProps<"/templates/[slug]">) {
   const original = await listing(params);
   const [prices, drafts, account] = await Promise.all([
-    readCheckoutPrices().catch(() => ({})),
+    readCheckoutPrices().catch((): Record<string, number> => ({})),
     readDraftTemplateKeys().catch(() => []),
     readAccountHeader(),
   ]);
@@ -102,7 +102,6 @@ export default async function TemplatePage({
 
   const origin = siteMetadataBase();
   const crumb = {
-    "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
       {
@@ -119,6 +118,28 @@ export default async function TemplatePage({
       },
     ],
   };
+  const url = new URL("/templates/" + item.templateId, origin).href;
+  const service = {
+    "@type": "Service",
+    serviceType: "Digital wedding invitation",
+    name: item.name,
+    description: item.description,
+    image: new URL(item.preview.src, origin).href,
+    url,
+    provider: { "@id": "https://www.yugma.co.in/#organization" },
+    // The storefront may show a fallback launch price when checkout is off.
+    offers:
+      checkoutMode() === "live" &&
+      item.amount !== undefined &&
+      prices[item.templateId] === item.amount
+        ? {
+            "@type": "Offer",
+            priceCurrency: "INR",
+            price: (item.amount / 100).toFixed(2),
+            url,
+          }
+        : undefined,
+  };
   const editHref = personaliseHref(item, Boolean(account));
   return (
     <div className="yugma-v4 ux-functional">
@@ -126,7 +147,10 @@ export default async function TemplatePage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(crumb).replace(/</g, "\\u003c"),
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": [crumb, service],
+          }).replace(/</g, "\\u003c"),
         }}
       />
       <a href="#main" className="yv4-skip">

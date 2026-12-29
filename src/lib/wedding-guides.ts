@@ -1,5 +1,6 @@
 export const guides = [
   {
+    modified: "2026-12-28",
     slug: "digital-wedding-invitations",
     title: "How to make a digital wedding invitation",
     description:
@@ -21,6 +22,7 @@ export const guides = [
     ],
   },
   {
+    modified: "2026-12-28",
     slug: "online-wedding-cards",
     title: "Online wedding cards and invitation wording",
     description:
@@ -42,6 +44,7 @@ export const guides = [
     ],
   },
   {
+    modified: "2026-12-28",
     slug: "indian-wedding-invitations",
     title: "Planning an Indian wedding invitation for multiple events",
     description:
@@ -63,6 +66,7 @@ export const guides = [
     ],
   },
   {
+    modified: "2026-12-28",
     slug: "whatsapp-wedding-invitations",
     title: "How to share a wedding invitation on WhatsApp",
     description:
@@ -84,6 +88,7 @@ export const guides = [
     ],
   },
   {
+    modified: "2026-12-28",
     slug: "wedding-website-with-rsvp",
     title: "Using a wedding website with RSVP",
     description:

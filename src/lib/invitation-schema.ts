@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/browser-schema";
 
 export const MAX_EVENTS = 5;
 export const MAX_TEMPLE_EVENT_FLOWS = 20;
