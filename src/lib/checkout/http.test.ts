@@ -307,6 +307,42 @@ describe("Razorpay Test Mode routes", () => {
     );
   });
 
+  it("creates a missing gateway order at the previously reserved amount", async () => {
+    mocks.findTestOrder.mockResolvedValue(null);
+    mocks.reserveTestOrder.mockResolvedValue({
+      ...reservation,
+      amount_paise: 200,
+      recovering: true,
+    });
+    mocks.attachGatewayTestOrder.mockResolvedValue({
+      ...order,
+      amount_paise: 200,
+    });
+    mocks.createGatewayOrder.mockResolvedValue({
+      id: order.gateway_order_id,
+      amount: 200,
+      currency: "INR",
+      receipt,
+    });
+    const result = await createOrder(request({ draftId }));
+    expect(result.status).toBe(200);
+    expect(mocks.listGatewayOrders).toHaveBeenCalledWith({
+      receipt,
+      count: 10,
+    });
+    expect(mocks.createGatewayOrder).toHaveBeenCalledWith({
+      amount: 200,
+      currency: "INR",
+      receipt,
+      partial_payment: false,
+    });
+    expect(await result.json()).toEqual({
+      order_id: order.gateway_order_id,
+      amount: 200,
+      currency: "INR",
+    });
+  });
+
   it("recovers the same server receipt if Razorpay created the order before a lost response", async () => {
     mocks.findTestOrder.mockResolvedValue(null);
     mocks.reserveTestOrder.mockResolvedValue({

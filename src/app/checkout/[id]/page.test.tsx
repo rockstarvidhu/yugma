@@ -3,22 +3,35 @@ import { render, screen } from "@testing-library/react";
 import CheckoutPage from "./page";
 
 const mocks = vi.hoisted(() => ({
+  mode: vi.fn<() => null | "live">(() => null),
+  summary: vi.fn(),
   read: vi.fn(),
   checkout: vi.fn(),
   session: vi.fn(async () => ({ id: "qa" })),
 }));
-vi.mock("@/lib/auth/service", () => ({}));
-vi.mock("@/lib/checkout/gateway", () => ({}));
-vi.mock("@/lib/publish/store", () => ({}));
-vi.mock("@/components/storefront/PolicyLinks", () => ({}));
-vi.mock("./CheckoutButton", () => ({}));
+vi.mock("@/lib/auth/service", () => ({
+  canCreatePrivateDraft: () => true,
+  createServiceClient: () => ({}),
+}));
+vi.mock("@/lib/checkout/gateway", () => ({ getCheckoutKey: () => "mock" }));
+vi.mock("@/lib/publish/store", () => ({ publishingMode: () => false }));
+vi.mock("@/components/storefront/PolicyLinks", () => ({
+  PolicyLinks: () => null,
+}));
+vi.mock("./CheckoutButton", () => ({
+  CheckoutButton: ({ amount }: { amount: number }) => (
+    <button>Pay {amount} paise</button>
+  ),
+}));
 vi.mock("@/lib/auth/server", () => ({
   requireStudioUser: mocks.session,
   getServerAuth: async () => ({}),
 }));
-vi.mock("@/lib/checkout/mode", () => ({ checkoutMode: () => null }));
+vi.mock("@/lib/checkout/mode", () => ({ checkoutMode: mocks.mode }));
 vi.mock("@/lib/checkout/store", () => ({
   loadCheckoutDraft: mocks.checkout,
+  checkoutSummary: mocks.summary,
+  checkoutState: () => "ready",
 }));
 vi.mock("@/lib/drafts/store", () => ({ loadDraft: mocks.read }));
 
@@ -48,3 +61,42 @@ it("keeps missing and non-owner drafts private while sales are disabled", async 
   await expect(page()).rejects.toThrow(/404/);
   expect(mocks.checkout).not.toHaveBeenCalled();
 });
+
+it.each([
+  [200, 200, "₹2"],
+  [null, 169900, "₹1,699"],
+] as const)(
+  "displays the same total it passes to Razorpay for reservation %s",
+  async (reserved, total, label) => {
+    mocks.mode.mockReturnValueOnce("live");
+    mocks.read.mockResolvedValueOnce({
+      id,
+      templateKey: "all-of-us",
+      data: {
+        couple: { partnerOne: "Tara", partnerTwo: "Neel" },
+        timeZone: "Asia/Kolkata",
+        events: [
+          {
+            id: "ceremony",
+            title: "Wedding",
+            startsAt: "2027-01-15T17:30:00+05:30",
+            venue: { name: "Garden", address: "Kochi" },
+          },
+        ],
+      },
+    });
+    mocks.checkout.mockResolvedValueOnce({ amount: 169900, currency: "INR" });
+    mocks.summary.mockResolvedValueOnce({
+      order: null,
+      reservation: reserved
+        ? { amount_paise: reserved, currency: "INR" }
+        : null,
+    });
+    const view = render(await page());
+    expect(screen.getByText(label)).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Pay " + total + " paise" }),
+    ).toBeInTheDocument();
+    view.unmount();
+  },
+);
