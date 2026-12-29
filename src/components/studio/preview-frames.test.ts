@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { previewFrames } from "./preview-frames";
-import { mazhaSample, mazhaSamplePhotos } from "@/templates/mazha/sample";
+import { placeholder, previewFrames } from "./preview-frames";
+import { mazhaSample } from "@/templates/mazha/sample";
 import { draftMediaPath, privatePhotoReference } from "@/lib/media/contract";
 
 it("only replaces the last Mazha placeholder and restores it on removal", () => {
@@ -14,13 +14,20 @@ it("only replaces the last Mazha placeholder and restores it on removal", () => 
   };
   const data = { ...mazhaSample, gallery: [image] };
   const frames = previewFrames("mazha", data, draftId);
-  expect(frames.publishedCover).toEqual(mazhaSamplePhotos[0]);
+  expect(frames.publishedCover).toEqual(placeholder);
   expect(frames.publishedGallery).toEqual([
-    { ...mazhaSamplePhotos[1], position: 0 },
+    { ...placeholder, src: placeholder.src + "#gallery-0", position: 0 },
     { ...image, src: draftMediaPath(draftId, asset) },
   ]);
   expect(data.gallery).toEqual([image]);
   expect(
     previewFrames("mazha", mazhaSample, draftId).publishedGallery?.[1].src,
-  ).toBe(mazhaSamplePhotos[2].src);
+  ).toBe(placeholder.src + "#gallery-1");
+  const pending = previewFrames("mazha", data, draftId, {
+    field: "gallery.0",
+    source: { src: "blob:preview", alt: "Uploading" },
+  });
+  expect(pending.publishedGallery?.[0].src).toBe("blob:preview");
+  expect(pending.publishedGallery?.[1]).toEqual(frames.publishedGallery?.[1]);
+  expect(data.gallery).toEqual([image]);
 });

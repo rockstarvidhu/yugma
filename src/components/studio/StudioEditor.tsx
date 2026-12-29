@@ -20,11 +20,7 @@ import {
   type FormEvent,
 } from "react";
 import { Button } from "@/components/ui/Button";
-import {
-  BAPTISM_ID,
-  BAPTISM_ALBUM_LIMIT,
-  baptismCopyFields,
-} from "@/templates/baptism/content";
+import { BAPTISM_ID, baptismCopyFields } from "@/templates/baptism/content";
 import { StudioSteps, useInlinePreview } from "./StudioSteps";
 import { GuestDevicePreview } from "./GuestDevicePreview";
 import { StudioMusic } from "./StudioMusic";
@@ -33,17 +29,15 @@ import { InvitationRenderer } from "@/invitations/renderer/InvitationRenderer";
 import { NoorFields } from "@/templates/noor/NoorFields";
 import { templateRegistry } from "@/templates/registry";
 import {
-  TERRACE_DRAFT_PHOTO_SLOTS,
   TERRACE_PHOTO_LABELS,
   THE_TERRACE_ID,
 } from "@/templates/the-terrace/content";
 import {
   MAZHA_ID,
-  MAZHA_STUDIO_GALLERY_LIMIT,
   mazhaMotifLabels,
   riverMotifLabels,
 } from "@/templates/mazha/content";
-import { TEMPLE_ALBUM_LIMIT, TEMPLE_ID } from "@/templates/temple-vows/content";
+import { TEMPLE_ID } from "@/templates/temple-vows/content";
 import { TempleFields } from "@/templates/temple-vows/TempleFields";
 import {
   NAYANAKAVYA_ID,
@@ -51,15 +45,11 @@ import {
 } from "@/templates/entre-nous/content";
 import { TempleProgrammeEditor } from "@/templates/temple-vows/TempleProgrammeEditor";
 import { TerraceFields } from "@/templates/the-terrace/TerraceFields";
-import {
-  PHOTOBOOTH_SLOTS,
-  VOW_IN_VELVET_ID,
-} from "@/templates/vow-in-velvet/content";
+import { VOW_IN_VELVET_ID } from "@/templates/vow-in-velvet/content";
 import {
   MAX_EVENTS,
+  MAX_TEMPLE_EVENT_FLOWS,
   entreNousPhotoSlots,
-  scribbledPhotoSlots,
-  kalyaniPhotoSlots,
   type Invitation,
   type InvitationDraft,
 } from "@/lib/invitation-schema";
@@ -85,19 +75,19 @@ import { CartButton } from "@/components/account/CartButton";
 import type { AccountHeaderData } from "@/lib/account/model";
 import { SharingPreview } from "./SharingPreview";
 import { StudioField } from "./StudioField";
+import { AddCelebration } from "./AddCelebration";
 import { StudioEventFields } from "./StudioEventFields";
 import { ScribbledFields } from "./ScribbledFields";
 import type { CoverPhotoSource } from "@/lib/cover-photo";
 import {
-  photoSection,
-  photoPlan,
   orderSections,
   movePhotos,
   placed,
   setPhoto,
   namedPanel,
-  type Placement,
 } from "./photo-layout";
+import { reconcileDraft } from "@/lib/studio/reconcile-draft";
+import { photoRequirements } from "./photo-requirements";
 import { previewFrames } from "./preview-frames";
 import { PersonaliseSteps, InvitationReview } from "./PersonaliseSteps";
 import "./personalise.css";
@@ -204,65 +194,25 @@ export function StudioEditor({
   const mazhaMusicPosition = useRef(0);
   const key = saved.templateKey;
   const story = mazha && draft.mazha?.edition === "backwaters";
-  const galleryTitle = photoSection(key, mazha && !story);
-  const plan = photoPlan(
-    key,
-    draft.events?.map((e) => e.title || "Ceremony"),
-  );
-  const coverPanel =
-    (mazha && !story) || noor
-      ? "venue"
-      : story || road || temple || kalyani
-        ? "photos"
-        : album
-          ? plan[0].panel
-          : "couple";
-  const galleryPlan: Placement[] =
-    baptism || (mazha && !story) || temple
-      ? Array.from(
-          {
-            length: baptism
-              ? BAPTISM_ALBUM_LIMIT
-              : temple
-                ? TEMPLE_ALBUM_LIMIT
-                : MAZHA_STUDIO_GALLERY_LIMIT,
-          },
-          (_, i) => ({ label: "Gallery photo " + (i + 1), panel: "photos" }),
-        )
-      : noor
-        ? plan.slice(0, 4)
-        : road || story || album
-          ? plan.slice(1)
-          : [];
-  const gallery = placed(draft.gallery);
-  // Keep older drafts with additional album photographs editable.
-  for (const { position } of gallery) {
-    if (
-      !galleryPlan[position] ||
-      (galleryPlan[position].event ?? -1) >= (draft.events?.length ?? 0)
-    ) {
-      galleryPlan[position] = {
-        panel: galleryTitle ? "photos" : "content",
-        label: "Additional photo " + (position + 1),
-      };
-    }
-  }
+  const design = templateRegistry.get(saved.templateKey);
+  const {
+    requirePhotos,
+    requiredCover,
+    requiredGallery,
+    missingPhotos,
+    plan,
+    coverPanel,
+    galleryPlan,
+    gallery,
+    photoSlots,
+    galleryTitle,
+  } = photoRequirements(key, draft, mediaAvailable);
   function placement(field?: string) {
     if (field === "coverImage") return album ? plan[0] : undefined;
     if (field === "issueVenue") return { panel: "venue", scene: "#venue" };
     if (field?.startsWith("gallery."))
       return galleryPlan[Number(field.split(".")[1])];
   }
-  const photoSlots = kalyani
-    ? kalyaniPhotoSlots
-    : scrapbook
-      ? scribbledPhotoSlots
-      : terrace
-        ? TERRACE_DRAFT_PHOTO_SLOTS
-        : velvet
-          ? PHOTOBOOTH_SLOTS
-          : [];
-  const design = templateRegistry.get(saved.templateKey);
   const inlinePreview = useInlinePreview();
   const [section, setSection] = useState<string>();
   const soundtrack = design?.defaultSoundtrack;
@@ -349,6 +299,7 @@ export function StudioEditor({
   const lastScroll = useRef(0);
   const [busy, setBusy] = useState<"save" | "reload" | "auto">();
   const [lastAutoSave, setLastAutoSave] = useState<string>();
+  const [adding, setAdding] = useState(false);
   const [paused, setPaused] = useState(false);
   const backgroundError = useRef(false);
   const [notice, setNotice] = useState("");
@@ -384,6 +335,11 @@ export function StudioEditor({
     () => draftText + JSON.stringify([dates, endDates, pins, hosts]),
     [draftText, dates, endDates, pins, hosts],
   );
+  const latestFields = useRef(fields);
+  const retrying = useRef(false);
+  useEffect(() => {
+    latestFields.current = fields;
+  }, [fields]);
   const draftChanged = draftText !== savedText;
   const dirty =
     lastAutoSave !== undefined
@@ -448,6 +404,16 @@ export function StudioEditor({
   }, [draft.events]);
 
   function markEdited() {
+    setNavigationErrors((current) =>
+      Object.keys(current).some(
+        (path) =>
+          path === "coverImage" ||
+          path.startsWith("gallery.") ||
+          path.includes(".photos."),
+      )
+        ? {}
+        : current,
+    );
     setPaused(false);
     setNotice("");
     setProblem((current) => {
@@ -571,7 +537,6 @@ export function StudioEditor({
       const primary = index === main;
       const quickFields =
         primary &&
-        !temple &&
         (activeSection === "couple" || (!draft.events?.length && final));
       const checkDate =
         quickFields || leavingDetails || activeSection === "celebrations";
@@ -608,13 +573,17 @@ export function StudioEditor({
         continue;
       problems[issue.path] ??= issue.message;
     }
+    if (final || destination === "rsvp" || destination === "music") {
+      const firstMissing = missingPhotos()[0];
+      if (firstMissing)
+        problems[firstMissing] ??= "Please add this photo to continue.";
+    }
     setNavigationErrors(problems);
     const first = Object.keys(problems)[0];
     if (!first) return true;
     focusInvalid.current = true;
     const quickPath =
       first.startsWith("events." + main + ".") &&
-      !temple &&
       (activeSection === "couple" || !draft.events?.length) &&
       /\.(date|time|startsAt|venue\.(name|address|mapsUrl))$/.test(first);
     if (quickPath) setSection("couple");
@@ -697,6 +666,7 @@ export function StudioEditor({
   }
 
   function accept(current: Draft, message: string) {
+    retrying.current = false;
     setLastAutoSave(undefined);
     setPaused(false);
     setSaved(current);
@@ -749,6 +719,7 @@ export function StudioEditor({
     return (
       <StudioPhoto
         draftId={saved.id}
+        required={requiredGallery(slot)}
         field={"gallery." + index}
         label={slot.label}
         photo={gallery[savedIndex]}
@@ -780,6 +751,10 @@ export function StudioEditor({
       return;
     backgroundError.current = automatic;
     const parsed = snapshot();
+    if (published && missingPhotos().length) {
+      canContinue("preview", parsed);
+      return;
+    }
     if (!parsed.snapshot) {
       if (automatic) {
         setPaused(true);
@@ -806,6 +781,52 @@ export function StudioEditor({
       published,
     );
     if (
+      automatic &&
+      !published &&
+      !retrying.current &&
+      "status" in result &&
+      result.status === 409
+    ) {
+      const latest = await getStudioDraft(saved.id);
+      if (
+        "draft" in latest &&
+        latest.draft.id === saved.id &&
+        latest.draft.templateId === saved.templateId &&
+        latest.draft.templateKey === saved.templateKey &&
+        latest.draft.version > saved.version
+      ) {
+        const remote = latest.draft;
+        const merged = reconcileDraft(saved.data, parsed.snapshot, remote.data);
+        if (
+          merged &&
+          JSON.stringify(merged) === JSON.stringify(parsed.snapshot)
+        ) {
+          // An acknowledged write can race its response. Preserve typing and
+          // pending uploads while advancing the version for the next save.
+          const acknowledged =
+            JSON.stringify(merged) === JSON.stringify(remote.data);
+          setSaved(remote);
+          setLastAutoSave(acknowledged ? fields : undefined);
+          retrying.current = !acknowledged;
+          running.current = false;
+          setBusy(undefined);
+          return;
+        }
+        if (merged && latestFields.current === fields) {
+          // Rebase the editor once. The normal debounce saves against the fresh version,
+          // and another conflict stops here instead of overwriting concurrent changes.
+          accept(remote, "");
+          setDraft({ ...merged, timeZone: "Asia/Kolkata" });
+          setHosts(merged.hosts?.join("\n") ?? "");
+          retrying.current =
+            JSON.stringify(merged) !== JSON.stringify(remote.data);
+          running.current = false;
+          setBusy(undefined);
+          return;
+        }
+      }
+    }
+    if (
       "draft" in result &&
       result.draft.id === saved.id &&
       result.draft.templateKey === saved.templateKey &&
@@ -813,6 +834,7 @@ export function StudioEditor({
     ) {
       if (automatic) {
         // Advance the server version without replacing newer input or moving the caret.
+        retrying.current = false;
         setSaved(result.draft);
         setLastAutoSave(fields);
       } else
@@ -933,11 +955,12 @@ export function StudioEditor({
       example,
       frames:
         phone && mediaAvailable
-          ? previewFrames(key, phone, saved.id)
+          ? previewFrames(key, phone, saved.id, photoTarget)
           : undefined,
     };
   }, [
     inlinePreview,
+    photoTarget,
     preview,
     draft,
     dates,
@@ -1010,7 +1033,8 @@ export function StudioEditor({
   }
   const editingBlocked = busy === "reload" || busy === "save";
   const primary = Math.max(0, wedding);
-  const quick = activeSection === "couple" && !temple;
+  const quick = activeSection === "couple";
+  const celebrationLimit = temple ? MAX_TEMPLE_EVENT_FLOWS : MAX_EVENTS;
   const defaultEvent: DraftEvent = {
     id: "wedding",
     title: baptism ? "Holy Baptism" : "Wedding",
@@ -1081,31 +1105,31 @@ export function StudioEditor({
                 {published ? "Published" : "Private draft"}
               </span>
               <span role="status">
-                {musicUploading
-                  ? "Uploading music…"
-                  : busy === "auto"
-                    ? "Saving…"
-                    : busy === "save"
-                      ? published
-                        ? "Saving changes…"
-                        : "Saving draft…"
-                      : busy === "reload"
-                        ? "Loading latest draft…"
-                        : published && problem
-                          ? "Check your changes before saving."
-                          : problem
-                            ? dirty
-                              ? "Unsaved changes. Draft needs attention."
-                              : "Draft needs attention"
-                            : dirty
-                              ? paused
-                                ? "Autosave paused. Select Save draft to review your details."
-                                : mediaBusy
-                                  ? "Uploading photos…"
+                {mediaBusy && !musicUploading
+                  ? "Uploading photos…"
+                  : musicUploading
+                    ? "Uploading music…"
+                    : busy === "auto"
+                      ? "Saving…"
+                      : busy === "save"
+                        ? published
+                          ? "Saving changes…"
+                          : "Saving draft…"
+                        : busy === "reload"
+                          ? "Loading latest draft…"
+                          : published && problem
+                            ? "Check your changes before saving."
+                            : problem
+                              ? dirty
+                                ? "Unsaved changes. Draft needs attention."
+                                : "Draft needs attention"
+                              : dirty
+                                ? paused
+                                  ? "Complete the highlighted details to save."
                                   : published
                                     ? "Unsaved changes. Save to update your guest link."
                                     : "Saving…"
-                              : notice || "All changes saved"}
+                                : notice || "All changes saved"}
               </span>
             </div>
             <div className="personal-actions">
@@ -1124,19 +1148,21 @@ export function StudioEditor({
                 <V4Icon name="expand" size={17} />
                 <span className="sr-only">Preview invitation</span>
               </Button>
-              <Button
-                type="submit"
-                form="studio-edit-form"
-                disabled={
-                  Boolean(busy) ||
-                  mediaBusy ||
-                  confirmReload ||
-                  problem?.status === 409 ||
-                  problem?.status === 404
-                }
-              >
-                {published ? "Save changes" : "Save draft"}
-              </Button>
+              {published && (
+                <Button
+                  type="submit"
+                  form="studio-edit-form"
+                  disabled={
+                    Boolean(busy) ||
+                    mediaBusy ||
+                    confirmReload ||
+                    problem?.status === 409 ||
+                    problem?.status === 404
+                  }
+                >
+                  Save changes
+                </Button>
+              )}
             </div>
           </div>
         </>
@@ -1236,6 +1262,16 @@ export function StudioEditor({
                   tabIndex={-1}
                 >
                   <p>{problem.message}</p>
+                  {!published &&
+                    ![401, 404, 409].includes(problem.status ?? 0) && (
+                      <Button
+                        type="submit"
+                        variant="secondary"
+                        disabled={Boolean(busy) || mediaBusy}
+                      >
+                        Retry save
+                      </Button>
+                    )}
                   {problem.issues?.length ? (
                     <ul className="list-disc pl-5">
                       {problem.issues.map(({ path, message }, index) => (
@@ -1615,6 +1651,7 @@ export function StudioEditor({
                                           ? plan[0].label
                                           : undefined
                         }
+                        required={requiredCover}
                         photo={draft.coverImage}
                         available={mediaAvailable}
                         disabled={editingBlocked}
@@ -1703,6 +1740,7 @@ export function StudioEditor({
                       <div key={slot} data-editor-panel={namedPanel(key, slot)}>
                         <StudioPhoto
                           key={slot}
+                          required={requirePhotos}
                           field={"entreNous.photos." + slot}
                           label={entreNousPhotoLabels[slot]}
                           draftId={saved.id}
@@ -1731,6 +1769,7 @@ export function StudioEditor({
                     <div key={slot} data-editor-panel={namedPanel(key, slot)}>
                       <StudioPhoto
                         key={slot}
+                        required={requirePhotos}
                         field={"scribbled.photos." + slot}
                         label={
                           slot === "childhoodOne"
@@ -1812,7 +1851,7 @@ export function StudioEditor({
                           ? `Add up to ${MAX_EVENTS} events. Each event has its own venue and time in IST. The main ceremony sets the cover date and countdown.`
                           : "Set the wedding date and time on the main ceremony. A date and time you enter is interpreted in IST."}
                 </p>
-                {temple ? (
+                {temple && !quick ? (
                   <TempleProgrammeEditor
                     draft={draft}
                     change={(change) => {
@@ -1940,24 +1979,99 @@ export function StudioEditor({
                 )}
               </section>
             </form>
+            {adding && mainEvent?.venue?.name && mainEvent.venue.address && (
+              <AddCelebration
+                template={key}
+                river={story}
+                date={when.split("T")[0]}
+                venue={{
+                  ...mainEvent.venue,
+                  name: mainEvent.venue.name,
+                  address: mainEvent.venue.address,
+                }}
+                onClose={() => setAdding(false)}
+                onAdd={(item) => {
+                  setDraft((current) => {
+                    if (
+                      !current.events?.length ||
+                      current.events.length >= celebrationLimit
+                    )
+                      return current;
+                    const next = withEvents(current, [...current.events, item]);
+                    if (temple)
+                      return {
+                        ...next,
+                        temple: {
+                          ...current.temple,
+                          mainEventId: mainEvent.id,
+                        },
+                      };
+                    if (mazha)
+                      return {
+                        ...next,
+                        mazha: { ...current.mazha, mainEventId: mainEvent.id },
+                      };
+                    if (noor)
+                      return {
+                        ...next,
+                        noor: { ...current.noor, mainEventId: mainEvent.id },
+                      };
+                    // Some templates infer the main event from its motif. Keep the wedding day stable when adding a symbolic illustration.
+                    if (weddingIndex(key, next) !== primary)
+                      return {
+                        ...next,
+                        events: next.events?.map((e, i) =>
+                          i === primary
+                            ? { ...e, motif: "wedding-rings" as const }
+                            : e,
+                        ),
+                      };
+                    return next;
+                  });
+                  markEdited();
+                  setAdding(false);
+                }}
+              />
+            )}
+            {quick && events.length > 1 && (
+              <div className="added-celebrations">
+                {events.map((item, index) =>
+                  index === primary || item.templePageId ? null : (
+                    <div key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => choose("celebrations")}
+                      >
+                        <V4Icon name="edit" size={15} />
+                        {item.title || "Edit celebration"}
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={"Remove " + (item.title || "celebration")}
+                        onClick={() => removeEvent(item.id)}
+                        disabled={editingBlocked || mediaBusy}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ),
+                )}
+              </div>
+            )}
             {activeSection === "couple" ? (
               <div className="personal-next">
                 <button
                   type="button"
                   disabled={editingBlocked || mediaBusy}
                   onClick={() => {
-                    if (!choose("celebrations")) return;
-                    if (
-                      !temple &&
-                      draft.events?.length &&
-                      draft.events.length < MAX_EVENTS
-                    )
-                      addEvent();
-                    else if (!temple && !draft.events?.length)
-                      update({ events: [defaultEvent] });
+                    if ((draft.events?.length ?? 0) >= celebrationLimit) {
+                      choose("celebrations");
+                      return;
+                    }
+                    if (canContinue("celebrations")) setAdding(true);
                   }}
                 >
-                  {temple || (draft.events?.length ?? 0) >= MAX_EVENTS
+                  {(draft.events?.length ?? 0) >= celebrationLimit
                     ? "Edit celebrations"
                     : "+ Add celebration"}
                 </button>
@@ -1996,6 +2110,17 @@ export function StudioEditor({
           </div>
           {activeSection === "review" &&
             checkoutUrl &&
+            (dirty || busy || mediaBusy) && (
+              <p className="ux-studio-checkout-note">
+                Save your changes before continuing to{" "}
+                {checkoutLabel === "Test checkout"
+                  ? "Test Mode checkout"
+                  : "checkout"}
+                .
+              </p>
+            )}
+          {activeSection === "review" &&
+            checkoutUrl &&
             !dirty &&
             !busy &&
             !mediaBusy &&
@@ -2010,7 +2135,6 @@ export function StudioEditor({
         {inlinePreview && phone && (
           <aside className="studio-live" aria-label="Live invitation preview">
             <div className="personal-live-top">
-              <h2>Live preview</h2>
               <button
                 type="button"
                 title="Open full preview"
@@ -2022,13 +2146,6 @@ export function StudioEditor({
                 <V4Icon name="expand" size={18} />
               </button>
             </div>
-            {activeSection === "photos" &&
-              frames &&
-              Object.keys(frames).length > 0 && (
-                <small>
-                  Sample photos fill empty frames in this editor only.
-                </small>
-              )}
             {example && (
               <small>
                 Sample details fill empty fields. Only your entries are saved.
@@ -2071,17 +2188,6 @@ export function StudioEditor({
           </aside>
         )}
       </div>
-      {activeSection === "review" &&
-        checkoutUrl &&
-        (dirty || busy || mediaBusy) && (
-          <p className="ux-studio-checkout-note">
-            Save your changes before continuing to{" "}
-            {checkoutLabel === "Test checkout"
-              ? "Test Mode checkout"
-              : "checkout"}
-            .
-          </p>
-        )}
     </StudioShell>
   );
   return (

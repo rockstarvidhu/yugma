@@ -6,6 +6,7 @@ import { createServiceClient } from "@/lib/auth/service";
 import { draftIdSchema } from "@/lib/drafts/contract";
 import { loadDraft } from "@/lib/drafts/store";
 import { parseJson, readJsonBodyBytes } from "@/lib/http-json";
+import { photoRequirements } from "@/components/studio/photo-requirements";
 import { invitationSchema } from "@/lib/invitation-schema";
 import type { CheckoutOrder, CheckoutState } from "./contract";
 import {
@@ -308,6 +309,7 @@ export function createOrder(request: Request) {
       );
     const draft = await loadCheckoutDraft(session, draftId);
     if (!draft) return failure(404, "Draft unavailable for checkout.");
+    let needsPhotos = false;
     if (mode === "live") {
       const saved = await loadDraft(session, draftId);
       if (!saved || !invitationSchema.safeParse(saved.data).success)
@@ -315,11 +317,16 @@ export function createOrder(request: Request) {
           422,
           "Complete your invitation in Studio before paying.",
         );
+      needsPhotos =
+        photoRequirements(saved.templateKey, saved.data).missingPhotos()
+          .length > 0;
     }
     const { orders } = getCheckoutGateway();
     const db = createServiceClient();
     let order = await findTestOrder(db, session.ownerId, { draftId });
     if (!order) {
+      if (needsPhotos)
+        return failure(422, "Add the required photos in Studio before paying.");
       const reservation = await reserveTestOrder(db, session.ownerId, draftId);
       if (reservation) {
         const receipt = `${mode}_${reservation.id.replaceAll("-", "")}`;

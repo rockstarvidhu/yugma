@@ -1,3 +1,4 @@
+import { privatePhotoReference } from "@/lib/media/contract";
 import { expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import CheckoutPage from "./page";
@@ -73,6 +74,17 @@ it.each([
       id,
       templateKey: "all-of-us",
       data: {
+        coverImage: {
+          src: privatePhotoReference("a1000000-0000-4000-8000-000000000001"),
+          alt: "Cover",
+        },
+        gallery: Array.from({ length: 17 }, (_, position) => ({
+          position,
+          src: privatePhotoReference(
+            "a1000000-0000-4000-8000-" + String(position + 2).padStart(12, "0"),
+          ),
+          alt: "Portrait",
+        })),
         couple: { partnerOne: "Tara", partnerTwo: "Neel" },
         timeZone: "Asia/Kolkata",
         events: [
@@ -100,3 +112,31 @@ it.each([
     view.unmount();
   },
 );
+
+it("directs a new order without couple photos back to the editor", async () => {
+  mocks.mode.mockReturnValueOnce("live");
+  mocks.read.mockResolvedValueOnce({
+    id,
+    templateKey: "all-of-us",
+    data: {
+      timeZone: "Asia/Kolkata",
+      couple: { partnerOne: "Tara", partnerTwo: "Neel" },
+      events: [
+        {
+          id: "ceremony",
+          title: "Wedding",
+          startsAt: "2027-01-15T17:30:00+05:30",
+          venue: { name: "Garden", address: "Kochi" },
+        },
+      ],
+    },
+  });
+  mocks.checkout.mockResolvedValueOnce({ amount: 169900, currency: "INR" });
+  mocks.summary.mockResolvedValueOnce({ order: null, reservation: null });
+  render(await page());
+  expect(
+    screen.getByRole("link", { name: "Add your required photos in Studio" }),
+  ).toHaveAttribute("href", "/studio/" + id);
+  expect(screen.queryByRole("button", { name: /Pay / })).toBeNull();
+  expect(screen.queryByText(/temporarily unavailable/)).toBeNull();
+});
