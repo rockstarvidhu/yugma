@@ -3,6 +3,7 @@
 import { PhotoPicker } from "@/components/studio/PhotoPicker";
 import { useEffect, useRef, useState } from "react";
 import { CoverPhoto } from "@/components/invitation/CoverPhoto";
+import { V4Icon } from "../storefront/V4Icon";
 import { Button } from "@/components/ui/Button";
 import { resolveCoverPhoto, type CoverPhotoSource } from "@/lib/cover-photo";
 import {
@@ -190,8 +191,17 @@ export function StudioPhoto({
       onPointerDown={() => onTarget?.(field, display)}
       onFocus={() => onTarget?.(field, display)}
     >
-      <legend>{label} (optional)</legend>
+      <legend className="sr-only">{label} (optional)</legend>
       <div className="studio-grid">
+        {!display && (
+          <div className="personal-placeholder">
+            <V4Icon name="photo" size={23} />
+          </div>
+        )}
+        <div className="personal-slot">
+          {label}
+          <small>Optional</small>
+        </div>
         {display && (
           <div className="heirloom-cover studio-cover-window">
             {display && !unavailable && (

@@ -383,6 +383,46 @@ describe("Studio private cover photo", () => {
 });
 
 describe("Studio draft editor", () => {
+  it("keeps a new Mazha wedding in place through Photos, RSVP, Music and Review", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    edit(
+      {
+        ...fixture,
+        templateKey: "mazha",
+        data: { timeZone: "Asia/Kolkata", mazha: { edition: "backwaters" } },
+      },
+      true,
+    );
+    expect(
+      screen.getByRole("heading", { name: "Your wedding details" }),
+    ).toBeTruthy();
+    const change = (label: string, value: string) =>
+      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    change("Partner 1 name", "Leela");
+    change("Partner 2 name", "Ravi");
+    change("Date", "2027-06-18");
+    change("Time (IST)", "10:30");
+    change("Venue name", "Kumarakom Lake Resort");
+    for (const action of [
+      "Continue to photos",
+      "Next · RSVP",
+      "Next · Music",
+      "Next · Settings",
+      "Review invitation",
+    ])
+      fireEvent.click(button(action));
+    expect(screen.getByText("Kumarakom Lake Resort")).toBeTruthy();
+    expect(screen.getByText("Leela & Ravi · 18 June 2027")).toBeTruthy();
+    fireEvent.click(button("Edit Couple details"));
+    for (const [label, value] of [
+      ["Date", "2027-06-18"],
+      ["Time (IST)", "10:30"],
+      ["Venue name", "Kumarakom Lake Resort"],
+    ])
+      expect((screen.getByLabelText(label) as HTMLInputElement).value).toBe(
+        value,
+      );
+  });
   it("loads real draft values, sends a full replacement, waits for confirmation and uses the new version", async () => {
     let finish!: (result: Response) => void;
     const request = vi

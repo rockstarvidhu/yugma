@@ -1,9 +1,11 @@
 import { Button } from "@/components/ui/Button";
 import { eventMotifs } from "@/lib/invitation-schema";
 import type { DraftEvent } from "@/lib/studio/draft-fields";
+import { WeddingInput } from "./WeddingWindow";
 import { StudioField } from "./StudioField";
 
 export function StudioEventFields({
+  quickZone,
   photo,
   event,
   index,
@@ -18,6 +20,7 @@ export function StudioEventFields({
   details,
   order,
 }: {
+  quickZone?: string;
   photo?: React.ReactNode;
   event: DraftEvent;
   arabicTitleEnabled?: boolean;
@@ -38,6 +41,7 @@ export function StudioEventFields({
     motifLabels?: Partial<Record<(typeof eventMotifs)[number], string>>;
   };
 }) {
+  const [date = "", time = ""] = localDate.split("T");
   const n = index + 1;
   const prefix = `events.${index}`;
   const orderLabel = eventLabel === "Event flow" ? "event flow" : "ceremony";
@@ -57,10 +61,46 @@ export function StudioEventFields({
   }
 
   return (
-    <fieldset disabled={disabled} className="studio-events">
+    <fieldset
+      disabled={disabled}
+      className="studio-events"
+      data-main-event={!!quickZone}
+    >
       <legend>
         {eventLabel} {n}
       </legend>
+      {quickZone && (
+        <div className="personal-date">
+          <label className="studio-field">
+            Date
+            <WeddingInput
+              type="date"
+              name={"date-" + event.id}
+              value={date}
+              onChange={(e) =>
+                updateDate(
+                  e.target.value || time ? e.target.value + "T" + time : "",
+                )
+              }
+            />
+          </label>
+          <label className="studio-field">
+            Time ({quickZone === "Asia/Kolkata" ? "IST" : quickZone})
+            <input
+              type="time"
+              value={time.slice(0, 5)}
+              onChange={(e) =>
+                updateDate(
+                  date || e.target.value ? date + "T" + e.target.value : "",
+                )
+              }
+            />
+          </label>
+          {issues[prefix + ".startsAt"] && (
+            <p className="studio-error">{issues[prefix + ".startsAt"]}</p>
+          )}
+        </div>
+      )}
       <div className="studio-grid">
         <div className="ux-field-stack" data-ceremony-only>
           <StudioField
@@ -140,15 +180,25 @@ export function StudioEventFields({
             onChange={(address) => changeVenue("address", address)}
             issues={issues}
           />
-          <StudioField
-            path={`${prefix}.venue.mapsUrl`}
-            label="Map link"
-            type="url"
-            value={venue.mapsUrl}
-            onChange={(mapsUrl) => update({ venue: { ...venue, mapsUrl } })}
-            hint="Changing the venue name or address clears its map link."
-            issues={issues}
-          />
+          <div className="personal-map">
+            {quickZone &&
+              !venue.mapsUrl &&
+              !issues[prefix + ".venue.mapsUrl"] && (
+                <label className="personal-map-toggle">
+                  <input type="checkbox" />
+                  Add Google Maps link <span>(optional)</span>
+                </label>
+              )}
+            <StudioField
+              path={`${prefix}.venue.mapsUrl`}
+              label="Map link"
+              type="url"
+              value={venue.mapsUrl}
+              onChange={(mapsUrl) => update({ venue: { ...venue, mapsUrl } })}
+              hint="Changing the venue name or address clears its map link."
+              issues={issues}
+            />
+          </div>
           {details && (
             <>
               <StudioField
