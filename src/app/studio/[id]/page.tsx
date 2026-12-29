@@ -1,3 +1,4 @@
+import { checkoutIssues } from "@/lib/checkout/completion";
 import { listDismissedCartIds, readAccountHeader } from "@/lib/account/store";
 import { createServiceClient } from "@/lib/auth/service";
 import { checkoutState, findTestOrder } from "@/lib/checkout/store";
@@ -35,6 +36,7 @@ export const metadata: Metadata = {
 
 export default async function DraftStudioPage({
   params,
+  searchParams,
 }: PageProps<"/studio/[id]">) {
   const { id } = await params;
   if (!draftIdSchema.safeParse(id).success) notFound();
@@ -96,6 +98,11 @@ export default async function DraftStudioPage({
     <StudioEditor
       key={draft.id}
       initialDraft={draft}
+      checkoutIssue={
+        (await searchParams)?.fix === "checkout"
+          ? checkoutIssues(draft.data)[0]
+          : undefined
+      }
       account={account}
       cartDismissed={dismissed.includes(id) && Boolean(eligible)}
       templateName={templateName}

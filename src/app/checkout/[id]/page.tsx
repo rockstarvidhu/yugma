@@ -17,7 +17,7 @@ import {
 } from "@/lib/checkout/store";
 import { draftIdSchema } from "@/lib/drafts/contract";
 import { loadDraft } from "@/lib/drafts/store";
-import { invitationSchema } from "@/lib/invitation-schema";
+import { checkoutIssues } from "@/lib/checkout/completion";
 import { publishPath } from "@/lib/publish/contract";
 import { loadOwnerPublication, publishingMode } from "@/lib/publish/store";
 import { PolicyLinks } from "@/components/storefront/PolicyLinks";
@@ -51,8 +51,14 @@ export default async function CheckoutPage({
           .catch(() => null)
       : null,
   ]).catch(() => null);
+  const issues =
+    loaded?.[0] && mode === "live" ? checkoutIssues(loaded[0].data) : [];
   const edit = (
-    <Link href={`/studio/${id}`} className="studio-link" prefetch={false}>
+    <Link
+      href={`/studio/${id}${issues.length ? "?fix=checkout" : ""}`}
+      className="studio-link"
+      prefetch={false}
+    >
       Edit draft
     </Link>
   );
@@ -87,8 +93,7 @@ export default async function CheckoutPage({
     ({ templateId }) => templateId === draft.templateKey,
   );
   const accountEmail = user.email;
-  const complete =
-    mode === "test" || invitationSchema.safeParse(draft.data).success;
+  const complete = issues.length === 0;
   const keyId =
     eligible && complete ? getCheckoutKey(user.id, user.email) : undefined;
   const amount = payment?.order?.amount_paise ?? eligible?.amount;
@@ -196,8 +201,22 @@ export default async function CheckoutPage({
               <PolicyLinks />
             </>
           )}
-          {!complete && (
-            <p>Complete your invitation in Studio before paying.</p>
+          {!complete && initialState !== "verified" && (
+            <div role="status">
+              <p>Your draft is saved. Before paying, complete these details:</p>
+              <ul>
+                {issues.map(({ message }, i) => (
+                  <li key={i}>{message}</li>
+                ))}
+              </ul>
+              <Link
+                className="studio-link"
+                prefetch={false}
+                href={`/studio/${id}?fix=checkout`}
+              >
+                Complete missing details
+              </Link>
+            </div>
           )}
           {showPolicies && (
             <nav
@@ -241,9 +260,11 @@ export default async function CheckoutPage({
               publishUrl={publishingMode() ? publishPath(id) : undefined}
             />
           ) : (
-            <p role="status">
-              Checkout is temporarily unavailable. Your draft is saved.
-            </p>
+            complete && (
+              <p role="status">
+                Checkout is temporarily unavailable. Your draft is saved.
+              </p>
+            )
           )}
         </section>
       </div>

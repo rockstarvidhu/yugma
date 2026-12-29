@@ -152,6 +152,7 @@ const LiveInvitation = memo(InvitationRenderer);
 
 export function StudioEditor({
   initialDraft,
+  checkoutIssue,
   account,
   cartDismissed = false,
   templateName,
@@ -162,6 +163,7 @@ export function StudioEditor({
   localSoundtrack = false,
 }: {
   initialDraft: Draft;
+  checkoutIssue?: { section: string; field?: string };
   account?: AccountHeaderData;
   cartDismissed?: boolean;
   templateName: string;
@@ -254,7 +256,9 @@ export function StudioEditor({
           : [];
   const design = templateRegistry.get(saved.templateKey);
   const inlinePreview = useInlinePreview();
-  const [section, setSection] = useState<string | undefined>("couple");
+  const [section, setSection] = useState<string | undefined>(
+    checkoutIssue?.section ?? "couple",
+  );
   const soundtrack = design?.defaultSoundtrack;
   const [photoTarget, setPhotoTarget] = useState<{
     field: string;
@@ -407,6 +411,10 @@ export function StudioEditor({
     if (section && !errorRef.current)
       panelHeading.current?.focus({ preventScroll: true });
   }, [section]);
+  useEffect(() => {
+    if (checkoutIssue?.field)
+      document.getElementById("studio-" + checkoutIssue.field)?.focus();
+  }, [checkoutIssue?.field]);
   useEffect(() => {
     if (preview) {
       if (window.scrollY) window.scrollTo({ top: 0 });
@@ -808,7 +816,7 @@ export function StudioEditor({
             );
           },
           hint: preview.skipped
-            ? "Incomplete ceremonies are hidden until their details are filled in."
+            ? "Incomplete ceremonies are hidden until their details are filled in. Complete them before payment."
             : undefined,
           content: (
             <>

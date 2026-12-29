@@ -1,3 +1,4 @@
+import { checkoutIssues } from "@/lib/checkout/completion";
 import {
   act,
   cleanup,
@@ -1011,4 +1012,20 @@ it("places single uploads with the letter and venue without a gallery step", asy
       ),
     );
   }
+});
+
+it("opens Celebrations and focuses the missing date in the correct ceremony", () => {
+  const issue = checkoutIssues(fixture.data)[0];
+  render(
+    <StudioEditor
+      initialDraft={fixture}
+      templateName="Afterglow"
+      checkoutIssue={issue}
+    />,
+  );
+  expect(screen.getAllByLabelText("Date and time")[1]).toHaveFocus();
+  expect(
+    document.querySelector('[data-section="celebrations"]'),
+  ).toBeInTheDocument();
+  cleanup();
 });
