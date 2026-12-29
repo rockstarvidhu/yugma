@@ -30,6 +30,12 @@ function reportPolicy(surface: "app" | "frame" | "analytics") {
   // A client-side transition to checkout retains the first document’s CSP.
   const checkout = surface === "app";
   const analytics = surface === "analytics";
+  // Vercel injects its toolbar into Preview documents only.
+  // https://vercel.com/docs/vercel-toolbar/managing-toolbar
+  const toolbar =
+    process.env.VERCEL_ENV === "preview" && surface === "app"
+      ? " https://vercel.live"
+      : "";
   const gateway = " https://checkout.razorpay.com https://api.razorpay.com";
   const collection =
     " https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com";
@@ -51,17 +57,26 @@ function reportPolicy(surface: "app" | "frame" | "analytics") {
           ? " https://checkout.razorpay.com"
           : analytics
             ? " https://www.googletagmanager.com 'sha256-fJvaIHHaif2bhthKueXQ9JHDCPp4wrxh4YeyX9MGhmc='"
-            : ""),
+            : "") +
+        toolbar,
       "script-src-attr 'none'",
       // Template positioning and Next image sizing use inline styles.
-      "style-src 'self' 'unsafe-inline'",
-      "font-src 'self' data:",
+      "style-src 'self' 'unsafe-inline'" + toolbar,
+      "font-src 'self' data:" +
+        toolbar +
+        (toolbar ? " https://assets.vercel.com" : ""),
       "img-src 'self' data: blob:" +
-        (analytics ? collection : checkout ? " https://cdn.razorpay.com" : ""),
+        (analytics ? collection : checkout ? " https://cdn.razorpay.com" : "") +
+        toolbar +
+        (toolbar ? " https://vercel.com" : ""),
       "media-src 'self' blob: data:",
-      "frame-src 'self' https://www.google.com" + (checkout ? gateway : ""),
+      "frame-src 'self' https://www.google.com" +
+        (checkout ? gateway : "") +
+        toolbar,
       "connect-src 'self' blob:" +
-        (analytics ? collection : checkout ? gateway : ""),
+        (analytics ? collection : checkout ? gateway : "") +
+        toolbar +
+        (toolbar ? " wss://ws-us3.pusher.com" : ""),
       "worker-src 'self' blob:",
       "form-action 'self' " +
         auth +

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import config from "../next.config";
 
 it("guards responses while keeping same-origin invitation frames usable", async () => {
@@ -53,4 +53,25 @@ it("limits the consent script to the isolated measurement frame and permits clie
         p.value.includes("script-src 'self' https://checkout.razorpay.com"),
     ),
   ).toBe(true);
+});
+
+it("allows toolbar resources only for Preview app documents", async () => {
+  try {
+    for (const env of ["production", "preview", "development"]) {
+      vi.stubEnv("VERCEL_ENV", env);
+      const rules = await config.headers!();
+      const toolbar = rules.filter((rule) =>
+        rule.headers.some((header) =>
+          /vercel\.live|vercel\.com|pusher\.com/.test(header.value),
+        ),
+      );
+      expect(toolbar).toHaveLength(env === "preview" ? 1 : 0);
+      if (env === "preview") {
+        expect(toolbar[0].source).not.toContain(".html");
+        expect(toolbar[0].headers[0].value).toContain("https://vercel.live");
+      }
+    }
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });
