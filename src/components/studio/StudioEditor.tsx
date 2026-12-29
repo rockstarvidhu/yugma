@@ -376,7 +376,8 @@ export function StudioEditor({
   const running = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
-  const previewButton = useRef<HTMLButtonElement>(null);
+  // Guest preview unmounts the editor, so restore focus using the trigger’s stable ID.
+  const previewButtonId = useRef("");
   const eventHeading = useRef<HTMLHeadingElement>(null);
   const newEvent = useRef<string | null>(null);
   const restoreFocus = useRef(false);
@@ -430,7 +431,9 @@ export function StudioEditor({
       if (window.scrollY) window.scrollTo({ top: 0 });
     } else if (restoreFocus.current) {
       restoreFocus.current = false;
-      previewButton.current?.focus({ preventScroll: true });
+      document
+        .getElementById(previewButtonId.current)
+        ?.focus({ preventScroll: true });
       if (window.scrollY !== lastScroll.current)
         window.scrollTo({ top: lastScroll.current });
     }
@@ -783,7 +786,7 @@ export function StudioEditor({
   }
 
   function showPreview(event: React.MouseEvent<HTMLButtonElement>) {
-    previewButton.current = event.currentTarget;
+    previewButtonId.current = event.currentTarget.id;
     backgroundError.current = false;
     const parsed = snapshot();
     if (!parsed.snapshot) {
@@ -1002,6 +1005,7 @@ export function StudioEditor({
                 title="Preview invitation"
                 variant="secondary"
                 disabled={Boolean(busy) || mediaBusy}
+                id="studio-preview-toolbar"
                 onClick={showPreview}
               >
                 <V4Icon name="expand" size={17} />
@@ -1100,6 +1104,7 @@ export function StudioEditor({
                   type="button"
                   className="personal-preview"
                   disabled={Boolean(busy) || mediaBusy}
+                  id="studio-preview-review"
                   onClick={showPreview}
                 >
                   Preview as a guest
@@ -1902,6 +1907,7 @@ export function StudioEditor({
                   <button
                     type="button"
                     disabled={Boolean(busy) || mediaBusy}
+                    id="studio-preview-full"
                     onClick={showPreview}
                   >
                     Full preview
@@ -1945,6 +1951,7 @@ export function StudioEditor({
                 title="Open full preview"
                 aria-label="Open full preview"
                 disabled={Boolean(busy) || mediaBusy}
+                id="studio-preview-live"
                 onClick={showPreview}
               >
                 <V4Icon name="expand" size={18} />
