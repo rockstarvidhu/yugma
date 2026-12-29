@@ -35,6 +35,20 @@ it("limits the consent script to the isolated measurement frame and permits clie
       .filter((h) => h.key === "Content-Security-Policy-Report-Only")
       .map((h) => ({ source: rule.source, value: h.value })),
   );
+  const telemetry = policies.flatMap(({ source, value }) =>
+    value
+      .split("; ")
+      .filter((d) => d.includes("https://lumberjack.razorpay.com"))
+      .map((d) => ({ source, directive: d.split(" ")[0] })),
+  );
+  expect(telemetry).toEqual([
+    {
+      source: policies.find((p) =>
+        p.value.includes("script-src 'self' https://checkout.razorpay.com"),
+      )!.source,
+      directive: "connect-src",
+    },
+  ]);
   const html = readFileSync("public/measurement.html", "utf8").replace(
     /\r\n/g,
     "\n",

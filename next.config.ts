@@ -74,7 +74,11 @@ function reportPolicy(surface: "app" | "frame" | "analytics") {
         (checkout ? gateway : "") +
         toolbar,
       "connect-src 'self' blob:" +
-        (analytics ? collection : checkout ? gateway : "") +
+        (analytics
+          ? collection
+          : checkout
+            ? gateway + " https://lumberjack.razorpay.com"
+            : "") +
         toolbar +
         (toolbar ? " wss://ws-us3.pusher.com" : ""),
       "worker-src 'self' blob:",
