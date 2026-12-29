@@ -143,6 +143,40 @@ export async function reconcileTestAttempts(
   return reconciledOrder.parse(data);
 }
 
+// A reservation fixes the price before Razorpay assigns an order ID.
+// Keep it out of payment verification and entitlement lookups.
+const reservedPrice = testOrderSchema
+  .pick({ amount_paise: true, currency: true })
+  .extend({
+    status: z.literal("test_reserving"),
+    gateway_order_id: z.null(),
+  });
+
+export async function checkoutSummary(
+  db: ServiceClient,
+  ownerId: string,
+  draftId: string,
+) {
+  const mode = checkoutMode();
+  if (!mode || !ownerId) throw new Error("Checkout unavailable");
+  const { data, error } = await db
+    .from("orders")
+    .select(orderColumns)
+    .eq("payment_mode", mode)
+    .eq("owner_id", ownerId)
+    .eq("invitation_id", draftId)
+    .in("status", [...orderStatus.options, "test_reserving"])
+    .maybeSingle();
+  if (error) throw error;
+  if (data?.status === "test_reserving") {
+    return { order: null, reservation: reservedPrice.parse(data) };
+  }
+  return {
+    order: data ? testOrderSchema.parse(data) : null,
+    reservation: null,
+  };
+}
+
 export async function findTestOrder(
   db: ServiceClient,
   ownerId: string | null,

@@ -12,7 +12,7 @@ import { getCheckoutKey } from "@/lib/checkout/gateway";
 import { checkoutMode } from "@/lib/checkout/mode";
 import {
   checkoutState,
-  findTestOrder,
+  checkoutSummary,
   loadCheckoutDraft,
 } from "@/lib/checkout/store";
 import { draftIdSchema } from "@/lib/drafts/contract";
@@ -46,9 +46,7 @@ export default async function CheckoutPage({
     loadDraft(session, id),
     mode ? loadCheckoutDraft(session, id) : null,
     mode && canCreatePrivateDraft()
-      ? findTestOrder(createServiceClient(), user.id, { draftId: id })
-          .then((order) => ({ order }))
-          .catch(() => null)
+      ? checkoutSummary(createServiceClient(), user.id, id).catch(() => null)
       : null,
   ]).catch(() => null);
   const edit = (
@@ -91,7 +89,11 @@ export default async function CheckoutPage({
     mode === "test" || invitationSchema.safeParse(draft.data).success;
   const keyId =
     eligible && complete ? getCheckoutKey(user.id, user.email) : undefined;
-  const amount = payment?.order?.amount_paise ?? eligible?.amount;
+  const amount =
+    payment?.order?.amount_paise ??
+    (eligible
+      ? (payment?.reservation?.amount_paise ?? eligible.amount)
+      : undefined);
   const currency =
     payment?.order?.currency ?? eligible?.currency ?? CHECKOUT_CURRENCY;
   const existingOrder =
