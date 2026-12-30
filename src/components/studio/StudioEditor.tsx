@@ -925,7 +925,7 @@ export function StudioEditor({
     } else setNotice(next.guidance);
   }
 
-  const { phone, example, frames } = useMemo(() => {
+  const { phone, frames } = useMemo(() => {
     if (!inlinePreview || preview) return {};
     const current = readEditorSnapshot(draft, dates, endDates, pins).snapshot;
     const phone = phoneInvitation({
@@ -943,16 +943,8 @@ export function StudioEditor({
         .map((h) => h.trim())
         .filter(Boolean),
     });
-    const example =
-      !current ||
-      !prepareStudioPreview(current).invitation ||
-      current.events?.some(
-        (e) => !e.startsAt || !e.title || !e.venue?.address || !e.venue.name,
-      );
-
     return {
       phone,
-      example,
       frames:
         phone && mediaAvailable
           ? previewFrames(key, phone, saved.id, photoTarget)
@@ -2146,11 +2138,6 @@ export function StudioEditor({
                 <V4Icon name="expand" size={18} />
               </button>
             </div>
-            {example && (
-              <small>
-                Sample details fill empty fields. Only your entries are saved.
-              </small>
-            )}
             <GuestDevicePreview
               title={templateName}
               templateKey={saved.templateKey}
