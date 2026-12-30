@@ -31,7 +31,14 @@
 .ready-story .ready-mark {
   width: 56px;
 }
-.ready-story h1,
+.ready-story h1 {
+  font-family: var(--font-playfair, Georgia), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2rem, 3.6vw, 3.3rem);
+  letter-spacing: -0.05em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
 .ready-share h2,
 .publish-review h2 {
   font:

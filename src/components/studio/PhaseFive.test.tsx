@@ -16,17 +16,10 @@ it("fills only the phone without changing draft values", () => {
   expect(draft.events[0]).not.toHaveProperty("startsAt");
   expect(draft.couple).not.toHaveProperty("partnerTwo");
 });
-it("shows headcount separately from responding households", () => {
-  render(
-    <RsvpOverview
-      enabled
-      id="private"
-      totals={{ replies: 3, guests: 7, declined: 1 }}
-    />,
-  );
-  expect(screen.getByText("7 guests attending")).toBeInTheDocument();
-  expect(screen.getByText("2 acceptances · 1 declined")).toBeInTheDocument();
-  expect(screen.getByRole("link")).toHaveAttribute(
+it("links to private RSVP responses without surfacing counts in My invitations", () => {
+  const { container } = render(<RsvpOverview id="private" />);
+  expect(container.textContent).toBe("RSVP responses");
+  expect(screen.getByRole("link", { name: "RSVP responses" })).toHaveAttribute(
     "href",
     "/studio/private/rsvp",
   );

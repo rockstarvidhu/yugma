@@ -1,6 +1,6 @@
 import { isStorefrontTemplate } from "@/lib/storefront-catalogue";
 import { DeleteDraft } from "@/components/studio/DeleteDraft";
-import { RefreshReplies } from "@/components/studio/RefreshReplies";
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BrowseLink } from "@/components/storefront/BrowseLink";
@@ -24,7 +24,6 @@ import {
 } from "@/lib/publish/store";
 import { RsvpOverview } from "@/components/studio/RsvpOverview";
 import {
-  responseTotals,
   rsvpPublicationIds,
   templateHasOwnerResponses,
   invitationRsvpMode,
@@ -105,7 +104,7 @@ export default async function StudioPage({
             .catch(() => null)
         : Promise.resolve(new Set<string>());
 
-    const [rsvpIds, byId, guests, counts] = await Promise.all([
+    const [rsvpIds, byId, guests] = await Promise.all([
       replies,
       details,
       Promise.all(
@@ -113,23 +112,12 @@ export default async function StudioPage({
           loadPublicInvitation(share_slug).catch(() => null),
         ),
       ),
-      replies.then((ids) =>
-        Promise.all(
-          publishedIds.map((id) =>
-            ids?.has(id)
-              ? responseTotals(reader.client, id, reader.ownerId).catch(
-                  () => null,
-                )
-              : undefined,
-          ),
-        ),
-      ),
     ]);
-    return { publications, rsvpIds, byId, guests, counts };
+    return { publications, rsvpIds, byId, guests };
   }
   const [
     { result, drafts, draftOrders },
-    { publications, rsvpIds, byId, guests, counts },
+    { publications, rsvpIds, byId, guests },
   ] = await Promise.all([draftSection(), publicationSection()]);
   const paymentByDraft = new Map(
     draftOrders?.map((order) => [order.invitation_id, order]),
@@ -138,7 +126,6 @@ export default async function StudioPage({
     publication,
     draft: byId?.get(publication.id) ?? null,
     guest: guests[index],
-    totals: counts[index],
   }));
 
   return (
@@ -152,7 +139,6 @@ export default async function StudioPage({
         </Link>
       }
     >
-      {!!rsvpIds?.size && <RefreshReplies interval={60000} />}
       <nav className="ux-tabs" aria-label="Filter invitations">
         {filters.map(([key, label]) => (
           <Link
@@ -258,7 +244,7 @@ export default async function StudioPage({
             />
           );
         })}
-        {published.map(({ publication, draft, guest, totals }) => (
+        {published.map(({ publication, draft, guest }) => (
           <InvitationSummary
             key={publication.id}
             draft={draft}
@@ -291,17 +277,12 @@ export default async function StudioPage({
                     View invitation
                   </Link>
                 )}
+                {rsvpIds?.has(publication.id) && (
+                  <RsvpOverview id={publication.id} />
+                )}
               </>
             }
-          >
-            {totals !== undefined && (
-              <RsvpOverview
-                totals={totals}
-                enabled={!!draft?.data.rsvp?.enabled && !!guest}
-                id={publication.id}
-              />
-            )}
-          </InvitationSummary>
+          />
         ))}
       </div>
       {view !== "published" && (cursor.success || result?.nextCursor) && (
