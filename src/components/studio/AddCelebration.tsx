@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { weddingEventSchema, type WeddingEvent } from "@/lib/invitation-schema";
+import { localEventTime } from "@/lib/preview-invitation";
+import type { DraftEvent } from "@/lib/studio/draft-fields";
 import { EventArt } from "@/templates/mazha/EventArt";
 import { mazhaAssets } from "@/templates/mazha/assets";
 import { encoreIllustrations } from "@/templates/encore/sample";
@@ -61,20 +63,35 @@ export function AddCelebration({
   river,
   date,
   venue,
-  onAdd,
+  initial,
+  onSave,
   onClose,
 }: {
   template: string;
   river: boolean;
   date: string;
-  venue: WeddingEvent["venue"];
-  onAdd: (event: WeddingEvent) => void;
+  venue: DraftEvent["venue"];
+  initial?: DraftEvent;
+  onSave: (event: WeddingEvent) => void;
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [title, setTitle] = useState("Haldi");
-  const [same, setSame] = useState(true);
-  const [motif, setMotif] = useState<Motif>();
+  const [title, setTitle] = useState(initial ? (initial.title ?? "") : "Haldi");
+  const previous = initial?.venue;
+  const [same, setSame] = useState(
+    !previous ||
+      (previous?.name === venue?.name &&
+        previous?.address === venue?.address &&
+        previous?.mapsUrl === venue?.mapsUrl &&
+        previous?.arrivalNote === venue?.arrivalNote &&
+        previous?.placeId === venue?.placeId &&
+        previous?.coordinates?.latitude === venue?.coordinates?.latitude &&
+        previous?.coordinates?.longitude === venue?.coordinates?.longitude),
+  );
+  const [day, time] = initial?.startsAt
+    ? localEventTime(initial.startsAt, "Asia/Kolkata").split("T")
+    : [date, "16:00"];
+  const [motif, setMotif] = useState<Motif | undefined>(initial?.motif);
   const [error, setError] = useState("");
   const options = illustrations(template, river);
   const names = {
@@ -107,14 +124,44 @@ export function AddCelebration({
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const read = (name: string) => String(form.get(name) ?? "").trim();
+    const startsAt =
+      initial?.startsAt && day === read("date") && time === read("time")
+        ? initial.startsAt
+        : read("date") + "T" + read("time") + ":00+05:30";
+    // Keep the duration of older invitations with a separate end time.
+    let endsAt = initial?.endsAt;
+    if (
+      endsAt &&
+      initial?.startsAt &&
+      initial.startsAt !== startsAt &&
+      Number.isFinite(Date.parse(startsAt))
+    ) {
+      endsAt = new Date(
+        Date.parse(startsAt) +
+          Date.parse(endsAt) -
+          Date.parse(initial.startsAt),
+      ).toISOString();
+    }
+    if (same && (!venue?.name?.trim() || !venue.address?.trim())) {
+      setError("Complete the wedding venue first or enter a separate venue.");
+      return;
+    }
     const result = weddingEventSchema.safeParse({
-      id: crypto.randomUUID(),
+      ...initial,
+      id: initial?.id ?? crypto.randomUUID(),
       title: title.trim(),
-      startsAt: read("date") + "T" + read("time") + ":00+05:30",
-      motif: options.length ? (motif ?? automatic) : undefined,
+      startsAt,
+      endsAt,
+      motif: options.length ? (motif ?? automatic) : initial?.motif,
       venue: same
         ? venue
         : {
+            ...(previous?.address === read("address") &&
+            previous.name === read("venue") &&
+            previous.mapsUrl === (read("mapsUrl") || undefined)
+              ? previous
+              : {}),
+            arrivalNote: previous?.arrivalNote,
             name: read("venue"),
             address: read("address"),
             mapsUrl: read("mapsUrl") || undefined,
@@ -124,7 +171,7 @@ export function AddCelebration({
       setError(result.error.issues[0].message);
       return;
     }
-    onAdd(result.data);
+    onSave(result.data);
   }
   return (
     <dialog
@@ -135,7 +182,9 @@ export function AddCelebration({
     >
       <form onSubmit={submit}>
         <header>
-          <h2 id="celebration-title">Add celebration</h2>
+          <h2 id="celebration-title">
+            {initial ? "Edit celebration" : "Add celebration"}
+          </h2>
           <button
             type="button"
             className="celebration-close"
@@ -165,11 +214,11 @@ export function AddCelebration({
         <div className="celebration-when">
           <label>
             Date
-            <input name="date" type="date" defaultValue={date} required />
+            <input name="date" type="date" defaultValue={day} required />
           </label>
           <label>
             Time (IST)
-            <input name="time" type="time" defaultValue="16:00" required />
+            <input name="time" type="time" defaultValue={time} required />
           </label>
         </div>
         <label className="celebration-same">
@@ -183,20 +232,34 @@ export function AddCelebration({
         <fieldset disabled={same} hidden={same}>
           <label>
             Venue name
-            <input name="venue" required pattern=".*\S.*" />
+            <input
+              name="venue"
+              defaultValue={previous?.name}
+              required
+              pattern=".*\S.*"
+            />
           </label>
           <label>
             Venue address
-            <input name="address" required pattern=".*\S.*" />
+            <input
+              name="address"
+              defaultValue={previous?.address}
+              required
+              pattern=".*\S.*"
+            />
           </label>
-          <details className="celebration-map">
+          <details className="celebration-map" open={!!previous?.mapsUrl}>
             <summary>
               <V4Icon name="pin" size={18} />
               Add Google Maps link <span>(optional)</span>
             </summary>
             <label>
               Map link
-              <input type="url" name="mapsUrl" />
+              <input
+                type="url"
+                name="mapsUrl"
+                defaultValue={previous?.mapsUrl}
+              />
             </label>
           </details>
         </fieldset>
@@ -237,7 +300,9 @@ export function AddCelebration({
           <button type="button" onClick={onClose}>
             Cancel
           </button>
-          <button type="submit">Add celebration</button>
+          <button type="submit">
+            {initial ? "Save changes" : "Add celebration"}
+          </button>
         </footer>
       </form>
     </dialog>

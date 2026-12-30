@@ -1021,7 +1021,7 @@ it("stops autosaving on a version conflict without losing edits", async () => {
   }
 });
 
-it.each([
+const activeTemplates = [
   "noor",
   "all-of-us",
   "contact-sheet",
@@ -1037,59 +1037,66 @@ it.each([
   "the-terrace",
   "nayanakavya",
   "vow-in-velvet",
-])("keeps crop controls independent in %s", (templateKey) => {
-  class Observer {
-    observe() {}
-    disconnect() {}
-    unobserve() {}
-  }
-  vi.stubGlobal("IntersectionObserver", Observer);
-  vi.stubGlobal("ResizeObserver", Observer);
-  vi.stubGlobal("matchMedia", () => ({
-    matches: true,
-    addEventListener() {},
-    removeEventListener() {},
-  }));
-  const photo = { src: privatePhotoReference(originalAsset), alt: "Portrait" };
-  const second = {
-    src: privatePhotoReference(replacementAsset),
-    alt: "Another portrait",
-  };
-  const data = {
-    ...fixture.data,
-    coverImage: photo,
-    gallery: [second],
-    scribbled: { photos: { galleryPortrait: photo, gallerySunset: second } },
-    entreNous: { photos: { partnerOneEyes: photo, partnerTwoEyes: second } },
-  };
-  edit({ ...fixture, templateKey, data }, true);
-  const controls = screen.getAllByRole("button", { name: "Crop" });
-  expect(controls.length).toBeGreaterThanOrEqual(1);
-  expect(
-    document.querySelector("[data-photo-field] input[type=range]"),
-  ).toBeNull();
-  const selected = controls.at(-1)!;
-  fireEvent.click(selected);
-  fireEvent.keyDown(screen.getByLabelText("Crop area"), {
-    key: "+",
-    shiftKey: true,
-  });
-  fireEvent.click(button("Apply crop"));
-  expect(selected).toHaveAttribute("data-zoom", "1.25");
-  for (const other of controls.slice(0, -1))
-    expect(other).toHaveAttribute("data-zoom", "1");
-  fireEvent.click(selected);
-  fireEvent.keyDown(screen.getByLabelText("Crop area"), {
-    key: "-",
-    shiftKey: true,
-  });
-  fireEvent.click(button("Cancel"));
-  expect(selected).toHaveAttribute("data-zoom", "1.25");
-  fireEvent.click(selected);
-  fireEvent.click(button("Reset"));
-  fireEvent.click(button("Apply crop"));
-  expect(selected).toHaveAttribute("data-zoom", "1");
-});
+];
+it.each(activeTemplates)(
+  "keeps crop controls independent in %s",
+  (templateKey) => {
+    class Observer {
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+    }
+    vi.stubGlobal("IntersectionObserver", Observer);
+    vi.stubGlobal("ResizeObserver", Observer);
+    vi.stubGlobal("matchMedia", () => ({
+      matches: true,
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    const photo = {
+      src: privatePhotoReference(originalAsset),
+      alt: "Portrait",
+    };
+    const second = {
+      src: privatePhotoReference(replacementAsset),
+      alt: "Another portrait",
+    };
+    const data = {
+      ...fixture.data,
+      coverImage: photo,
+      gallery: [second],
+      scribbled: { photos: { galleryPortrait: photo, gallerySunset: second } },
+      entreNous: { photos: { partnerOneEyes: photo, partnerTwoEyes: second } },
+    };
+    edit({ ...fixture, templateKey, data }, true);
+    const controls = screen.getAllByRole("button", { name: "Crop" });
+    expect(controls.length).toBeGreaterThanOrEqual(1);
+    expect(
+      document.querySelector("[data-photo-field] input[type=range]"),
+    ).toBeNull();
+    const selected = controls.at(-1)!;
+    fireEvent.click(selected);
+    fireEvent.keyDown(screen.getByLabelText("Crop area"), {
+      key: "+",
+      shiftKey: true,
+    });
+    fireEvent.click(button("Apply crop"));
+    expect(selected).toHaveAttribute("data-zoom", "1.25");
+    for (const other of controls.slice(0, -1))
+      expect(other).toHaveAttribute("data-zoom", "1");
+    fireEvent.click(selected);
+    fireEvent.keyDown(screen.getByLabelText("Crop area"), {
+      key: "-",
+      shiftKey: true,
+    });
+    fireEvent.click(button("Cancel"));
+    expect(selected).toHaveAttribute("data-zoom", "1.25");
+    fireEvent.click(selected);
+    fireEvent.click(button("Reset"));
+    fireEvent.click(button("Apply crop"));
+    expect(selected).toHaveAttribute("data-zoom", "1");
+  },
+);
 it("places single uploads with the letter and venue without a gallery step", async () => {
   vi.stubGlobal("matchMedia", () => ({ matches: false }));
   mockLocalPhotos();
@@ -1260,6 +1267,11 @@ it("adds a separate venue and artwork without moving the Mazha wedding or saving
   fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
   await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
   const data = JSON.parse(request.mock.calls[0][1].body).data;
+  fireEvent.click(button("Haldi"));
+  const reopened = within(screen.getByRole("dialog"));
+  expect(reopened.getByText("Illustration · Lamp")).toBeInTheDocument();
+  expect(reopened.getByLabelText("Venue address")).toHaveValue("Kumarakom");
+  fireEvent.click(reopened.getByRole("button", { name: "Close" }));
   expect(data.mazha.mainEventId).toBe("ceremony");
   expect(data.events).toHaveLength(2);
   expect(data.events[1]).toMatchObject({
@@ -1302,3 +1314,91 @@ it("retries a disjoint change once with the fresh server version and keeps both 
     vi.useRealTimers();
   }
 });
+
+it.each(activeTemplates)(
+  "edits only the chosen celebration in the compact dialog for %s",
+  async (templateKey) => {
+    const event = {
+      id: "haldi",
+      title: "Haldi",
+      startsAt: "2027-12-11T10:30:00Z",
+      endsAt: "2027-12-11T11:30:00Z",
+      venue: {
+        name: "Lake",
+        address: "Kumarakom",
+        mapsUrl: "https://maps.example.com/lake",
+      },
+      dressCode: "Yellow",
+      description: "Family gathering",
+    };
+    const events = [
+      ...complete.data.events!,
+      event,
+      ...["Tea", "Dinner", "Reception"].map((title) => ({
+        ...event,
+        id: title,
+        title,
+        venue: complete.data.events![0].venue,
+      })),
+    ];
+    const initial = {
+      ...complete,
+      templateKey,
+      data: { ...complete.data, events },
+    };
+    const request = vi.fn((_url, init) =>
+      Promise.resolve(
+        response({ ...initial, version: 3, data: JSON.parse(init.body).data }),
+      ),
+    );
+    vi.stubGlobal("fetch", request);
+    edit(initial);
+    expect(screen.queryByText("Edit celebrations")).toBeNull();
+    fireEvent.click(button("Haldi"));
+    const dialog = within(
+      screen.getByRole("dialog", { name: "Edit celebration" }),
+    );
+    expect(dialog.getByLabelText("Ceremony name")).toHaveValue("Haldi");
+    expect(dialog.getByLabelText("Date")).toHaveValue("2027-12-11");
+    expect(dialog.getByLabelText("Time (IST)")).toHaveValue("16:00");
+    expect(
+      dialog.getByLabelText("Same venue as the wedding"),
+    ).not.toBeChecked();
+    expect(dialog.getByLabelText("Venue name")).toHaveValue("Lake");
+    expect(dialog.getByLabelText("Map link")).toHaveValue(event.venue.mapsUrl);
+    expect(
+      dialog.queryByText(
+        /Previous|Dress code|Event end|Ceremony description|Move up|Welcome message/,
+      ),
+    ).toBeNull();
+    fireEvent.click(dialog.getByText("Sangeet"));
+    fireEvent.click(dialog.getByText("Cancel"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(request).not.toHaveBeenCalled();
+    fireEvent.click(button("Haldi"));
+    const reopened = within(screen.getByRole("dialog"));
+    expect(reopened.getByLabelText("Ceremony name")).toHaveValue("Haldi");
+    fireEvent.click(reopened.getByText("Mehendi"));
+    fireEvent.change(reopened.getByLabelText("Time (IST)"), {
+      target: { value: "17:00" },
+    });
+    fireEvent.click(reopened.getByText("Save changes"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(button("Mehendi")).toBeInTheDocument();
+    fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
+    const data = JSON.parse(request.mock.calls[0][1].body).data;
+    expect(data.events).toMatchObject(
+      events.map((e) =>
+        e.id === "haldi"
+          ? {
+              ...event,
+              title: "Mehendi",
+              startsAt: "2027-12-11T17:00:00+05:30",
+              endsAt: "2027-12-11T12:30:00.000Z",
+            }
+          : e,
+      ),
+    );
+  },
+);

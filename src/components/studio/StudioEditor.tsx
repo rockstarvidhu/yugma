@@ -301,7 +301,7 @@ export function StudioEditor({
   const lastScroll = useRef(0);
   const [busy, setBusy] = useState<"save" | "reload" | "auto">();
   const [lastAutoSave, setLastAutoSave] = useState<string>();
-  const [adding, setAdding] = useState(false);
+  const [celebration, setCelebration] = useState<{ event?: DraftEvent }>();
   const [paused, setPaused] = useState(false);
   const backgroundError = useRef(false);
   const [notice, setNotice] = useState("");
@@ -505,12 +505,16 @@ export function StudioEditor({
         (current.events ?? []).filter((event) => event.id !== id),
       ),
     );
+    clearEventFields(id);
+    markEdited();
+  }
+
+  function clearEventFields(id: string) {
     const removeField = (current: DateFields) =>
       Object.fromEntries(Object.entries(current).filter(([key]) => key !== id));
     setDates(removeField);
     setEndDates(removeField);
     setPins(removeField);
-    markEdited();
   }
 
   function addEvent() {
@@ -1982,25 +1986,32 @@ export function StudioEditor({
                 )}
               </section>
             </form>
-            {adding && mainEvent?.venue?.name && mainEvent.venue.address && (
+            {celebration && mainEvent && (
               <AddCelebration
                 template={key}
                 river={story}
                 date={when.split("T")[0]}
-                venue={{
-                  ...mainEvent.venue,
-                  name: mainEvent.venue.name,
-                  address: mainEvent.venue.address,
-                }}
-                onClose={() => setAdding(false)}
-                onAdd={(item) => {
+                venue={mainEvent.venue}
+                initial={celebration.event}
+                onClose={() => setCelebration(undefined)}
+                onSave={(item) => {
+                  if (celebration.event) clearEventFields(item.id);
                   setDraft((current) => {
+                    if (!current.events?.length) return current;
                     if (
-                      !current.events?.length ||
-                      current.events.length >= celebrationLimit
+                      celebration.event
+                        ? !current.events.some((e) => e.id === item.id)
+                        : current.events.length >= celebrationLimit
                     )
                       return current;
-                    const next = withEvents(current, [...current.events, item]);
+                    const next = celebration.event
+                      ? {
+                          ...current,
+                          events: current.events.map((e) =>
+                            e.id === item.id ? item : e,
+                          ),
+                        }
+                      : withEvents(current, [...current.events, item]);
                     if (temple)
                       return {
                         ...next,
@@ -2032,7 +2043,7 @@ export function StudioEditor({
                     return next;
                   });
                   markEdited();
-                  setAdding(false);
+                  setCelebration(undefined);
                 }}
               />
             )}
@@ -2043,7 +2054,14 @@ export function StudioEditor({
                     <div key={item.id}>
                       <button
                         type="button"
-                        onClick={() => choose("celebrations")}
+                        disabled={editingBlocked || mediaBusy}
+                        onClick={() =>
+                          setCelebration({
+                            event:
+                              readEditorSnapshot(draft, dates, endDates, pins)
+                                .snapshot?.events?.[index] ?? item,
+                          })
+                        }
                       >
                         <V4Icon name="edit" size={15} />
                         {item.title || "Edit celebration"}
@@ -2063,21 +2081,19 @@ export function StudioEditor({
             )}
             {activeSection === "couple" ? (
               <div className="personal-next">
-                <button
-                  type="button"
-                  disabled={editingBlocked || mediaBusy}
-                  onClick={() => {
-                    if ((draft.events?.length ?? 0) >= celebrationLimit) {
-                      choose("celebrations");
-                      return;
-                    }
-                    if (canContinue("celebrations")) setAdding(true);
-                  }}
-                >
-                  {(draft.events?.length ?? 0) >= celebrationLimit
-                    ? "Edit celebrations"
-                    : "+ Add celebration"}
-                </button>
+                {events.length < celebrationLimit ? (
+                  <button
+                    type="button"
+                    disabled={editingBlocked || mediaBusy}
+                    onClick={() => {
+                      if (canContinue("celebrations")) setCelebration({});
+                    }}
+                  >
+                    + Add celebration
+                  </button>
+                ) : (
+                  <span />
+                )}
                 <button
                   type="button"
                   onClick={() => choose(mediaAvailable ? "photos" : "rsvp")}
