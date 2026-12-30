@@ -33,18 +33,10 @@ export function venueDirections(venue: WeddingVenue, embedKey?: string) {
   const pin =
     venue.coordinates &&
     `${venue.coordinates.latitude},${venue.coordinates.longitude}`;
-  const address = [
-    ...new Set(
-      [
-        venue.name,
-        venue.address,
-        venue.city &&
-        !venue.address?.toLowerCase().includes(venue.city.toLowerCase())
-          ? venue.city
-          : undefined,
-      ].filter(Boolean),
-    ),
-  ].join(", ");
+  const address =
+    venue.name === venue.address
+      ? venue.address
+      : `${venue.name}, ${venue.address}`;
   const destination = pin ?? address;
   const query = new URLSearchParams({ api: "1", destination });
   if (venue.placeId) query.set("destination_place_id", venue.placeId);

@@ -103,7 +103,6 @@ export function readEditorSnapshot(
     ...data,
     timeZone,
     couple: data.couple && {
-      ...data.couple,
       partnerOne: blankToUndefined(data.couple.partnerOne),
       partnerTwo: blankToUndefined(data.couple.partnerTwo),
     },
@@ -150,7 +149,6 @@ export function phoneInvitation(
     ...draft,
     timeZone: timeZoneSchema.safeParse(draft.timeZone).data ?? "Asia/Kolkata",
     couple: {
-      ...draft.couple,
       partnerOne: draft.couple?.partnerOne?.trim() || "First name",
       partnerTwo: draft.couple?.partnerTwo?.trim() || "Second name",
     },
@@ -161,17 +159,11 @@ export function phoneInvitation(
         e.title?.trim() || (draft.baptismChild ? "Holy Baptism" : "Wedding"),
       startsAt:
         e.startsAt || new Date(Date.UTC(2027, 1, 14 + i, 5)).toISOString(),
-      venue: e.venue?.pending
-        ? {
-            ...e.venue,
-            name: e.venue.name ?? "",
-            address: e.venue.address ?? "",
-          }
-        : {
-            ...e.venue,
-            name: e.venue?.name?.trim() || "Your venue",
-            address: e.venue?.address?.trim() || "Venue address",
-          },
+      venue: {
+        ...e.venue,
+        name: e.venue?.name?.trim() || "Your venue",
+        address: e.venue?.address?.trim() || "Venue address",
+      },
     })),
   };
 }

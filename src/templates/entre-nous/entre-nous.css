@@ -363,14 +363,6 @@
   max-width: 100%;
 }
 
-.entre-date {
-  margin: 0.75rem auto 0;
-  font-size: clamp(0.9rem, 1.7vw, 1.1rem);
-  line-height: 1.5;
-  text-align: center;
-  overflow-wrap: anywhere;
-  max-width: 100%;
-}
 .entre-scroll-cue {
   position: relative;
   display: block;
@@ -954,7 +946,7 @@
     animation: entre-ampersand-finish 180ms 2950ms linear both;
   }
 
-  .entre-hero-content :is(h1, .entre-date, .entre-scroll-cue) {
+  .entre-hero-content :is(h1, .entre-scroll-cue) {
     animation: entre-rise 750ms 270ms both;
   }
 

@@ -1,6 +1,5 @@
 "use client";
 
-import { Family, heroLocation, venueAddress } from "../wedding-flow";
 import Image from "next/image";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
 import { guestTracks } from "../guest-tracks";
@@ -9,7 +8,7 @@ import type { InvitationImage, WeddingVenue } from "@/lib/invitation-schema";
 import type { InvitationTemplateProps } from "@/templates/types";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
 import { supportedMapLink, venueDirections } from "@/lib/venue-directions";
-
+import { venueIdentity } from "@/lib/venue-identity";
 import { formalWeddingDate, weddingTime } from "@/templates/mazha/dates";
 import { MazhaRsvp } from "@/templates/mazha/MazhaRsvp";
 import { NoorGallery, NoorPhoto } from "./NoorGallery";
@@ -83,8 +82,17 @@ export function NoorInvitation({
     );
   const venuePhoto =
     publishedCover ?? privatePhoto(invitation.coverImage, privateDraftId);
-  const v = main?.venue;
-
+  const venues = new Map(
+    events.map(({ venue }) => [
+      JSON.stringify([
+        venueIdentity(venue),
+        venue.placeId,
+        venue.coordinates?.latitude,
+        venue.coordinates?.longitude,
+      ]),
+      venue,
+    ]),
+  );
   useEffect(() => {
     const node = root.current;
     if (!node) return;
@@ -192,7 +200,6 @@ export function NoorInvitation({
               {date.date}
             </time>
           )}
-          {v && <p className="nr-label">{heroLocation(v)}</p>}
           <Rule />
         </div>
         <a
@@ -257,9 +264,6 @@ export function NoorInvitation({
             )}
             <em>{english}</em>
           </h2>
-          {(couple.brideParent || couple.groomParent) && (
-            <Family couple={couple} />
-          )}
           {date && (
             <p className="nr-label">
               {date.weekday}
@@ -333,19 +337,7 @@ export function NoorInvitation({
                 <p>
                   {e.venue.name}
                   <br />
-                  {venueAddress(e.venue)}
-                  {e.location && e.location !== e.venue.address && (
-                    <>
-                      <br />
-                      {e.location}
-                    </>
-                  )}
-                  {e.venue.arrivalNote && (
-                    <>
-                      <br />
-                      {e.venue.arrivalNote}
-                    </>
-                  )}
+                  {e.location ?? e.venue.address}
                 </p>
                 {e.description && <p>{e.description}</p>}
                 {e.dressCode && <p>{e.dressCode}</p>}
@@ -365,7 +357,7 @@ export function NoorInvitation({
       <section
         className="nr-scene nr-ivory nr-venue"
         data-photo={Boolean(venuePhoto)}
-        aria-label="Wedding Venue"
+        aria-label="Wedding venues"
       >
         <div className="nr-inner">
           <Rule />
@@ -373,12 +365,12 @@ export function NoorInvitation({
             <span lang="ar" dir="rtl">
               مكان الاحتفال
             </span>
-            <em>Wedding Venue</em>
+            <em>The celebration venue.</em>
           </h2>
-          {v && (
-            <div>
+          {Array.from(venues, ([key, v]) => (
+            <div key={key}>
               <h3>{v.name}</h3>
-              <address>{venueAddress(v)}</address>
+              <address>{v.address}</address>
               {v.arrivalNote && <p>{v.arrivalNote}</p>}
               {directions(v) && (
                 <a
@@ -392,7 +384,7 @@ export function NoorInvitation({
                 </a>
               )}
             </div>
-          )}
+          ))}
           <Rule />
         </div>
         {venuePhoto && (

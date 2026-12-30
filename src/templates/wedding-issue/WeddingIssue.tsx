@@ -1,5 +1,4 @@
 "use client";
-import { Family, heroLocation, hasPlace, venueAddress } from "../wedding-flow";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { guestTracks } from "../guest-tracks";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
@@ -238,7 +237,6 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
                     {b.toUpperCase()}
                   </span>
                 </h1>
-                <div className="micro coverPlace">{heroLocation(venue)}</div>
               </div>
               <div className="coverfoot">
                 <div className="micro">
@@ -298,9 +296,6 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
                     <p key={i}>{line}</p>
                   ))}
                 <div className="signature">{names}</div>
-                {(couple.brideParent || couple.groomParent) && (
-                  <Family couple={couple} />
-                )}
                 <button id="calendar" onClick={calendar} className="line micro">
                   Add to calendar <span>↓</span>
                 </button>
@@ -473,12 +468,12 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
                         {event.description && (
                           <p className="location">{event.description}</p>
                         )}
-                        {!demo && hasPlace(event.venue) && (
+                        {!demo && (
                           <>
                             <p className="location">
                               {event.venue.name}
                               <br />
-                              {venueAddress(event.venue)}
+                              {event.venue.address}
                             </p>
                             {event.venue.arrivalNote && (
                               <p className="location">
@@ -500,7 +495,7 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
           </section>
           <section id="venue" className="venue page">
             <div className="folio micro">
-              <span>04 &nbsp; / &nbsp; Wedding Venue</span>
+              <span>04 &nbsp; / &nbsp; The address</span>
               <span>{demo ? "Rajasthan" : day(main.startsAt)}</span>
             </div>
             <div className={addressPhoto ? "venueGrid" : "venueGrid textOnly"}>
@@ -519,7 +514,7 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
                     venue.name
                   )}
                 </h2>
-                <p>{venueAddress(venue)}</p>
+                <p>{venue.address}</p>
                 {venue.arrivalNote && <p>{venue.arrivalNote}</p>}
                 {maps(venue)}
               </div>
@@ -566,7 +561,7 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
           <a href="#letter">The invitation</a>
           {images.length >= 2 && <a href="#story">A photo essay</a>}
           <a href="#events">The celebrations</a>
-          <a href="#venue">Wedding Venue</a>
+          <a href="#venue">The address</a>
           <a href="#reply">{showRsvp ? "RSVP" : "The last word"}</a>
         </div>
         <button id="motion" className="line micro">

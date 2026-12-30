@@ -150,7 +150,7 @@ export function validatePreview(original: Invitation, fields: PreviewFields) {
       startsAt,
       ...(venueChanged ? { location: undefined } : {}),
       venue: {
-        ...(venueChanged ? { city: event.venue.city } : event.venue),
+        ...(venueChanged ? {} : event.venue),
         name,
         address,
         mapsUrl: venueChanged ? undefined : event.venue.mapsUrl,
@@ -160,11 +160,7 @@ export function validatePreview(original: Invitation, fields: PreviewFields) {
 
   const parsed = invitationSchema.safeParse({
     ...original,
-    couple: {
-      ...original.couple,
-      partnerOne: fields.partnerOne,
-      partnerTwo: fields.partnerTwo,
-    },
+    couple: { partnerOne: fields.partnerOne, partnerTwo: fields.partnerTwo },
     welcomeNote: fields.welcomeNote,
     events,
   });
