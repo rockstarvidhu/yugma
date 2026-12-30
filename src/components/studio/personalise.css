@@ -415,15 +415,6 @@
     inline-size: 100%;
     max-width: none;
   }
-  & > small {
-    display: block;
-    position: static;
-    order: 4;
-    font: 400 11px/1.4 var(--ux-font);
-    text-align: center;
-    padding: 0 16px 7px;
-    color: #465c4a;
-  }
   & .personal-live-top,
   & .personal-caption {
     display: flex;

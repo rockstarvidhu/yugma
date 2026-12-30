@@ -204,12 +204,15 @@ dialog.celebration-dialog {
   }
 }
 
+.added-celebrations:not(:empty) {
+  margin-top: 20px;
+}
 .added-celebrations > div {
   display: flex;
   justify-content: space-between;
   align-items: center;
   border-top: var(--rule-edit);
-  padding-block: 10px;
+  padding-block: 14px;
   gap: 8px;
 }
 .added-celebrations button {
