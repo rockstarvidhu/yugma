@@ -1,7 +1,6 @@
 import { isRetiredTemplate } from "@/lib/template-lifecycle";
 import type { Metadata } from "next";
-import Image from "next/image";
-import { retentionMessage } from "@/lib/wedding";
+import { CheckoutView } from "./CheckoutView";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { StudioShell } from "@/components/studio/StudioShell";
@@ -24,7 +23,6 @@ import { loadOwnerPublication, publishingMode } from "@/lib/publish/store";
 import { PolicyLinks } from "@/components/storefront/PolicyLinks";
 import { getStorefrontCatalogue } from "@/lib/storefront-catalogue";
 import { CheckoutButton } from "./CheckoutButton";
-import "./checkout.css";
 
 export const metadata: Metadata = {
   title: "Invitation checkout",
@@ -86,13 +84,12 @@ export default async function CheckoutPage({
     ({ templateId }) => templateId === draft.templateKey,
   );
   const accountEmail = user.email;
+  const previewable = invitationSchema.safeParse(draft.data).success;
   const needsPhotos =
     mode === "live" &&
     !payment?.order &&
     photoRequirements(draft.templateKey, draft.data).missingPhotos().length > 0;
-  const complete =
-    mode === "test" ||
-    (!needsPhotos && invitationSchema.safeParse(draft.data).success);
+  const complete = mode === "test" || (!needsPhotos && previewable);
   const keyId =
     eligible && complete ? getCheckoutKey(user.id, user.email) : undefined;
   const amount =
@@ -118,104 +115,19 @@ export default async function CheckoutPage({
     minimumFractionDigits: amount % 100 ? 2 : 0,
     maximumFractionDigits: 2,
   });
-  const names = [
-    draft.data.couple?.partnerOne,
-    draft.data.couple?.partnerTwo,
-  ].filter(Boolean);
-  const ceremonies = draft.data.events ?? [];
   const showPolicies = process.env.CHECKOUT_STAGING_POLICIES === "true";
-
   return (
-    <StudioShell
-      title={initialState === "verified" ? "Payment confirmed" : "Checkout"}
-      back={edit}
-    >
-      <ol className="checkout-progress" aria-label="Checkout steps">
-        <li>1. Invitation details</li>
-        <li aria-current={initialState !== "verified" ? "step" : undefined}>
-          2. Payment
-        </li>
-        <li aria-current={initialState === "verified" ? "step" : undefined}>
-          3. Confirmation
-        </li>
-      </ol>
-      <div className="checkout-layout">
-        <section
-          className="studio-panel checkout-summary"
-          aria-labelledby="checkout-template"
-        >
-          {template && (
-            <Image
-              src={template.preview.src}
-              alt=""
-              width={template.preview.width}
-              height={template.preview.height}
-              sizes="(max-width: 38rem) 80px, 112px"
-            />
-          )}
-          <div>
-            <p className="checkout-label">Invitation template</p>
-            <h2 className="font-editorial" id="checkout-template">
-              {name}
-            </h2>
-            {template && <p>{template.description}</p>}
-          </div>
-          <div className="ux-checkout-contact">
-            <h2>Contact details</h2>
-            {accountEmail ? (
-              <p>{accountEmail}</p>
-            ) : (
-              <p>Payment is linked to your signed-in account.</p>
-            )}
-          </div>
-          <dl>
-            <div>
-              <dt>Names</dt>
-              <dd>{names.join(" & ") || "To be added"}</dd>
-            </div>
-            <div>
-              <dt>Ceremonies</dt>
-              <dd>{ceremonies.length || "To be added"}</dd>
-            </div>
-          </dl>
-        </section>
-        <section
-          className="studio-panel checkout-payment"
-          aria-labelledby="checkout-payment"
-        >
-          <h2 id="checkout-payment">Order total</h2>
-          <p className="font-editorial checkout-price">
-            {priceFormat.format(amount / 100)}
-          </p>
-          <p>
-            {mode === "test"
-              ? "One-time test payment in INR. Use Razorpay test details. No money will be charged."
-              : "One-time payment in INR through Razorpay. We’ll email your confirmation and payment receipt after verification."}
-          </p>
-          {mode === "live" && (
-            <>
-              <p>
-                Preview your design before paying. Purchases are final for a
-                change of mind.{" "}
-                {draft.templateKey === "baptism"
-                  ? "Your guest link remains open through the day three months after the ceremony."
-                  : retentionMessage}
-              </p>
-              <PolicyLinks />
-            </>
-          )}
-          {needsPhotos ? (
-            <p>
-              <Link className="studio-link" href={"/studio/" + id}>
-                Add your required photos in Studio
-              </Link>{" "}
-              before paying.
-            </p>
-          ) : (
-            !complete && (
-              <p>Complete your invitation in Studio before paying.</p>
-            )
-          )}
+    <CheckoutView
+      draft={draft}
+      previewable={previewable}
+      template={template}
+      email={accountEmail}
+      state={initialState}
+      total={priceFormat.format(amount / 100)}
+      live={mode === "live"}
+      policies={
+        <>
+          {mode === "live" && <PolicyLinks />}
           {showPolicies && (
             <nav
               aria-label="Test checkout information"
@@ -244,28 +156,40 @@ export default async function CheckoutPage({
               </Link>
             </nav>
           )}
-          {payment && (keyId || payment.order) ? (
-            <CheckoutButton
-              key={`${id}:${initialState}:${amount}`}
-              draftId={id}
-              amount={amount}
-              currency={currency}
-              initialState={initialState}
-              paymentMode={mode}
-              templateName={name}
-              keyId={keyId}
-              orderReference={payment.order?.gateway_order_id}
-              publishUrl={publishingMode() ? publishPath(id) : undefined}
-            />
-          ) : (
-            complete && (
-              <p role="status">
-                Checkout is temporarily unavailable. Your draft is saved.
-              </p>
-            )
-          )}
-        </section>
-      </div>
-    </StudioShell>
+        </>
+      }
+    >
+      {needsPhotos ? (
+        <p>
+          <Link className="studio-link" href={"/studio/" + id}>
+            Add your required photos in Studio
+          </Link>{" "}
+          before paying.
+        </p>
+      ) : (
+        !complete && <p>Complete your invitation in Studio before paying.</p>
+      )}
+
+      {payment && (keyId || payment.order) ? (
+        <CheckoutButton
+          key={`${id}:${initialState}:${amount}`}
+          draftId={id}
+          amount={amount}
+          currency={currency}
+          initialState={initialState}
+          paymentMode={mode}
+          templateName={name}
+          keyId={keyId}
+          orderReference={payment.order?.gateway_order_id}
+          publishUrl={publishingMode() ? publishPath(id) : undefined}
+        />
+      ) : (
+        complete && (
+          <p role="status">
+            Checkout is temporarily unavailable. Your draft is saved.
+          </p>
+        )
+      )}
+    </CheckoutView>
   );
 }

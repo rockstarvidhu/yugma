@@ -42,6 +42,7 @@ export const metadata: Metadata = {
 
 export default async function DraftStudioPage({
   params,
+  searchParams,
 }: PageProps<"/studio/[id]">) {
   const { id } = await params;
   if (!draftIdSchema.safeParse(id).success) notFound();
@@ -112,6 +113,7 @@ export default async function DraftStudioPage({
     <StudioEditor
       key={draft.id}
       initialDraft={draft}
+      startInPreview={(await searchParams)?.preview === "1"}
       published={published}
       account={account}
       cartDismissed={dismissed.includes(id) && Boolean(eligible)}
