@@ -40,7 +40,10 @@ export function InvitationSummary({
         ? "Heirloom"
         : "Invitation");
   return (
-    <article className="ux-panel ux-invitation-summary">
+    <article
+      data-live={status === "Published"}
+      className="ux-panel ux-invitation-summary"
+    >
       <div className="ux-summary-art">
         {design ? (
           <TemplateCover

@@ -2,113 +2,213 @@
   min-height: 100svh;
   display: grid;
   place-items: center;
-  text-align: center;
-  padding: clamp(2rem, 5vh, 4rem) 1.25rem;
-  color: #fff1d9;
-  background: radial-gradient(ellipse at top right, #485337, #142418 75%);
-  font-family: var(--font-playfair), Georgia, serif;
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(32px, 6vw, 100px) 5vw;
+  color: #fff3dc;
+  background: radial-gradient(ellipse at 25% 25%, #275439, #0e2d20 74%);
+  font:
+    1rem/1.5 var(--ux-font, Arial),
+    sans-serif;
 }
 .ready-page[data-art="review"] {
-  background: #152417 url("/images/storefront/v3/loading-wide.webp")
-    center/cover;
+  background:
+    linear-gradient(#10281cbb, #10281cbb),
+    url("/images/storefront/v3/loading-wide.webp") center/cover;
 }
 .ready-content {
-  width: min(100%, 33rem);
+  width: min(100%, 1040px);
+  display: grid;
+  align-items: center;
+  gap: clamp(32px, 6vw, 90px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ready-story {
+  text-align: center;
   display: grid;
   justify-items: center;
+  gap: 18px;
 }
-.ready-content .ready-mark {
-  width: 3.3rem;
+.ready-story .ready-mark {
+  width: 56px;
 }
-.ready-content h1 {
-  font-size: clamp(2rem, 3.6vw, 3.3rem);
-  letter-spacing: -0.05em;
-  line-height: 1.12;
-  margin: 1.3rem 0 0.7rem;
+.ready-story h1,
+.ready-share h2,
+.publish-review h2 {
+  font:
+    700 clamp(2.5rem, 4.6vw, 4.2rem)/1.08 "YUGMA Baskervville",
+    Georgia,
+    serif;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
 }
-.ready-content > p {
-  font-size: 1.25rem;
+.ready-story p:first-of-type {
+  font:
+    italic 1.6rem Georgia,
+    serif;
+  color: #eed4a3;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.ready-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 26px;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-underline-offset: 5px;
 }
 .ready-view,
-.ready-manage {
+.ready-share button,
+.ready-share .studio-link,
+.publish-review button[type="submit"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
-  padding: 0.65rem 1.7rem;
-  border-radius: 2rem;
-  min-width: 12rem;
-  min-height: 44px;
-  border: 1px solid #d6c6a7;
+  gap: 14px;
+  border-radius: 40px;
+  min-height: 46px;
+  padding: 10px 22px;
+  font-weight: 700;
+  font-size: 0.94rem;
+  text-decoration: none;
+  cursor: pointer;
 }
 .ready-view {
-  background: #fff0d9;
-  color: #19271b;
-  margin: 1.5rem 0 0.5rem;
+  background: #fff2d9;
+  color: #103b28;
+  margin-top: 8px;
 }
 .ready-share {
-  width: 100%;
-  margin-top: 2rem;
-  border-top: 1px solid #aa9e7c80;
-  padding-top: 1.3rem;
+  background: #fffdf7;
+  color: #103b28;
+  padding: clamp(22px, 3vw, 44px);
+  box-shadow: 0 20px 60px #08190e44;
+  border-radius: 22px;
   display: grid;
-  gap: 0.65rem;
-  justify-items: center;
-  font:
-    0.85rem/1.45 var(--font-inter),
-    Arial,
-    sans-serif;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
 }
-.ready-share h2 {
-  font:
-    1.4rem var(--font-playfair),
-    Georgia,
-    serif;
+.ready-share h2,
+.publish-review h2 {
+  font-size: clamp(1.6rem, 2vw, 2rem);
 }
-.ready-share label {
+.ready-share p {
+  font-size: 0.94rem;
+  color: #536456;
+}
+.ready-copy {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  margin: 10px 0;
+}
+.ready-copy label {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+.ready-copy input {
+  display: block;
+  background: #faf8f3;
   width: 100%;
-  text-align: left;
-}
-.ready-share .studio-field input {
-  width: 100%;
-  color: #25271e;
-  background: #fff6e9;
-}
-.ready-share .flex {
-  justify-content: center;
+  height: 46px;
+  border: 1px solid #c9d1c5;
+  padding: 0 10px;
+  border-radius: 10px;
+  margin-top: 8px;
+  font-weight: 400;
 }
 .ready-share button,
+.publish-review .studio-form button[type="submit"] {
+  color: white;
+  background: #103b28;
+  border: 0;
+}
 .ready-share .studio-link {
-  color: inherit;
-  border: 1px solid #ccbb99;
-  background: transparent;
-  min-height: 44px;
-  border-radius: 4px;
-  padding: 0.5rem 1rem;
-  text-decoration: none;
+  color: #103b28;
+  border: 1px solid #9cab9c;
+  flex: auto;
+}
+.ready-share [role="status"]:empty {
+  display: none;
 }
 .ready-page :focus-visible {
-  outline: 2px solid #ffdc93;
+  outline: 3px solid #ca9748;
   outline-offset: 3px;
 }
-.ready-share [role="status"] {
-  min-height: 1.3em;
+.studio-shell:has(.publish-review) {
+  background: #faf8f3;
+  color: #103b28;
 }
-@media (max-width: 680px) {
-  .ready-page[data-art="review"] {
-    background-image: url("/images/storefront/v3/loading-portrait.webp");
+.studio-shell:has(.publish-review) .studio-container {
+  max-width: 1180px;
+}
+.studio-shell:has(.publish-review) .studio-heading {
+  font-weight: 700;
+  font-size: clamp(2rem, 3.3vw, 3rem);
+  margin-block: 22px;
+}
+.publish-review {
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  align-items: start;
+  gap: 24px;
+}
+.publish-review .studio-panel {
+  border-radius: 20px;
+  background: #fffefa;
+  padding: clamp(18px, 2vw, 28px);
+  min-width: 0;
+}
+.publish-review .studio-panel:only-child {
+  grid-column: 1/-1;
+  max-width: 580px;
+}
+.publish-review .publish-paid {
+  color: #245337;
+  background: #ebf2e8;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+}
+.publish-review .studio-form {
+  gap: 12px;
+  font-size: 0.93rem;
+  accent-color: #103b28;
+}
+.publish-review .studio-field input {
+  border-radius: 10px;
+  min-width: 0;
+}
+.publish-review #slug-hint {
+  color: #506055;
+  margin-top: -6px;
+}
+.publish-window {
+  margin-top: 16px;
+  overflow: auto;
+  height: clamp(350px, 58svh, 670px);
+  contain: paint;
+  border-radius: 12px;
+  overscroll-behavior: auto;
+}
+@media (max-width: 850px) {
+  .ready-content,
+  .publish-review {
+    grid-template-columns: minmax(0, 1fr);
   }
-}
-@media (prefers-reduced-motion: no-preference) {
   .ready-content {
-    animation: ready-enter 0.45s ease-out;
+    max-width: 500px;
   }
-  @keyframes ready-enter {
-    from {
-      opacity: 0.6;
-    }
-    to {
-      opacity: 1;
-    }
+  .ready-story {
+    gap: 12px;
+  }
+  .ready-story .ready-mark {
+    width: 42px;
+  }
+  .ready-share button {
+    padding-inline: 14px;
   }
 }

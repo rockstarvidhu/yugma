@@ -1428,3 +1428,113 @@
     padding-inline: 10px;
   }
 }
+
+.ux-account-main:has(.guest-book, .yc-orders, [data-live="true"]) {
+  & .ux-page-heading h1,
+  & [data-live="true"] h2,
+  & .yc-orders h2 {
+    font:
+      700 clamp(2rem, 3vw, 2.75rem)/1.15 "YUGMA Baskervville",
+      Georgia,
+      serif;
+    color: #103b28;
+    letter-spacing: -0.04em;
+  }
+  & [data-live="true"],
+  & .ux-order-row {
+    background: #fffefa;
+    align-items: center;
+    border-radius: 20px;
+  }
+  & [data-live="true"] h2 {
+    font-size: clamp(1.5rem, 2vw, 2rem);
+  }
+  & [data-live="true"] .ux-row-actions {
+    margin-top: 16px;
+  }
+  & [data-live="true"] .ux-row-actions a:first-child,
+  & .yc-orders .yv4-button {
+    background: #103b28;
+    color: white;
+    padding-inline: 20px;
+    border-radius: 40px;
+  }
+  & [data-live="true"] .ux-row-actions a:first-child:hover,
+  & .yc-orders .yv4-button:hover {
+    background: #25543a;
+  }
+  & .yc-orders h2 {
+    font-size: 1.5rem;
+  }
+  & .ux-order-row img {
+    object-fit: cover;
+    border-radius: 10px;
+    width: 72px;
+    height: 94px;
+  }
+  & .yc-order-info {
+    flex: 1;
+    min-width: min(100%, 160px);
+  }
+  & .ux-order-row > div:last-child {
+    display: flex;
+    gap: clamp(14px, 3vw, 36px);
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  & .ux-order-row .ux-money {
+    font-weight: 700;
+    color: #103b28;
+  }
+  & .ux-order-row[data-status*="pending"] .ux-status-badge {
+    color: #774809;
+    background: #fff0d0;
+  }
+  & .ux-order-row[data-status*="failed"] .ux-status-badge {
+    color: #823321;
+    background: #faeae5;
+  }
+}
+@media (min-width: 1140px) {
+  .ux-account [data-live="true"] .ux-summary-info:has(.rsvp-overview) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(235px, 36%);
+    align-items: center;
+    column-gap: 18px;
+    & > :not(.rsvp-overview) {
+      grid-column: 1;
+    }
+    & .ux-status-badge {
+      justify-self: start;
+    }
+    & .rsvp-overview {
+      grid-column: 2;
+      grid-row: 1/5;
+      margin: 0;
+    }
+  }
+}
+@media (max-width: 740px) {
+  .ux-account [data-live="true"] .ux-summary-info {
+    display: contents;
+  }
+  .ux-account [data-live="true"] .ux-summary-art {
+    grid-row: 1/4;
+  }
+  .ux-account [data-live="true"] .ux-status-badge {
+    justify-self: start;
+  }
+  .ux-account [data-live="true"] {
+    row-gap: 4px;
+  }
+  .ux-account [data-live="true"] :is(.rsvp-overview, .ux-row-actions) {
+    grid-column: 1/-1;
+    width: 100%;
+    max-width: none;
+    margin: 10px 0;
+  }
+  .ux-account .yc-orders .ux-order-row > div:last-child {
+    width: 100%;
+  }
+}

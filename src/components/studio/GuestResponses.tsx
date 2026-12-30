@@ -47,11 +47,11 @@ export function GuestResponses({
     <div className="guest-book">
       <dl className="guest-totals">
         <div>
-          <dt>Total guests</dt>
+          <dt>Guests attending</dt>
           <dd>{guests}</dd>
         </div>
         <div>
-          <dt>Acceptances</dt>
+          <dt>Accepted replies</dt>
           <dd>{attending}</dd>
         </div>
         <div>
@@ -63,50 +63,6 @@ export function GuestResponses({
           <dd>{notes.length}</dd>
         </div>
       </dl>
-      <section className="wishes" aria-labelledby="wish-title">
-        <div className="wish-ornament" aria-hidden="true">
-          ✧
-        </div>
-        <h2 id="wish-title" className={notes.length ? undefined : "wish-empty"}>
-          Messages from <em>your loved ones</em>
-          {!notes.length && (
-            <>
-              {" "}
-              <br />
-              will be here.
-            </>
-          )}
-        </h2>
-        {cards.length > 0 && (
-          <div className="wish-grid">
-            {cards.map((r, i) => (
-              <blockquote key={boardPage * size + i} className="wish-note">
-                <p dir="auto">{r.message}</p>
-                <footer dir="auto">— {r.guest_name}</footer>
-              </blockquote>
-            ))}
-          </div>
-        )}
-        {notes.length > size && (
-          <nav aria-label="Message pages" className="wish-nav">
-            <button
-              disabled={!boardPage}
-              onClick={() => setBoardPage(boardPage - 1)}
-            >
-              ← Newer
-            </button>
-            <span>
-              {boardPage + 1} / {Math.ceil(notes.length / size)}
-            </span>
-            <button
-              disabled={(boardPage + 1) * size >= notes.length}
-              onClick={() => setBoardPage(boardPage + 1)}
-            >
-              Older →
-            </button>
-          </nav>
-        )}
-      </section>
       <section className="guest-ledger" aria-label="Guest list">
         <header>
           <h2>Guest list</h2>
@@ -208,6 +164,50 @@ export function GuestResponses({
               onClick={() => setPage(page + 1)}
             >
               Next
+            </button>
+          </nav>
+        )}
+      </section>
+      <section className="wishes" aria-labelledby="wish-title">
+        <div className="wish-ornament" aria-hidden="true">
+          ✧
+        </div>
+        <h2 id="wish-title" className={notes.length ? undefined : "wish-empty"}>
+          Messages from <em>your loved ones</em>
+          {!notes.length && (
+            <>
+              {" "}
+              <br />
+              will be here.
+            </>
+          )}
+        </h2>
+        {cards.length > 0 && (
+          <div className="wish-grid">
+            {cards.map((r, i) => (
+              <blockquote key={boardPage * size + i} className="wish-note">
+                <p dir="auto">{r.message}</p>
+                <footer dir="auto">— {r.guest_name}</footer>
+              </blockquote>
+            ))}
+          </div>
+        )}
+        {notes.length > size && (
+          <nav aria-label="Message pages" className="wish-nav">
+            <button
+              disabled={!boardPage}
+              onClick={() => setBoardPage(boardPage - 1)}
+            >
+              ← Newer
+            </button>
+            <span>
+              {boardPage + 1} / {Math.ceil(notes.length / size)}
+            </span>
+            <button
+              disabled={(boardPage + 1) * size >= notes.length}
+              onClick={() => setBoardPage(boardPage + 1)}
+            >
+              Older →
             </button>
           </nav>
         )}

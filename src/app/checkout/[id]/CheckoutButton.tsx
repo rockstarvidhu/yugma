@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { usePaymentStage } from "./PaymentStage";
 import Script from "next/script";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
@@ -86,7 +87,7 @@ export function CheckoutButton({
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [state, setState] = useState<CheckoutState>(initialState);
+  const [state, setState] = usePaymentStage(initialState);
   const [message, setMessage] = useState("");
   const [signIn, setSignIn] = useState(false);
   const [currentReference, setCurrentReference] = useState(orderReference);
@@ -122,7 +123,7 @@ export function CheckoutButton({
       setMessage("");
       remember();
     },
-    [remember],
+    [remember, setState],
   );
 
   const refreshStatus = useCallback(
@@ -163,7 +164,7 @@ export function CheckoutButton({
         if (!signal) setMessage("Couldn’t check payment status. Try again.");
       }
     },
-    [draftId, finishVerification],
+    [draftId, finishVerification, setState],
   );
 
   useEffect(() => {
@@ -323,7 +324,7 @@ export function CheckoutButton({
   const copy = paymentMode === "live" ? liveStatusCopy : statusCopy;
   const openLabel =
     paymentMode === "live"
-      ? "Pay " +
+      ? (state === "pending" ? "Resume payment · " : "Pay ") +
         new Intl.NumberFormat("en-IN", {
           style: "currency",
           currency,
