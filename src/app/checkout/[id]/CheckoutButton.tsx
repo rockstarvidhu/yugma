@@ -322,11 +322,18 @@ export function CheckoutButton({
     keyId && ["ready", "pending", "failed"].includes(state) && !signIn;
   const copy = paymentMode === "live" ? liveStatusCopy : statusCopy;
   const openLabel =
-    paymentMode === "live" ? "Pay with Razorpay" : "Open Razorpay Test Mode";
+    paymentMode === "live"
+      ? "Pay " +
+        new Intl.NumberFormat("en-IN", {
+          style: "currency",
+          currency,
+          minimumFractionDigits: amount % 100 ? 2 : 0,
+        }).format(amount / 100)
+      : "Open Razorpay Test Mode";
   const retryLabel =
     paymentMode === "live" ? "Retry payment" : "Retry test payment";
   return (
-    <div className="grid gap-2">
+    <div className="grid gap-2 yc-actions">
       {canOpen && (
         <Script
           src="https://checkout.razorpay.com/v1/checkout.js"
@@ -343,7 +350,11 @@ export function CheckoutButton({
         />
       )}
       {canOpen && (
-        <Button disabled={!ready || busy} onClick={() => void openCheckout()}>
+        <Button
+          className="yc-pay"
+          disabled={!ready || busy}
+          onClick={() => void openCheckout()}
+        >
           {busy
             ? "Opening checkout…"
             : state === "failed"

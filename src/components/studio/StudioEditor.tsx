@@ -146,6 +146,7 @@ const LiveInvitation = memo(InvitationRenderer);
 
 export function StudioEditor({
   initialDraft,
+  startInPreview = false,
   published = false,
   account,
   cartDismissed = false,
@@ -157,6 +158,7 @@ export function StudioEditor({
   localSoundtrack = false,
 }: {
   initialDraft: Draft;
+  startInPreview?: boolean;
   published?: boolean;
   account?: AccountHeaderData;
   cartDismissed?: boolean;
@@ -311,11 +313,20 @@ export function StudioEditor({
   }
   const [problem, setProblem] = useState<Problem>();
   const [confirmReload, setConfirmReload] = useState(false);
-  const [preview, setPreview] = useState<{
-    invitation: Invitation;
-    skipped: number;
-    section?: string;
-  }>();
+  const [preview, setPreview] = useState<
+    | {
+        invitation: Invitation;
+        skipped: number;
+        section?: string;
+      }
+    | undefined
+  >(() => {
+    if (!startInPreview) return;
+    const initial = prepareStudioPreview(initialDraft.data);
+    return initial.invitation
+      ? { invitation: initial.invitation, skipped: initial.skipped }
+      : undefined;
+  });
   const running = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);

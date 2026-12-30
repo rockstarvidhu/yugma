@@ -105,7 +105,7 @@ it.each([
         : null,
     });
     const view = render(await page());
-    expect(screen.getByText(label)).toBeInTheDocument();
+    expect(screen.getAllByText(label)).toHaveLength(2);
     expect(
       screen.getByRole("button", { name: "Pay " + total + " paise" }),
     ).toBeInTheDocument();
