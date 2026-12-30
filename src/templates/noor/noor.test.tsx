@@ -168,7 +168,7 @@ describe("Noor private invitation", () => {
     );
     expect(container.querySelectorAll(".nr-sweep")).toHaveLength(2);
   });
-  it("deduplicates actual venues, preserves distinct pins and omits unverified directions", () => {
+  it("keeps only the main venue in Wedding Venue and shows distinct pins with the events", () => {
     const base = noorSample.events[0];
     const events = [
       base,
@@ -181,16 +181,15 @@ describe("Noor private invitation", () => {
     ];
     render(<NoorInvitation invitation={{ ...noorSample, events }} />);
     const venues = within(
-      screen.getByRole("region", { name: "Wedding venues" }),
+      screen.getByRole("region", { name: "Wedding Venue" }),
     );
     expect(
       venues.getAllByRole("heading", { name: base.venue.name }),
-    ).toHaveLength(2);
-    expect(venues.getAllByRole("link")).toHaveLength(1);
-    expect(venues.getByRole("link")).toHaveAttribute(
-      "rel",
-      "noopener noreferrer",
-    );
+    ).toHaveLength(1);
+    expect(venues.queryAllByRole("link")).toHaveLength(0);
+    expect(
+      screen.getByRole("link", { name: /Ceremony directions/ }),
+    ).toHaveAttribute("rel", "noopener noreferrer");
   });
   it("rehearses a decline without requiring guest count or issuing network writes", () => {
     const transport = vi.fn();

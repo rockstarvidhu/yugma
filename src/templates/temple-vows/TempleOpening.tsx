@@ -1,3 +1,4 @@
+import { heroLocation } from "../wedding-flow";
 import { useRef, useState, type ReactNode } from "react";
 import type { Invitation } from "@/types/invitation";
 
@@ -22,12 +23,14 @@ export function TempleCoverCard({
 }
 
 export function TempleOpening({
+  venue,
   couple,
   startsAt,
   timeZone,
   detailsId,
   playIntro,
 }: {
+  venue?: Invitation["events"][number]["venue"];
   couple: Invitation["couple"];
   startsAt: string;
   timeZone: string;
@@ -74,11 +77,13 @@ export function TempleOpening({
             <span>{couple.partnerTwo}</span>
           </h1>
           {coverDate}
+          {venue && <div className="tv-hero-place">{heroLocation(venue)}</div>}
         </div>
       )}
       {detailsId && (
         <TempleCoverCard names={`${couple.partnerOne} & ${couple.partnerTwo}`}>
           {coverDate}
+          {venue && <div className="tv-hero-place">{heroLocation(venue)}</div>}
         </TempleCoverCard>
       )}
       {intro && (
@@ -109,7 +114,7 @@ export function TempleOpening({
           ref={continueLink}
           className="tv-continue"
           href={`#${detailsId}`}
-          aria-label="Go to wedding celebrations"
+          aria-label="Go to our story"
           onClick={() => setFinished(true)}
         >
           <span aria-hidden="true" />

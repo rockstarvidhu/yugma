@@ -202,6 +202,12 @@ i {
 .coverType {
   top: max(3.3%, env(safe-area-inset-top));
 }
+.coverPlace {
+  margin-top: 3cqw;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
 .flag,
 .folio,
 nav,

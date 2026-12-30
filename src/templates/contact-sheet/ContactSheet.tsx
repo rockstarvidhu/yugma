@@ -1,4 +1,5 @@
 "use client";
+import { Family, heroLocation, hasPlace, venueAddress } from "../wedding-flow";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { guestTracks } from "../guest-tracks";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
@@ -128,7 +129,7 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
   const days = new Set(
     events.map((e) => format(e.startsAt, { dateStyle: "short" })),
   ).size;
-  const section = invitation.welcomeNote ? 2 : 1;
+  const section = 2;
   const positioned =
     props.rehearseRsvp || images.some((p) => p.position !== undefined);
   function photo(i: number) {
@@ -209,7 +210,9 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
                 year: "numeric",
               })}
             </strong>
-            <span>{demo ? "Jaipur, India" : venue.name}</span>
+            <span>
+              {heroLocation(venue, demo ? "Jaipur, India" : undefined)}
+            </span>
           </div>
           <button id="scroll">Scroll to develop ↓</button>
           <div
@@ -233,7 +236,7 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
         </div>
       </header>
       <main>
-        {invitation.welcomeNote && (
+        {couple.partnerOne && (
           <section className="intro">
             <div className="over">
               <b>01</b> The two of us
@@ -251,6 +254,7 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
                 </>
               )}
             </h2>
+            <Family couple={couple} />
             <p>{invitation.welcomeNote}</p>
             {(positioned
               ? frameAt(images, 1) || frameAt(images, 2)
@@ -300,10 +304,10 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
                   </small>
                   <h3>{event.title}</h3>
                   <p>{event.location}</p>
-                  {!demo && (
+                  {!demo && hasPlace(event.venue) && (
                     <>
                       <p>{event.venue.name}</p>
-                      <p>{event.venue.address}</p>
+                      <p>{venueAddress(event.venue)}</p>
                       <p>{event.venue.arrivalNote}</p>
                       <a
                         href={sheetDirections(event.venue)}
@@ -327,10 +331,11 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
         <section className="place">
           <div>
             <div className="over">
-              <b>0{section + 1}</b> The venue
+              <b>0{section + 1}</b> Wedding Venue
             </div>
             <h2>{venue.name}</h2>
-            <p>{venue.address}</p>
+            <p>{venueAddress(venue)}</p>
+            {venue.arrivalNote && <p>{venue.arrivalNote}</p>}
             <a
               target="_blank"
               rel="noopener noreferrer"

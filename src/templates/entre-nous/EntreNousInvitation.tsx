@@ -1,5 +1,12 @@
 "use client";
 
+import {
+  Family,
+  heroLocation,
+  WeddingPlace,
+  mainCeremony,
+  venueAddress,
+} from "../wedding-flow";
 import { photoScale } from "@/lib/photo-framing";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import Image from "next/image";
@@ -313,6 +320,7 @@ function EntreNousDetails({
   const [active, setActive] = useState("home");
   const [lightNav, setLightNav] = useState(true);
   const { partnerOne, partnerTwo } = invitation.couple;
+  const wedding = mainCeremony(invitation);
   const details = invitation.entreNous;
   const monogram = [firstInitial(partnerOne), firstInitial(partnerTwo)].join(
     "/",
@@ -523,6 +531,17 @@ function EntreNousDetails({
             <span>&amp;</span>
             <span>{partnerTwo}</span>
           </h1>
+          {wedding && (
+            <p className="entre-date">
+              {new Intl.DateTimeFormat("en-IN", {
+                dateStyle: "long",
+                timeZone: invitation.timeZone,
+              }).format(new Date(wedding.startsAt))}
+              <br />
+              {heroLocation(wedding.venue)}
+            </p>
+          )}
+
           <a
             className="entre-scroll-cue"
             href="#story"
@@ -547,6 +566,7 @@ function EntreNousDetails({
             <span className="sr-only">Our </span>Story
           </h2>
           <span className="entre-rule" />
+          <Family couple={invitation.couple} />
           {details?.story && (
             <p className="entre-story-text" dir="auto">
               {details.story}
@@ -667,9 +687,9 @@ function EntreNousDetails({
                     <h3>{item.title}</h3>
                     <div className="entre-event-location" dir="auto">
                       <p className="entre-event-venue">{item.venue.name}</p>
-                      {item.venue.address !== item.venue.name && (
+                      {venueAddress(item.venue) !== item.venue.name && (
                         <p className="entre-event-address">
-                          {item.venue.address}
+                          {venueAddress(item.venue)}
                         </p>
                       )}
                       {item.location && (
@@ -702,6 +722,11 @@ function EntreNousDetails({
               );
             })}
           </ol>
+          {wedding && (
+            <div className="entre-event-content">
+              <WeddingPlace venue={wedding.venue} />
+            </div>
+          )}
         </div>
       </section>
 

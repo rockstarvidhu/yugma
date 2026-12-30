@@ -1,5 +1,6 @@
 "use client";
 
+import { Family, heroLocation, hasPlace, venueAddress } from "../wedding-flow";
 import { photoScale } from "@/lib/photo-framing";
 import { useEffect, useRef, useState } from "react";
 import type {
@@ -279,6 +280,9 @@ export function MazhaSections({
               "You are warmly invited to celebrate the wedding of"}
           </p>
           <h2 id="mazha-formal">{names}</h2>
+          {(couple.brideParent?.trim() || couple.groomParent?.trim()) && (
+            <Family couple={couple} />
+          )}
           <div className="mazha-when">
             <time
               className="mazha-wedding-date"
@@ -288,7 +292,7 @@ export function MazhaSections({
               <span className="mazha-wedding-day">{date.weekday}</span>
               <span>{date.date}</span>
             </time>
-            <p className="mazha-formal-venue">{venue.name}</p>
+            <p className="mazha-formal-venue">{heroLocation(venue)}</p>
           </div>
           {hosts?.length ? (
             <p className="mazha-hosts">{hosts.join(" · ")}</p>
@@ -351,9 +355,11 @@ export function MazhaSections({
                       )}
                     </p>
                     <p className="mazha-event-venue">{event.venue.name}</p>
+                    <address>{venueAddress(event.venue)}</address>
                     {event.description && <p>{event.description}</p>}
                     {event.dressCode && <p>{event.dressCode}</p>}
-                    {openingDirections(event.venue, "Directions")}
+                    {hasPlace(event.venue) &&
+                      openingDirections(event.venue, "Directions")}
                   </div>
                 </li>
               );
@@ -371,9 +377,9 @@ export function MazhaSections({
         <Art src={mazhaAssets.sprig} className="mazha-venue-sprig" />
         <div className="mazha-chapter-inner mazha-venue-content">
           <div>
-            <h2 id="mazha-venue">Venue</h2>
+            <h2 id="mazha-venue">Wedding Venue</h2>
             <h3>{venue.name}</h3>
-            <address>{venue.address}</address>
+            <address>{venueAddress(venue)}</address>
             {venue.arrivalNote && <p>{venue.arrivalNote}</p>}
             {openingDirections(venue, "View on Maps")}
           </div>

@@ -1,3 +1,4 @@
+import { Family, hasPlace, venueAddress, WeddingPlace } from "../wedding-flow";
 import { Cormorant_Garamond, Pinyon_Script } from "next/font/google";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
 import { venueDirections } from "@/lib/venue-directions";
@@ -26,12 +27,14 @@ function EventCard({
   dateTime,
   time,
   venue,
+  description,
 }: {
   heading: string;
   date: string;
   dateTime: string;
   time?: string;
   venue: WeddingVenue;
+  description?: string;
 }) {
   return (
     <article className="bp-event" data-bp-reveal>
@@ -41,16 +44,19 @@ function EventCard({
         {time && <span>{time}</span>}
       </p>
       <h3 dir="auto">{venue.name}</h3>
-      <p dir="auto">{venue.address}</p>
-      <a
-        className="bp-action"
-        href={venueDirections(venue).link}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Open ${heading.toLowerCase()} location in Google Maps`}
-      >
-        Open Google Maps
-      </a>
+      <p dir="auto">{venueAddress(venue)}</p>
+      <p>{description}</p>
+      {hasPlace(venue) && (
+        <a
+          className="bp-action"
+          href={venueDirections(venue).link}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Open ${heading.toLowerCase()} location in Google Maps`}
+        >
+          Open Google Maps
+        </a>
+      )}
     </article>
   );
 }
@@ -106,6 +112,7 @@ export function VowInVelvet({
       soundtrackSrc={gestureSoundtrack}
       className={`${script.variable} ${body.variable}`}
       names={names}
+      venue={wedding.venue}
       connector="&"
       announcement={details?.announcement || "We’re getting married"}
       date={weddingDate}
@@ -122,6 +129,10 @@ export function VowInVelvet({
         id="photobooth-events"
         aria-label="Celebration details"
       >
+        <article className="bp-event" data-bp-reveal>
+          <h2>Our Story</h2>
+          <Family couple={couple} />
+        </article>
         {events.map((event) => (
           <EventCard
             key={event.id}
@@ -130,8 +141,12 @@ export function VowInVelvet({
             dateTime={event.startsAt}
             time={timeFormat.format(new Date(event.startsAt))}
             venue={event.venue}
+            description={event.description}
           />
         ))}
+        <article className="bp-event" data-bp-reveal>
+          <WeddingPlace venue={wedding.venue} />
+        </article>
       </section>
       <section className="bp-album" aria-labelledby="bp-album-title">
         <div data-bp-reveal>

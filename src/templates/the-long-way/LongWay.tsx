@@ -1,3 +1,9 @@
+import {
+  familyLines,
+  heroLocation,
+  venueAddress,
+  mainCeremony,
+} from "../wedding-flow";
 import { LongWayFrame } from "./LongWayFrame";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
 import type { InvitationTemplateProps } from "../types";
@@ -62,18 +68,20 @@ export function LongWay({
         : [];
     }) ??
     [];
-  const main =
-    invitation?.events.find((e) => /wedding|nikah|marriage/i.test(e.title)) ??
-    invitation?.events[0];
+  const main = invitation && mainCeremony(invitation);
+
   const programme =
     invitation && main
       ? {
           names: [invitation.couple.partnerOne, invitation.couple.partnerTwo],
           zone: invitation.timeZone,
+          family: familyLines(invitation.couple),
           date: main.startsAt,
           venue: {
             name: main.venue.name,
-            address: main.venue.address,
+            address: venueAddress(main.venue),
+            shortLocation: heroLocation(main.venue),
+            note: main.venue.arrivalNote,
             map: main.venue.mapsUrl,
           },
           events: invitation.events.map((e) => ({
@@ -82,7 +90,8 @@ export function LongWay({
             start: e.startsAt,
             end: e.endsAt,
             place: e.venue.name,
-            address: e.venue.address,
+            address: venueAddress(e.venue),
+            note: e.venue.arrivalNote,
             map: e.venue.mapsUrl,
             dress: e.dressCode,
             description: e.description,

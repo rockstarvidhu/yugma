@@ -1,4 +1,5 @@
 "use client";
+import { Family, heroLocation, hasPlace, venueAddress } from "../wedding-flow";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { photoScale, sceneKey } from "@/lib/photo-framing";
@@ -178,12 +179,7 @@ function Hours(
   const clock = (iso: string) =>
     date(iso, { timeStyle: "short", hour12: true });
   const venue = main.venue;
-  const single = events.every(
-    (e) =>
-      e.venue.name === venue.name &&
-      e.venue.address === venue.address &&
-      e.venue.mapsUrl === venue.mapsUrl,
-  );
+
   const maps = (v: typeof venue) => (
     <a
       className="line"
@@ -240,8 +236,13 @@ function Hours(
   }).split(/\D+/);
   const long = events.some(
     (e) =>
-      [e.title, e.location, e.description, !single && e.venue.address].join("")
-        .length > 125,
+      [
+        e.title,
+        e.location,
+        e.description,
+        venueAddress(e.venue),
+        e.venue.name,
+      ].join("").length > 125,
   );
   return (
     <>
@@ -296,9 +297,15 @@ function Hours(
             <div className="date">
               <p>{dateParts.join(" · ")}</p>
               <div className="label">
-                {demo
-                  ? "Mumbai, India"
-                  : date(main.startsAt, { weekday: "long" })}
+                {demo ? (
+                  heroLocation(venue, "Mumbai, India")
+                ) : (
+                  <>
+                    {date(main.startsAt, { weekday: "long" })}
+                    <br />
+                    {heroLocation(venue)}
+                  </>
+                )}
               </div>
             </div>
             <a
@@ -342,6 +349,9 @@ function Hours(
                 <p key={i}>{line}</p>
               ))}
             <div className="signature">{names}</div>
+            {(couple.brideParent || couple.groomParent) && (
+              <Family couple={couple} />
+            )}
           </div>
         </section>
         <section className="titlecard">
@@ -404,12 +414,12 @@ function Hours(
                     </h3>
                     {e.location && <p>{e.location}</p>}
                     {e.description && <p className="detail">{e.description}</p>}
-                    {!single && (
+                    {hasPlace(e.venue) && (
                       <>
                         <p>
                           {e.venue.name}
                           <br />
-                          {e.venue.address}
+                          {venueAddress(e.venue)}
                         </p>
                         {maps(e.venue)}
                       </>
@@ -449,9 +459,7 @@ function Hours(
             unoptimized
           />
           <div className="location reveal">
-            <div className="label gold">
-              {single ? "All celebrations at" : "Wedding venue"}
-            </div>
+            <div className="label gold">Wedding Venue</div>
             <h2>
               {demo ? (
                 <>
@@ -463,7 +471,7 @@ function Hours(
                 venue.name
               )}
             </h2>
-            <p>{venue.address}</p>
+            <p>{venueAddress(venue)}</p>
             {venue.arrivalNote && <p>{venue.arrivalNote}</p>}
             {maps(venue)}
           </div>
@@ -543,7 +551,7 @@ function Hours(
         <nav>
           <a href="#invitation">Our note</a>
           <a href="#programme">Programme</a>
-          <a href="#venue">Venue</a>
+          <a href="#venue">Wedding Venue</a>
           {attire.length > 0 && <a href="#attire">Dress code</a>}
           <a href="#reply">{reply ? "RSVP" : "Last dance"}</a>
         </nav>

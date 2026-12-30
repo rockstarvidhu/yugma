@@ -84,6 +84,9 @@ test("plays the envelope video and starts music from the guest’s click", async
   const cover = screen.getByRole("region", { name: "Save the Date" });
   expect(cover.parentElement?.firstElementChild).toBe(cover);
   expect(cover).toHaveTextContent("Anna & Joel");
+  expect(screen.getByRole("region", { name: "Our Story" })).toHaveTextContent(
+    "Anna & Joel",
+  );
   expect(cover).toHaveTextContent("20 May 2027");
   expect(within(cover).getByRole("img")).toHaveAttribute(
     "alt",
@@ -92,15 +95,15 @@ test("plays the envelope video and starts music from the guest’s click", async
   expect(within(cover).getByRole("timer")).toBeInTheDocument();
   expect(
     within(cover).getByRole("link", { name: "Wedding details" }),
-  ).toHaveAttribute("href", "#terrace-celebration");
+  ).toHaveAttribute("href", "#terrace-story");
   expect(
     screen
       .getAllByRole("region")
       .map((section) => section.getAttribute("aria-labelledby")),
   ).toEqual([
     "terrace-title",
-    "terrace-events-title",
     "terrace-story-title",
+    "terrace-events-title",
     "terrace-album-title",
     "terrace-wishes-title",
   ]);
@@ -172,6 +175,9 @@ test("applies typography, event, and story edits and removes the optional palett
   await finishOpening(openEnvelope(), fireEvent.error);
   const cover = screen.getByRole("region", { name: "Save the Date" });
   expect(cover).toHaveTextContent("Rachel & Joel");
+  expect(screen.getByRole("region", { name: "Our Story" })).toHaveTextContent(
+    "Rachel & Joel",
+  );
   expect(cover).toHaveTextContent("5 June 2027");
   expect(cover.closest("[data-display-font]")).toHaveAttribute(
     "data-display-font",
@@ -186,7 +192,7 @@ test("applies typography, event, and story edits and removes the optional palett
       screen.getByRole("region", { name: "Live invitation preview" }),
     ).getByText("We met in Kochi."),
   ).toBeInTheDocument();
-  expect(screen.getByText("Garden Chapel")).toBeInTheDocument();
+  expect(within(cover).getByText("Garden Chapel")).toBeInTheDocument();
   expect(
     screen.queryByRole("heading", { name: "Dress to Celebrate" }),
   ).toBeNull();

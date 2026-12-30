@@ -1,4 +1,5 @@
 "use client";
+import { Family, heroLocation, hasPlace, venueAddress } from "../wedding-flow";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { guestTracks } from "../guest-tracks";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
@@ -194,7 +195,8 @@ function Album(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
               {couple.partnerOne} <i>&amp;</i> {couple.partnerTwo}
             </h1>
             <small>
-              {day.format(Date.parse(main.startsAt))} {demo && " · Kumarakom"}
+              {day.format(Date.parse(main.startsAt))} <br />
+              {heroLocation(venue, demo ? "Kumarakom" : undefined)}
             </small>
             <span className="cue">Scroll down ↓</span>
           </div>
@@ -230,6 +232,7 @@ function Album(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
               </>
             )}
           </h2>
+          <Family couple={couple} />
           {invitation.welcomeNote && <p>{invitation.welcomeNote}</p>}
           {!!images.length && (
             <div className="pair">
@@ -257,10 +260,10 @@ function Album(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
                       {event.title}
                     </h3>
                     {event.location && <p>{event.location}</p>}
-                    {!demo && (
+                    {!demo && hasPlace(event.venue) && (
                       <>
                         <p>{event.venue.name}</p>
-                        <p>{event.venue.address}</p>
+                        <p>{venueAddress(event.venue)}</p>
                         {event.venue.arrivalNote && (
                           <p>{event.venue.arrivalNote}</p>
                         )}
@@ -283,7 +286,7 @@ function Album(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
         </main>
         <section id="place">
           {photo(5)}
-          <small>Our venue</small>
+          <small>Wedding Venue</small>
           <h2 className={demo ? "" : "long"}>
             {demo ? (
               <>
@@ -295,7 +298,8 @@ function Album(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
               venue.name
             )}
           </h2>
-          <p>{venue.address}</p>
+          <p>{venueAddress(venue)}</p>
+          {venue.arrivalNote && <p>{venue.arrivalNote}</p>}
           <a href={directions(venue)} target="_blank" rel="noopener noreferrer">
             Directions ↗
           </a>

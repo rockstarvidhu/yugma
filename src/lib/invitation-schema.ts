@@ -57,6 +57,11 @@ export const partnerSchema = text("Partner name", 80);
 export const coupleSchema = z.object({
   partnerOne: partnerSchema,
   partnerTwo: partnerSchema,
+  brideSecond: z.boolean().optional(),
+  brideParent: optionalText("Bride’s parent", 160),
+  groomParent: optionalText("Groom’s parent", 160),
+  brideLate: z.boolean().optional(),
+  groomLate: z.boolean().optional(),
 });
 export const focalPositionSchema = z.object({
   zoom: z.number().min(1).max(2.5).optional(),
@@ -136,6 +141,7 @@ export const terraceBodyFonts = ["sans", "serif"] as const;
 export const TERRACE_SWATCH_COUNT = 5;
 
 const terraceDetailsSchema = z.strictObject({
+  customEventOrder: z.boolean().optional(),
   displayFont: z.enum(terraceDisplayFonts).optional(),
   bodyFont: z.enum(terraceBodyFonts).optional(),
   story: optionalText("Our story", 2400),
@@ -202,6 +208,7 @@ const mazhaDetailsSchema = z.strictObject({
 });
 
 export const weddingVenueSchema = z.object({
+  city: optionalText("City / location", 120),
   name: text("Venue name", 120),
   address: text("Venue address", 240),
   coordinates: z
@@ -218,6 +225,12 @@ export const weddingVenueSchema = z.object({
   arrivalNote: optionalText("Arrival note", 300),
   mapsUrl: webUrl("Map URL").optional(),
 });
+// A secondary event may be announced before the location is final.
+const pendingVenue = weddingVenueSchema.extend({
+  pending: z.literal(true),
+  name: z.string().trim().max(120).default(""),
+  address: z.string().trim().max(240).default(""),
+});
 export const weddingEventSchema = z.object({
   id: text("Event ID", 100),
   templePageId: text("Event page ID", 100).optional(),
@@ -226,7 +239,7 @@ export const weddingEventSchema = z.object({
   startsAt: eventDateTime,
   endsAt: eventDateTime.optional(),
   motif: z.enum(eventMotifs).optional(),
-  venue: weddingVenueSchema,
+  venue: z.union([pendingVenue, weddingVenueSchema]),
   location: optionalText("Event location", 240),
   description: optionalText("Ceremony description", 500),
   dressCode: optionalText("Dress code", 100),
@@ -369,6 +382,28 @@ export const invitationSchema = z
   })
   .superRefine((invitation, ctx) => {
     checkProgramme(invitation, ctx);
+    const mainId =
+      invitation.mazha?.mainEventId ??
+      invitation.temple?.mainEventId ??
+      invitation.noor?.mainEventId;
+    const designated =
+      invitation.events.find((e) => mainId && e.id === mainId) ??
+      invitation.events.find(
+        (e) => e.motif === "wedding-rings" && !e.templePageId,
+      ) ??
+      invitation.events.find(
+        (e) => /^(the )?wedding( ceremony)?$/i.test(e.title) && !e.templePageId,
+      );
+    if (
+      designated
+        ? "pending" in designated.venue
+        : invitation.events.every((e) => "pending" in e.venue)
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["events"],
+        message: "Add the wedding venue.",
+      });
     if (
       invitation.temple &&
       invitation.events.every((event) => event.templePageId)
@@ -382,7 +417,12 @@ export const invitationSchema = z
   });
 
 const draftEventSchema = weddingEventSchema
-  .extend({ venue: weddingVenueSchema.partial().strict() })
+  .extend({
+    venue: weddingVenueSchema
+      .extend({ pending: z.literal(true) })
+      .partial()
+      .strict(),
+  })
   .partial()
   .required({ id: true })
   .strict();

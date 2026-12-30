@@ -196,7 +196,8 @@
           "</g>"
         );
       }
-      return `<section class="hero"><div class="names">${monogram()}<h1>${names.map((n) => `<span style="--letters:${Math.max(4, [...n].length)}">${n}</span>`).join("<small>" + esc(L.weds) + "</small>")}</h1><span class="date">${esc(date)}</span></div>
+      const place = c.venue?.shortLocation ?? c.venue?.name;
+      return `<section class="hero"><div class="names">${monogram()}<h1>${names.map((n) => `<span style="--letters:${Math.max(4, [...n].length)}">${n}</span>`).join("<small>" + esc(L.weds) + "</small>")}</h1><span class="date">${esc(date)}${place ? "<br>" + esc(place) : ""}</span></div>
 <img class="palm" src="web/palm.webp" alt=""><img class="palm right" src="web/palm.webp" alt=""><div class="spark"></div>
 <svg viewBox="0 0 863 1823" class="drive" aria-label="${plate}"><defs><radialGradient id="shadow"><stop stop-color="#1b0806"/><stop offset="1" stop-color="#190706" stop-opacity="0"/></radialGradient><linearGradient id="ivory" x2="0" y2="1"><stop stop-color="#efad66"/><stop offset=".45" stop-color="#ffe0aa"/><stop offset="1" stop-color="#ffc27c"/></linearGradient></defs>
 ${car().slice(0, -4)}<g transform="translate(542 761) rotate(1.5) skewX(-4)"><rect x="-129" y="-51" width="258" height="103" rx="10" fill="url(#ivory)"/><text class="plate" y="22" font-size="${Math.min(64, 351 / plate.length)}">${plate}</text></g><g class="tails" fill="#ff4713"><ellipse cx="158" cy="607" rx="31" ry="69"/><ellipse cx="991" cy="643" rx="30" ry="66"/></g></g></svg>
@@ -232,8 +233,9 @@ ${car().slice(0, -4)}<g transform="translate(542 761) rotate(1.5) skewX(-4)"><re
       `<a target="_blank" rel="noopener noreferrer" href="${mapLink(o)}">${esc(L.map)} ↗</a>`;
     const para = (s) => (s ? "<p>" + esc(s) + "</p>" : "");
     function event(e, i) {
-      const loc = e.address || e.map ? { ...e, name: e.place || "" } : c.venue;
-      return `<article class="frame f${i % 3}"><div class="object">${clean(e.illustration) ? '<img src="' + clean(e.illustration) + '" alt="">' : illustration(e.icon)}</div><h3>${esc(e.name)}</h3><time>${esc(fmt(e.start, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }))}</time>${para(e.place)}${para(e.address)}${e.dress ? "<em>" + esc(e.dress) + "</em>" : ""}${para(e.description)}${loc ? link(loc) : ""}</article>`;
+      const loc =
+        e.address || e.place || e.map ? { ...e, name: e.place || "" } : null;
+      return `<article class="frame f${i % 3}"><div class="object">${clean(e.illustration) ? '<img src="' + clean(e.illustration) + '" alt="">' : illustration(e.icon)}</div><h3>${esc(e.name)}</h3><time>${esc(fmt(e.start, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }))}</time>${para(e.place)}${para(e.address)}${para(e.note)}${e.dress ? "<em>" + esc(e.dress) + "</em>" : ""}${para(e.description)}${loc ? link(loc) : ""}</article>`;
     }
     function route() {
       return `<svg class="route" viewBox="0 0 640 255"><g transform="translate(108 112)" stroke="currentColor" fill="none"><circle r="78"/><circle r="69" stroke-dasharray="2 5" stroke-width="6"/>${Array.from({ length: 8 }, (_, i) => `<path transform="rotate(${45 * i})" d="M-11 0 L0 ${i % 2 ? 41 : 92} L11 0" fill="${i % 2 ? "#b8864d" : "#ffe3af"}"/>`).join("")}<circle r="10" fill="#741f20"/></g><path id="path" d="M186 118 C310 240 330 12 458 122 S566 89 590 55" stroke="currentColor" stroke-width="3" stroke-dasharray="4 11" fill="none"/><circle cx="591" cy="55" r="12" fill="#ae261b" stroke="currentColor" stroke-width="4"/><g id="mini" transform="translate(351 105)"><g transform="translate(-57 -72) scale(.087)"><image href="web/rear.webp" width="1536" height="1024"/><rect x="403" y="700" width="275" height="120" fill="#ffdfa3"/><text x="540" y="784" class="plate" font-size="62">${plate}</text></g></g></svg>`;
@@ -246,12 +248,12 @@ ${car().slice(0, -4)}<g transform="translate(542 761) rotate(1.5) skewX(-4)"><re
     main.innerHTML =
       hero() +
       `
-<section class="day"><div class="path"></div><div class="intro">${monogram()}${[c.invocation, ...(c.grandparents || []), ...(c.parents || []), c.intro].map(para).join("")}<h2>${names.join(" &amp; ")}</h2>${para(c.invitation)}<small>${esc(c.city)}</small></div>
+<section class="day"><div class="path"></div><div class="intro">${monogram()}${[c.invocation, ...(c.grandparents || []), ...(c.parents || []), c.intro].map(para).join("")}<h2>${names.join(" &amp; ")}</h2>${c.family?.some((line, i) => line !== c.names[i]) ? c.family.map(para).join("") : ""}${para(c.invitation)}<small>${esc(c.city)}</small></div>
 ${eventList.length ? "<h2>" + esc(L.events) + '</h2><div class="events" data-count="' + eventList.length + '">' + eventList.map(event).join("") + "</div>" : ""}</section>
 <section class="night"><div class="midway">${illustration("car")}</div><div id="couple-portrait"></div>
 ${pic.length ? `<h2>${esc(L.couple)}</h2><div class="gallery"><div id="photo"></div><div class="switch"><button id="prev" aria-label="${esc(L.prev)}">‹</button><span id="index" aria-live="polite"></span><button id="next" aria-label="${esc(L.next)}">›</button></div></div>` : ""}
 ${para(c.note)}${monogram()}
-${c.venue ? `<h2>${esc(L.venue)}</h2>${route()}<h3>${esc(c.venue.name)}</h3>${para(c.venue.address)}${c.demo ? "<em>" + esc(L.area) + "</em>" : ""}<div class="actions">${link(c.venue)}</div>` : ""}
+${c.venue ? `<h2>Wedding Venue</h2>${route()}<h3>${esc(c.venue.name)}</h3>${para(c.venue.address)}${para(c.venue.note)}${c.demo ? "<em>" + esc(L.area) + "</em>" : ""}<div class="actions">${link(c.venue)}</div>` : ""}
 ${eventList.length ? '<button id="calendar">' + esc(L.calendar) + "</button>" : ""}
 ${info.length ? `<h2>${esc(L.info)}</h2><div class="info">${info.map(([k, n, v]) => `<details><summary>${{ travel: "✈", parking: "Ⓟ", dress: "♢", tag: "#", stay: "⌂", contact: "✆" }[k] || "✧"}　${esc(n)}</summary>${para(v)}</details>`).join("")}</div>` : ""}
 ${r?.enabled ? `<h2>${esc(L.reply)}</h2>${r.deadline ? para(L.by + " " + r.deadline) : ""}<button id="open">${esc(L.open)}</button>` : ""}</section>
@@ -391,11 +393,7 @@ ${r?.enabled ? `<h2>${esc(L.reply)}</h2>${r.deadline ? para(L.by + " " + r.deadl
           "DTEND:" + stamp(e.end || Date.parse(e.start) + 3600000),
           "SUMMARY:" + icsText(c.names.join(" & ") + " — " + e.name),
           "LOCATION:" +
-            icsText(
-              [e.place, e.address || c.venue?.address]
-                .filter(Boolean)
-                .join(", "),
-            ),
+            icsText([e.place, e.address].filter(Boolean).join(", ")),
           "END:VEVENT",
         ]),
         "END:VCALENDAR",
