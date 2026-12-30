@@ -1,3 +1,4 @@
+import { PaymentProvider, PaymentSteps, PaymentHeading } from "./PaymentStage";
 import {
   act,
   cleanup,
@@ -207,14 +208,21 @@ describe("Studio Test Mode checkout", () => {
         .mockResolvedValueOnce(Response.json({ state: "processing" }))
         .mockResolvedValueOnce(Response.json({ state: "verified" }));
       render(
-        <CheckoutButton
-          draftId={draftId}
-          amount={order.amount}
-          currency={order.currency}
-          initialState="processing"
-          keyId={keyId}
-          publishUrl={`/publish/${draftId}`}
-        />,
+        <PaymentProvider state="processing">
+          <PaymentSteps />
+          <PaymentHeading />
+          <CheckoutButton
+            draftId={draftId}
+            amount={order.amount}
+            currency={order.currency}
+            initialState="processing"
+            keyId={keyId}
+            publishUrl={`/publish/${draftId}`}
+          />
+        </PaymentProvider>,
+      );
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+        "Checking your payment",
       );
       expect(screen.getByRole("status")).toHaveTextContent(
         "Processing payment.",
@@ -228,6 +236,13 @@ describe("Studio Test Mode checkout", () => {
         screen.queryByRole("link", { name: "Review and publish" }),
       ).not.toBeInTheDocument();
       await act(() => vi.advanceTimersByTimeAsync(5000));
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+        "Payment confirmed",
+      );
+      expect(screen.getByText("Confirmation")).toHaveAttribute(
+        "aria-current",
+        "step",
+      );
       expect(screen.getByText(verifiedCopy)).toBeVisible();
       expect(
         screen.getByRole("link", { name: "Review and publish" }),

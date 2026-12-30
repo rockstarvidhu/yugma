@@ -88,38 +88,42 @@ export default async function PublishPage({
         data-art={storefrontPhotoReviewEnabled() ? "review" : "brand"}
       >
         <div className="ready-content">
-          <BrandLogo
-            variant="emblem"
-            tone="sand"
-            decorative
-            className="ready-mark"
-          />
-          <h1>Your invitation is ready.</h1>
-          <p>{publication.test_publication_title}</p>
-          {published?.locksAt && (await weddingLocked(published)) && (
-            <p>
-              Customization is locked. Your guests can still view your
-              invitation until the three-month anniversary.
-            </p>
-          )}
-          <a
-            className="ready-view"
-            href={invitationPath(publication.share_slug)}
-          >
-            View My Invitation <span aria-hidden="true">→</span>
-          </a>
-          {withinEditWindow(published) && (
-            <Link
-              className="ready-manage"
-              prefetch={false}
-              href={"/studio/" + id}
+          <div className="ready-story">
+            <BrandLogo
+              variant="emblem"
+              tone="sand"
+              decorative
+              className="ready-mark"
+            />
+            <h1>Your invitation is ready.</h1>
+            <p>{publication.test_publication_title}</p>
+            {published?.locksAt && (await weddingLocked(published)) && (
+              <p>
+                Customization is locked. Your guests can still view your
+                invitation until the three-month anniversary.
+              </p>
+            )}
+            <a
+              className="ready-view"
+              href={invitationPath(publication.share_slug)}
             >
-              Edit invitation
-            </Link>
-          )}
-          <Link className="ready-manage" href="/studio">
-            Manage Invitation
-          </Link>
+              View My Invitation <span aria-hidden="true">→</span>
+            </a>
+            <div className="ready-links">
+              {withinEditWindow(published) && (
+                <Link
+                  className="ready-manage"
+                  prefetch={false}
+                  href={"/studio/" + id}
+                >
+                  Edit invitation
+                </Link>
+              )}
+              <Link className="ready-manage" href="/studio">
+                Manage Invitation
+              </Link>
+            </div>
+          </div>
           <ShareInvitation
             version={published?.version}
             slug={publication.share_slug}
@@ -173,65 +177,74 @@ export default async function PublishPage({
 
   return (
     <StudioShell title="Review and publish" back={edit}>
-      <section
-        className="studio-panel grid gap-3"
-        aria-labelledby="publication-heading"
-      >
-        <h2 id="publication-heading" className="font-editorial text-2xl">
-          Publish your invitation
-        </h2>
-        {verified ? (
-          <p>
-            {mode === "test" ? "Test payment" : "Payment"} verified. You can
-            still edit your draft before publishing.
-          </p>
-        ) : (
-          <>
-            <p>
-              {state === "suspended" || state === "revoked"
-                ? "Guest access is disabled for this payment. Your invitation is saved."
-                : order
-                  ? "Verify your payment to publish this invitation."
-                  : "Payment status is temporarily unavailable."}
-            </p>
-            <Link
-              className="studio-link"
-              href={`/checkout/${id}`}
-              prefetch={false}
-            >
-              Check payment status
-            </Link>
-          </>
-        )}
-        {!invitation.success && (
-          <p>
-            Complete both names, the timezone and every ceremony’s details to
-            publish.
-          </p>
-        )}
-        {verified && invitation.success && (
-          <PublishForm
-            id={id}
-            title={title}
-            slug={suggestSlug(title)}
-            version={draft.version}
-          />
-        )}
-      </section>
-      {invitation.success && (
-        <section className="studio-panel" aria-labelledby="review-preview">
-          <h2 id="review-preview" className="font-editorial text-2xl">
-            Guest preview
+      <div className="publish-review">
+        <section
+          className="studio-panel grid gap-3"
+          aria-labelledby="publication-heading"
+        >
+          <h2 id="publication-heading" className="font-editorial text-2xl">
+            Publish your invitation
           </h2>
-          <InvitationRenderer
-            existingInvitation
-            templateId={draft.templateKey}
-            invitation={invitation.data}
-            privateDraftId={id}
-            embedded
-          />
+          {verified ? (
+            <p className="publish-paid">
+              {mode === "test" ? "Test payment" : "Payment"} verified. You can
+              still edit your draft before publishing.
+            </p>
+          ) : (
+            <>
+              <p>
+                {state === "suspended" || state === "revoked"
+                  ? "Guest access is disabled for this payment. Your invitation is saved."
+                  : order
+                    ? "Verify your payment to publish this invitation."
+                    : "Payment status is temporarily unavailable."}
+              </p>
+              <Link
+                className="studio-link"
+                href={`/checkout/${id}`}
+                prefetch={false}
+              >
+                Check payment status
+              </Link>
+            </>
+          )}
+          {!invitation.success && (
+            <p>
+              Complete both names, the timezone and every ceremony’s details to
+              publish.
+            </p>
+          )}
+          {verified && invitation.success && (
+            <PublishForm
+              id={id}
+              title={title}
+              slug={suggestSlug(title)}
+              version={draft.version}
+            />
+          )}
         </section>
-      )}
+        {invitation.success && (
+          <section className="studio-panel" aria-labelledby="review-preview">
+            <h2 id="review-preview" className="font-editorial text-2xl">
+              Guest preview
+            </h2>
+            <div
+              className="publish-window"
+              tabIndex={0}
+              role="region"
+              aria-label="Invitation preview"
+            >
+              <InvitationRenderer
+                existingInvitation
+                templateId={draft.templateKey}
+                invitation={invitation.data}
+                privateDraftId={id}
+                embedded
+              />
+            </div>
+          </section>
+        )}
+      </div>
     </StudioShell>
   );
 }

@@ -53,19 +53,22 @@ export function ShareInvitation({
         Share your invitation
       </h2>
       <p>Anyone with this link can view the invitation.</p>
-      <label className="studio-field">
-        Invitation link
-        <input ref={link} value={url || path} readOnly />
-      </label>
+      <div className="ready-copy">
+        <label className="studio-field">
+          Invitation link
+          <input ref={link} value={url || path} readOnly />
+        </label>
+        <Button variant="secondary" onClick={() => void copy()} disabled={!url}>
+          Copy link
+        </Button>
+      </div>
       <div className="flex flex-wrap items-center gap-3">
         {nativeShare && (
           <Button onClick={() => void share()} disabled={!url}>
             Share invitation
           </Button>
         )}
-        <Button variant="secondary" onClick={() => void copy()} disabled={!url}>
-          Copy link
-        </Button>
+
         {url && (
           <a
             className="studio-link"

@@ -1,3 +1,4 @@
+import { PaymentSteps, PaymentHeading, PaymentProvider } from "./PaymentStage";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -86,11 +87,11 @@ export function CheckoutView({
     .find(Boolean);
   const src = asset ? draftMediaPath(id, asset) : template?.preview.src;
   const studio = "/studio/" + id;
-  const verified = state === "verified";
+
   const active = ["pending", "ready", "failed"].includes(state);
   const features = template?.features.map(([label]) => label).slice(0, 3) ?? [];
   return (
-    <main className="yc">
+    <PaymentProvider state={state} key={state}>
       <header>
         <BrandLogo
           href="/"
@@ -98,20 +99,7 @@ export function CheckoutView({
           label="Yugma home"
           className="yc-logo"
         />
-        <ol aria-label="Checkout steps">
-          <li>
-            <span>
-              <V4Icon name="check" size={16} />
-            </span>
-            Personalise
-          </li>
-          <li aria-current={!verified ? "step" : undefined}>
-            <span>2</span>Payment
-          </li>
-          <li aria-current={verified ? "step" : undefined}>
-            <span>3</span>Confirmation
-          </li>
-        </ol>
+        <PaymentSteps />
         <div className="yc-secure">
           <svg
             width="17"
@@ -129,18 +117,7 @@ export function CheckoutView({
         </div>
       </header>
       <div className="yc-wrap">
-        <div className="yc-intro">
-          <h1>
-            {verified
-              ? "Payment confirmed"
-              : active
-                ? "Almost yours."
-                : "Payment status"}
-          </h1>
-          {active && (
-            <p>Take one last look at your invitation before you pay.</p>
-          )}
-        </div>
+        <PaymentHeading />
         <div className="yc-grid">
           <section>
             <div
@@ -296,6 +273,6 @@ export function CheckoutView({
           </section>
         </div>
       </div>
-    </main>
+    </PaymentProvider>
   );
 }

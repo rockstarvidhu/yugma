@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AccountShell } from "@/components/account/AccountShell";
@@ -30,9 +31,8 @@ export default async function OrdersPage({
       ? Number(query)
       : 1;
   const results = await listOwnedOrders(reader, page).catch(() => null);
-  const names = new Map(
-    getStorefrontCatalogue().map((item) => [item.templateId, item.name]),
-  );
+  const designs = getStorefrontCatalogue();
+  const names = new Map(designs.map((item) => [item.templateId, item.name]));
   names.set("afterglow", "Afterglow");
   names.set("heirloom", "Heirloom");
   return (
@@ -44,13 +44,28 @@ export default async function OrdersPage({
       {!results ? (
         <p role="alert">We couldn’t load your orders. Please try again.</p>
       ) : results.orders.length ? (
-        <ul className="ux-list">
+        <ul className="ux-list yc-orders">
           {results.orders.map((order) => {
             const status = orderDisplayStatus(order);
+            const design = designs.find(
+              (item) => item.templateId === order.templateKey,
+            );
             const date = order.verified_at ?? order.created_at;
             return (
-              <li className="ux-panel ux-order-row" key={order.id}>
-                <div>
+              <li
+                className="ux-panel ux-order-row"
+                key={order.id}
+                data-status={status}
+              >
+                {design && (
+                  <Image
+                    src={design.preview.src}
+                    alt=""
+                    width={72}
+                    height={94}
+                  />
+                )}
+                <div className="yc-order-info">
                   <span className="ux-status-badge">
                     {status}
                     {order.payment_mode === "test" ? " · Test Mode" : ""}

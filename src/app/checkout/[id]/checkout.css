@@ -429,3 +429,117 @@
     gap: 10px;
   }
 }
+
+.yc[data-payment]:not([data-payment="ready"]) {
+  & .yc-summary > ul,
+  & .yc-provider {
+    display: none;
+  }
+  & .yc-actions > p:first-of-type:not(:empty) {
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #f6efdc;
+    color: #704918;
+    border-radius: 12px;
+    padding: 13px 16px;
+    text-align: left;
+    margin: 0 0 5px;
+    font-size: 0.9rem;
+    &::before {
+      content: "i";
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 23px;
+      height: 23px;
+      border: 1.5px solid;
+      border-radius: 50%;
+      font-weight: 700;
+    }
+  }
+  &[data-payment="processing"] .yc-actions > p:first-of-type:not(:empty) {
+    background: #edf1f4;
+    color: #264b60;
+    &::before {
+      content: "";
+      border-right-color: transparent;
+      animation: yc-spin 1s linear infinite;
+    }
+  }
+  &:is([data-payment="failed"], [data-payment="revoked"])
+    .yc-actions
+    > p:first-of-type:not(:empty) {
+    background: #f9eae3;
+    color: #8e3923;
+    &::before {
+      content: "!";
+    }
+  }
+  &[data-payment="verified"] {
+    & .yc-total,
+    & .yc-product > b {
+      display: none;
+    }
+    & .yc-actions > p:first-of-type:not(:empty) {
+      background: #e7f1e5;
+      color: var(--ink);
+      &::before {
+        content: "✓";
+      }
+    }
+    & .ux-confirmation {
+      display: grid;
+      gap: 6px;
+      background: none;
+      padding: 10px 0 16px;
+      overflow-wrap: anywhere;
+    }
+    & .ux-confirmation h3 {
+      font-weight: 700;
+    }
+    & .ux-money {
+      font-size: 1.8rem;
+      color: var(--ink);
+    }
+    & .studio-primary-link {
+      display: flex;
+      justify-content: center;
+      justify-self: stretch;
+      border-radius: 40px;
+      background: var(--ink);
+      color: white;
+      font-weight: 700;
+      align-items: center;
+      min-height: 48px;
+    }
+  }
+}
+@keyframes yc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yc[data-payment="processing"]
+    .yc-actions
+    > p:first-of-type:not(:empty)::before {
+    animation: none !important;
+  }
+}
+@media (min-width: 761px) and (max-height: 760px) {
+  .yc[data-payment="verified"] .yc-summary .ux-confirmation {
+    padding: 0;
+    gap: 3px;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    & .ux-money {
+      font-size: 1.45rem;
+    }
+    & .yv4-text-link,
+    & .ux-order-reference {
+      font-size: 0.8rem;
+    }
+  }
+}
