@@ -22,9 +22,7 @@ it("updates the front page and removes sample content in a personal invitation",
     invitation.events[2].startsAt,
   );
   expect(doc.querySelector("#rsvp")).toBeTruthy();
-  expect(doc.querySelectorAll("a[target=_blank].cap")).toHaveLength(
-    invitation.events.length + 1,
-  );
+  expect(doc.querySelectorAll("a[target=_blank].cap")).toHaveLength(1);
   const next = {
     ...invitation,
     couple: { partnerOne: "Kiran", partnerTwo: "Tara" },
@@ -35,12 +33,10 @@ it("updates the front page and removes sample content in a personal invitation",
   };
   rerender(<WeddingGazette invitation={next} />);
   expect(doc.querySelector("h1 .names")?.textContent).toBe("Kiran & Tara");
-  expect(doc.querySelector("#front .line")).toHaveTextContent(
-    next.events[0].venue.name,
-  );
-  expect(doc.querySelector("#story")).toHaveTextContent("Kiran & Tara");
   expect(doc.querySelectorAll("article")).toHaveLength(1);
-  expect(doc.querySelector("#clock,#rsvp,.photo,#album,footer")).toBeNull();
+  expect(
+    doc.querySelector("#story,#clock,#rsvp,.photo,#album,footer"),
+  ).toBeNull();
   expect(doc.querySelector(".notice a")?.getAttribute("href")).toBe(
     next.events[0].venue.mapsUrl,
   );

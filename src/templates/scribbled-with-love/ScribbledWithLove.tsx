@@ -1,11 +1,4 @@
 "use client";
-import {
-  Family,
-  heroLocation,
-  hasPlace,
-  venueAddress,
-  mainCeremony,
-} from "../wedding-flow";
 import { guestTracks } from "../guest-tracks";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
@@ -84,21 +77,14 @@ export function ScribbledWithLove({
     hour: "numeric",
     minute: "2-digit",
   });
-  const wedding = mainCeremony(invitation);
-  const coverDate = wedding ? date.format(Date.parse(wedding.startsAt)) : null;
-  const city = wedding?.venue.city || details?.city;
-  const place = heroLocation(wedding?.venue, city);
   const first = chronological.at(0)?.startsAt;
   const last = chronological.at(-1)?.startsAt;
-  const celebrationDates =
-    first &&
-    last &&
-    date.format(Date.parse(first)) !== date.format(Date.parse(last))
+  const coverDate =
+    first && last
       ? date
           .formatRange(Date.parse(first), Date.parse(last))
           .replace(/\s+/g, " ")
       : null;
-
   const hasTimes = events.some(
     (event) => !details?.dateOnlyEventIds?.includes(event.id),
   );
@@ -156,7 +142,6 @@ export function ScribbledWithLove({
         : [];
     });
   const hasStory = Boolean(
-    invitation.couple.partnerOne ||
     invitation.welcomeNote ||
     details?.storyEnding ||
     storyPortrait ||
@@ -240,16 +225,14 @@ export function ScribbledWithLove({
             {details?.announcement && (
               <p className="swl-announcement">{details.announcement}</p>
             )}
-            {celebrationDates && <p className="swl-meta">{celebrationDates}</p>}
             {coverDate && (
               <p className="swl-meta">
-                <Doodle name="calendar" /> {celebrationDates && "Wedding · "}
-                {coverDate}
+                <Doodle name="calendar" /> {coverDate}
               </p>
             )}
-            {place && (
+            {details?.city && (
               <p className="swl-meta">
-                <Doodle name="pin" /> {place}
+                <Doodle name="pin" /> {details.city}
               </p>
             )}
             {nextId && (
@@ -287,7 +270,6 @@ export function ScribbledWithLove({
                 </>
               )}
             </h2>
-            <Family couple={invitation.couple} />
             {invitation.welcomeNote && (
               <p className="swl-story-first">{invitation.welcomeNote}</p>
             )}
@@ -366,6 +348,9 @@ export function ScribbledWithLove({
                           </time>
                         )}
                       </p>
+                      <p className="swl-meta">
+                        <Doodle name="pin" /> {event.venue.name}
+                      </p>
 
                       {event.location &&
                         event.location !== event.venue.name &&
@@ -374,27 +359,15 @@ export function ScribbledWithLove({
                         )}
                       {event.description && <p>{event.description}</p>}
                       {event.dressCode && <p>Attire: {event.dressCode}</p>}
-                      {hasPlace(event.venue) && (
-                        <VenueDirections
-                          key={JSON.stringify(event.venue)}
-                          venue={{
-                            ...event.venue,
-                            address: venueAddress(event.venue),
-                          }}
-                        />
-                      )}
+                      <VenueDirections
+                        key={JSON.stringify(event.venue)}
+                        venue={event.venue}
+                      />
                     </div>
                   </li>
                 );
               })}
             </ol>
-            <h2 className="swl-script swl-underlined">Wedding Venue</h2>
-            <VenueDirections
-              venue={{
-                ...wedding.venue,
-                address: venueAddress({ ...wedding.venue, city }),
-              }}
-            />
           </div>
         </section>
       )}

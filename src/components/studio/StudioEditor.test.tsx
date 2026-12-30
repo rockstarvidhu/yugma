@@ -68,7 +68,7 @@ const response = (draft: Draft) => Response.json({ draft });
 const failure = (status: number) =>
   Response.json({ error: { message: "Request failed" } }, { status });
 const button = (name: string) => screen.getByRole("button", { name });
-const nameField = () => screen.getByLabelText("Bride’s name");
+const nameField = () => screen.getByLabelText("Partner 1 name");
 
 function edit(draft = fixture, mediaAvailable = false) {
   render(
@@ -457,12 +457,11 @@ describe("Studio draft editor", () => {
     ).toBeTruthy();
     const change = (label: string, value: string) =>
       fireEvent.change(screen.getByLabelText(label), { target: { value } });
-    change("Bride’s name", "Leela");
-    change("Groom’s name", "Ravi");
+    change("Partner 1 name", "Leela");
+    change("Partner 2 name", "Ravi");
     change("Date", "2027-06-18");
     change("Time (IST)", "10:30");
     change("Venue name", "Kumarakom Lake Resort");
-    change("City / location", "Kumarakom");
     change("Venue address", "Kumarakom, Kottayam, Kerala");
     for (const action of [
       "Continue to photos",
@@ -471,7 +470,7 @@ describe("Studio draft editor", () => {
       "Review invitation",
     ])
       fireEvent.click(button(action));
-    expect(screen.getByText("Kumarakom Lake Resort, Kumarakom")).toBeTruthy();
+    expect(screen.getByText("Kumarakom Lake Resort")).toBeTruthy();
     expect(screen.getByText("Leela & Ravi · 18 June 2027")).toBeTruthy();
     fireEvent.click(button("Edit Couple details"));
     for (const [label, value] of [
@@ -499,8 +498,9 @@ describe("Studio draft editor", () => {
     vi.stubGlobal("fetch", request);
     edit();
     expect(nameField()).toHaveValue("Tara");
-    expect(screen.getByLabelText("Time (IST)")).toHaveValue("17:30");
-    expect(screen.getByLabelText("Date")).toHaveValue("2027-12-12");
+    expect(screen.getAllByLabelText("Date and time")[0]).toHaveValue(
+      "2027-12-12T17:30",
+    );
     fireEvent.change(nameField(), { target: { value: "Asha" } });
     fireEvent.click(button("Remove ceremony 2"));
     fireEvent.change(screen.getByLabelText("Venue name"), {
@@ -551,7 +551,7 @@ describe("Studio draft editor", () => {
     edit(initial);
     fireEvent.change(nameField(), { target: { value: "Asha" } });
     fireEvent.click(button("Add ceremony"));
-    expect(screen.getByLabelText("Wedding event name")).toBeRequired();
+    expect(screen.getByLabelText("Ceremony name")).toHaveFocus();
     fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
     await waitFor(() =>
       expect(screen.getByRole("status")).toHaveTextContent("Draft saved"),
@@ -560,7 +560,7 @@ describe("Studio draft editor", () => {
     expect(data.couple).toEqual({ partnerOne: "Asha" });
     expect(data.events).toEqual([{ id: expect.any(String) }]);
     fireEvent.click(button("Preview invitation"));
-    expect(screen.getByLabelText("Groom’s name")).toHaveAttribute(
+    expect(screen.getByLabelText("Partner 2 name")).toHaveAttribute(
       "aria-invalid",
       "true",
     );
@@ -749,7 +749,9 @@ describe("Studio draft editor", () => {
       .mockResolvedValue(response({ ...fixture, version: 3 }));
     vi.stubGlobal("fetch", request);
     edit();
-    const date = screen.getByLabelText("Date") as HTMLInputElement;
+    const date = screen.getAllByLabelText(
+      "Date and time",
+    )[0] as HTMLInputElement;
     fireEvent.change(date, { target: { value: "" } });
     const nativeState = { badInput: true };
     // Chromium reports an empty value with badInput=true while date parts are incomplete.
@@ -767,9 +769,6 @@ describe("Studio draft editor", () => {
     expect(date).toHaveAttribute("aria-invalid", "true");
 
     nativeState.badInput = false;
-    fireEvent.change(screen.getByLabelText("Time (IST)"), {
-      target: { value: "" },
-    });
     fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
     await waitFor(() =>
       expect(screen.getByRole("status")).toHaveTextContent("Draft saved"),
@@ -878,11 +877,11 @@ it.each([
     );
     vi.stubGlobal("fetch", request);
     edit(initial, true);
-    fireEvent.change(screen.getByLabelText("Wedding event name"), {
+    fireEvent.change(screen.getAllByLabelText("Ceremony name")[0], {
       target: { value: "Muhurtham" },
     });
     fireEvent.click(button("Add ceremony"));
-    fireEvent.change(screen.getAllByLabelText("Ceremony name")[1], {
+    fireEvent.change(screen.getAllByLabelText("Ceremony name")[2], {
       target: { value: "Dinner" },
     });
     fireEvent.click(button("Move ceremony 3 up"));
@@ -1258,7 +1257,7 @@ it("adds a separate venue and artwork without moving the Mazha wedding or saving
   expect(request).not.toHaveBeenCalled();
   fireEvent.click(button("+ Add celebration"));
   const dialog = within(screen.getByRole("dialog"));
-  expect(dialog.getByLabelText("Same venue as the wedding")).not.toBeChecked();
+  fireEvent.click(dialog.getByText("Same venue as the wedding"));
   fireEvent.change(dialog.getByLabelText("Venue name"), {
     target: { value: "Lake" },
   });
@@ -1417,80 +1416,3 @@ it.each(activeTemplates)(
     );
   },
 );
-
-it("keeps family roles, wedding fields and independent celebration venues after save and reopen", async () => {
-  vi.stubGlobal(
-    "IntersectionObserver",
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
-  );
-  vi.stubGlobal("matchMedia", () => ({
-    matches: false,
-    addEventListener() {},
-    removeEventListener() {},
-  }));
-  const initial = {
-    ...complete,
-    templateKey: "mazha",
-    data: {
-      ...complete.data,
-      mazha: { edition: "backwaters" as const, mainEventId: "ceremony" },
-    },
-  };
-  let saved = initial as Draft;
-  const request = vi.fn().mockImplementation((_url, init) => {
-    saved = {
-      ...saved,
-      version: saved.version + 1,
-      data: JSON.parse(init.body).data,
-    };
-    return Promise.resolve(response(saved));
-  });
-  vi.stubGlobal("fetch", request);
-  edit(initial);
-  fireEvent.change(screen.getByLabelText("First name shown"), {
-    target: { value: "groom" },
-  });
-  fireEvent.change(screen.getByLabelText("D/O – Parent (optional)"), {
-    target: { value: "Lalitha" },
-  });
-  fireEvent.click(screen.getByLabelText("Bride’s parent is late"));
-  fireEvent.change(screen.getByLabelText("City / location (optional)"), {
-    target: { value: "Kochi" },
-  });
-  fireEvent.click(button("+ Add celebration"));
-  const dialog = within(screen.getByRole("dialog"));
-  fireEvent.change(dialog.getByLabelText("Event description (optional)"), {
-    target: { value: "Wear yellow" },
-  });
-  fireEvent.change(dialog.getByLabelText("City / location"), {
-    target: { value: "Thrissur" },
-  });
-  fireEvent.click(dialog.getByRole("button", { name: "Add celebration" }));
-  fireEvent.click(button("Move Haldi up"));
-  fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
-  await waitFor(() => expect(request).toHaveBeenCalled());
-  expect(saved.data.events?.[0]).toMatchObject({
-    title: "Haldi",
-    description: "Wear yellow",
-    venue: { city: "Thrissur", pending: true },
-  });
-  expect(saved.data.events?.[1]).toMatchObject({
-    id: "ceremony",
-    venue: { name: "Garden", address: "Kochi", city: "Kochi" },
-  });
-  cleanup();
-  edit(saved);
-  expect(screen.getByLabelText("Bride’s name")).toHaveValue("Neel");
-  expect(screen.getByLabelText("Bride’s parent is late")).toBeChecked();
-  expect(screen.getByLabelText("D/O – Parent (optional)")).toHaveValue(
-    "Lalitha",
-  );
-  fireEvent.click(button("Haldi"));
-  const reopened = within(screen.getByRole("dialog"));
-  expect(reopened.getByLabelText("City / location")).toHaveValue("Thrissur");
-  expect(reopened.getByLabelText("Venue address")).toHaveValue("");
-});

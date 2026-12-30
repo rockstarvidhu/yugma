@@ -488,9 +488,6 @@ export function StudioEditor({
       [events[index], events[to]] = [events[to], events[index]];
       return {
         ...withEvents(current, events),
-        ...(terrace && {
-          terrace: { ...current.terrace, customEventOrder: true },
-        }),
         ...(scrapbook &&
           !kalyani && {
             scribbled: { ...current.scribbled, customEventOrder: true },
@@ -531,10 +528,6 @@ export function StudioEditor({
     markEdited();
   }
 
-  function requiresCity(id: string) {
-    const original = initialDraft.data.events?.find((e) => e.id === id)?.venue;
-    return !original?.address || !!original.city;
-  }
   // Navigation validates visible fields separately from incomplete draft saves.
   function canContinue(destination: string, parsed = snapshot()) {
     const final = destination === "review" || destination === "preview";
@@ -581,9 +574,7 @@ export function StudioEditor({
             ? "Enter the date and time."
             : "Please fill in this field.";
       }
-      if (checkVenue && (primary || !item.venue?.pending)) {
-        if (primary && !baptism && requiresCity(item.id))
-          requireText(path + ".venue.city", item.venue?.city);
+      if (checkVenue) {
         requireText(path + ".venue.name", item.venue?.name);
         requireText(path + ".venue.address", item.venue?.address);
       }
@@ -609,7 +600,7 @@ export function StudioEditor({
     const quickPath =
       first.startsWith("events." + main + ".") &&
       (activeSection === "couple" || !draft.events?.length) &&
-      /\.(date|time|startsAt|venue\.(name|address|city|mapsUrl))$/.test(first);
+      /\.(date|time|startsAt|venue\.(name|address|mapsUrl))$/.test(first);
     if (quickPath) setSection("couple");
     else revealIssue([{ path: first, message: problems[first] }]);
     return false;
@@ -641,14 +632,14 @@ export function StudioEditor({
   function snapshot(): ReturnType<typeof readEditorSnapshot> {
     const invalidDates = Array.from(
       formRef.current?.querySelectorAll<HTMLInputElement>(
-        'input[type="datetime-local"],input[id^="studio-events-"][type="date"],input[id^="studio-events-"][type="time"]',
+        'input[type="datetime-local"]',
       ) ?? [],
     ).flatMap((input) =>
       input.validity.badInput
         ? [
             {
               path: input.id.replace(
-                /^studio-events-(\d+)-(startsAt|endsAt|date|time)$/,
+                /^studio-events-(\d+)-(startsAt|endsAt)$/,
                 "events.$1.$2",
               ),
               message:
@@ -708,13 +699,7 @@ export function StudioEditor({
   function revealIssue(issues?: FieldIssue[]) {
     const path = issues?.[0]?.path.replace(/^data\./, "");
     if (!path) return;
-    if (
-      !baptism &&
-      path.startsWith("events." + Math.max(0, wedding) + ".") &&
-      !/\.(endsAt|location|dressCode|motif|coordinates|arrivalNote)$/.test(path)
-    )
-      setSection("couple");
-    else if (path.startsWith("events."))
+    if (path.startsWith("events."))
       setSection(
         /\.venue\b|\.location\b/.test(path) ? "venue" : "celebrations",
       );
@@ -1087,99 +1072,6 @@ export function StudioEditor({
     photos: `Choose a photo for each frame. Crop it to fit the invitation. JPEG, PNG or WebP up to ${MAX_ORIGINAL_PHOTO_MB} MB and ${MAX_ORIGINAL_PHOTO_MEGAPIXELS} MP per photo.`,
     review: "Select a section to preview it, or edit just that part.",
   };
-  const weddingFlow = quick && !baptism;
-  const celebrationRows = (
-    <>
-      <div className="added-celebrations">
-        {events.map((item, index) =>
-          item.templePageId ? null : index === primary ? (
-            events.length > 1 && !baptism ? (
-              <div key={item.id}>
-                <span>{item.title || "Wedding"}</span>
-              </div>
-            ) : null
-          ) : (
-            <div key={item.id}>
-              <button
-                type="button"
-                disabled={editingBlocked || mediaBusy}
-                onClick={() =>
-                  setCelebration({
-                    event:
-                      readEditorSnapshot(draft, dates, endDates, pins).snapshot
-                        ?.events?.[index] ?? item,
-                  })
-                }
-              >
-                <V4Icon name="edit" size={15} />
-                {item.title || "Edit celebration"}
-              </button>
-              {[-1, 1].map((delta) => {
-                let to = index + delta;
-                while (events[to] && events[to].templePageId) to += delta;
-                if (!events[to]) return null;
-                const swapped = [...events];
-                [swapped[index], swapped[to]] = [swapped[to], swapped[index]];
-                // A template may infer the wedding from event order. Do not shift its date or edit deadline.
-                const picked = weddingIndex(key, { ...draft, events: swapped });
-                if (swapped[picked]?.id !== mainEvent.id) {
-                  if (
-                    to !== primary ||
-                    !events[to + delta] ||
-                    events[to + delta].templePageId
-                  )
-                    return null;
-                  to += delta;
-                  const alternative = [...events];
-                  [alternative[index], alternative[to]] = [
-                    alternative[to],
-                    alternative[index],
-                  ];
-                  if (
-                    weddingIndex(key, { ...draft, events: alternative }) !==
-                    primary
-                  )
-                    return null;
-                }
-                return (
-                  <button
-                    key={delta}
-                    type="button"
-                    aria-label={
-                      "Move " + item.title + (delta < 0 ? " up" : " down")
-                    }
-                    onClick={() => moveEvent(index, to - index)}
-                    disabled={editingBlocked || mediaBusy}
-                  >
-                    {delta < 0 ? "↑" : "↓"}
-                  </button>
-                );
-              })}
-              <button
-                type="button"
-                aria-label={"Remove " + (item.title || "celebration")}
-                onClick={() => removeEvent(item.id)}
-                disabled={editingBlocked || mediaBusy}
-              >
-                ×
-              </button>
-            </div>
-          ),
-        )}
-      </div>
-      {events.length < celebrationLimit ? (
-        <button
-          type="button"
-          disabled={editingBlocked || mediaBusy}
-          onClick={() => {
-            setCelebration({});
-          }}
-        >
-          + Add celebration
-        </button>
-      ) : null}
-    </>
-  );
   const editor = (
     <StudioShell
       editor
@@ -1312,17 +1204,10 @@ export function StudioEditor({
             {activeSection === "review" && (
               <>
                 <InvitationReview
-                  mainIndex={primary}
                   sections={sections}
                   draft={draft}
                   when={when}
-                  choose={(id) =>
-                    choose(
-                      !baptism && (id === "venue" || id === "celebrations")
-                        ? "couple"
-                        : id,
-                    )
-                  }
+                  choose={choose}
                   baptism={baptism}
                   selected={reviewSection}
                   inspect={(id, event) => {
@@ -1479,28 +1364,26 @@ export function StudioEditor({
                     </label>
                   </div>
                 )}
-                {!weddingFlow && (
-                  <div data-editor-panel="couple">
-                    <StudioField
-                      path="couple.partnerOne"
-                      label={baptism ? "Parent 1 name" : "Partner 1 name"}
-                      value={draft.couple?.partnerOne}
-                      onChange={(partnerOne) =>
-                        update({ couple: { ...draft.couple, partnerOne } })
-                      }
-                      issues={fieldErrors}
-                    />
-                    <StudioField
-                      path="couple.partnerTwo"
-                      label={baptism ? "Parent 2 name" : "Partner 2 name"}
-                      value={draft.couple?.partnerTwo}
-                      onChange={(partnerTwo) =>
-                        update({ couple: { ...draft.couple, partnerTwo } })
-                      }
-                      issues={fieldErrors}
-                    />
-                  </div>
-                )}
+                <div data-editor-panel="couple">
+                  <StudioField
+                    path="couple.partnerOne"
+                    label={baptism ? "Parent 1 name" : "Partner 1 name"}
+                    value={draft.couple?.partnerOne}
+                    onChange={(partnerOne) =>
+                      update({ couple: { ...draft.couple, partnerOne } })
+                    }
+                    issues={fieldErrors}
+                  />
+                  <StudioField
+                    path="couple.partnerTwo"
+                    label={baptism ? "Parent 2 name" : "Partner 2 name"}
+                    value={draft.couple?.partnerTwo}
+                    onChange={(partnerTwo) =>
+                      update({ couple: { ...draft.couple, partnerTwo } })
+                    }
+                    issues={fieldErrors}
+                  />
+                </div>
                 <div data-editor-panel="content">
                   {baptism && (
                     <details>
@@ -1995,19 +1878,6 @@ export function StudioEditor({
                   <>
                     {events.map((event, index) => (
                       <StudioEventFields
-                        flow={
-                          weddingFlow && index === primary
-                            ? {
-                                couple: draft.couple ?? {},
-                                change: (patch) =>
-                                  update({
-                                    couple: { ...draft.couple, ...patch },
-                                  }),
-                                celebrations: celebrationRows,
-                                cityRequired: requiresCity(event.id),
-                              }
-                            : undefined
-                        }
                         quickZone={
                           quick && index === primary ? displayZone : undefined
                         }
@@ -2127,9 +1997,7 @@ export function StudioEditor({
                 onSave={(item) => {
                   if (celebration.event) clearEventFields(item.id);
                   setDraft((current) => {
-                    if (!current.events?.length)
-                      current = { ...current, events: [defaultEvent] };
-                    if (!current.events) return current;
+                    if (!current.events?.length) return current;
                     if (
                       celebration.event
                         ? !current.events.some((e) => e.id === item.id)
@@ -2179,10 +2047,53 @@ export function StudioEditor({
                 }}
               />
             )}
-            {quick && baptism && celebrationRows}
+            {quick && events.length > 1 && (
+              <div className="added-celebrations">
+                {events.map((item, index) =>
+                  index === primary || item.templePageId ? null : (
+                    <div key={item.id}>
+                      <button
+                        type="button"
+                        disabled={editingBlocked || mediaBusy}
+                        onClick={() =>
+                          setCelebration({
+                            event:
+                              readEditorSnapshot(draft, dates, endDates, pins)
+                                .snapshot?.events?.[index] ?? item,
+                          })
+                        }
+                      >
+                        <V4Icon name="edit" size={15} />
+                        {item.title || "Edit celebration"}
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={"Remove " + (item.title || "celebration")}
+                        onClick={() => removeEvent(item.id)}
+                        disabled={editingBlocked || mediaBusy}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ),
+                )}
+              </div>
+            )}
             {activeSection === "couple" ? (
               <div className="personal-next">
-                <span />
+                {events.length < celebrationLimit ? (
+                  <button
+                    type="button"
+                    disabled={editingBlocked || mediaBusy}
+                    onClick={() => {
+                      if (canContinue("celebrations")) setCelebration({});
+                    }}
+                  >
+                    + Add celebration
+                  </button>
+                ) : (
+                  <span />
+                )}
                 <button
                   type="button"
                   onClick={() => choose(mediaAvailable ? "photos" : "rsvp")}

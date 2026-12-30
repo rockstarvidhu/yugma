@@ -1,6 +1,5 @@
 "use client";
 
-import { heroLocation } from "../wedding-flow";
 import { guestTracks } from "../guest-tracks";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -33,7 +32,6 @@ function PhotoStrip({
 export function PhotoboothOpening({
   className,
   names,
-  venue,
   connector,
   announcement,
   date,
@@ -46,7 +44,6 @@ export function PhotoboothOpening({
   children,
 }: {
   className: string;
-  venue?: { name: string; city?: string };
   names: readonly [string, string];
   connector: string;
   announcement: string;
@@ -213,7 +210,6 @@ export function PhotoboothOpening({
               <h1 className="bp-names" tabIndex={-1} ref={heading}>
                 {title}
               </h1>
-              {venue && <p dir="auto">{heroLocation(venue)}</p>}
               <div className="bp-collage">
                 <div className="bp-collage-booth">
                   <Image

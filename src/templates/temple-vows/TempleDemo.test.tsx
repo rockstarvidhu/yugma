@@ -98,10 +98,9 @@ it("adds a wedding flow and a separate reception page with its own flow", () => 
       ),
   ).toEqual([
     "Invitation",
-    "Our story",
     "Wedding celebrations",
     "Wedding Reception",
-    "Wedding Venue",
+    "Our story",
     "Our moments",
     "Blessings",
   ]);

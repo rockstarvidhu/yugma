@@ -1,5 +1,4 @@
 "use client";
-import { Family, heroLocation, hasPlace, venueAddress } from "../wedding-flow";
 import { guestTracks } from "../guest-tracks";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
 
@@ -103,7 +102,12 @@ function Gazette(props: Props & { mount: HTMLElement }) {
       Date.parse(iso),
     );
   const venue = main.venue;
-
+  const same = events.every(
+    (e) =>
+      e.venue.name === venue.name &&
+      e.venue.address === venue.address &&
+      e.venue.mapsUrl === venue.mapsUrl,
+  );
   const map = (v: typeof venue) => (
     <a
       className="cap"
@@ -178,12 +182,9 @@ function Gazette(props: Props & { mount: HTMLElement }) {
         <div className="line cap">
           <span>Vol. 01</span>
           <span>
-            {heroLocation(
-              venue,
-              demo && venue.address === "Bolgatty Island, Kochi, Kerala"
-                ? "Kochi, India"
-                : undefined,
-            )}
+            {demo && venue.address === "Bolgatty Island, Kochi, Kerala"
+              ? "Kochi, India"
+              : venue.name}
           </span>
           <span>
             {format(main.startsAt, {
@@ -224,11 +225,10 @@ function Gazette(props: Props & { mount: HTMLElement }) {
           ↓ &nbsp; Scroll to read
         </a>
       </section>
-      {couple.partnerOne && (
+      {body && (
         <section id="story">
           {header()}
           <div className="cap red">The love story</div>
-          <Family couple={couple} />
           <h2>{heading}</h2>
           <div className={"column" + (!photos[1] ? " solo" : "")}>
             {picture(1)}
@@ -289,12 +289,12 @@ function Gazette(props: Props & { mount: HTMLElement }) {
               {e.location}
               {e.description && <p>{e.description}</p>}
               {e.dressCode && <p>{e.dressCode}</p>}
-              {hasPlace(e.venue) && (
+              {!same && (
                 <>
                   <p>
                     {e.venue.name}
                     <br />
-                    {venueAddress(e.venue)}
+                    {e.venue.address}
                   </p>
                   {map(e.venue)}
                 </>
@@ -313,15 +313,17 @@ function Gazette(props: Props & { mount: HTMLElement }) {
             </svg>
           </article>
         ))}
-
-        <div className="cut" />
-        <div className="notice">
-          <div className="cap red">Wedding Venue</div>
-          <h3>{venue.name}</h3>
-          {venueAddress(venue)}
-          {venue.arrivalNote && <p>{venue.arrivalNote}</p>}
-          {map(venue)}
-        </div>
+        {same && (
+          <>
+            <div className="cut" />
+            <div className="notice">
+              <div className="cap red">Venue &amp; directions</div>
+              <h3>{venue.name}</h3>
+              {venue.address}
+              {map(venue)}
+            </div>
+          </>
+        )}
       </section>
       <section id="reply">
         {header()}

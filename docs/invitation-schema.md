@@ -33,35 +33,6 @@ missing offsets, invalid hours and malformed strings are rejected.
 The legacy `INVITATION_TIME_ZONE` export is deprecated and is not a validator
 restriction or an implicit default.
 
-## Wedding information in Studio and guest pages
-
-StudioEditor keeps the existing Details step. StudioEventFields edits the main
-ceremony and AddCelebration edits one secondary event by ID. The four groups
-use the following saved fields.
-
-| Group         | Source                                                                                                   | Behaviour                                                                                                                                                                                   |
-| ------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hero          | Couple in the supplied order, main event `startsAt`, venue name and city                                 | Retain each design’s original names, artwork and wording alongside the wedding date and short location. The opening cover stays unchanged.                                                  |
-| Our Story     | `couple.partnerOne`, `partnerTwo`, `brideSecond`, `brideParent`, `groomParent`, `brideLate`, `groomLate` | The role selector identifies the first name without moving existing values. A blank parent suppresses the whole family line for that role.                                                  |
-| Event Flow    | Individual event ID, title, startsAt, description and venue                                              | Secondary locations are independent. Checking the shared venue box explicitly copies the wedding location at save time. Missing secondary place information is marked with `venue.pending`. |
-| Wedding Venue | Main event venue, including address and directions                                                       | Uses the same venue name and city as Hero. Older records can omit city. Never infer a short city by displaying the street address.                                                          |
-
-A draft may be incomplete. The phone uses phoneInvitation, full preview uses
-prepareStudioPreview and a guest opening a published slug receives the validated
-guest projection. Apply the wedding family projection migration before releasing
-the editor. It extends the existing allowlist without updating stored invitations.
-Run the SQL regression in supabase/tests/wedding_family_projection.sql.
-
-The shared wedding-flow helpers supply family lines and location formatting.
-All of Us, After Hours, Contact Sheet, Under the Same Sky, The Wedding Gazette
-and The Wedding Issue use their own framed React layouts. The Long Way passes
-escaped content through its existing frame programme. Kalyani, Scribbled With
-Love, NayanaKaavya, Mazha (including its original edition), Noor, Temple Vows,
-The Terrace and Vow in Velvet use their own sections and opening controls.
-Studio checks a proposed reorder against the existing wedding selection rule
-before offering a move. This protects the wedding date that sets the editing
-and retention deadlines.
-
 ## Optional images and text
 
 `coverImage` is an optional image object; `gallery` is an optional array of 0–20

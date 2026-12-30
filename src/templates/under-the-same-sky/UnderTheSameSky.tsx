@@ -1,5 +1,4 @@
 "use client";
-import { Family, heroLocation, hasPlace, venueAddress } from "../wedding-flow";
 import { guestTracks } from "../guest-tracks";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
 import { photoScale, sceneKey } from "@/lib/photo-framing";
@@ -210,7 +209,12 @@ function Sky(props: Props & { mount: HTMLElement }) {
   const clock = (iso: string) =>
     date(iso, { timeStyle: "short", hour12: true });
   const venue = main.venue;
-
+  const single = events.every(
+    (e) =>
+      e.venue.name === venue.name &&
+      e.venue.address === venue.address &&
+      e.venue.mapsUrl === venue.mapsUrl,
+  );
   const maps = (v: typeof venue) => (
     <a
       className="link"
@@ -331,15 +335,9 @@ function Sky(props: Props & { mount: HTMLElement }) {
               })}
             </p>
             <p className="tiny city">
-              {demo ? (
-                heroLocation(venue, "Udaipur, India")
-              ) : (
-                <>
-                  {date(main.startsAt, { weekday: "long" })}
-                  <br />
-                  {heroLocation(venue)}
-                </>
-              )}
+              {demo
+                ? "Udaipur, India"
+                : date(main.startsAt, { weekday: "long" })}
             </p>
             <a
               className="enter"
@@ -375,7 +373,7 @@ function Sky(props: Props & { mount: HTMLElement }) {
                   <p key={i}>{line}</p>
                 ))}
               <div className="sign">
-                <Family couple={couple} />
+                {a} &amp; {b}
               </div>
             </div>
           </div>
@@ -445,12 +443,12 @@ function Sky(props: Props & { mount: HTMLElement }) {
                   {e.location && <p>{e.location}</p>}
                   {e.description && <p>{e.description}</p>}
                   {e.dressCode && <small>{e.dressCode}</small>}
-                  {hasPlace(e.venue) && (
+                  {!single && (
                     <>
                       <p>
                         {e.venue.name}
                         <br />
-                        {venueAddress(e.venue)}
+                        {e.venue.address}
                       </p>
                       {maps(e.venue)}
                     </>
@@ -472,7 +470,9 @@ function Sky(props: Props & { mount: HTMLElement }) {
               </div>
             )}
             <div className="copy">
-              <div className="tiny">Wedding Venue</div>
+              <div className="tiny">
+                {single ? "All celebrations at" : "Wedding venue"}
+              </div>
               <h2>
                 {demo ? (
                   <>
@@ -484,7 +484,7 @@ function Sky(props: Props & { mount: HTMLElement }) {
                   venue.name
                 )}
               </h2>
-              <p>{venueAddress(venue)}</p>
+              <p>{venue.address}</p>
               {venue.arrivalNote && <p>{venue.arrivalNote}</p>}
               {maps(venue)}
             </div>

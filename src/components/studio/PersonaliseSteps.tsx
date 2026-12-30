@@ -45,7 +45,6 @@ export function PersonaliseSteps({
 }
 
 export function InvitationReview({
-  mainIndex = 0,
   sections,
   draft,
   when,
@@ -55,7 +54,6 @@ export function InvitationReview({
   baptism,
 }: {
   sections: Section[];
-  mainIndex?: number;
   draft: InvitationDraft;
   when: string;
   choose: (id: string) => void;
@@ -89,17 +87,11 @@ export function InvitationReview({
         ?.map((e) => e.title)
         .filter(Boolean)
         .join(", ") || "Add a celebration",
-    venue: !baptism
-      ? [
-          draft.events?.[mainIndex]?.venue?.name,
-          draft.events?.[mainIndex]?.venue?.city,
-        ]
-          .filter(Boolean)
-          .join(", ") || "Add venue details"
-      : draft.events
-          ?.map((e) => e.venue?.name)
-          .filter(Boolean)
-          .join(", ") || "Add venue details",
+    venue:
+      draft.events
+        ?.map((e) => e.venue?.name)
+        .filter(Boolean)
+        .join(", ") || "Add venue details",
     photos: count
       ? count + " photo" + (count === 1 ? "" : "s")
       : "No photos added",
@@ -114,8 +106,7 @@ export function InvitationReview({
   const titles: Record<string, string> = {
     couple: baptism ? "Baptism details" : "Wedding details",
     content: "Invitation wording",
-    venue: baptism ? "Venue" : "Wedding Venue",
-    celebrations: baptism ? "Celebrations" : "Event Flow",
+    venue: "Venue",
     photos: "Our moments",
   };
   return (

@@ -45,7 +45,9 @@ describe("Illustrated scrapbook", () => {
       scribbled: { memoriesNote: "My album" },
     };
     render(<ScribbledWithLove invitation={data} />);
-    expect(screen.queryByRole("heading", { name: /Memories/ })).toBeNull();
+    expect(
+      screen.queryByRole("heading", { name: /Our Story|Memories/ }),
+    ).toBeNull();
     expect(screen.queryByText("Photo placeholder")).toBeNull();
   });
   it("reorders keyed ceremony drafts and preserves the independently selected motif", async () => {

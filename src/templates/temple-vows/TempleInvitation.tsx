@@ -1,6 +1,5 @@
 "use client";
 
-import { Family, hasPlace, venueAddress } from "../wedding-flow";
 import { photoScale } from "@/lib/photo-framing";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
@@ -67,23 +66,39 @@ function EventProgramme({
   actions?: ReactNode;
 }) {
   if (!featured) return actions;
-
+  const ceremony = featured;
+  const date = weddingDate(ceremony.startsAt, timeZone);
+  const directions = venueDirections(ceremony.venue).link;
   return (
     <>
+      <div className="tv-wedding-details" data-tv-reveal>
+        <p className="tv-formal-date">
+          <time dateTime={ceremony.startsAt}>{date}</time>
+        </p>
+        <p className="tv-venue">
+          <a href={directions} target="_blank" rel="noreferrer">
+            {ceremony.venue.name}
+          </a>
+          <br />
+          {ceremony.venue.address}
+        </p>
+      </div>
       <div className="tv-programme">
         <h3 data-tv-reveal>{heading}</h3>
         <ol className="tv-events" role="list">
           {events.map((event) => {
             const eventDate = weddingDate(event.startsAt, timeZone);
             const eventDirections = venueDirections(event.venue).link;
-            const differentVenue = hasPlace(event.venue);
-
+            const differentVenue =
+              event.venue.name !== ceremony.venue.name ||
+              event.venue.address !== ceremony.venue.address ||
+              eventDirections !== directions;
             return (
               <li key={event.id} data-tv-reveal>
                 <h4>{event.title}</h4>
                 <p className="tv-event-time">
                   <time dateTime={event.startsAt}>
-                    {eventDate + " · "}
+                    {eventDate !== date && eventDate + " · "}
                     {weddingTime(event.startsAt, timeZone)}
                   </time>
                   {event.endsAt && (
@@ -100,12 +115,12 @@ function EventProgramme({
                 {differentVenue && (
                   <p>
                     <a href={eventDirections} target="_blank" rel="noreferrer">
-                      {event.venue.name || "Directions"}
+                      {event.venue.name}
                     </a>
-                    {venueAddress(event.venue) && (
+                    {event.venue.address !== ceremony.venue.address && (
                       <>
                         <br />
-                        {venueAddress(event.venue)}
+                        {event.venue.address}
                       </>
                     )}
                   </p>
@@ -194,7 +209,6 @@ export function TempleInvitation({
   const cover = (
     <TempleOpening
       couple={couple}
-      venue={ceremony.venue}
       startsAt={ceremony.startsAt}
       timeZone={timeZone}
       detailsId={embedded ? undefined : detailsId}
@@ -236,31 +250,7 @@ export function TempleInvitation({
         {cover}
       </section>
 
-      <Scene id={detailsId} art="garden" title="Our story">
-        <Family couple={couple} />
-        {temple?.story && (
-          <p className="tv-story tv-prose" data-tv-reveal>
-            {temple.story}
-          </p>
-        )}
-        {(temple?.partnerOneBio || temple?.partnerTwoBio) && (
-          <dl className="tv-partners" data-tv-reveal>
-            {temple.partnerOneBio && (
-              <div>
-                <dt>{couple.partnerOne}</dt>
-                <dd>{temple.partnerOneBio}</dd>
-              </div>
-            )}
-            {temple.partnerTwoBio && (
-              <div>
-                <dt>{couple.partnerTwo}</dt>
-                <dd>{temple.partnerTwoBio}</dd>
-              </div>
-            )}
-          </dl>
-        )}
-      </Scene>
-      <Scene art="garden" title="Wedding celebrations">
+      <Scene id={detailsId} art="garden" title="Wedding celebrations">
         {invitation.welcomeNote && (
           <p className="tv-prose" data-tv-reveal>
             {invitation.welcomeNote}
@@ -299,20 +289,31 @@ export function TempleInvitation({
         );
       })}
 
-      <Scene art="garden" title="Wedding Venue">
-        <p className="tv-venue">
-          <a
-            href={venueDirections(ceremony.venue).link}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {ceremony.venue.name}
-          </a>
-          <br />
-          {venueAddress(ceremony.venue)}
-        </p>
-        <p>{ceremony.venue.arrivalNote}</p>
-      </Scene>
+      {(temple?.story || temple?.partnerOneBio || temple?.partnerTwoBio) && (
+        <Scene art="garden" title="Our story">
+          {temple.story && (
+            <p className="tv-story tv-prose" data-tv-reveal>
+              {temple.story}
+            </p>
+          )}
+          {(temple.partnerOneBio || temple.partnerTwoBio) && (
+            <dl className="tv-partners" data-tv-reveal>
+              {temple.partnerOneBio && (
+                <div>
+                  <dt>{couple.partnerOne}</dt>
+                  <dd>{temple.partnerOneBio}</dd>
+                </div>
+              )}
+              {temple.partnerTwoBio && (
+                <div>
+                  <dt>{couple.partnerTwo}</dt>
+                  <dd>{temple.partnerTwoBio}</dd>
+                </div>
+              )}
+            </dl>
+          )}
+        </Scene>
+      )}
 
       {photos.length > 0 && (
         <Scene art="album" title="Our moments">
