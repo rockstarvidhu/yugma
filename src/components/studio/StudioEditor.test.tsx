@@ -1021,6 +1021,20 @@ it("stops autosaving on a version conflict without losing edits", async () => {
   }
 });
 
+function mockPreviewBrowser() {
+  class Observer {
+    observe() {}
+    disconnect() {}
+    unobserve() {}
+  }
+  vi.stubGlobal("IntersectionObserver", Observer);
+  vi.stubGlobal("ResizeObserver", Observer);
+  vi.stubGlobal("matchMedia", () => ({
+    matches: true,
+    addEventListener() {},
+    removeEventListener() {},
+  }));
+}
 const activeTemplates = [
   "noor",
   "all-of-us",
@@ -1041,18 +1055,7 @@ const activeTemplates = [
 it.each(activeTemplates)(
   "keeps crop controls independent in %s",
   (templateKey) => {
-    class Observer {
-      observe() {}
-      disconnect() {}
-      unobserve() {}
-    }
-    vi.stubGlobal("IntersectionObserver", Observer);
-    vi.stubGlobal("ResizeObserver", Observer);
-    vi.stubGlobal("matchMedia", () => ({
-      matches: true,
-      addEventListener() {},
-      removeEventListener() {},
-    }));
+    mockPreviewBrowser();
     const photo = {
       src: privatePhotoReference(originalAsset),
       alt: "Portrait",
@@ -1318,6 +1321,7 @@ it("retries a disjoint change once with the fresh server version and keeps both 
 it.each(activeTemplates)(
   "edits only the chosen celebration in the compact dialog for %s",
   async (templateKey) => {
+    mockPreviewBrowser();
     const event = {
       id: "haldi",
       title: "Haldi",
@@ -1344,7 +1348,13 @@ it.each(activeTemplates)(
     const initial = {
       ...complete,
       templateKey,
-      data: { ...complete.data, events },
+      data: {
+        ...complete.data,
+        events,
+        ...(templateKey === "mazha" && {
+          mazha: { edition: "backwaters" as const, mainEventId: "ceremony" },
+        }),
+      },
     };
     const request = vi.fn((_url, init) =>
       Promise.resolve(
@@ -1371,14 +1381,18 @@ it.each(activeTemplates)(
         /Previous|Dress code|Event end|Ceremony description|Move up|Welcome message/,
       ),
     ).toBeNull();
-    fireEvent.click(dialog.getByText("Sangeet"));
+    fireEvent.change(dialog.getByLabelText("Ceremony name"), {
+      target: { value: "Sangeet" },
+    });
     fireEvent.click(dialog.getByText("Cancel"));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(request).not.toHaveBeenCalled();
     fireEvent.click(button("Haldi"));
     const reopened = within(screen.getByRole("dialog"));
     expect(reopened.getByLabelText("Ceremony name")).toHaveValue("Haldi");
-    fireEvent.click(reopened.getByText("Mehendi"));
+    fireEvent.change(reopened.getByLabelText("Ceremony name"), {
+      target: { value: "Mehendi" },
+    });
     fireEvent.change(reopened.getByLabelText("Time (IST)"), {
       target: { value: "17:00" },
     });
