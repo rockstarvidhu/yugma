@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Authenticated photo paths must be served directly. */
+import { Family, heroLocation, hasPlace, venueAddress } from "../wedding-flow";
 import { usePhonePhoto } from "@/components/studio/phoneNavigation";
 import { photoScale } from "@/lib/photo-framing";
 import {
@@ -71,10 +72,9 @@ function ceremonyDate(value: string, zone: string) {
 function Ceremonies({
   events,
   zone,
-  venue,
 }: {
   events: WeddingEvent[];
-  venue?: WeddingVenue;
+
   zone: string;
 }) {
   if (!events.length) return null;
@@ -108,15 +108,17 @@ function Ceremonies({
                       <span>{weddingTime(e.endsAt, zone)}</span>
                     </time>
                   )}
-                  {e.venue &&
-                    JSON.stringify(e.venue) !== JSON.stringify(venue) && (
-                      <details>
-                        <summary>{e.venue.name}</summary>
-                        <address>{e.venue.address}</address>
-                        <p>{e.venue.arrivalNote}</p>
-                        <Directions venue={e.venue} />
-                      </details>
-                    )}
+                  {hasPlace(e.venue) && (
+                    <details>
+                      <summary>
+                        {e.venue.name || e.venue.city || "Location"}
+                      </summary>
+                      <address>{venueAddress(e.venue)}</address>
+
+                      <p>{e.venue.arrivalNote}</p>
+                      <Directions venue={e.venue} />
+                    </details>
+                  )}
                   {e.description && <p>{e.description}</p>}
                   {e.dressCode && <p>{e.dressCode}</p>}
                 </div>
@@ -445,7 +447,13 @@ export function Backwaters({
             >
               {couple.partnerOne} <span>&amp; {couple.partnerTwo}</span>
             </h1>
-            {date && <p className="lake-date">{date.date}</p>}
+            {date && (
+              <p className="lake-date">
+                {date.date}
+                <br />
+                <small>{heroLocation(venue)}</small>
+              </p>
+            )}
           </div>
           <div className="lake-vista" aria-hidden="true" />
         </section>
@@ -485,15 +493,16 @@ export function Backwaters({
               <span>{weddingTime(main.startsAt, timeZone)}</span>
             </time>
           )}
-          <p>{venue?.address}</p>
+          <Family couple={couple} />
           <p className="lake-note">{welcomeNote}</p>
         </Scene>
-        <Ceremonies events={events} zone={timeZone} venue={venue} />
+        <Ceremonies events={events} zone={timeZone} />
         {venue && (
-          <Scene name="venue" label="Venue">
-            <p className="lake-label">The venue</p>
+          <Scene name="venue" label="Wedding Venue">
+            <p className="lake-label">Wedding Venue</p>
+
             <h2>{venue.name}</h2>
-            <address>{venue.address}</address>
+            <address>{venueAddress(venue)}</address>
             <p>{venue.arrivalNote}</p>
             <Directions venue={venue} />
           </Scene>

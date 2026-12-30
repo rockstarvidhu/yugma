@@ -215,9 +215,15 @@ it("uses personal gallery photos in place of every demo image and handles an emp
     <MazhaInvitation embedded invitation={sample} publishedGallery={[]} />,
   );
   expect(container.querySelector("img")).toBeNull();
+  expect(
+    screen.getByText("Anand & Meera", { selector: ".lake-formal p" }),
+  ).toBeInTheDocument();
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
     "Anand & Meera",
   );
+  expect(
+    screen.getByRole("region", { name: "Wedding invitation" }),
+  ).toHaveTextContent("River Retreat Hall");
 });
 
 it("keeps the artwork with a renamed ceremony and reflows on removal and addition", () => {

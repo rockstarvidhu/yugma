@@ -79,14 +79,16 @@ export function AddCelebration({
   const [title, setTitle] = useState(initial ? (initial.title ?? "") : "Haldi");
   const previous = initial?.venue;
   const [same, setSame] = useState(
-    !previous ||
-      (previous?.name === venue?.name &&
-        previous?.address === venue?.address &&
-        previous?.mapsUrl === venue?.mapsUrl &&
-        previous?.arrivalNote === venue?.arrivalNote &&
-        previous?.placeId === venue?.placeId &&
-        previous?.coordinates?.latitude === venue?.coordinates?.latitude &&
-        previous?.coordinates?.longitude === venue?.coordinates?.longitude),
+    !!previous &&
+      !!venue &&
+      previous.city === venue.city &&
+      previous?.name === venue?.name &&
+      previous?.address === venue?.address &&
+      previous?.mapsUrl === venue?.mapsUrl &&
+      previous?.arrivalNote === venue?.arrivalNote &&
+      previous?.placeId === venue?.placeId &&
+      previous?.coordinates?.latitude === venue?.coordinates?.latitude &&
+      previous?.coordinates?.longitude === venue?.coordinates?.longitude,
   );
   const [day, time] = initial?.startsAt
     ? localEventTime(initial.startsAt, "Asia/Kolkata").split("T")
@@ -150,6 +152,7 @@ export function AddCelebration({
       ...initial,
       id: initial?.id ?? crypto.randomUUID(),
       title: title.trim(),
+      description: read("description") || undefined,
       startsAt,
       endsAt,
       motif: options.length ? (motif ?? automatic) : initial?.motif,
@@ -162,6 +165,8 @@ export function AddCelebration({
               ? previous
               : {}),
             arrivalNote: previous?.arrivalNote,
+            pending: !read("venue") || !read("address") ? true : undefined,
+            city: read("city") || undefined,
             name: read("venue"),
             address: read("address"),
             mapsUrl: read("mapsUrl") || undefined,
@@ -221,6 +226,16 @@ export function AddCelebration({
             <input name="time" type="time" defaultValue={time} required />
           </label>
         </div>
+        <label>
+          Event description (optional)
+          <textarea
+            className="studio-input"
+            rows={2}
+            name="description"
+            maxLength={500}
+            defaultValue={initial?.description}
+          />
+        </label>
         <label className="celebration-same">
           <input
             type="checkbox"
@@ -230,23 +245,18 @@ export function AddCelebration({
           Same venue as the wedding
         </label>
         <fieldset disabled={same} hidden={same}>
+          <small>Venue details are optional.</small>
+          <label>
+            City / location
+            <input name="city" maxLength={120} defaultValue={previous?.city} />
+          </label>
           <label>
             Venue name
-            <input
-              name="venue"
-              defaultValue={previous?.name}
-              required
-              pattern=".*\S.*"
-            />
+            <input name="venue" defaultValue={previous?.name} />
           </label>
           <label>
             Venue address
-            <input
-              name="address"
-              defaultValue={previous?.address}
-              required
-              pattern=".*\S.*"
-            />
+            <input name="address" defaultValue={previous?.address} />
           </label>
           <details className="celebration-map" open={!!previous?.mapsUrl}>
             <summary>

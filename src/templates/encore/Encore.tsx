@@ -1,5 +1,13 @@
 "use client";
 
+import {
+  Family,
+  heroLocation,
+  hasPlace,
+  venueAddress,
+  WeddingPlace,
+  mainCeremony,
+} from "../wedding-flow";
 import { kalyaniPhotoSlots } from "@/lib/invitation-schema";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
 import type { InvitationTemplateProps } from "../types";
@@ -111,7 +119,7 @@ export function Encore({
     invitation.coverImage,
     copy?.photos,
   ]);
-  const wedding = events.find((e) => e.motif === "wedding-rings") ?? events[0];
+  const wedding = mainCeremony(invitation);
   const date = new Intl.DateTimeFormat("en-GB", {
     day: "2-digit",
     month: "2-digit",
@@ -269,7 +277,12 @@ export function Encore({
               <strong>{copy?.annotation}</strong>
             </div>
           )}
-          {opened && <time dateTime={wedding.startsAt}>{date}</time>}
+          {opened && (
+            <div className="encore-date">
+              <time dateTime={wedding.startsAt}>{date}</time>
+              <small>{heroLocation(wedding.venue, copy?.city)}</small>
+            </div>
+          )}
         </div>
         {opened && (
           <a className="encore-scroll" href="#encore-story">
@@ -288,6 +301,7 @@ export function Encore({
               {copy?.city} · {date}
             </small>
             <h2>Our Story</h2>
+            <Family couple={couple} />
             <p>{invitation.welcomeNote}</p>
             <div className="encore-pair">
               {photo("storyPortrait")}
@@ -333,23 +347,28 @@ export function Encore({
                   </time>
                   {e.description && <p>{e.description}</p>}
                   {e.dressCode && <p>{e.dressCode}</p>}
-                  <address>
-                    <b>{e.venue.name}</b>
-                    <br />
-                    {e.venue.address}
-                  </address>
-                  {e.venue.arrivalNote && <p>{e.venue.arrivalNote}</p>}
-                  <a
-                    className="encore-link"
-                    href={venueDirections(e.venue).link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Get directions ↗
-                  </a>
+                  {hasPlace(e.venue) && (
+                    <>
+                      <address>
+                        <b>{e.venue.name}</b>
+                        <br />
+                        {venueAddress(e.venue)}
+                      </address>
+                      {e.venue.arrivalNote && <p>{e.venue.arrivalNote}</p>}
+                      <a
+                        className="encore-link"
+                        href={venueDirections(e.venue).link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Get directions ↗
+                      </a>
+                    </>
+                  )}
                 </li>
               ))}
             </ol>
+            <WeddingPlace venue={wedding.venue} />
           </section>
           <section className="encore-gallery" data-swl-scene="gallery">
             <div className="encore-lockets">

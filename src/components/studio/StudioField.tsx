@@ -9,6 +9,7 @@ export function StudioField({
   multiline = false,
   hint,
   disabled,
+  required,
 }: {
   path: string;
   label: string;
@@ -19,6 +20,7 @@ export function StudioField({
   multiline?: boolean;
   hint?: string;
   disabled?: boolean;
+  required?: boolean;
 }) {
   const id = `studio-${path.replaceAll(".", "-")}`;
   const error = issues[path];
@@ -30,6 +32,7 @@ export function StudioField({
     value,
     disabled,
     required:
+      required ??
       /^(couple\.partner(One|Two)|events\.\d+\.(title|startsAt|venue\.(name|address)))$/.test(
         path,
       ),
