@@ -2,6 +2,7 @@ import { invitationSchema } from "@/lib/invitation-schema";
 
 const venue = {
   name: "River Retreat Hall",
+  city: "Kottayam",
   address: "Kottayam, Kerala 686001",
 };
 
@@ -74,6 +75,7 @@ export const mazhaKeepsake = invitationSchema.parse({
     ...event,
     venue: {
       name: "Kumarakom Lake Resort",
+      city: "Kumarakom",
       address: "Vembanad Lake, Kerala",
       mapsUrl:
         "https://www.google.com/maps/search/?api=1&query=Kumarakom+Lake+Resort+Kerala",

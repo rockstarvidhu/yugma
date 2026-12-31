@@ -1,5 +1,7 @@
 "use client";
 
+import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
+import { heroDetails } from "../ceremony";
 import Image from "next/image";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
 import { guestTracks } from "../guest-tracks";
@@ -60,10 +62,8 @@ export function NoorInvitation({
   const root = useRef<HTMLElement>(null);
   const targetId = useId();
   const { couple, events, timeZone, noor: settings = {}, hosts } = invitation;
-  const main =
-    events.find((e) => e.id === settings.mainEventId) ??
-    events.find((e) => e.motif === "wedding-rings") ??
-    events[0];
+  const hero = heroDetails("noor", invitation);
+  const main = hero?.event;
   const date = main && formalWeddingDate(main.startsAt, timeZone);
   const english = (
     <>
@@ -195,10 +195,12 @@ export function NoorInvitation({
             )}
             <em>{english}</em>
           </h1>
-          {date && (
-            <time className="nr-label" dateTime={main.startsAt}>
-              {date.date}
-            </time>
+          {hero && (
+            <div className="nr-facts">
+              <time dateTime={hero.event.startsAt}>{hero.when}</time>
+              <div>{hero.place}</div>
+              <GuestLinks venue={hero.event.venue} target="nr-programme" />
+            </div>
           )}
           <Rule />
         </div>
@@ -264,6 +266,7 @@ export function NoorInvitation({
             )}
             <em>{english}</em>
           </h2>
+          <FamilyStory invitation={invitation} />
           {date && (
             <p className="nr-label">
               {date.weekday}
@@ -279,7 +282,11 @@ export function NoorInvitation({
       {photos.length > 0 && (
         <NoorGallery photos={photos} sample={Boolean(demoPhotos)} />
       )}
-      <section aria-label="Wedding festivities" className="nr-events">
+      <section
+        id="nr-programme"
+        aria-label="Wedding festivities"
+        className="nr-events"
+      >
         {events.map((e) => {
           const theme =
             e.motif === "mehendi"
@@ -326,7 +333,10 @@ export function NoorInvitation({
                   <em>{e.title}</em>
                 </h2>
               </div>
-              <div className="nr-event-meta">
+              <div
+                className="nr-event-meta"
+                data-yg-main={e.id === hero?.event.id || undefined}
+              >
                 <time dateTime={e.startsAt}>
                   {local.weekday} · {local.date}
                   <br />
@@ -337,7 +347,13 @@ export function NoorInvitation({
                 <p>
                   {e.venue.name}
                   <br />
-                  {e.location ?? e.venue.address}
+                  {e.location && e.location !== e.venue.address && (
+                    <>
+                      {e.location}
+                      <br />
+                    </>
+                  )}
+                  {e.venue.address}
                 </p>
                 {e.description && <p>{e.description}</p>}
                 {e.dressCode && <p>{e.dressCode}</p>}
@@ -383,6 +399,7 @@ export function NoorInvitation({
                   Get directions ↗
                 </a>
               )}
+              <AddressCopy venue={v} />
             </div>
           ))}
           <Rule />

@@ -1,15 +1,9 @@
+import { primaryCeremony } from "@/lib/wedding";
 import type { Invitation, WeddingEvent } from "@/lib/invitation-schema";
 
 export function mazhaEvents(invitation: Invitation) {
   const { events } = invitation;
-  const mainEvent =
-    events.find(({ id }) => id === invitation.mazha?.mainEventId) ??
-    events.find(({ motif }) => motif === "wedding-rings") ??
-    events.reduce((earliest, event) =>
-      Date.parse(event.startsAt) < Date.parse(earliest.startsAt)
-        ? event
-        : earliest,
-    );
+  const mainEvent = primaryCeremony("mazha", invitation);
   return { events, mainEvent };
 }
 

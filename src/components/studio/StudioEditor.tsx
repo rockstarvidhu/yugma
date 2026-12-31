@@ -1,11 +1,12 @@
 "use client";
+import { StoryFields } from "./StoryFields";
 import {
   MAX_ORIGINAL_PHOTO_MB,
   MAX_ORIGINAL_PHOTO_MEGAPIXELS,
 } from "@/lib/media/contract";
 import { followSection, PhoneSectionProvider } from "./phoneNavigation";
 import { WeddingWindow, useWindow } from "./WeddingWindow";
-import { weddingIssue, weddingIndex } from "@/lib/wedding";
+import { weddingIssue, weddingIndex, chooseCeremony } from "@/lib/wedding";
 
 import Link from "next/link";
 
@@ -600,7 +601,7 @@ export function StudioEditor({
     const quickPath =
       first.startsWith("events." + main + ".") &&
       (activeSection === "couple" || !draft.events?.length) &&
-      /\.(date|time|startsAt|venue\.(name|address|mapsUrl))$/.test(first);
+      /\.(date|time|startsAt|venue\.(name|address|city|mapsUrl))$/.test(first);
     if (quickPath) setSection("couple");
     else revealIssue([{ path: first, message: problems[first] }]);
     return false;
@@ -1383,6 +1384,14 @@ export function StudioEditor({
                     }
                     issues={fieldErrors}
                   />
+                  {!baptism && (
+                    <StoryFields
+                      template={key}
+                      couple={draft.couple}
+                      value={draft.weddingStory}
+                      onChange={(weddingStory) => update({ weddingStory })}
+                    />
+                  )}
                 </div>
                 <div data-editor-panel="content">
                   {baptism && (
@@ -1851,7 +1860,7 @@ export function StudioEditor({
                   {baptism
                     ? "The first ceremony sets the countdown. Add the date, time and venue guests should use."
                     : album
-                      ? "Add up to five ceremonies. Choose wedding rings as the motif for the event that sets the cover date."
+                      ? "Add up to five ceremonies. Choose the primary ceremony in Couple details."
                       : entreNous
                         ? `Add up to ${MAX_EVENTS} events. Each event can have its own map link.`
                         : terrace
@@ -1878,6 +1887,7 @@ export function StudioEditor({
                   <>
                     {events.map((event, index) => (
                       <StudioEventFields
+                        weddingVenue={!baptism}
                         quickZone={
                           quick && index === primary ? displayZone : undefined
                         }
@@ -2012,41 +2022,42 @@ export function StudioEditor({
                           ),
                         }
                       : withEvents(current, [...current.events, item]);
-                    if (temple)
-                      return {
-                        ...next,
-                        temple: {
-                          ...current.temple,
-                          mainEventId: mainEvent.id,
-                        },
-                      };
-                    if (mazha)
-                      return {
-                        ...next,
-                        mazha: { ...current.mazha, mainEventId: mainEvent.id },
-                      };
-                    if (noor)
-                      return {
-                        ...next,
-                        noor: { ...current.noor, mainEventId: mainEvent.id },
-                      };
-                    // Some templates infer the main event from its motif. Keep the wedding day stable when adding a symbolic illustration.
-                    if (weddingIndex(key, next) !== primary)
-                      return {
-                        ...next,
-                        events: next.events?.map((e, i) =>
-                          i === primary
-                            ? { ...e, motif: "wedding-rings" as const }
-                            : e,
-                        ),
-                      };
-                    return next;
+                    return chooseCeremony(key, next, mainEvent.id);
                   });
                   markEdited();
                   setCelebration(undefined);
                 }}
               />
             )}
+            {quick &&
+              !baptism &&
+              events.filter((e) => !e.templePageId).length > 1 && (
+                <label className="studio-field">
+                  Primary wedding ceremony
+                  <select
+                    value={mainEvent?.id}
+                    disabled={editingBlocked || mediaBusy}
+                    onChange={(e) => {
+                      const id = e.currentTarget.value;
+                      setDraft((current) => chooseCeremony(key, current, id));
+                      markEdited();
+                    }}
+                  >
+                    {events.map(
+                      (e, i) =>
+                        !e.templePageId && (
+                          <option key={e.id} value={e.id}>
+                            {e.title || "Ceremony " + (i + 1)}
+                          </option>
+                        ),
+                    )}
+                  </select>
+                  <small>
+                    The invitation cover and countdown use this ceremony. Its
+                    date also determines when editing and guest access end.
+                  </small>
+                </label>
+              )}
             {quick && events.length > 1 && (
               <div className="added-celebrations">
                 {events.map((item, index) =>

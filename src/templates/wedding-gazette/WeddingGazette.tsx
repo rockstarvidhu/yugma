@@ -1,4 +1,12 @@
 "use client";
+import { sameGuestVenue } from "@/lib/venue-directions";
+import {
+  FamilyStory,
+  GuestLinks,
+  AddressCopy,
+  hasStoryNote,
+} from "../GuestDetails";
+import { heroDetails } from "../ceremony";
 import { guestTracks } from "../guest-tracks";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
 
@@ -82,6 +90,7 @@ function Gazette(props: Props & { mount: HTMLElement }) {
   const { invitation, demo, mount, liveRsvpSlug } = props;
   const { events, couple, timeZone } = invitation;
   const main = mainCeremony(invitation);
+  const hero = heroDetails("wedding-gazette", invitation);
   const resolved: InvitationImage[] = resolveGazettePhotos(props);
   const photos: InvitationImage[] = [];
   resolved.forEach((image, i) => {
@@ -102,12 +111,7 @@ function Gazette(props: Props & { mount: HTMLElement }) {
       Date.parse(iso),
     );
   const venue = main.venue;
-  const same = events.every(
-    (e) =>
-      e.venue.name === venue.name &&
-      e.venue.address === venue.address &&
-      e.venue.mapsUrl === venue.mapsUrl,
-  );
+  const same = events.every((e) => sameGuestVenue(e.venue, venue));
   const map = (v: typeof venue) => (
     <a
       className="cap"
@@ -179,20 +183,9 @@ function Gazette(props: Props & { mount: HTMLElement }) {
       <section id="front">
         {doves}
         <div className="mast">The Wedding Gazette</div>
-        <div className="line cap">
-          <span>Vol. 01</span>
-          <span>
-            {demo && venue.address === "Bolgatty Island, Kochi, Kerala"
-              ? "Kochi, India"
-              : venue.name}
-          </span>
-          <span>
-            {format(main.startsAt, {
-              day: "numeric",
-              month: "short",
-              year: "numeric",
-            })}
-          </span>
+        <div className="line cap gazette-facts">
+          <time dateTime={main.startsAt}>{hero?.when}</time>
+          <span>{hero?.place}</span>
         </div>
         <h1>
           <span className={"names" + (names.length > 10 ? " long" : "")}>
@@ -221,25 +214,30 @@ function Gazette(props: Props & { mount: HTMLElement }) {
           <br />
           we invite you to celebrate our wedding.
         </p>
-        <a className="scroll cap" href="#weekend">
-          ↓ &nbsp; Scroll to read
-        </a>
+        <GuestLinks venue={venue} target="weekend" />
       </section>
-      {body && (
+      {(body || hasStoryNote(invitation)) && (
         <section id="story">
           {header()}
-          <div className="cap red">The love story</div>
-          <h2>{heading}</h2>
-          <div className={"column" + (!photos[1] ? " solo" : "")}>
-            {picture(1)}
-            <p className="drop">{body}</p>
+          <div className="cap red">
+            {body ? "The love story" : "Our families"}
           </div>
+          {body && (
+            <>
+              <h2>{heading}</h2>
+              <div className={"column" + (!photos[1] ? " solo" : "")}>
+                {picture(1)}
+                <p className="drop">{body}</p>
+              </div>
+            </>
+          )}
           {story.length > 2 && (
             <blockquote className="storyText">
               {story.slice(2).join("\n")}
             </blockquote>
           )}
-          {photos[2] && (
+          <FamilyStory invitation={invitation} />
+          {body && photos[2] && (
             <div className="pair">
               <div>
                 {picture(2)}
@@ -271,6 +269,7 @@ function Gazette(props: Props & { mount: HTMLElement }) {
         {events.map((e) => (
           <article
             data-main={e === main || undefined}
+            data-yg-main={e === main || undefined}
             key={e.id}
             className="event"
           >
@@ -297,6 +296,8 @@ function Gazette(props: Props & { mount: HTMLElement }) {
                     {e.venue.address}
                   </p>
                   {map(e.venue)}
+                  {e.venue.arrivalNote && <p>{e.venue.arrivalNote}</p>}
+                  <AddressCopy venue={e.venue} />
                 </>
               )}
             </div>
@@ -321,6 +322,8 @@ function Gazette(props: Props & { mount: HTMLElement }) {
               <h3>{venue.name}</h3>
               {venue.address}
               {map(venue)}
+              {venue.arrivalNote && <p>{venue.arrivalNote}</p>}
+              <AddressCopy venue={venue} />
             </div>
           </>
         )}

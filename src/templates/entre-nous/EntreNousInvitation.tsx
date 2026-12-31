@@ -1,5 +1,7 @@
 "use client";
 
+import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
+import { heroDetails } from "../ceremony";
 import { photoScale } from "@/lib/photo-framing";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import Image from "next/image";
@@ -12,7 +14,7 @@ import {
   type MouseEvent,
 } from "react";
 import type { CoverPhotoSource } from "@/lib/cover-photo";
-import { weddingVenueSchema } from "@/lib/invitation-schema";
+import { venueDirections } from "@/lib/venue-directions";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
 import { BackgroundMusic } from "@/invitations/renderer/BackgroundMusic";
 import { MazhaRsvp } from "@/templates/mazha/MazhaRsvp";
@@ -313,6 +315,7 @@ function EntreNousDetails({
   const [active, setActive] = useState("home");
   const [lightNav, setLightNav] = useState(true);
   const { partnerOne, partnerTwo } = invitation.couple;
+  const hero = heroDetails("nayanakavya", invitation);
   const details = invitation.entreNous;
   const monogram = [firstInitial(partnerOne), firstInitial(partnerTwo)].join(
     "/",
@@ -523,6 +526,13 @@ function EntreNousDetails({
             <span>&amp;</span>
             <span>{partnerTwo}</span>
           </h1>
+          {hero && (
+            <div className="entre-facts">
+              <time dateTime={hero.event.startsAt}>{hero.when}</time>
+              <div>{hero.place}</div>
+              <GuestLinks venue={hero.event.venue} target="events" />
+            </div>
+          )}
           <a
             className="entre-scroll-cue"
             href="#story"
@@ -552,6 +562,7 @@ function EntreNousDetails({
               {details.story}
             </p>
           )}
+          <FamilyStory invitation={invitation} />
         </div>
       </section>
 
@@ -650,11 +661,13 @@ function EntreNousDetails({
                 (part) => part.type === "month",
               )?.value;
               const day = dateParts.find((part) => part.type === "day")?.value;
-              const map = weddingVenueSchema.shape.mapsUrl.safeParse(
-                item.venue.mapsUrl,
-              );
+              const map = venueDirections(item.venue);
               return (
-                <li key={item.id} data-entre-reveal="event">
+                <li
+                  key={item.id}
+                  data-yg-main={item.id === hero?.event.id || undefined}
+                  data-entre-reveal="event"
+                >
                   <time className="entre-event-when" dateTime={item.startsAt}>
                     <span className="entre-event-date">
                       {month} {day}
@@ -686,17 +699,21 @@ function EntreNousDetails({
                         Dress code: {item.dressCode}
                       </p>
                     )}
-                    {map.success && map.data && (
-                      <a
-                        className="entre-directions"
-                        href={map.data}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Get directions to ${item.title} (opens in a new tab)`}
-                      >
-                        Get directions
-                      </a>
-                    )}
+                    {item.venue.arrivalNote && <p>{item.venue.arrivalNote}</p>}
+                    <a
+                      className="entre-directions"
+                      href={map.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={
+                        map.addressSearch
+                          ? `Find ${item.title} by address (opens in a new tab)`
+                          : `Get directions to ${item.title} (opens in a new tab)`
+                      }
+                    >
+                      {map.addressSearch ? "Find by address" : "Get directions"}
+                    </a>
+                    <AddressCopy venue={item.venue} />
                   </div>
                 </li>
               );

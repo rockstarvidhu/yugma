@@ -94,6 +94,7 @@ export function readEditorSnapshot(
         ...event.venue,
         coordinates,
         name: blankToUndefined(event.venue.name),
+        city: blankToUndefined(event.venue.city),
         address: blankToUndefined(event.venue.address),
         mapsUrl: blankToUndefined(event.venue.mapsUrl),
       },
@@ -101,6 +102,14 @@ export function readEditorSnapshot(
   });
   const parsed = invitationDraftSchema.safeParse({
     ...data,
+    ...(data.scribbled?.dateOnlyEventIds && {
+      scribbled: {
+        ...data.scribbled,
+        dateOnlyEventIds: data.scribbled.dateOnlyEventIds.filter(
+          (id) => !dateFields[id]?.split("T")[1],
+        ),
+      },
+    }),
     timeZone,
     couple: data.couple && {
       partnerOne: blankToUndefined(data.couple.partnerOne),

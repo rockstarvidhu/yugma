@@ -651,3 +651,70 @@
     --start-scale: 0.92;
   }
 }
+.encore .encore-arch time {
+  top: 74%;
+  width: 72%;
+  left: 14%;
+  font-size: clamp(16px, 4.5cqw, 24px);
+  line-height: 1.25;
+  letter-spacing: 0.015em;
+  text-transform: none;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.encore .encore-venue {
+  display: block;
+  margin-top: 0.4em;
+  font-size: clamp(16px, 4cqw, 20px);
+  font-weight: 500;
+}
+.encore .encore-type {
+  bottom: 28%;
+}
+
+/* Invitation details */
+
+.encore {
+  --yg-reading: EncoreSerif, Georgia, serif;
+  --yg-accent: #782331;
+}
+#encore-story .yg-links {
+  margin: 0 auto 1.35rem;
+  border-bottom: 1px solid #905e4e57;
+  width: max-content;
+}
+#encore-story > p {
+  font-size: clamp(17px, 4.6cqw, 22px);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.encore-events li + li {
+  border-top: 1px solid #97674d50;
+  padding-top: 2.3rem;
+}
+.encore-events li time {
+  display: block;
+  font:
+    650 16px/1.55 var(--font-inter, system-ui),
+    sans-serif;
+  color: #622533;
+  letter-spacing: 0.01em;
+}
+.encore-events li address {
+  font-style: normal;
+  font-size: clamp(17px, 4.8cqw, 22px);
+  line-height: 1.5;
+  margin: 1.1rem auto 0.25rem;
+  overflow-wrap: anywhere;
+}
+.encore-events li address b {
+  font-size: 1.15em;
+}
+.encore-events .encore-link {
+  font-size: 16px;
+  line-height: 1.5;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  letter-spacing: 0.02em;
+}

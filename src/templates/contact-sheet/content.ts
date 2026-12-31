@@ -55,6 +55,7 @@ export const sheetDemo: Invitation = {
     dressCode: ["Bright colours", "Cocktail attire", "Indian formal"][i],
     venue: {
       name: "Samode Palace",
+      city: "Samode, Jaipur",
       address: "Samode, near Jaipur, Rajasthan, India",
       mapsUrl:
         "https://www.google.com/maps/search/?api=1&query=Samode+Palace+Rajasthan",

@@ -1,3 +1,5 @@
+import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
+import { heroDetails } from "../ceremony";
 import { Cormorant_Garamond, Mrs_Saint_Delafield } from "next/font/google";
 import type { ReactNode } from "react";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
@@ -31,10 +33,12 @@ const body = Cormorant_Garamond({
 });
 
 function EventCard({
+  primary,
   event,
   date,
   time,
 }: {
+  primary: boolean;
   event: WeddingEvent;
   date: string;
   time: string;
@@ -43,7 +47,11 @@ function EventCard({
   const reception =
     event.motif === "reception" || /\breception\b/i.test(event.title);
   return (
-    <article className="terrace-event" data-terrace-reveal>
+    <article
+      className="terrace-event"
+      data-yg-main={primary || undefined}
+      data-terrace-reveal
+    >
       <svg
         width="37"
         height="28"
@@ -85,6 +93,7 @@ function EventCard({
       >
         Open Google Maps
       </a>
+      <AddressCopy venue={venue} />
     </article>
   );
 }
@@ -122,19 +131,8 @@ export function TerraceInvitation({
   const schedule = [...events].sort(
     (first, second) => Date.parse(first.startsAt) - Date.parse(second.startsAt),
   );
-  const wedding =
-    events.find(
-      (event) =>
-        event.motif === "wedding-rings" || event.motif === "ceremony-arch",
-    ) ??
-    events.find((event) =>
-      /^(?:the )?wedding(?: ceremony)?$/i.test(event.title),
-    ) ??
-    events.find(
-      (event) =>
-        event.motif !== "reception" && !/\breception\b/i.test(event.title),
-    ) ??
-    events[0];
+  const hero = heroDetails("the-terrace", invitation)!;
+  const wedding = hero.event;
   const startsAt = new Date(wedding.startsAt);
   const dateFormat = new Intl.DateTimeFormat("en-IN", {
     timeZone,
@@ -200,8 +198,10 @@ export function TerraceInvitation({
               Save <em>the</em> Date
             </h1>
             <time className="terrace-cover-date" dateTime={wedding.startsAt}>
-              {coverDate}
+              {coverDate} · {hero.time}
             </time>
+            <p className="terrace-place">{hero.place}</p>
+            <GuestLinks venue={wedding.venue} target="terrace-celebration" />
           </header>
           <div className="terrace-cover-footer">
             <p className="terrace-names">{coupleNames}</p>
@@ -216,6 +216,7 @@ export function TerraceInvitation({
         </section>
 
         <div className="terrace-details">
+          <FamilyStory invitation={invitation} />
           <section
             className="terrace-celebration terrace-panel"
             id="terrace-celebration"
@@ -227,6 +228,7 @@ export function TerraceInvitation({
             <div className="terrace-events">
               {schedule.map((event) => (
                 <EventCard
+                  primary={wedding.id === event.id}
                   key={event.id}
                   event={event}
                   date={dateFormat.format(new Date(event.startsAt))}

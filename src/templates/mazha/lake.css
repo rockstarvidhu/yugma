@@ -600,3 +600,79 @@
 .lake .mazha-rsvp-choice input {
   pointer-events: none;
 }
+.lake .lake-facts {
+  max-width: 100%;
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  font-size: clamp(16px, 4cqi, 22px);
+  line-height: 1.25;
+}
+.lake .lake-facts .lake-date {
+  display: block;
+  max-width: none;
+  letter-spacing: 0.01em;
+  margin: 0 auto 0.25em;
+  font-size: clamp(17px, 5cqi, 28px);
+}
+.lake .lake-vista {
+  margin-top: -1.5cqi;
+}
+
+/* Invitation details */
+
+.lake {
+  --yg-reading: var(--roman);
+  --yg-title: var(--heavy);
+  --yg-action: var(--utility);
+  --yg-accent: #ffda87;
+}
+/* Keep the pond artwork at the foot of longer family letters. */
+.lake-formal:has(.yg-story) {
+  background: none;
+  padding-bottom: 62cqi;
+}
+.lake-formal:has(.yg-story)::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 177.68cqi;
+  z-index: -1;
+  background: url("/invitations/mazha/monsoon/pond.webp") bottom / 100% 100%
+    no-repeat;
+  mask-image: linear-gradient(transparent, black 38%);
+}
+.lake-formal .yg-story {
+  margin-bottom: 0;
+}
+.lake-formal .yg-story h3 {
+  font-style: normal;
+}
+.lake .lake-steps li {
+  padding-block: 1.7rem;
+}
+.lake .lake-steps li + li {
+  border-top: 1px solid #ffde9540;
+}
+.lake .lake-steps li time {
+  font-size: clamp(16px, 4.2cqi, 20px);
+  line-height: 1.55;
+}
+.lake .lake-steps li time span {
+  font-weight: 700;
+}
+.lake .lake-steps li summary {
+  min-height: 44px;
+  align-content: center;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.lake .lake-steps address,
+.lake .lake-venue address {
+  font: 400 clamp(16px, 4cqi, 20px)/1.55 var(--roman);
+}
+.lake .lake-steps .lake-action,
+.lake .lake-venue .lake-action {
+  min-height: 44px;
+  align-content: center;
+}

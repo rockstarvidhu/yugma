@@ -1,5 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Authenticated photo paths must be served directly. */
+import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
+import { heroDetails } from "../ceremony";
 import { usePhonePhoto } from "@/components/studio/phoneNavigation";
 import { photoScale } from "@/lib/photo-framing";
 import {
@@ -10,7 +12,11 @@ import {
   type ReactNode,
 } from "react";
 import type { WeddingEvent, WeddingVenue } from "@/lib/invitation-schema";
-import { supportedMapLink, venueDirections } from "@/lib/venue-directions";
+import {
+  sameGuestVenue,
+  supportedMapLink,
+  venueDirections,
+} from "@/lib/venue-directions";
 
 import type { MazhaProps } from "./MazhaInvitation";
 import { privateSource, downloadCalendar } from "./MazhaSections";
@@ -69,17 +75,23 @@ function ceremonyDate(value: string, zone: string) {
   return weekday + ", " + date;
 }
 function Ceremonies({
+  primary,
   events,
   zone,
   venue,
 }: {
+  primary?: string;
   events: WeddingEvent[];
   venue?: WeddingVenue;
   zone: string;
 }) {
   if (!events.length) return null;
   return (
-    <section className="lake-steps" aria-label="Celebrations">
+    <section
+      className="lake-steps"
+      id="lake-programme"
+      aria-label="Celebrations"
+    >
       <div className="lake-program">
         <header data-ink="">
           <h2>{events.length === 1 ? "The ceremony" : "Celebrations"}</h2>
@@ -92,7 +104,11 @@ function Ceremonies({
             const day = ceremonyDate(e.startsAt, zone);
             const endDay = e.endsAt && ceremonyDate(e.endsAt, zone);
             return (
-              <li key={e.id} data-ink="">
+              <li
+                key={e.id}
+                data-ink=""
+                data-yg-main={e.id === primary || undefined}
+              >
                 <EventArt motif={e.motif} />
                 <div>
                   <h3>{e.title}</h3>
@@ -108,15 +124,15 @@ function Ceremonies({
                       <span>{weddingTime(e.endsAt, zone)}</span>
                     </time>
                   )}
-                  {e.venue &&
-                    JSON.stringify(e.venue) !== JSON.stringify(venue) && (
-                      <details>
-                        <summary>{e.venue.name}</summary>
-                        <address>{e.venue.address}</address>
-                        <p>{e.venue.arrivalNote}</p>
-                        <Directions venue={e.venue} />
-                      </details>
-                    )}
+                  {e.venue && (!venue || !sameGuestVenue(e.venue, venue)) && (
+                    <details>
+                      <summary>{e.venue.name}</summary>
+                      <address>{e.venue.address}</address>
+                      <p>{e.venue.arrivalNote}</p>
+                      <Directions venue={e.venue} />
+                      <AddressCopy venue={e.venue} />
+                    </details>
+                  )}
                   {e.description && <p>{e.description}</p>}
                   {e.dressCode && <p>{e.dressCode}</p>}
                 </div>
@@ -407,6 +423,7 @@ export function Backwaters({
   );
   const { couple, events, timeZone, mazha, hosts, welcomeNote, closingNote } =
     invitation;
+  const hero = heroDetails("mazha", invitation);
   const main = events.length ? mazhaEvents(invitation).mainEvent : undefined;
   const date = main && formalWeddingDate(main.startsAt, timeZone);
   const venue = main?.venue;
@@ -445,7 +462,15 @@ export function Backwaters({
             >
               {couple.partnerOne} <span>&amp; {couple.partnerTwo}</span>
             </h1>
-            {date && <p className="lake-date">{date.date}</p>}
+            {hero && (
+              <div className="lake-facts">
+                <time className="lake-date" dateTime={hero.event.startsAt}>
+                  {hero.when}
+                </time>
+                <div>{hero.place}</div>
+                <GuestLinks venue={hero.event.venue} target="lake-programme" />
+              </div>
+            )}
           </div>
           <div className="lake-vista" aria-hidden="true" />
         </section>
@@ -487,8 +512,14 @@ export function Backwaters({
           )}
           <p>{venue?.address}</p>
           <p className="lake-note">{welcomeNote}</p>
+          <FamilyStory invitation={invitation} />
         </Scene>
-        <Ceremonies events={events} zone={timeZone} venue={venue} />
+        <Ceremonies
+          primary={main?.id}
+          events={events}
+          zone={timeZone}
+          venue={venue}
+        />
         {venue && (
           <Scene name="venue" label="Venue">
             <p className="lake-label">The venue</p>
@@ -496,6 +527,7 @@ export function Backwaters({
             <address>{venue.address}</address>
             <p>{venue.arrivalNote}</p>
             <Directions venue={venue} />
+            <AddressCopy venue={venue} />
           </Scene>
         )}
         <Story photos={photos} />

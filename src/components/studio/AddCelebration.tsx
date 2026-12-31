@@ -81,6 +81,7 @@ export function AddCelebration({
   const [same, setSame] = useState(
     !previous ||
       (previous?.name === venue?.name &&
+        previous?.city === venue?.city &&
         previous?.address === venue?.address &&
         previous?.mapsUrl === venue?.mapsUrl &&
         previous?.arrivalNote === venue?.arrivalNote &&
@@ -163,6 +164,7 @@ export function AddCelebration({
               : {}),
             arrivalNote: previous?.arrivalNote,
             name: read("venue"),
+            city: read("city") || undefined,
             address: read("address"),
             mapsUrl: read("mapsUrl") || undefined,
           },
@@ -247,6 +249,10 @@ export function AddCelebration({
               required
               pattern=".*\S.*"
             />
+          </label>
+          <label>
+            City or town
+            <input name="city" maxLength={100} defaultValue={previous?.city} />
           </label>
           <details className="celebration-map" open={!!previous?.mapsUrl}>
             <summary>

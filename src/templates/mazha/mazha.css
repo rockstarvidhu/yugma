@@ -1652,3 +1652,42 @@
 .mazha-gallery:not(:has(.mazha-photograph)) {
   display: none;
 }
+.mazha-hero-text .rain-facts {
+  margin: 12px auto 0;
+  font-size: clamp(16px, 4vw, 22px);
+  text-wrap: balance;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+.rain-facts time {
+  font-weight: 700;
+}
+
+/* Invitation details */
+
+.mazha-invitation:not([data-lake]) {
+  --yg-reading: mazha-lora, MazhaMalayalam, serif;
+  --yg-accent: #794320;
+}
+.mazha-itinerary li + li {
+  border-top: 1px solid #74563544;
+}
+.mazha-itinerary .mazha-event-details > time,
+.mazha-itinerary .mazha-event-time {
+  font-size: clamp(17px, 2vw, 21px);
+  line-height: 1.5;
+  letter-spacing: 0.015em;
+  font-weight: 650;
+}
+.mazha-event-details address,
+.mazha-venue-content address {
+  font-size: 17px;
+  line-height: 1.5;
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+.mazha-event-details .mazha-event-venue {
+  font-size: 1.22rem;
+  font-weight: 700;
+}

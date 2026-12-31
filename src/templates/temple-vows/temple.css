@@ -848,3 +848,75 @@
   border-bottom: 1px solid #cbb899;
   padding-bottom: 1rem;
 }
+.tv-cover .tv-cover-date {
+  display: block;
+  letter-spacing: 0.01em;
+  font-size: clamp(16px, 4.5cqw, 22px);
+  text-transform: none;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.tv-cover-date .tv-place {
+  display: block;
+  font-size: clamp(16px, 4cqw, 20px);
+  font-weight: 500;
+  margin-top: 0.3em;
+}
+.tv-cover .tv-cover-copy {
+  background: radial-gradient(ellipse at center, #ffdcadbb, transparent 80%);
+}
+
+.tv-embedded .tv-cover-copy {
+  margin-block-start: 46cqw;
+}
+.tv-cover .tv-cover-date {
+  padding: 0.24em 0.6em;
+  color: #471c10;
+  background: radial-gradient(
+    ellipse,
+    #ffddbbf2 30%,
+    #ffddbb9e 65%,
+    transparent 76%
+  );
+  text-shadow:
+    0 0 4px #ffdbb0,
+    0 0 2px #ffdbb0;
+}
+
+/* Invitation details */
+
+.tv-suite {
+  --yg-reading: var(--tv-display);
+  --yg-accent: #7c301f;
+}
+.tv-shortcuts {
+  color: #ffebc0;
+}
+.tv-suite .tv-prose {
+  line-height: 1.65;
+  font-size: clamp(16px, 4cqw, 20px);
+}
+.tv-suite .tv-venue {
+  font-size: clamp(17px, 4.6cqw, 21px);
+  line-height: 1.55;
+  font-style: normal;
+}
+.tv-suite .tv-venue a,
+.tv-suite .tv-events a {
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+.tv-suite .tv-event-time {
+  font-size: 17px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  line-height: 1.5;
+  font-weight: 700;
+}
+.tv-suite .tv-events li p:not(.tv-event-time) {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.tv-suite .tv-events li[data-yg-main] h4 {
+  font-size: clamp(1.65rem, 6cqw, 2.2rem);
+}

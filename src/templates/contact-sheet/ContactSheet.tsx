@@ -1,4 +1,12 @@
 "use client";
+import { sameGuestVenue } from "@/lib/venue-directions";
+import {
+  FamilyStory,
+  GuestLinks,
+  AddressCopy,
+  hasStoryNote,
+} from "../GuestDetails";
+import { heroDetails } from "../ceremony";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { guestTracks } from "../guest-tracks";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
@@ -104,6 +112,7 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
   const { invitation, demo, mount, liveRsvpSlug } = props;
   const { events, couple, timeZone } = invitation;
   const main = mainCeremony(invitation);
+  const hero = heroDetails("contact-sheet", invitation);
   const hasMain = Boolean(main);
   const images: InvitationImage[] = sheetPhotos(props);
   const key = sceneKey([images, invitation]);
@@ -128,7 +137,8 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
   const days = new Set(
     events.map((e) => format(e.startsAt, { dateStyle: "short" })),
   ).size;
-  const section = invitation.welcomeNote ? 2 : 1;
+  const hasIntro = invitation.welcomeNote || hasStoryNote(invitation);
+  const section = hasIntro ? 2 : 1;
   const positioned =
     props.rehearseRsvp || images.some((p) => p.position !== undefined);
   function photo(i: number) {
@@ -194,7 +204,13 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
               Ⅱ
             </button>
           </div>
-          <h1>
+          <h1
+            className={
+              couple.partnerOne.length + couple.partnerTwo.length > 26
+                ? "extended"
+                : undefined
+            }
+          >
             <span id="first">{couple.partnerOne}</span> <i>&amp;</i>{" "}
             <span id="second">{couple.partnerTwo}</span>
           </h1>
@@ -209,7 +225,11 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
                 year: "numeric",
               })}
             </strong>
-            <span>{demo ? "Jaipur, India" : venue.name}</span>
+            <div className="film-facts">
+              <time dateTime={main.startsAt}>{hero?.time}</time>
+              <div>{hero?.place}</div>
+              <GuestLinks venue={venue} target="events" />
+            </div>
           </div>
           <button id="scroll">Scroll to develop ↓</button>
           <div
@@ -233,7 +253,7 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
         </div>
       </header>
       <main>
-        {invitation.welcomeNote && (
+        {hasIntro && (
           <section className="intro">
             <div className="over">
               <b>01</b> The two of us
@@ -251,7 +271,8 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
                 </>
               )}
             </h2>
-            <p>{invitation.welcomeNote}</p>
+            {invitation.welcomeNote && <p>{invitation.welcomeNote}</p>}
+            <FamilyStory invitation={invitation} />
             {(positioned
               ? frameAt(images, 1) || frameAt(images, 2)
               : images.length >= 2) && (
@@ -285,7 +306,10 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
           </h2>
           <div id="list">
             {events.map((event, i) => (
-              <article key={event.id}>
+              <article
+                key={event.id}
+                data-yg-main={event.id === main.id || undefined}
+              >
                 {!!images.length && (
                   <div className="little">
                     {photo(demo ? [9, 6, 13][i] : i + (positioned ? 3 : 1))}
@@ -300,7 +324,7 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
                   </small>
                   <h3>{event.title}</h3>
                   <p>{event.location}</p>
-                  {!demo && (
+                  {(!demo || !sameGuestVenue(event.venue, venue)) && (
                     <>
                       <p>{event.venue.name}</p>
                       <p>{event.venue.address}</p>
@@ -312,6 +336,7 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
                       >
                         Directions ↗
                       </a>
+                      {event !== main && <AddressCopy venue={event.venue} />}
                     </>
                   )}
                   <p>{event.description}</p>
@@ -331,6 +356,7 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
             </div>
             <h2>{venue.name}</h2>
             <p>{venue.address}</p>
+            {venue.arrivalNote && <p>{venue.arrivalNote}</p>}
             <a
               target="_blank"
               rel="noopener noreferrer"
@@ -338,6 +364,7 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
             >
               Google Maps ↗
             </a>
+            <AddressCopy venue={venue} />
           </div>
         </section>
         <section className="close">

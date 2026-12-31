@@ -126,7 +126,7 @@ export const entreNousSample: Invitation = {
       description,
       motif,
       startsAt: "2027-02-" + date + "T" + time + ":00+05:30",
-      venue: { name: venueName, address: "Kochi, Kerala" },
+      venue: { name: venueName, city: "Kochi", address: "Kochi, Kerala" },
     }),
   ),
   rsvp: { enabled: true },

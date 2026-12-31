@@ -1416,3 +1416,52 @@ it.each(activeTemplates)(
     );
   },
 );
+
+it("switches the cover venue and saves the chosen ceremony without reordering the programme", async () => {
+  const initial = {
+    ...fixture,
+    templateKey: "all-of-us",
+    data: {
+      ...fixture.data,
+      events: [
+        ...complete.data.events!,
+        {
+          id: "second",
+          title: "Muhurtham",
+          startsAt: "2027-12-12T18:30:00+05:30",
+          venue: { name: "Lotus Hall", address: "Marine Drive" },
+        },
+      ],
+    },
+  };
+  const request = vi.fn((_url, init) =>
+    Promise.resolve(
+      response({ ...initial, version: 3, data: JSON.parse(init.body).data }),
+    ),
+  );
+  vi.stubGlobal("fetch", request);
+  edit(initial, true);
+  fireEvent.change(screen.getByLabelText("Family of Tara"), {
+    target: { value: "Lila & Raj" },
+  });
+  fireEvent.change(
+    screen.getByRole("combobox", { name: /Primary wedding ceremony/ }),
+    { target: { value: "second" } },
+  );
+  const primary = within(
+    document.querySelector<HTMLElement>('[data-main-event="true"]')!,
+  );
+  expect(primary.getByLabelText("Venue name")).toHaveValue("Lotus Hall");
+  fireEvent.change(primary.getByLabelText(/City or town/), {
+    target: { value: "Kochi" },
+  });
+  fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
+  await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
+  expect(JSON.parse(request.mock.calls[0][1].body).data.weddingStory).toEqual({
+    partnerOne: "Lila & Raj",
+  });
+  expect(JSON.parse(request.mock.calls[0][1].body).data.events).toMatchObject([
+    { id: "ceremony" },
+    { id: "second", primary: true, venue: { city: "Kochi" } },
+  ]);
+});

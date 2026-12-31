@@ -1,3 +1,4 @@
+import { primaryCeremony } from "@/lib/wedding";
 import type {
   Invitation,
   InvitationDraft,
@@ -81,14 +82,10 @@ export const templeSample: Invitation = {
     startsAt: "2027-02-14T" + ["07:00", "09:30", "12:30"][i] + ":00+05:30",
     venue: {
       name: i === 2 ? "The Dining Courtyard" : "Sri Kamala Mandapam",
+      city: "Kumbakonam",
       address: "Temple Street, Kumbakonam",
     },
   })),
 };
 export const mainCeremony = (invitation: Invitation) =>
-  invitation.events.find(
-    (event) =>
-      !event.templePageId && event.id === invitation.temple?.mainEventId,
-  ) ??
-  invitation.events.find((event) => !event.templePageId) ??
-  invitation.events[0];
+  primaryCeremony("temple-vows", invitation);

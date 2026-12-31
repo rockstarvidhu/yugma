@@ -1,5 +1,7 @@
 "use client";
 
+import { GuestLinks } from "../GuestDetails";
+import { heroDetails } from "../ceremony";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { useEffect, useRef, useState } from "react";
 import { preload } from "react-dom";
@@ -36,6 +38,7 @@ export function MazhaInvitation(props: MazhaProps) {
   } = props;
   const embedded = usePhoneSection() !== null || isEmbedded;
   const lake = invitation.mazha?.edition === "backwaters";
+  const hero = heroDetails("mazha", invitation);
   const { couple } = invitation;
   const scene = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -321,6 +324,16 @@ export function MazhaInvitation(props: MazhaProps) {
               മഴ
             </h1>
             <p className="mazha-names">{names}</p>
+            {hero && (
+              <div className="rain-facts">
+                <time dateTime={hero.event.startsAt}>{hero.when}</time>
+                <div>{hero.place}</div>
+                <GuestLinks
+                  venue={hero.event.venue}
+                  target="mazha-festivities"
+                />
+              </div>
+            )}
           </div>
           {view !== "open" && (
             <button

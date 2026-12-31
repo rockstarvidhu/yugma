@@ -655,3 +655,73 @@ footer {
     width: 100%;
   }
 }
+#front .gazette-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+  font:
+    600 clamp(16px, 2.2vw, 22px)/1.23 Georgia,
+    serif;
+  text-align: center;
+  letter-spacing: 0.015em;
+  text-transform: none;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  padding-block: 0.55em;
+}
+.gazette-facts time {
+  font-size: 1.12em;
+}
+
+/* Invitation details */
+
+#root {
+  --yg-reading: G, Georgia, serif;
+  --yg-accent: #822a20;
+}
+#front .yg-links {
+  border-block: 1px solid currentColor;
+  width: fit-content;
+  margin: 1.3rem auto 0.45rem;
+}
+#story .yg-families {
+  border-bottom: 3px double;
+  padding-bottom: 1.2rem;
+}
+#story .column p,
+#story blockquote.storyText {
+  line-height: 1.52;
+  font-size: clamp(17px, 1.43vw, 20px);
+  hyphens: auto;
+  text-wrap: pretty;
+}
+#weekend .event .cap {
+  font:
+    600 16px/1.45 G,
+    Georgia,
+    serif;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+#weekend .event p,
+#weekend .notice {
+  line-height: 1.5;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+#weekend .event a,
+#weekend .notice a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 16px;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+#weekend .event .yg-address button {
+  padding-left: 0;
+}
+#weekend .event .yg-address button svg {
+  width: 16px;
+  max-width: none;
+}

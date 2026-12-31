@@ -1,3 +1,5 @@
+import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
+import { heroDetails } from "../ceremony";
 import { Cormorant_Garamond, Pinyon_Script } from "next/font/google";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
 import { venueDirections } from "@/lib/venue-directions";
@@ -21,12 +23,16 @@ const body = Cormorant_Garamond({
 });
 
 function EventCard({
+  event,
+  primary,
   heading,
   date,
   dateTime,
   time,
   venue,
 }: {
+  event: import("@/lib/invitation-schema").WeddingEvent;
+  primary: boolean;
   heading: string;
   date: string;
   dateTime: string;
@@ -34,7 +40,11 @@ function EventCard({
   venue: WeddingVenue;
 }) {
   return (
-    <article className="bp-event" data-bp-reveal>
+    <article
+      className="bp-event"
+      data-yg-main={primary || undefined}
+      data-bp-reveal
+    >
       <h2>{heading}</h2>
       <p className="bp-event-date">
         <time dateTime={dateTime}>{date}</time>
@@ -42,6 +52,10 @@ function EventCard({
       </p>
       <h3 dir="auto">{venue.name}</h3>
       <p dir="auto">{venue.address}</p>
+      {event.location && <p>{event.location}</p>}
+      {venue.arrivalNote && <p>{venue.arrivalNote}</p>}
+      {event.description && <p>{event.description}</p>}
+      {event.dressCode && <p>Dress code · {event.dressCode}</p>}
       <a
         className="bp-action"
         href={venueDirections(venue).link}
@@ -51,6 +65,7 @@ function EventCard({
       >
         Open Google Maps
       </a>
+      <AddressCopy venue={venue} />
     </article>
   );
 }
@@ -71,8 +86,8 @@ export function VowInVelvet({
     closingNote,
   } = invitation;
   const names = [couple.partnerOne, couple.partnerTwo] as const;
-  const wedding =
-    events.find((event) => event.motif !== "reception") ?? events[0];
+  const hero = heroDetails("vow-in-velvet", invitation)!;
+  const wedding = hero.event;
   const dateFormat = new Intl.DateTimeFormat("en-GB", {
     timeZone,
     dateStyle: "full",
@@ -109,6 +124,11 @@ export function VowInVelvet({
       connector="&"
       announcement={details?.announcement || "We’re getting married"}
       date={weddingDate}
+      time={hero.time}
+      place={hero.place}
+      shortcuts={
+        <GuestLinks venue={wedding.venue} target="photobooth-events" />
+      }
       stripDate={dayFormat
         .format(new Date(wedding.startsAt))
         .replaceAll("/", ".")}
@@ -117,6 +137,7 @@ export function VowInVelvet({
       embedded={embedded}
       music={invitation.music?.enabled !== false}
     >
+      <FamilyStory invitation={invitation} />
       <section
         className="bp-events"
         id="photobooth-events"
@@ -124,11 +145,18 @@ export function VowInVelvet({
       >
         {events.map((event) => (
           <EventCard
+            primary={event.id === wedding.id}
+            event={event}
             key={event.id}
             heading={event.title}
             date={dateFormat.format(new Date(event.startsAt))}
             dateTime={event.startsAt}
-            time={timeFormat.format(new Date(event.startsAt))}
+            time={
+              timeFormat.format(new Date(event.startsAt)) +
+              (event.endsAt
+                ? " – " + timeFormat.format(new Date(event.endsAt))
+                : "")
+            }
             venue={event.venue}
           />
         ))}

@@ -1,4 +1,6 @@
 "use client";
+import { FamilyStory, GuestLinks, hasStoryNote } from "../GuestDetails";
+import { heroDetails } from "../ceremony";
 import { guestTracks } from "../guest-tracks";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
@@ -77,14 +79,7 @@ export function ScribbledWithLove({
     hour: "numeric",
     minute: "2-digit",
   });
-  const first = chronological.at(0)?.startsAt;
-  const last = chronological.at(-1)?.startsAt;
-  const coverDate =
-    first && last
-      ? date
-          .formatRange(Date.parse(first), Date.parse(last))
-          .replace(/\s+/g, " ")
-      : null;
+  const hero = heroDetails("scribbled-with-love", invitation);
   const hasTimes = events.some(
     (event) => !details?.dateOnlyEventIds?.includes(event.id),
   );
@@ -142,6 +137,7 @@ export function ScribbledWithLove({
         : [];
     });
   const hasStory = Boolean(
+    hasStoryNote(invitation) ||
     invitation.welcomeNote ||
     details?.storyEnding ||
     storyPortrait ||
@@ -179,7 +175,14 @@ export function ScribbledWithLove({
         </defs>
       </svg>
       <header className="swl-scene swl-hero" data-swl-scene="hero">
-        <div className="swl-hero-inner">
+        <div
+          className="swl-hero-inner"
+          data-long-names={
+            invitation.couple.partnerOne.length +
+              invitation.couple.partnerTwo.length >
+              26 || undefined
+          }
+        >
           <Doodle name="heart-loop" className="swl-hero-heart" />
           {details?.annotation && (
             <p className="swl-script swl-annotation">{details.annotation}</p>
@@ -225,15 +228,18 @@ export function ScribbledWithLove({
             {details?.announcement && (
               <p className="swl-announcement">{details.announcement}</p>
             )}
-            {coverDate && (
-              <p className="swl-meta">
-                <Doodle name="calendar" /> {coverDate}
-              </p>
-            )}
-            {details?.city && (
-              <p className="swl-meta">
-                <Doodle name="pin" /> {details.city}
-              </p>
+            {hero && (
+              <>
+                <p className="swl-meta">
+                  <Doodle name="calendar" /> {hero.when}
+                </p>
+                <p className="swl-meta">
+                  <Doodle name="pin" /> {hero.place}
+                </p>
+                {events.length > 0 && (
+                  <GuestLinks venue={hero.event.venue} target={eventsId} />
+                )}
+              </>
             )}
             {nextId && (
               <a
@@ -296,6 +302,7 @@ export function ScribbledWithLove({
                 details?.photos?.storyDetail?.caption
               }
             />
+            <FamilyStory invitation={invitation} />
             <Doodle name="camera" className="swl-camera" />
           </div>
         </section>
@@ -321,6 +328,7 @@ export function ScribbledWithLove({
                 return (
                   <li
                     key={event.id}
+                    data-yg-main={event.id === hero?.event.id || undefined}
                     data-swl-reveal
                     style={{ "--swl-row": Math.min(index, 2) } as CSSProperties}
                   >

@@ -406,3 +406,59 @@ h1 span {
 .venueGrid.textOnly .line {
   margin-top: 12px;
 }
+
+/* Invitation details */
+
+#invitation {
+  --yg-reading: EB, Georgia, serif;
+  --yg-title: Moda, Georgia, serif;
+}
+#cover .coverfoot .yg-links {
+  justify-content: flex-start;
+  color: #fff8ed;
+}
+#letter .yg-story {
+  text-align: start;
+  margin: 1.5rem 0;
+}
+#letter .yg-story .yg-families {
+  text-align: center;
+}
+#letter .copy > p,
+#venue .venueGrid p,
+#agenda .details .location {
+  font-size: clamp(17px, 1.6vw, 22px);
+  line-height: 1.48;
+  overflow-wrap: anywhere;
+}
+#events,
+#venue {
+  scroll-margin-top: 3.75rem;
+}
+#agenda .counter span,
+#agenda .details .micro {
+  font-size: clamp(15px, 1.25vw, 18px);
+  letter-spacing: 0.035em;
+  line-height: 1.5;
+}
+#agenda .map,
+#venue .map {
+  min-height: 44px;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  display: inline-flex;
+  align-items: center;
+}
+#venue .yg-address button {
+  padding-inline: 0;
+}
+
+/* Resolve tracking against each fitted line, even when the masthead shrinks. */
+.coverType h1 span {
+  letter-spacing: -0.04em;
+}
+.coverType h1 span[style*="font-size"] {
+  letter-spacing: -0.012em;
+  line-height: 1;
+}

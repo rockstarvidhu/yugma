@@ -37,7 +37,12 @@ it("opens onto the wedding date, ceremony details and Indian album", () => {
   expect(
     screen.getByRole("heading", { name: "Arjun & Meera", level: 1 }),
   ).toBeVisible();
-  expect(container.querySelector("header time")).toHaveTextContent("12.01.27");
+  expect(container.querySelector("header time")).toHaveTextContent(
+    "12 January 2027 · 1:00 AM",
+  );
+  expect(container.querySelector("header time")).toHaveTextContent(
+    "Lotus Mandapam · Ernakulam",
+  );
   expect(screen.getByText("Muhurtham")).toBeVisible();
   expect(screen.getAllByRole("link", { name: /Get directions/ })).toHaveLength(
     3,

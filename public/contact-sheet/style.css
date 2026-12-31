@@ -893,3 +893,108 @@ figcaption,
 .place p {
   white-space: pre-line;
 }
+.date .film-facts {
+  font-size: clamp(16px, 2vw, 22px);
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  max-width: 94%;
+  margin: auto;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.film-facts time {
+  color: #842817;
+  font-weight: 600;
+}
+.date:has(.film-facts) {
+  top: 84%;
+  gap: 3px;
+}
+@media (max-height: 720px) {
+  #swipe {
+    display: none;
+  }
+  .date:has(.film-facts) {
+    top: 82%;
+  }
+  .date .film-facts {
+    line-height: 1.15;
+  }
+}
+
+/* Invitation details */
+
+#invitation {
+  --yg-reading: B, Georgia, serif;
+  --yg-accent: #ffce9e;
+}
+.stage .date .yg-links[role] {
+  margin-top: 0;
+}
+#start .date:has(.film-facts) {
+  top: 84%;
+}
+#start #scroll {
+  bottom: 0.5svh;
+}
+#start .date strong {
+  font-size: clamp(28px, 4.35svh, 50px);
+}
+@media (max-height: 750px) {
+  #start #scroll {
+    visibility: hidden;
+  }
+  #start .date:has(.film-facts) {
+    top: 84.5%;
+  }
+}
+.intro .yg-story {
+  margin-inline: auto;
+  max-width: 33rem;
+}
+.intro > p,
+.place p,
+#list article p {
+  font-size: clamp(17px, 1.7vw, 21px);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+#list article small {
+  font:
+    600 15px/1.5 system-ui,
+    sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+#list article small:first-child {
+  font-variant-numeric: tabular-nums;
+}
+#list article a,
+.place a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-size: 16px;
+}
+#list article > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#list article .yg-address button {
+  padding-inline: 0;
+}
+
+@media (orientation: portrait) {
+  #start h1.extended {
+    display: grid;
+    justify-items: center;
+    font-size: min(9vw, 6svh);
+    line-height: 1.025;
+    letter-spacing: -0.03em;
+  }
+  #start h1.extended i {
+    font-size: 0.64em;
+  }
+}

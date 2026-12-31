@@ -939,3 +939,67 @@ dialog fieldset {
     transition: none !important;
   }
 }
+.title .sky-facts {
+  font-size: clamp(17px, 1.75vw, 24px);
+  line-height: 1.32;
+  letter-spacing: 0.02em;
+  margin: 6px auto 0;
+  max-width: 92%;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  text-shadow: 0 2px 8px #061434;
+}
+.title .sky-facts p {
+  margin: 5px 0;
+  color: #ffe2ad;
+}
+
+/* Invitation details */
+
+#invitation {
+  --yg-reading: Cormorant, Georgia, serif;
+  --yg-action: Sans, system-ui, sans-serif;
+  --yg-accent: #ffdf9e;
+}
+#letter .yg-story h3 {
+  font:
+    400 clamp(2.4rem, 4vw, 3.6rem)/1.25 Script,
+    cursive;
+}
+#letter .yg-story .yg-prose,
+#letter .copy p,
+#events p,
+#place .copy p {
+  font-size: clamp(19px, 1.75vw, 25px);
+  line-height: 1.48;
+  text-wrap: pretty;
+}
+#events article .tiny {
+  font:
+    600 clamp(16px, 1.4vw, 19px)/1.5 Sans,
+    sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+#events article small {
+  font-size: 15px;
+  line-height: 1.45;
+  letter-spacing: 0.035em;
+}
+#events article[data-yg-main]:before {
+  box-shadow:
+    0 0 0 5px #ecc98229,
+    0 0 26px #ecc982a1;
+}
+#events a,
+#place .copy a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 16px;
+  letter-spacing: 0.03em;
+  text-transform: none;
+}
+#place .yg-address {
+  color: inherit;
+}

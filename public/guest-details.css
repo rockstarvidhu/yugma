@@ -1,0 +1,203 @@
+/* Shared guest actions. Colours, dividers and typography inherit from the invitation. */
+.yg-links[role] {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 0.3rem;
+  position: relative;
+  z-index: 3;
+  pointer-events: auto;
+  isolation: isolate;
+  margin: 0.3rem auto 0;
+  max-width: 100%;
+  text-shadow: inherit;
+}
+.yg-links[role] > a,
+.yg-address > button[type="button"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  min-height: 44px;
+  padding: 0 0.55em;
+  margin: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font: 600 14px/1.3 var(--yg-action, system-ui, sans-serif);
+  text-decoration: none;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: inherit;
+  text-shadow: inherit;
+  cursor: pointer;
+  width: auto;
+  position: relative;
+  white-space: nowrap;
+}
+.yg-links[role] > a + a:before {
+  content: "";
+  position: absolute;
+  left: -0.16rem;
+  width: 1px;
+  height: 1.05em;
+  background: currentColor;
+  opacity: 0.46;
+}
+.yg-links[role] > a span {
+  font: inherit;
+  letter-spacing: 0;
+  display: inline;
+}
+.yg-links[role] > a:hover,
+.yg-address > button[type="button"]:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.yg-links a:focus-visible,
+.yg-address button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+.yg-address {
+  font:
+    500 14px/1.5 system-ui,
+    sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+  margin-top: 0.15rem;
+}
+.yg-address > button[type="button"] svg {
+  width: 16px;
+  height: 16px;
+  position: static;
+  display: block;
+  transform: none;
+}
+.yg-address bdi {
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+.yg-story {
+  min-width: 0;
+  max-width: 36rem;
+  margin: clamp(1.6rem, 4vw, 3.25rem) auto;
+  overflow-wrap: anywhere;
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: center;
+  color: inherit;
+}
+.yg-story > h3 {
+  font-family: var(--yg-title, inherit);
+  font-size: clamp(1.8rem, 4vw, 2.7rem);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  margin: 0 0 0.7rem;
+  line-height: 1.16;
+  text-transform: none;
+}
+.yg-story .yg-prose {
+  font: 400 clamp(1rem, 1.6vw, 1.2rem)/1.65 var(--yg-reading, Georgia, serif);
+  white-space: pre-line;
+  text-wrap: pretty;
+}
+.yg-story .yg-families {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.4rem 0.9rem;
+  position: relative;
+  margin: 1.6rem auto 0;
+  padding: 1.55rem 0 0;
+  max-width: 100%;
+}
+.yg-story .yg-families:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 25%;
+  width: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor, transparent);
+  opacity: 0.65;
+}
+.yg-story .yg-families:after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  position: absolute;
+  top: -3px;
+  left: calc(50% - 3.5px);
+  background: currentColor;
+}
+.yg-story .yg-families > div {
+  flex: 1 1 12rem;
+  min-width: 0;
+  max-width: 23rem;
+}
+.yg-story .yg-families dt {
+  font: 600 0.86rem/1.5 var(--yg-action, system-ui, sans-serif);
+  letter-spacing: 0.015em;
+  margin: 0 0 0.3rem;
+}
+.yg-story .yg-families dd {
+  font: 500 clamp(1.18rem, 2vw, 1.5rem)/1.3 var(--yg-reading, Georgia, serif);
+  text-wrap: balance;
+  margin: 0;
+}
+
+@media (max-width: 350px) {
+  .yg-links[role] > a {
+    font-size: 13px;
+    padding-inline: 0.32em;
+  }
+}
+
+/* Invitation details */
+
+.yg-story,
+.yg-families,
+.yg-links,
+.yg-address {
+  box-sizing: border-box;
+}
+.yg-address button[type="button"] {
+  min-width: 0;
+  white-space: normal;
+  border-radius: 0;
+}
+.yg-address [aria-live]:not(:empty) {
+  padding: 0.45rem 0.7rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.yg-links[role] a::after {
+  display: none;
+}
+.yg-links[role] a span {
+  width: auto;
+  height: auto;
+  position: static;
+  opacity: 1;
+}
+[data-yg-main]:not(.bp-event) :is(h3, h4)::before,
+.bp-event[data-yg-main] h2::before,
+.nr-event-meta[data-yg-main] time::before {
+  content: "Main ceremony";
+  display: block;
+  font: 650 12px/1.5 var(--yg-action, system-ui, sans-serif);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin: 0 0 0.55rem;
+  color: var(--yg-accent, currentColor);
+}
+[data-yg-main] :is(h3, h4) {
+  text-wrap: balance;
+}
+[data-yg-main] :is(time, address) {
+  overflow-wrap: anywhere;
+}

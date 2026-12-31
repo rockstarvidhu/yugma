@@ -560,3 +560,85 @@
     animation: none;
   }
 }
+.bp-announcement .bp-place {
+  font-size: clamp(17px, 4.8cqi, 25px);
+  text-align: center;
+  line-height: 1.25;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  max-width: 95%;
+  margin: 6px auto;
+}
+.bp-announcement .bp-collage {
+  width: min(88cqi, 30rem, 51cqb);
+}
+.bp-announcement .bp-date-card time {
+  font-size: clamp(16px, 4.2cqi, 22px);
+  line-height: 1.1;
+}
+
+@container (max-height: 760px) {
+  .bp-announcement {
+    gap: 10px;
+    padding-block: 12px;
+  }
+  .bp-announcement .bp-names {
+    font-size: clamp(1.85rem, min(9cqi, 5.8cqb), 3.5rem);
+  }
+  .bp-announcement .bp-collage {
+    width: min(78cqi, 43cqb);
+  }
+  .bp-announcement .bp-date-card {
+    padding: 7px;
+    width: 58%;
+    gap: 5px;
+    top: 27%;
+  }
+  .bp-announcement .bp-date-card span {
+    font-size: 1.3rem;
+  }
+  .bp-announcement .bp-date-card time {
+    font-size: 1rem;
+  }
+}
+
+/* Invitation details */
+
+.bp-invite {
+  --yg-title: var(--bp-script);
+  --yg-reading: var(--bp-body);
+  --yg-accent: #ebcea7;
+}
+.bp-scroll > .yg-story {
+  padding: 0 6%;
+  max-width: 45rem;
+}
+.bp-scroll > .yg-story h3 {
+  font-style: normal;
+  font-size: clamp(2.65rem, 8cqi, 4.5rem);
+}
+.bp-scroll .yg-prose {
+  font-size: clamp(20px, 2.2vw, 24px);
+}
+.bp-event[data-yg-main] {
+  border-color: var(--bp-gold);
+}
+.bp-event .bp-event-date {
+  font:
+    600 17px/1.5 system-ui,
+    sans-serif;
+}
+.bp-event .bp-event-date span {
+  font-size: 1.16em;
+}
+.bp-event h3 {
+  font-size: 1.65rem;
+  margin-top: 0.6rem;
+}
+.bp-event p:not(.bp-event-date) {
+  font-size: 1.23rem;
+  line-height: 1.5;
+}
+.bp-event .yg-address {
+  margin-top: -0.35rem;
+}

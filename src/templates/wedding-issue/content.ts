@@ -52,6 +52,7 @@ export const issueDemo: Invitation = {
     dressCode: ["Bright linens", "Jewels & evening wear", "Indian formal"][i],
     venue: {
       name: "Rambagh Palace",
+      city: "Jaipur",
       address: "Bhawani Singh Road, Jaipur, Rajasthan 302005",
       mapsUrl:
         "https://www.google.com/maps/search/?api=1&query=Rambagh+Palace+Jaipur+Rajasthan",

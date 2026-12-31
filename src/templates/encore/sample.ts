@@ -82,6 +82,7 @@ export const encoreSample = invitationSchema.parse({
       startsAt: "2027-01-12T01:00:00+05:30",
       venue: {
         name: "Lotus Mandapam",
+        city: "Ernakulam",
         address: "Marine Drive, Ernakulam, Kerala",
       },
     },
