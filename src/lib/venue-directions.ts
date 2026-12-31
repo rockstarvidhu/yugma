@@ -29,15 +29,35 @@ export function supportedMapLink(value: string | undefined) {
     return value;
 }
 
+/** Two ceremonies in the same complex can have different entrances. */
+export function sameGuestVenue(a: WeddingVenue, b: WeddingVenue) {
+  return (
+    a.name === b.name &&
+    a.address === b.address &&
+    a.city === b.city &&
+    a.mapsUrl === b.mapsUrl &&
+    a.placeId === b.placeId &&
+    a.coordinates?.latitude === b.coordinates?.latitude &&
+    a.coordinates?.longitude === b.coordinates?.longitude &&
+    a.arrivalNote === b.arrivalNote
+  );
+}
+
+export function venueAddress(venue: WeddingVenue) {
+  const address = [...new Set([venue.name.trim(), venue.address.trim()])]
+    .filter(Boolean)
+    .join(", ");
+  const city = venue.city?.trim();
+  return city && !address.toLowerCase().includes(city.toLowerCase())
+    ? address + ", " + city
+    : address;
+}
+
 export function venueDirections(venue: WeddingVenue, embedKey?: string) {
   const pin =
     venue.coordinates &&
     `${venue.coordinates.latitude},${venue.coordinates.longitude}`;
-  const address =
-    venue.name === venue.address
-      ? venue.address
-      : `${venue.name}, ${venue.address}`;
-  const destination = pin ?? address;
+  const destination = pin ?? venueAddress(venue);
   const query = new URLSearchParams({ api: "1", destination });
   if (venue.placeId) query.set("destination_place_id", venue.placeId);
   // Existing invitations can reference a venue's own directions page. Preserve that

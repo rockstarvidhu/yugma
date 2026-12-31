@@ -1,5 +1,7 @@
 "use client";
 
+import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
+import { heroDetails } from "../ceremony";
 import { kalyaniPhotoSlots } from "@/lib/invitation-schema";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
 import type { InvitationTemplateProps } from "../types";
@@ -111,15 +113,10 @@ export function Encore({
     invitation.coverImage,
     copy?.photos,
   ]);
-  const wedding = events.find((e) => e.motif === "wedding-rings") ?? events[0];
-  const date = new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "2-digit",
-    timeZone,
-  })
-    .format(new Date(wedding.startsAt))
-    .replaceAll("/", ".");
+  const hero = heroDetails("kalyani", invitation)!;
+  const wedding = hero.event;
+  const date = hero.date;
+  const city = wedding.venue.city || copy?.city;
   const names = couple.partnerOne + " & " + couple.partnerTwo;
   const [stage, setStage] = useState(embedded ? "open" : "closed");
   const [completedOpening, setCompletedOpening] = useState(false);
@@ -253,7 +250,7 @@ export function Encore({
                   fontSize:
                     Math.min(
                       16,
-                      88 /
+                      124 /
                         Math.max(
                           couple.partnerOne.length,
                           couple.partnerTwo.length,
@@ -269,7 +266,12 @@ export function Encore({
               <strong>{copy?.annotation}</strong>
             </div>
           )}
-          {opened && <time dateTime={wedding.startsAt}>{date}</time>}
+          {opened && (
+            <time dateTime={wedding.startsAt}>
+              {hero.when}
+              <span className="encore-venue">{hero.place}</span>
+            </time>
+          )}
         </div>
         {opened && (
           <a className="encore-scroll" href="#encore-story">
@@ -285,8 +287,10 @@ export function Encore({
             className="encore-paper"
           >
             <small>
-              {copy?.city} · {date}
+              {city && city + " · "}
+              {date}
             </small>
+            <GuestLinks venue={wedding.venue} target="encore-events" />
             <h2>Our Story</h2>
             <p>{invitation.welcomeNote}</p>
             <div className="encore-pair">
@@ -294,6 +298,7 @@ export function Encore({
               {photo("storyDetail")}
             </div>
             <p>{copy?.storyEnding}</p>
+            <FamilyStory invitation={invitation} />
           </section>
           <section className="encore-night">
             <small>Save the date</small>
@@ -303,6 +308,7 @@ export function Encore({
             )}
           </section>
           <section
+            id="encore-events"
             className="encore-paper encore-events"
             data-swl-scene="events"
           >
@@ -310,7 +316,11 @@ export function Encore({
             <h2>The Celebrations</h2>
             <ol>
               {events.map((e, i) => (
-                <li key={e.id} data-motif={e.motif}>
+                <li
+                  key={e.id}
+                  data-motif={e.motif}
+                  data-yg-main={e.id === wedding.id || undefined}
+                >
                   {e.motif !== "none" && (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
@@ -347,6 +357,7 @@ export function Encore({
                   >
                     Get directions ↗
                   </a>
+                  <AddressCopy venue={e.venue} />
                 </li>
               ))}
             </ol>
@@ -374,7 +385,7 @@ export function Encore({
                 },
               )}
               <small>
-                {copy?.city}
+                {city}
                 <br />
                 {date}
               </small>

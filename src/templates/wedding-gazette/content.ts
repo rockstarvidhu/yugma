@@ -51,6 +51,7 @@ export const gazetteDemo: Invitation = {
     location: ["The Courtyard", "The Garden", "The Pavilion"][i],
     venue: {
       name: "Bolgatty Palace",
+      city: "Kochi",
       address: "Bolgatty Island, Kochi, Kerala",
       mapsUrl:
         "https://www.google.com/maps/search/?api=1&query=Bolgatty+Palace+Kochi",

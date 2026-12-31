@@ -57,6 +57,7 @@ export const hoursDemo: Invitation = {
         : undefined,
     venue: {
       name: "The Taj Mahal Palace",
+      city: "Mumbai",
       address: "Apollo Bunder, Colaba, Mumbai, Maharashtra",
       mapsUrl:
         "https://www.google.com/maps/search/?api=1&query=The+Taj+Mahal+Palace+Mumbai",

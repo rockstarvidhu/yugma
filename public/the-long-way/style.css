@@ -71,7 +71,7 @@ button {
   pointer-events: none;
   height: 211cqw;
   background:
-    linear-gradient(#23062266, transparent 38%),
+    linear-gradient(#23062277, #3c102466 29%, transparent 42%),
     url(web/coast.webp) center/100% 100%;
   color: #fff3d6;
 }
@@ -627,4 +627,71 @@ dialog button[type="submit"] {
 }
 #record {
   z-index: 3;
+}
+.hero .names .date,
+.hero .names .destination {
+  display: block;
+  margin: 1.5cqw auto 0;
+  font-size: clamp(16px, 4.8cqw, 26px);
+  letter-spacing: 0.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  max-width: 90%;
+  line-height: 1.2;
+  text-shadow:
+    0 1px 6px #341118,
+    0 1px 2px #341118;
+}
+.hero .names .destination {
+  font-size: clamp(17px, 4.5cqw, 22px);
+  font-weight: 600;
+}
+
+/* Invitation details */
+
+main {
+  --yg-reading: Corm, Georgia, serif;
+  --yg-accent: #883327;
+}
+.hero .yg-links {
+  color: #fff7dc;
+  text-shadow:
+    0 2px 5px #3b0c0c,
+    0 1px 2px #32090d;
+  pointer-events: auto;
+}
+.intro .yg-story {
+  max-width: calc(100% - 2rem);
+}
+.intro .yg-story .yg-prose {
+  font-size: clamp(20px, 5.2cqw, 23px);
+  line-height: 1.4;
+}
+.intro .yg-families dd {
+  font-size: clamp(22px, 6cqw, 26px);
+}
+.frame[data-yg-main] {
+  outline: 3px double #7a4026;
+}
+.frame p {
+  font-size: clamp(17px, 4.5cqw, 22px);
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+.frame time {
+  font:
+    600 clamp(16px, 4.1cqw, 18px)/1.55 Georgia,
+    serif;
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+.frame a,
+.night .actions a {
+  font-size: 16px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+#celebrations {
+  scroll-margin-top: 8cqw;
 }

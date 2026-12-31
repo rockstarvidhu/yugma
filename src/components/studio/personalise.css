@@ -224,7 +224,7 @@
   & [data-quick="true"] > :not([data-main-event="true"]),
   & [data-main-event="true"] > legend,
   & [data-main-event="true"] [data-ceremony-only],
-  & [data-main-event="true"] [data-venue-only] > :nth-child(n + 4) {
+  & [data-main-event="true"] [data-venue-only] > .personal-map ~ * {
     display: none;
   }
   & [data-main-event="true"] [data-venue-only] {

@@ -203,6 +203,7 @@ const mazhaDetailsSchema = z.strictObject({
 
 export const weddingVenueSchema = z.object({
   name: text("Venue name", 120),
+  city: optionalText("City", 100),
   address: text("Venue address", 240),
   coordinates: z
     .strictObject({
@@ -220,6 +221,7 @@ export const weddingVenueSchema = z.object({
 });
 export const weddingEventSchema = z.object({
   id: text("Event ID", 100),
+  primary: z.literal(true).optional(),
   templePageId: text("Event page ID", 100).optional(),
   title: text("Event name", 100),
   arabicTitle: optionalText("Arabic ceremony name", 100),
@@ -318,6 +320,11 @@ function checkEventIds(
   });
 }
 
+export const weddingStorySchema = z.strictObject({
+  text: optionalText("Our story", 600),
+  partnerOne: optionalText("First partner’s family", 160),
+  partnerTwo: optionalText("Second partner’s family", 160),
+});
 export const invitationSchema = z
   .object({
     babyName: optionalText("Baby name", 80),
@@ -354,6 +361,7 @@ export const invitationSchema = z
         useUpload: z.boolean().optional(),
       })
       .optional(),
+    weddingStory: weddingStorySchema.optional(),
     welcomeNote: optionalText("Welcome note", 500),
     closingNote: optionalText("Closing note", 500),
     hosts: z.array(text("Host name", 80)).max(10).optional(),

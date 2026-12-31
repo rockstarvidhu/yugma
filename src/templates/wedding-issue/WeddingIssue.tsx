@@ -1,4 +1,7 @@
 "use client";
+import { sameGuestVenue } from "@/lib/venue-directions";
+import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
+import { heroDetails } from "../ceremony";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { guestTracks } from "../guest-tracks";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
@@ -117,6 +120,7 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
   const { invitation, demo, mount, liveRsvpSlug } = props;
   const { events, couple, timeZone } = invitation;
   const main = mainCeremony(invitation);
+  const hero = heroDetails("wedding-issue", invitation);
   const hasMain = Boolean(main);
   const images: InvitationImage[] = demo ? demoPhotos : sheetPhotos(props);
   const key = sceneKey([images, invitation]);
@@ -227,7 +231,7 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
               <div className="coverType">
                 <div className="flag micro">
                   <span>Vol. 01</span>
-                  <span>{demo ? "Jaipur, India" : "Wedding edition"}</span>
+                  <span>Wedding edition</span>
                   <span>{month}</span>
                 </div>
                 <h1>
@@ -239,8 +243,10 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
                 </h1>
               </div>
               <div className="coverfoot">
-                <div className="micro">
-                  Save the date &nbsp; / &nbsp; {date}
+                <div className="issue-facts">
+                  <time dateTime={main.startsAt}>{hero?.when}</time>
+                  <div>{hero?.place}</div>
+                  <GuestLinks venue={venue} target="events" />
                 </div>
                 <div className="edition">
                   The Wedding
@@ -295,6 +301,7 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
                   .map((line, i) => (
                     <p key={i}>{line}</p>
                   ))}
+                <FamilyStory invitation={invitation} />
                 <div className="signature">{names}</div>
                 <button id="calendar" onClick={calendar} className="line micro">
                   Add to calendar <span>↓</span>
@@ -429,6 +436,7 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
                 return (
                   <article
                     key={event.id}
+                    data-yg-main={event.id === main.id || undefined}
                     className={layout + (images.length ? "" : " without")}
                   >
                     {layout === "feature" ? (
@@ -468,7 +476,7 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
                         {event.description && (
                           <p className="location">{event.description}</p>
                         )}
-                        {!demo && (
+                        {(!demo || !sameGuestVenue(event.venue, venue)) && (
                           <>
                             <p className="location">
                               {event.venue.name}
@@ -481,6 +489,9 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
                               </p>
                             )}
                             {maps(event.venue)}
+                            {event !== main && (
+                              <AddressCopy venue={event.venue} />
+                            )}
                           </>
                         )}
                         {event.dressCode && (
@@ -504,7 +515,7 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
                   {demo ? "Jaipur / India" : main.title}
                 </div>
                 <h2>
-                  {demo ? (
+                  {demo && venue.name === "Rambagh Palace" ? (
                     <>
                       Rambagh
                       <br />
@@ -517,6 +528,7 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
                 <p>{venue.address}</p>
                 {venue.arrivalNote && <p>{venue.arrivalNote}</p>}
                 {maps(venue)}
+                <AddressCopy venue={venue} />
               </div>
               {addressPhoto && (
                 <figure>

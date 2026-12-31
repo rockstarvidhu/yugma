@@ -7,7 +7,11 @@ export const noorDemoPhotos = [
   scribbledSamplePhotos.galleryPortrait,
   scribbledSamplePhotos.gallerySunset,
 ];
-const venue = { name: "The Courtyard", address: "Garden Lane · Kochi, Kerala" };
+const venue = {
+  name: "The Courtyard",
+  city: "Kochi",
+  address: "Garden Lane · Kochi, Kerala",
+};
 export const noorSample = invitationSchema.parse({
   ...noorDraftDefaults,
   noor: {

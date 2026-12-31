@@ -1,5 +1,6 @@
 "use client";
 
+import { FamilyStory, AddressCopy } from "../GuestDetails";
 import { photoScale } from "@/lib/photo-framing";
 import { useEffect, useRef, useState } from "react";
 import type {
@@ -294,6 +295,7 @@ export function MazhaSections({
             <p className="mazha-hosts">{hosts.join(" · ")}</p>
           ) : null}
           {welcomeNote && <p className="mazha-formal-copy">{welcomeNote}</p>}
+          <FamilyStory invitation={invitation} />
         </div>
       </section>
 
@@ -315,6 +317,7 @@ export function MazhaSections({
               return (
                 <li
                   key={event.id}
+                  data-yg-main={event.id === mainEvent.id || undefined}
                   data-mazha-reveal="ceremony"
                   data-without-art={illustration ? undefined : ""}
                 >
@@ -351,6 +354,9 @@ export function MazhaSections({
                       )}
                     </p>
                     <p className="mazha-event-venue">{event.venue.name}</p>
+                    {event.venue.address !== venue.address && (
+                      <address>{event.venue.address}</address>
+                    )}
                     {event.description && <p>{event.description}</p>}
                     {event.dressCode && <p>{event.dressCode}</p>}
                     {openingDirections(event.venue, "Directions")}
@@ -376,6 +382,7 @@ export function MazhaSections({
             <address>{venue.address}</address>
             {venue.arrivalNote && <p>{venue.arrivalNote}</p>}
             {openingDirections(venue, "View on Maps")}
+            <AddressCopy venue={venue} />
           </div>
           {venuePhoto && (
             <Photograph

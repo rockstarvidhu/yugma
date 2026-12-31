@@ -1,4 +1,4 @@
-import type { InvitationDraft } from "./invitation-schema";
+import type { Invitation, InvitationDraft } from "./invitation-schema";
 
 const india = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Kolkata",
@@ -38,7 +38,7 @@ export function weddingIndex(key: string, data: InvitationDraft) {
     if (key === "temple-vows" && e.templePageId) return;
     const general = !["temple-vows", "noor", "mazha"].includes(key);
     const rank =
-      id && e.id === id
+      (id && e.id === id) || (general && e.primary)
         ? 0
         : !["temple-vows", "vow-in-velvet"].includes(key) &&
             (e.motif === "wedding-rings" ||
@@ -64,6 +64,46 @@ export function weddingIndex(key: string, data: InvitationDraft) {
   });
   return selected;
 }
+// Keep the template-specific selectors compatible with previously saved invitations.
+export function chooseCeremony(
+  key: string,
+  data: Invitation,
+  id: string,
+): Invitation;
+export function chooseCeremony(
+  key: string,
+  data: InvitationDraft,
+  id: string,
+): InvitationDraft;
+export function chooseCeremony(
+  key: string,
+  data: InvitationDraft,
+  id: string,
+): InvitationDraft {
+  if (
+    key === "baptism" ||
+    !data.events?.some((e) => e.id === id && !e.templePageId)
+  )
+    return data;
+  if (key === "noor")
+    return { ...data, noor: { ...data.noor, mainEventId: id } };
+  if (key === "mazha")
+    return { ...data, mazha: { ...data.mazha, mainEventId: id } };
+  if (key === "temple-vows")
+    return { ...data, temple: { ...data.temple, mainEventId: id } };
+  return {
+    ...data,
+    events: data.events.map((e) => ({
+      ...e,
+      primary: e.id === id ? true : undefined,
+    })),
+  };
+}
+
+export function primaryCeremony(key: string, data: Invitation) {
+  return data.events[weddingIndex(key, data)];
+}
+
 export function weddingIssue(
   key: string,
   data: InvitationDraft,

@@ -647,9 +647,6 @@ body {
 #cover h1.long {
   font-size: min(8vw, 9svh);
 }
-#cover h1.extra {
-  font-size: min(5.3vw, 5svh);
-}
 #album article a {
   display: inline-block;
   margin-top: 15px;
@@ -721,4 +718,91 @@ body:has(#sources:empty) #reply {
   text-decoration: underline;
   text-underline-offset: 6px;
   padding: 12px 6px;
+}
+#cover {
+  background: radial-gradient(ellipse at center, #1a090abb, transparent 68%);
+}
+.album-facts {
+  text-align: center;
+  max-width: min(90%, 42rem);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  text-shadow:
+    0 1px 5px #180909,
+    0 0 16px #000;
+  font-size: clamp(16px, 1.6vw, 21px);
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+.album-facts time {
+  display: block;
+  margin-bottom: 0.25em;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  font-size: clamp(16px, 1.5vw, 21px);
+}
+.album-facts time span {
+  display: block;
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+}
+
+/* Invitation details */
+
+#album {
+  --yg-reading: G, Georgia, serif;
+  --yg-accent: #ffe0b9;
+}
+#album .yg-story .yg-prose,
+#album .paper > p,
+#album #place p,
+#album .events p {
+  font-size: clamp(17px, 1.6vw, 21px);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#album .yg-story .yg-families dd {
+  font-style: italic;
+}
+#album .events article + article {
+  border-top: 1px solid #d0b8a3;
+  padding-top: clamp(2rem, 4vw, 4rem);
+}
+#album .events article time {
+  font:
+    650 clamp(16px, 1.4vw, 19px)/1.55 system-ui,
+    sans-serif;
+  letter-spacing: 0.025em;
+  text-transform: none;
+}
+#album article a,
+#album #place a,
+#album #calendar {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  letter-spacing: 0.025em;
+  text-transform: none;
+  font:
+    600 16px/1.3 system-ui,
+    sans-serif;
+}
+#album .events small {
+  font-size: 14px;
+  letter-spacing: 0.035em;
+  line-height: 1.55;
+}
+#album #place .yg-address {
+  color: #ffe0b9;
+}
+#album-events {
+  scroll-margin-top: 3rem;
+}
+#cover h1.extra {
+  text-wrap: balance;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  font-size: min(7vw, 5.5svh);
+  text-shadow: 0 1px 5px #1b0704;
 }

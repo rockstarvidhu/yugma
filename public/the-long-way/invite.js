@@ -6,6 +6,7 @@
     if (!data) return;
     Object.assign(config, JSON.parse(data), {
       demo: true,
+      personalised: true,
       information: [],
       gallery: [],
       city: "",
@@ -196,7 +197,7 @@
           "</g>"
         );
       }
-      return `<section class="hero"><div class="names">${monogram()}<h1>${names.map((n) => `<span style="--letters:${Math.max(4, [...n].length)}">${n}</span>`).join("<small>" + esc(L.weds) + "</small>")}</h1><span class="date">${esc(date)}</span></div>
+      return `<section class="hero"><div class="names">${monogram()}<h1>${names.map((n) => `<span style="--letters:${Math.max(4, [...n].length)}">${n}</span>`).join("<small>" + esc(L.weds) + "</small>")}</h1><span class="date">${esc(date)} · ${esc(fmt(c.date, { hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase())}</span><span class="destination">${esc(c.heroPlace || [c.venue.name, c.city].filter(Boolean).join(" · "))}</span><div class="yg-links" role="group" aria-label="Wedding shortcuts"><a href="#celebrations">Schedule ↓</a><a target="_blank" rel="noopener noreferrer" href="${mapLink(c.venue)}">Directions ↗</a></div></div>
 <img class="palm" src="web/palm.webp" alt=""><img class="palm right" src="web/palm.webp" alt=""><div class="spark"></div>
 <svg viewBox="0 0 863 1823" class="drive" aria-label="${plate}"><defs><radialGradient id="shadow"><stop stop-color="#1b0806"/><stop offset="1" stop-color="#190706" stop-opacity="0"/></radialGradient><linearGradient id="ivory" x2="0" y2="1"><stop stop-color="#efad66"/><stop offset=".45" stop-color="#ffe0aa"/><stop offset="1" stop-color="#ffc27c"/></linearGradient></defs>
 ${car().slice(0, -4)}<g transform="translate(542 761) rotate(1.5) skewX(-4)"><rect x="-129" y="-51" width="258" height="103" rx="10" fill="url(#ivory)"/><text class="plate" y="22" font-size="${Math.min(64, 351 / plate.length)}">${plate}</text></g><g class="tails" fill="#ff4713"><ellipse cx="158" cy="607" rx="31" ry="69"/><ellipse cx="991" cy="643" rx="30" ry="66"/></g></g></svg>
@@ -233,7 +234,7 @@ ${car().slice(0, -4)}<g transform="translate(542 761) rotate(1.5) skewX(-4)"><re
     const para = (s) => (s ? "<p>" + esc(s) + "</p>" : "");
     function event(e, i) {
       const loc = e.address || e.map ? { ...e, name: e.place || "" } : c.venue;
-      return `<article class="frame f${i % 3}"><div class="object">${clean(e.illustration) ? '<img src="' + clean(e.illustration) + '" alt="">' : illustration(e.icon)}</div><h3>${esc(e.name)}</h3><time>${esc(fmt(e.start, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }))}</time>${para(e.place)}${para(e.address)}${e.dress ? "<em>" + esc(e.dress) + "</em>" : ""}${para(e.description)}${loc ? link(loc) : ""}</article>`;
+      return `<article ${(c.primary ? e.id === c.primary : e.start === c.date) ? "data-yg-main" : ""} class="frame f${i % 3}"><div class="object">${clean(e.illustration) ? '<img src="' + clean(e.illustration) + '" alt="">' : illustration(e.icon)}</div><h3>${esc(e.name)}</h3><time>${esc(fmt(e.start, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true }))}${e.end ? " – " + esc(fmt(e.end, { hour: "numeric", minute: "2-digit", hour12: true })) : ""}</time>${para(e.place)}${para(e.address)}${e.dress ? "<em>" + esc(e.dress) + "</em>" : ""}${para(e.description)}${para(e.arrivalNote)}${loc ? link(loc) : ""}</article>`;
     }
     function route() {
       return `<svg class="route" viewBox="0 0 640 255"><g transform="translate(108 112)" stroke="currentColor" fill="none"><circle r="78"/><circle r="69" stroke-dasharray="2 5" stroke-width="6"/>${Array.from({ length: 8 }, (_, i) => `<path transform="rotate(${45 * i})" d="M-11 0 L0 ${i % 2 ? 41 : 92} L11 0" fill="${i % 2 ? "#b8864d" : "#ffe3af"}"/>`).join("")}<circle r="10" fill="#741f20"/></g><path id="path" d="M186 118 C310 240 330 12 458 122 S566 89 590 55" stroke="currentColor" stroke-width="3" stroke-dasharray="4 11" fill="none"/><circle cx="591" cy="55" r="12" fill="#ae261b" stroke="currentColor" stroke-width="4"/><g id="mini" transform="translate(351 105)"><g transform="translate(-57 -72) scale(.087)"><image href="web/rear.webp" width="1536" height="1024"/><rect x="403" y="700" width="275" height="120" fill="#ffdfa3"/><text x="540" y="784" class="plate" font-size="62">${plate}</text></g></g></svg>`;
@@ -243,19 +244,54 @@ ${car().slice(0, -4)}<g transform="translate(542 761) rotate(1.5) skewX(-4)"><re
       live = !c.demo && /^\d{8,15}$/.test(r?.whatsapp);
     const info = (c.information || []).filter((a) => a[2]);
     const eventList = c.events || [];
+    const story = c.weddingStory;
+    const family = ["partnerOne", "partnerTwo"]
+      .map((k, i) =>
+        story?.[k]
+          ? "<div><dt>Family of " +
+            names[i] +
+            '</dt><dd dir="auto">' +
+            esc(story[k]) +
+            "</dd></div>"
+          : "",
+      )
+      .join("");
+    const note =
+      story?.text || family
+        ? '<div class="yg-story">' +
+          (story.text
+            ? '<h3>Our story</h3><div class="yg-prose" dir="auto">' +
+              esc(story.text) +
+              "</div>"
+            : "") +
+          (family ? '<dl class="yg-families">' + family + "</dl>" : "") +
+          "</div>"
+        : "";
     main.innerHTML =
       hero() +
       `
-<section class="day"><div class="path"></div><div class="intro">${monogram()}${[c.invocation, ...(c.grandparents || []), ...(c.parents || []), c.intro].map(para).join("")}<h2>${names.join(" &amp; ")}</h2>${para(c.invitation)}<small>${esc(c.city)}</small></div>
-${eventList.length ? "<h2>" + esc(L.events) + '</h2><div class="events" data-count="' + eventList.length + '">' + eventList.map(event).join("") + "</div>" : ""}</section>
+<section class="day"><div class="path"></div><div class="intro">${monogram()}${[c.invocation, ...(c.grandparents || []), ...(c.parents || []), c.intro].map(para).join("")}<h2>${names.join(" &amp; ")}</h2>${para(c.invitation)}<small>${esc(c.city)}</small>${note}</div>
+${eventList.length ? '<h2 id="celebrations">' + esc(L.events) + '</h2><div class="events" data-count="' + eventList.length + '">' + eventList.map(event).join("") + "</div>" : ""}</section>
 <section class="night"><div class="midway">${illustration("car")}</div><div id="couple-portrait"></div>
 ${pic.length ? `<h2>${esc(L.couple)}</h2><div class="gallery"><div id="photo"></div><div class="switch"><button id="prev" aria-label="${esc(L.prev)}">‹</button><span id="index" aria-live="polite"></span><button id="next" aria-label="${esc(L.next)}">›</button></div></div>` : ""}
 ${para(c.note)}${monogram()}
-${c.venue ? `<h2>${esc(L.venue)}</h2>${route()}<h3>${esc(c.venue.name)}</h3>${para(c.venue.address)}${c.demo ? "<em>" + esc(L.area) + "</em>" : ""}<div class="actions">${link(c.venue)}</div>` : ""}
+${c.venue ? `<h2>${esc(L.venue)}</h2>${route()}<h3>${esc(c.venue.name)}</h3>${para(c.venue.address)}${para(c.venue.arrivalNote)}${c.demo && !c.personalised ? "<em>" + esc(L.area) + "</em>" : ""}<div class="actions">${link(c.venue)}</div><div class="yg-address"><button type="button" id="copy-address">Copy address</button><div role="status"></div></div>` : ""}
 ${eventList.length ? '<button id="calendar">' + esc(L.calendar) + "</button>" : ""}
 ${info.length ? `<h2>${esc(L.info)}</h2><div class="info">${info.map(([k, n, v]) => `<details><summary>${{ travel: "✈", parking: "Ⓟ", dress: "♢", tag: "#", stay: "⌂", contact: "✆" }[k] || "✧"}　${esc(n)}</summary>${para(v)}</details>`).join("")}</div>` : ""}
 ${r?.enabled ? `<h2>${esc(L.reply)}</h2>${r.deadline ? para(L.by + " " + r.deadline) : ""}<button id="open">${esc(L.open)}</button>` : ""}</section>
 <footer><div id="clock"></div><h2>${esc(c.closing)}</h2><div class="lights"></div></footer>`;
+    const copy = q("#copy-address");
+    if (copy)
+      copy.onclick = async () => {
+        const address =
+          c.venue.copyAddress || [c.venue.name, c.venue.address].join(", ");
+        try {
+          await navigator.clipboard.writeText(address);
+          copy.nextElementSibling.textContent = "Address copied.";
+        } catch {
+          copy.nextElementSibling.textContent = "Select and copy " + address;
+        }
+      };
     const auto = q("#auto"),
       mid = q(".midway"),
       path = q("#path");

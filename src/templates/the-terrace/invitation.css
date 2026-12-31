@@ -777,3 +777,60 @@
   background: #34382d;
   color: #f8f5ee;
 }
+.terrace-cover-date[datetime] {
+  font-size: clamp(18px, 5cqi, 26px);
+  letter-spacing: 0.03em;
+  text-transform: none;
+}
+.terrace-place {
+  margin: 0.4rem auto 0;
+  font: 600 clamp(17px, 4.3cqi, 23px)/1.25 var(--terrace-serif);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 8px #000;
+}
+
+/* Invitation details */
+
+.terrace-letter {
+  --yg-reading: var(--terrace-serif);
+  --yg-title: var(--terrace-script);
+  --yg-accent: #664b2f;
+}
+.terrace-details > .yg-story {
+  color: var(--terrace-paper);
+  margin: 0 auto;
+  padding: clamp(3rem, 7vw, 6rem) 6% 0;
+  max-width: 48rem;
+}
+.terrace-details > .yg-story h3 {
+  font-size: clamp(3rem, 8vw, 5rem);
+  font-style: normal;
+}
+.terrace-details .yg-prose {
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+}
+.terrace-event[data-yg-main] {
+  outline-color: #84633a;
+  border-color: #886533;
+  box-shadow: 0 6px 28px #6b542410;
+}
+.terrace-event time {
+  font: 650 16px/1.55 var(--terrace-copy);
+  letter-spacing: 0;
+  max-width: 24ch;
+}
+.terrace-event p.terrace-venue {
+  font-weight: 700;
+  font-size: clamp(1.45rem, 3cqi, 1.9rem);
+}
+.terrace-event .terrace-map {
+  font-size: 16px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  margin-top: auto;
+}
+.terrace-event .yg-address {
+  margin-top: -0.5rem;
+}

@@ -1,5 +1,12 @@
 "use client";
 
+import {
+  FamilyStory,
+  GuestLinks,
+  AddressCopy,
+  hasStoryNote,
+} from "../GuestDetails";
+import { heroDetails } from "../ceremony";
 import { photoScale } from "@/lib/photo-framing";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
@@ -54,7 +61,7 @@ function Ornament() {
 }
 function EventProgramme({
   events,
-  featured = events[0],
+  featured,
   heading = "Event flow",
   timeZone,
   actions,
@@ -65,8 +72,8 @@ function EventProgramme({
   timeZone: string;
   actions?: ReactNode;
 }) {
-  if (!featured) return actions;
-  const ceremony = featured;
+  const ceremony = featured ?? events[0];
+  if (!ceremony) return actions;
   const date = weddingDate(ceremony.startsAt, timeZone);
   const directions = venueDirections(ceremony.venue).link;
   return (
@@ -82,6 +89,8 @@ function EventProgramme({
           <br />
           {ceremony.venue.address}
         </p>
+        {ceremony.venue.arrivalNote && <p>{ceremony.venue.arrivalNote}</p>}
+        <AddressCopy venue={ceremony.venue} />
       </div>
       <div className="tv-programme">
         <h3 data-tv-reveal>{heading}</h3>
@@ -94,7 +103,11 @@ function EventProgramme({
               event.venue.address !== ceremony.venue.address ||
               eventDirections !== directions;
             return (
-              <li key={event.id} data-tv-reveal>
+              <li
+                key={event.id}
+                data-tv-reveal
+                data-yg-main={event.id === featured?.id || undefined}
+              >
                 <h4>{event.title}</h4>
                 <p className="tv-event-time">
                   <time dateTime={event.startsAt}>
@@ -124,6 +137,14 @@ function EventProgramme({
                       </>
                     )}
                   </p>
+                )}
+                {differentVenue && (
+                  <>
+                    {event.venue.arrivalNote && (
+                      <p>{event.venue.arrivalNote}</p>
+                    )}
+                    <AddressCopy venue={event.venue} />
+                  </>
                 )}
                 {event.location && <p>{event.location}</p>}
                 {event.dressCode && <p>Dress code · {event.dressCode}</p>}
@@ -205,11 +226,14 @@ export function TempleInvitation({
 
   const { couple, temple, timeZone } = invitation;
   const ceremony = mainCeremony(invitation);
+  const hero = heroDetails("temple-vows", invitation)!;
   const names = couple.partnerOne + " & " + couple.partnerTwo;
   const cover = (
     <TempleOpening
       couple={couple}
       startsAt={ceremony.startsAt}
+      ceremonyTime={hero.time}
+      place={hero.place}
       timeZone={timeZone}
       detailsId={embedded ? undefined : detailsId}
       playIntro={playIntro && entered}
@@ -249,6 +273,9 @@ export function TempleInvitation({
       <section className="tv-scene tv-opening" aria-label="Invitation">
         {cover}
       </section>
+      <div className="tv-shortcuts">
+        <GuestLinks target={detailsId} venue={ceremony.venue} />
+      </div>
 
       <Scene id={detailsId} art="garden" title="Wedding celebrations">
         {invitation.welcomeNote && (
@@ -289,14 +316,18 @@ export function TempleInvitation({
         );
       })}
 
-      {(temple?.story || temple?.partnerOneBio || temple?.partnerTwoBio) && (
+      {(temple?.story ||
+        temple?.partnerOneBio ||
+        temple?.partnerTwoBio ||
+        hasStoryNote(invitation)) && (
         <Scene art="garden" title="Our story">
-          {temple.story && (
+          {temple?.story && (
             <p className="tv-story tv-prose" data-tv-reveal>
               {temple.story}
             </p>
           )}
-          {(temple.partnerOneBio || temple.partnerTwoBio) && (
+          <FamilyStory invitation={invitation} />
+          {(temple?.partnerOneBio || temple?.partnerTwoBio) && (
             <dl className="tv-partners" data-tv-reveal>
               {temple.partnerOneBio && (
                 <div>

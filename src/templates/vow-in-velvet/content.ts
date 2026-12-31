@@ -43,6 +43,7 @@ export function createPhotoboothDemo(): Invitation {
         startsAt: new Date(startsAt).toISOString(),
         venue: {
           name: "The Courtyard",
+          city: "Kochi",
           address: "Bolgatty Palace, Kochi, Kerala",
         },
       },

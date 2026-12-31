@@ -14,9 +14,9 @@ export const scribbledSample = invitationSchema.parse({
     city: "Kochi",
     storyEnding: "...and somewhere along the way, we just knew this was it.",
     memoriesNote: "A few of our favourite moments...",
-    dateOnlyEventIds: ["mehendi", "sangeet", "wedding"],
+    dateOnlyEventIds: ["mehendi", "sangeet"],
   },
-  // Midnight anchors a local calendar date. The sample deliberately specifies no time or venue.
+  // Midnight anchors a local calendar date. Only the wedding has a confirmed time.
   events: [
     {
       id: "mehendi",
@@ -34,9 +34,19 @@ export const scribbledSample = invitationSchema.parse({
       id: "wedding",
       title: "Wedding",
       motif: "wedding-rings",
-      startsAt: "2027-04-26T00:00:00+05:30",
+      startsAt: "2027-04-26T10:30:00+05:30",
     },
-  ].map((event) => ({ ...event, venue: { name: "Kochi", address: "Kochi" } })),
+  ].map((event) => ({
+    ...event,
+    venue:
+      event.id === "wedding"
+        ? {
+            name: "The Courtyard",
+            city: "Kochi",
+            address: "Fort Kochi, Kerala",
+          }
+        : { name: "Kochi", address: "Kochi" },
+  })),
 });
 
 function samplePhoto(file: string, alt: string, x: number, y: number) {

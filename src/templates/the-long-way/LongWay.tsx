@@ -1,3 +1,9 @@
+import {
+  venueAddress,
+  venueDirections,
+  supportedMapLink,
+} from "@/lib/venue-directions";
+import { heroDetails } from "../ceremony";
 import { LongWayFrame } from "./LongWayFrame";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
 import type { InvitationTemplateProps } from "../types";
@@ -62,19 +68,26 @@ export function LongWay({
         : [];
     }) ??
     [];
-  const main =
-    invitation?.events.find((e) => /wedding|nikah|marriage/i.test(e.title)) ??
-    invitation?.events[0];
+  const hero = invitation && heroDetails("the-long-way", invitation);
+  const main = hero?.event;
   const programme =
     invitation && main
       ? {
           names: [invitation.couple.partnerOne, invitation.couple.partnerTwo],
           zone: invitation.timeZone,
           date: main.startsAt,
+          heroPlace: hero?.place,
+          weddingStory: invitation.weddingStory,
+          primary: main.id,
           venue: {
             name: main.venue.name,
             address: main.venue.address,
-            map: main.venue.mapsUrl,
+            copyAddress: venueAddress(main.venue),
+            map: venueDirections({
+              ...main.venue,
+              mapsUrl: supportedMapLink(main.venue.mapsUrl),
+            }).link,
+            arrivalNote: main.venue.arrivalNote,
           },
           events: invitation.events.map((e) => ({
             name: e.title,
@@ -83,7 +96,12 @@ export function LongWay({
             end: e.endsAt,
             place: e.venue.name,
             address: e.venue.address,
-            map: e.venue.mapsUrl,
+            map: venueDirections({
+              ...e.venue,
+              mapsUrl: supportedMapLink(e.venue.mapsUrl),
+            }).link,
+            arrivalNote: e.venue.arrivalNote,
+            id: e.id,
             dress: e.dressCode,
             description: e.description,
           })),

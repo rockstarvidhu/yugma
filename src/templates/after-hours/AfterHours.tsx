@@ -1,4 +1,7 @@
 "use client";
+import { sameGuestVenue } from "@/lib/venue-directions";
+import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
+import { heroDetails } from "../ceremony";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { photoScale, sceneKey } from "@/lib/photo-framing";
@@ -154,6 +157,7 @@ function Hours(
   const { invitation, demo, mount, liveRsvpSlug } = props;
   const { events, couple, timeZone } = invitation;
   const main = mainCeremony(invitation);
+  const hero = heroDetails("after-hours", invitation);
   const hasMain = Boolean(main);
   const photos = hoursPhotos(props);
   const reply =
@@ -178,12 +182,7 @@ function Hours(
   const clock = (iso: string) =>
     date(iso, { timeStyle: "short", hour12: true });
   const venue = main.venue;
-  const single = events.every(
-    (e) =>
-      e.venue.name === venue.name &&
-      e.venue.address === venue.address &&
-      e.venue.mapsUrl === venue.mapsUrl,
-  );
+  const single = events.every((e) => sameGuestVenue(e.venue, venue));
   const maps = (v: typeof venue) => (
     <a
       className="line"
@@ -295,10 +294,10 @@ function Hours(
             </div>
             <div className="date">
               <p>{dateParts.join(" · ")}</p>
-              <div className="label">
-                {demo
-                  ? "Mumbai, India"
-                  : date(main.startsAt, { weekday: "long" })}
+              <div className="night-facts">
+                <time dateTime={main.startsAt}>{hero?.time}</time>
+                <div>{hero?.place}</div>
+                <GuestLinks venue={venue} target="programme" />
               </div>
             </div>
             <a
@@ -341,6 +340,7 @@ function Hours(
               .map((line, i) => (
                 <p key={i}>{line}</p>
               ))}
+            <FamilyStory invitation={invitation} />
             <div className="signature">{names}</div>
           </div>
         </section>
@@ -387,6 +387,7 @@ function Hours(
               {events.map((e, i) => (
                 <article
                   key={e.id}
+                  data-yg-main={e.id === main.id || undefined}
                   data-party={
                     /after[ -]?party/i.test(e.title) ? "yes" : undefined
                   }
@@ -412,6 +413,7 @@ function Hours(
                           {e.venue.address}
                         </p>
                         {maps(e.venue)}
+                        {e !== main && <AddressCopy venue={e.venue} />}
                       </>
                     )}
                     {e !== main && e.venue.arrivalNote && (
@@ -453,7 +455,7 @@ function Hours(
               {single ? "All celebrations at" : "Wedding venue"}
             </div>
             <h2>
-              {demo ? (
+              {demo && venue.name === "The Taj Mahal Palace" ? (
                 <>
                   The Taj Mahal
                   <br />
@@ -466,6 +468,7 @@ function Hours(
             <p>{venue.address}</p>
             {venue.arrivalNote && <p>{venue.arrivalNote}</p>}
             {maps(venue)}
+            <AddressCopy venue={venue} />
           </div>
         </section>
         {attire.length > 0 && (

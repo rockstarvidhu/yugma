@@ -96,6 +96,7 @@ export function createTerraceDemo(now = Date.now()): Invitation {
         description: "Join us in the garden as we exchange our vows.",
         venue: {
           name: "The Courtyard",
+          city: "Kochi",
           address: "Bolgatty Palace, Kochi, Kerala",
         },
       },

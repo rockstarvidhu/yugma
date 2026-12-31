@@ -1008,3 +1008,66 @@ dialog.invitation-opening[data-design="noor"] {
   border-block: 1px solid #f6d7a780;
   background: #21150e70;
 }
+.nr-hero-copy .nr-facts {
+  margin: 1.1rem auto 0;
+  max-width: 95%;
+  font-size: clamp(16px, 1.5vw, 22px);
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 7px #1f0c02;
+}
+.nr-facts time {
+  display: block;
+  font-size: 1.2em;
+  margin-bottom: 4px;
+}
+
+/* Invitation details */
+
+.noor {
+  --yg-title: "Noor Editorial", Georgia, serif;
+  --yg-action: "Noor Sans", sans-serif;
+}
+.noor .nr-facts .yg-links {
+  letter-spacing: normal;
+}
+.nr-formal .yg-story {
+  max-width: 29rem;
+}
+.nr-formal .yg-families dd {
+  font-family: "Noor Editorial", Georgia, serif;
+  font-size: clamp(1.35rem, 4vw, 1.8rem);
+  font-style: italic;
+}
+.noor .nr-families,
+.noor .nr-event-meta p,
+.noor address {
+  font-size: clamp(16px, 1.45vw, 20px);
+  line-height: 1.6;
+  max-width: 34em;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.noor .nr-event-meta time {
+  font:
+    650 clamp(17px, 1.7vw, 22px)/1.5 "Noor Sans",
+    sans-serif;
+  letter-spacing: 0.01em;
+}
+.noor .nr-event-meta a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  text-underline-offset: 5px;
+}
+.noor .nr-event-meta p:first-of-type {
+  font-weight: 600;
+}
+.noor .nr-event-meta[data-yg-main] time::before {
+  font-family: "Noor Sans", sans-serif;
+}

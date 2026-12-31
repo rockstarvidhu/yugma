@@ -1524,3 +1524,78 @@
     padding-right: max(6%, calc(var(--swl-music-gutter) - max(1.05rem, 5vw)));
   }
 }
+.swl-hero .swl-hero-copy .swl-meta {
+  font-size: clamp(16px, 4cqw, 20px);
+  line-height: 1.3;
+  letter-spacing: 0.015em;
+  text-transform: none;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 47.99rem) {
+  .swl-hero-inner .swl-portrait {
+    max-width: 43svh;
+  }
+  .swl-hero-inner[data-long-names] .swl-portrait {
+    max-width: 36svh;
+  }
+  .swl-hero-inner[data-long-names] .swl-names {
+    font-size: clamp(2rem, min(10vw, 6svh), 3.4rem);
+    line-height: 0.95;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Invitation details */
+
+.swl-invitation {
+  --yg-reading: var(--swl-serif);
+  --yg-action: var(--swl-sans);
+  --yg-accent: #834126;
+}
+.swl-story-inner > .yg-story {
+  grid-column: 1/-1;
+  grid-row: 5;
+  align-self: center;
+  width: 100%;
+  margin-block: 0 1rem;
+}
+.swl-story-inner .yg-families dd {
+  font: 400 clamp(1.55rem, 4vw, 2rem)/1.28 var(--swl-script);
+}
+.swl-story-inner :is(.swl-story-first, .swl-story-last) {
+  line-height: 1.24;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.swl-itinerary .swl-meta {
+  font-size: clamp(16px, 1.7vw, 20px);
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+.swl-itinerary .swl-meta time {
+  font-weight: 700;
+}
+.swl-itinerary li {
+  padding-block: 1.35rem;
+}
+.swl-itinerary li + li {
+  border-top: 1px dashed #9e724f77;
+}
+.swl-itinerary .swl-way-paper {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.swl-itinerary .swl-way-actions :is(a, button) {
+  font-size: 15px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.swl-hero-copy .yg-links {
+  color: #71351b;
+}

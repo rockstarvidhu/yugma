@@ -1213,3 +1213,67 @@ dialog {
     padding: 46svh 6vw 11svh;
   }
 }
+.poster .night-facts {
+  font-size: clamp(16px, 1.6vw, 22px);
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  margin: 6px auto;
+  max-width: 92%;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  text-shadow: 0 2px 8px #000;
+}
+.night-facts time {
+  display: block;
+  color: var(--gold);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+/* Invitation details */
+
+#root {
+  --yg-reading: Book, Georgia, serif;
+  --yg-action: Manrope, system-ui, sans-serif;
+  --yg-accent: #f4d59f;
+}
+#invitation .yg-story h3 {
+  font:
+    400 clamp(36px, 5vw, 65px)/1.1 Hand,
+    cursive;
+  color: #73451f;
+}
+#invitation .letter > p {
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+#programme {
+  scroll-margin-top: 3.5rem;
+}
+#programme .credit .label {
+  font-size: clamp(16px, 1.5vw, 20px);
+  letter-spacing: 0.045em;
+  line-height: 1.5;
+}
+#programme .credit p,
+#venue .location p {
+  font-size: clamp(17px, 1.6vw, 22px);
+  line-height: 1.5;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+#programme .credit a,
+#venue .location a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  font-size: 16px;
+}
+#venue .yg-address {
+  color: #f6ddb6;
+}
+.poster .date .yg-links {
+  color: #fff4e6;
+}

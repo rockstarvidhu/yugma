@@ -1,4 +1,6 @@
 "use client";
+import { weddingStorySchema } from "@/lib/invitation-schema";
+import { StoryFields } from "./StoryFields";
 import { localEventTime, resolveEventStart } from "@/lib/preview-invitation";
 import { useEffect, useMemo } from "react";
 
@@ -11,7 +13,7 @@ import { BackgroundMusic } from "@/invitations/renderer/BackgroundMusic";
 import { StudioSteps, useInlinePreview } from "./StudioSteps";
 import { useGuestText } from "./useGuestText";
 import { WeddingWindow, useWindow } from "./WeddingWindow";
-import { weddingIssue, weddingIndex } from "@/lib/wedding";
+import { chooseCeremony, weddingIssue, weddingIndex } from "@/lib/wedding";
 
 import {
   useDeferredValue,
@@ -114,13 +116,20 @@ export function GuestStudio({
     return key === "photos" && gallery ? gallery : sections[key][0];
   }
   const key = "yugma:preferences:v1:" + templateKey;
-  type Preferences = { replies?: boolean };
+  type Preferences = {
+    replies?: boolean;
+    ceremony?: string;
+    weddingStory?: Invitation["weddingStory"];
+  };
   const [prefs, setPrefs] = useState<Preferences>({});
   useEffect(() => {
     const timer = setTimeout(() => {
       try {
         const saved = JSON.parse(sessionStorage.getItem(key) ?? "{}");
         setPrefs({
+          weddingStory: weddingStorySchema.safeParse(saved.weddingStory).data,
+          ceremony:
+            typeof saved.ceremony === "string" ? saved.ceremony : undefined,
           replies:
             typeof saved.replies === "boolean" ? saved.replies : undefined,
         });
@@ -162,14 +171,29 @@ export function GuestStudio({
           }));
     const invitation = {
       ...original,
+      ...(prefs.weddingStory && {
+        weddingStory: weddingStorySchema.parse(prefs.weddingStory),
+      }),
       events,
       timeZone: zone,
       ...(prefs.replies === undefined
         ? {}
         : { rsvp: { enabled: prefs.replies } }),
     };
-    return { invitation, zoneError };
-  }, [original, zone, prefs.replies]);
+    return {
+      invitation: prefs.ceremony
+        ? chooseCeremony(templateKey, invitation, prefs.ceremony)
+        : invitation,
+      zoneError,
+    };
+  }, [
+    original,
+    zone,
+    prefs.replies,
+    prefs.ceremony,
+    prefs.weddingStory,
+    templateKey,
+  ]);
   const previewButton = useRef<HTMLButtonElement>(null);
   const scroll = useRef(0);
   const [section, setSection] = useState(
@@ -565,6 +589,32 @@ export function GuestStudio({
                     {dateError}
                   </p>
                 )}
+                {section === "celebrations" &&
+                  !["baptism", "temple-vows"].includes(templateKey) &&
+                  invitation.events.length > 1 && (
+                    <label className="studio-field">
+                      Primary wedding ceremony
+                      <select
+                        value={invitation.events[wedding]?.id}
+                        onChange={(e) =>
+                          savePrefs({
+                            ...prefs,
+                            ceremony: e.currentTarget.value,
+                          })
+                        }
+                      >
+                        {invitation.events.map((e) => (
+                          <option key={e.id} value={e.id}>
+                            {e.title}
+                          </option>
+                        ))}
+                      </select>
+                      <small>
+                        The cover and countdown use this ceremony. Its date also
+                        determines when editing and guest access end.
+                      </small>
+                    </label>
+                  )}
                 {section === "celebrations" && (
                   <p className="text-sm">
                     Times in{" "}
@@ -577,6 +627,16 @@ export function GuestStudio({
                 >
                   {children}
                 </div>
+                {section === "couple" && templateKey !== "baptism" && (
+                  <StoryFields
+                    template={templateKey}
+                    couple={previewInvitation.couple}
+                    value={prefs.weddingStory ?? original.weddingStory}
+                    onChange={(weddingStory) =>
+                      savePrefs({ ...prefs, weddingStory })
+                    }
+                  />
+                )}
                 {section === "music" && (
                   <StudioMusic
                     local={{

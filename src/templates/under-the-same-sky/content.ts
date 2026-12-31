@@ -49,6 +49,7 @@ export const skyDemo: Invitation = {
     dressCode: ["Garden colours", "Evening wear", "Indian formal"][i],
     venue: {
       name: "The Leela Palace",
+      city: "Udaipur",
       address: "Lake Pichola, Udaipur, Rajasthan, India",
       mapsUrl:
         "https://www.google.com/maps/search/?api=1&query=The+Leela+Palace+Udaipur",

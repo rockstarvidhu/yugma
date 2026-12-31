@@ -6,6 +6,7 @@ import { StudioField } from "./StudioField";
 
 export function StudioEventFields({
   quickZone,
+  weddingVenue = true,
   photo,
   event,
   index,
@@ -21,6 +22,7 @@ export function StudioEventFields({
   order,
 }: {
   quickZone?: string;
+  weddingVenue?: boolean;
   photo?: React.ReactNode;
   event: DraftEvent;
   arabicTitleEnabled?: boolean;
@@ -53,7 +55,9 @@ export function StudioEventFields({
     update({
       ...(changed && details && { location: undefined }),
       venue: {
-        ...(changed ? { name: venue.name, address: venue.address } : venue),
+        ...(changed
+          ? { name: venue.name, address: venue.address, city: venue.city }
+          : venue),
         [key]: value,
         mapsUrl: changed ? undefined : venue.mapsUrl,
       },
@@ -219,6 +223,16 @@ export function StudioEventFields({
             onChange={(address) => changeVenue("address", address)}
             issues={issues}
           />
+          {weddingVenue && (
+            <StudioField
+              path={prefix + ".venue.city"}
+              label="City or town"
+              value={venue.city}
+              onChange={(city) => update({ venue: { ...venue, city } })}
+              hint="Shown next to the venue on the invitation cover."
+              issues={issues}
+            />
+          )}
           <div className="personal-map">
             {quickZone &&
               !venue.mapsUrl &&

@@ -1,4 +1,7 @@
 "use client";
+import { sameGuestVenue } from "@/lib/venue-directions";
+import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
+import { heroDetails } from "../ceremony";
 import { guestTracks } from "../guest-tracks";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
 import { photoScale, sceneKey } from "@/lib/photo-framing";
@@ -185,6 +188,7 @@ function Sky(props: Props & { mount: HTMLElement }) {
   const { invitation, demo, mount, liveRsvpSlug } = props;
   const { events, couple, timeZone } = invitation;
   const main = mainCeremony(invitation);
+  const hero = heroDetails("under-the-same-sky", invitation);
   const hasMain = Boolean(main);
   const [portrait, scene] = skyPhotos(props);
   const reply =
@@ -209,12 +213,7 @@ function Sky(props: Props & { mount: HTMLElement }) {
   const clock = (iso: string) =>
     date(iso, { timeStyle: "short", hour12: true });
   const venue = main.venue;
-  const single = events.every(
-    (e) =>
-      e.venue.name === venue.name &&
-      e.venue.address === venue.address &&
-      e.venue.mapsUrl === venue.mapsUrl,
-  );
+  const single = events.every((e) => sameGuestVenue(e.venue, venue));
   const maps = (v: typeof venue) => (
     <a
       className="link"
@@ -334,11 +333,11 @@ function Sky(props: Props & { mount: HTMLElement }) {
                 year: "numeric",
               })}
             </p>
-            <p className="tiny city">
-              {demo
-                ? "Udaipur, India"
-                : date(main.startsAt, { weekday: "long" })}
-            </p>
+            <div className="sky-facts">
+              <time dateTime={main.startsAt}>{hero?.time}</time>
+              <p>{hero?.place}</p>
+              <GuestLinks venue={venue} target="celebrations" />
+            </div>
             <a
               className="enter"
               href="#letter"
@@ -372,6 +371,7 @@ function Sky(props: Props & { mount: HTMLElement }) {
                 .map((line, i) => (
                   <p key={i}>{line}</p>
                 ))}
+              <FamilyStory invitation={invitation} />
               <div className="sign">
                 {a} &amp; {b}
               </div>
@@ -430,7 +430,11 @@ function Sky(props: Props & { mount: HTMLElement }) {
           </header>
           <div id="events">
             {events.map((e, i) => (
-              <article className="rise" key={e.id}>
+              <article
+                className="rise"
+                key={e.id}
+                data-yg-main={e.id === main.id || undefined}
+              >
                 <div>
                   <Phase index={i} total={events.length} />
                 </div>
@@ -451,6 +455,7 @@ function Sky(props: Props & { mount: HTMLElement }) {
                         {e.venue.address}
                       </p>
                       {maps(e.venue)}
+                      {e !== main && <AddressCopy venue={e.venue} />}
                     </>
                   )}
                   {e.venue.arrivalNote && e !== main && (
@@ -474,7 +479,7 @@ function Sky(props: Props & { mount: HTMLElement }) {
                 {single ? "All celebrations at" : "Wedding venue"}
               </div>
               <h2>
-                {demo ? (
+                {demo && venue.name === "The Leela Palace" ? (
                   <>
                     The Leela
                     <br />
@@ -487,6 +492,7 @@ function Sky(props: Props & { mount: HTMLElement }) {
               <p>{venue.address}</p>
               {venue.arrivalNote && <p>{venue.arrivalNote}</p>}
               {maps(venue)}
+              <AddressCopy venue={venue} />
             </div>
           </div>
         </section>

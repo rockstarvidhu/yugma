@@ -24,12 +24,16 @@ export function TempleCoverCard({
 export function TempleOpening({
   couple,
   startsAt,
+  ceremonyTime,
+  place,
   timeZone,
   detailsId,
   playIntro,
 }: {
   couple: Invitation["couple"];
   startsAt: string;
+  ceremonyTime: string;
+  place: string;
   timeZone: string;
   detailsId?: string;
   playIntro: boolean;
@@ -45,7 +49,8 @@ export function TempleOpening({
   }).format(new Date(startsAt));
   const coverDate = (
     <time className="tv-cover-date" dateTime={startsAt}>
-      {date}
+      {date} · {ceremonyTime}
+      <span className="tv-place">{place}</span>
     </time>
   );
 

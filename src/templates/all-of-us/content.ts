@@ -1,3 +1,4 @@
+import { primaryCeremony } from "@/lib/wedding";
 import type { StorefrontTemplate } from "../storefront-listing";
 import type { InvitationDraft, Invitation } from "@/lib/invitation-schema";
 
@@ -47,23 +48,16 @@ export const albumDemo: Invitation = {
     startsAt: "2027-02-" + ["13T12", "13T19", "14T10"][i] + ":00:00+05:30",
     location: ["The courtyard", "The garden", "The lakeside terrace"][i],
     dressCode: ["Bright colours", "Cocktail attire", "Indian formal"][i],
-    venue: { name: "Kumarakom Lake Resort", address: "Vembanad Lake, Kerala" },
+    venue: {
+      name: "Kumarakom Lake Resort",
+      city: "Kumarakom",
+      address: "Vembanad Lake, Kerala",
+    },
   })),
 };
 
-export function mainCeremony({ events }: Invitation) {
-  return (
-    events.find((e) => e.motif === "wedding-rings") ??
-    events.find(
-      (e) =>
-        e.motif === "ceremony-arch" ||
-        /^(the )?wedding( ceremony)?$/i.test(e.title),
-    ) ??
-    events.find(
-      (e) => e.motif !== "reception" && !/\breception\b/i.test(e.title),
-    ) ??
-    events[0]
-  );
+export function mainCeremony(invitation: Invitation) {
+  return primaryCeremony("all-of-us", invitation);
 }
 const stamp = (ms: number) =>
   new Date(ms).toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
