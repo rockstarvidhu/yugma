@@ -1,6 +1,7 @@
 "use client";
 
-import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
+import { eventLocality } from "../event-locality";
+import { FamilyStory } from "../GuestDetails";
 import { heroDetails } from "../ceremony";
 import Image from "next/image";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
@@ -28,9 +29,8 @@ function Rule() {
   );
 }
 function directions(venue: WeddingVenue) {
-  return venue.coordinates || venue.placeId
-    ? venueDirections(venue).link
-    : supportedMapLink(venue.mapsUrl);
+  return venueDirections({ ...venue, mapsUrl: supportedMapLink(venue.mapsUrl) })
+    .link;
 }
 function privatePhoto(photo: InvitationImage | undefined, draftId?: string) {
   const id = privatePhotoId(photo?.src);
@@ -196,11 +196,9 @@ export function NoorInvitation({
             <em>{english}</em>
           </h1>
           {hero && (
-            <div className="nr-facts">
-              <time dateTime={hero.event.startsAt}>{hero.when}</time>
-              <div>{hero.place}</div>
-              <GuestLinks venue={hero.event.venue} target="nr-programme" />
-            </div>
+            <time className="nr-wedding-date" dateTime={hero.event.startsAt}>
+              {hero.date}
+            </time>
           )}
           <Rule />
         </div>
@@ -267,21 +265,11 @@ export function NoorInvitation({
             <em>{english}</em>
           </h2>
           <FamilyStory invitation={invitation} />
-          {date && (
-            <p className="nr-label">
-              {date.weekday}
-              <br />
-              {date.date}
-            </p>
-          )}
-          {main && <p>{main.venue.name}</p>}
           {hosts?.length ? <p>{hosts.join(" · ")}</p> : null}
           <Rule />
         </div>
       </section>
-      {photos.length > 0 && (
-        <NoorGallery photos={photos} sample={Boolean(demoPhotos)} />
-      )}
+      {photos.length > 0 && <NoorGallery photos={photos} />}
       <section
         id="nr-programme"
         aria-label="Wedding festivities"
@@ -303,7 +291,7 @@ export function NoorInvitation({
                   ? "blossoms"
                   : undefined;
           const local = formalWeddingDate(e.startsAt, timeZone);
-          const link = directions(e.venue);
+          const area = eventLocality(e.venue);
           return (
             <section
               key={e.id}
@@ -337,31 +325,26 @@ export function NoorInvitation({
                 className="nr-event-meta"
                 data-yg-main={e.id === hero?.event.id || undefined}
               >
-                <time dateTime={e.startsAt}>
-                  {local.weekday} · {local.date}
-                  <br />
-                  {weddingTime(e.startsAt, timeZone)}
-                  {e.endsAt && ` – ${weddingTime(e.endsAt, timeZone)}`} ·{" "}
-                  {timeZone}
-                </time>
-                <p>
-                  {e.venue.name}
-                  <br />
-                  {e.location && e.location !== e.venue.address && (
-                    <>
-                      {e.location}
-                      <br />
-                    </>
-                  )}
-                  {e.venue.address}
-                </p>
+                <p className="nr-event-place">{e.venue.name}</p>
+                {area && <p>{area}</p>}
                 {e.description && <p>{e.description}</p>}
                 {e.dressCode && <p>{e.dressCode}</p>}
-                {link && (
-                  <a href={link} target="_blank" rel="noopener noreferrer">
-                    Ceremony directions ↗
-                  </a>
-                )}
+                <time dateTime={e.startsAt}>
+                  {local.weekday}, {local.date}
+                  <span>
+                    {weddingTime(e.startsAt, timeZone)}
+                    {e.endsAt && " – " + weddingTime(e.endsAt, timeZone)}
+                  </span>
+                </time>
+                <a
+                  className="nr-event-directions"
+                  aria-label={"Get directions to " + e.title}
+                  href={directions(e.venue)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Get directions <span aria-hidden="true">↗</span>
+                </a>
               </div>
             </section>
           );
@@ -379,29 +362,28 @@ export function NoorInvitation({
           <Rule />
           <h2>
             <span lang="ar" dir="rtl">
-              مكان الاحتفال
+              مكان الزفاف
             </span>
-            <em>The celebration venue.</em>
+            <em>The Wedding Venue</em>
           </h2>
-          {Array.from(venues, ([key, v]) => (
-            <div key={key}>
-              <h3>{v.name}</h3>
-              <address>{v.address}</address>
-              {v.arrivalNote && <p>{v.arrivalNote}</p>}
-              {directions(v) && (
+          {Array.from(venues, ([key, v]) => {
+            const area = eventLocality(v);
+            return (
+              <div key={key}>
+                <h3>{v.name}</h3>
+                {area && <address>{area}</address>}
                 <a
                   className="nr-button"
-                  aria-label={`Get directions to ${v.name}, ${v.address}`}
+                  aria-label={`Get directions to ${v.name}`}
                   href={directions(v)}
                   rel="noopener noreferrer"
                   target="_blank"
                 >
-                  Get directions ↗
+                  Get directions <span aria-hidden="true">↗</span>
                 </a>
-              )}
-              <AddressCopy venue={v} />
-            </div>
-          ))}
+              </div>
+            );
+          })}
           <Rule />
         </div>
         {venuePhoto && (

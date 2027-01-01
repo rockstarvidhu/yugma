@@ -16,6 +16,7 @@ import {
 } from "@/lib/invitation-schema";
 import { ScribbledWithLove } from "./ScribbledWithLove";
 import { ScribbledDemo } from "./ScribbledDemo";
+import { eventCity } from "../event-locality";
 import { scribbledSample, scribbledSamplePhotos } from "./sample";
 afterEach(cleanup);
 const venue = { name: "Courtyard", address: "Rose Lane, Kochi" };
@@ -177,13 +178,29 @@ describe("Venue directions", () => {
     ).toBe("Courtyard, Rose Lane, Kochi");
   });
 });
-it("populates the five synthetic photo slots only in the watermarked demo and restores removed slots", async () => {
-  const { container } = render(<ScribbledDemo />);
+it("keeps the city when an older venue has only an address", () => {
+  expect(eventCity(venue)).toBe("Kochi");
   expect(
-    screen.getByText(
-      "Fictional demo · AI-generated illustration and sample photos",
-    ),
-  ).toBeVisible();
+    eventCity({ ...venue, address: "Rose Lane, Kochi, Kerala 682001" }),
+  ).toBe("Kochi");
+});
+it("populates the five licensed photo slots only in the watermarked demo and restores removed slots", async () => {
+  const { container } = render(<ScribbledDemo />);
+  expect(screen.queryByText(/Fictional demo/)).toBeNull();
+  expect(container.querySelector(".swl-wedding-date")).toHaveTextContent(
+    "26 April 2027",
+  );
+  expect(screen.getAllByText("Lulu Bolgatty, Kochi")).toHaveLength(2);
+  expect(screen.getByText("The Courtyard, Kochi")).toBeVisible();
+  expect(screen.getByText(/24 Apr 2027 · 4:00 pm/i)).toBeVisible();
+  expect(screen.getByText(/25 Apr 2027 · 7:00 pm/i)).toBeVisible();
+  expect(screen.getByText(/26 Apr 2027 · 10:30 am/i)).toBeVisible();
+  for (const label of container.querySelectorAll(".swl-event-place")) {
+    expect(label).not.toHaveTextContent("Kerala");
+  }
+  expect(container.querySelector(".swl-way address")).toHaveTextContent(
+    "Kochi, Kerala",
+  );
   const pics = container.querySelectorAll(".swl-story img, .swl-gallery img");
   expect(pics).toHaveLength(5);
   expect(Array.from(pics).map((img) => img.getAttribute("alt"))).toEqual([
