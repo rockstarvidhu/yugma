@@ -1389,6 +1389,13 @@ export function StudioEditor({
                       template={key}
                       couple={draft.couple}
                       value={draft.weddingStory}
+                      houseNames={draft.mazha?.houseNames}
+                      onHouseNamesChange={
+                        story
+                          ? (houseNames) =>
+                              update({ mazha: { ...draft.mazha, houseNames } })
+                          : undefined
+                      }
                       onChange={(weddingStory) => update({ weddingStory })}
                     />
                   )}

@@ -1,5 +1,8 @@
 "use client";
-import { weddingStorySchema } from "@/lib/invitation-schema";
+import {
+  mazhaHouseNamesSchema,
+  weddingStorySchema,
+} from "@/lib/invitation-schema";
 import { StoryFields } from "./StoryFields";
 import { localEventTime, resolveEventStart } from "@/lib/preview-invitation";
 import { useEffect, useMemo } from "react";
@@ -120,6 +123,7 @@ export function GuestStudio({
     replies?: boolean;
     ceremony?: string;
     weddingStory?: Invitation["weddingStory"];
+    houseNames?: NonNullable<Invitation["mazha"]>["houseNames"];
   };
   const [prefs, setPrefs] = useState<Preferences>({});
   useEffect(() => {
@@ -128,6 +132,7 @@ export function GuestStudio({
         const saved = JSON.parse(sessionStorage.getItem(key) ?? "{}");
         setPrefs({
           weddingStory: weddingStorySchema.safeParse(saved.weddingStory).data,
+          houseNames: mazhaHouseNamesSchema.safeParse(saved.houseNames).data,
           ceremony:
             typeof saved.ceremony === "string" ? saved.ceremony : undefined,
           replies:
@@ -171,6 +176,13 @@ export function GuestStudio({
           }));
     const invitation = {
       ...original,
+      ...(original.mazha?.edition === "backwaters" &&
+        prefs.houseNames && {
+          mazha: {
+            ...original.mazha,
+            houseNames: mazhaHouseNamesSchema.parse(prefs.houseNames),
+          },
+        }),
       ...(prefs.weddingStory && {
         weddingStory: weddingStorySchema.parse(prefs.weddingStory),
       }),
@@ -192,6 +204,7 @@ export function GuestStudio({
     prefs.replies,
     prefs.ceremony,
     prefs.weddingStory,
+    prefs.houseNames,
     templateKey,
   ]);
   const previewButton = useRef<HTMLButtonElement>(null);
@@ -632,6 +645,13 @@ export function GuestStudio({
                     template={templateKey}
                     couple={previewInvitation.couple}
                     value={prefs.weddingStory ?? original.weddingStory}
+                    houseNames={prefs.houseNames ?? original.mazha?.houseNames}
+                    onHouseNamesChange={
+                      templateKey === "mazha" &&
+                      original.mazha?.edition === "backwaters"
+                        ? (houseNames) => savePrefs({ ...prefs, houseNames })
+                        : undefined
+                    }
                     onChange={(weddingStory) =>
                       savePrefs({ ...prefs, weddingStory })
                     }

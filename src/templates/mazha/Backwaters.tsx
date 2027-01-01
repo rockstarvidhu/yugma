@@ -424,7 +424,20 @@ export function Backwaters({
   const { couple, events, timeZone, mazha, hosts, welcomeNote, closingNote } =
     invitation;
   const ink = useId();
-  const family = invitation.weddingStory;
+  function partner(key: "partnerOne" | "partnerTwo") {
+    const parents = invitation.weddingStory?.[key]?.trim();
+    const house = mazha?.houseNames?.[key]?.trim();
+    return (
+      <p>
+        <bdi>{couple[key]}</bdi> {parents && <span dir="auto">{parents}</span>}
+        {house && (
+          <span className="lake-house" dir="auto">
+            {house}
+          </span>
+        )}
+      </p>
+    );
+  }
   const main = events.length ? mazhaEvents(invitation).mainEvent : undefined;
   const date = main && formalWeddingDate(main.startsAt, timeZone);
   const venue = main?.venue;
@@ -532,19 +545,9 @@ export function Backwaters({
               fontSize: `clamp(1.6rem, ${Math.min(14, 142 / longestWord)}cqi, 5.25rem)`,
             }}
           >
-            <p>
-              <bdi>{couple.partnerOne}</bdi>{" "}
-              {family?.partnerOne?.trim() && (
-                <span dir="auto">{family.partnerOne}</span>
-              )}
-            </p>
+            {partner("partnerOne")}
             <i aria-hidden="true">&amp;</i>
-            <p>
-              <bdi>{couple.partnerTwo}</bdi>{" "}
-              {family?.partnerTwo?.trim() && (
-                <span dir="auto">{family.partnerTwo}</span>
-              )}
-            </p>
+            {partner("partnerTwo")}
           </div>
           {welcomeNote && <p className="lake-note">{welcomeNote}</p>}
           <FamilyStory invitation={invitation} inlineFamilies />
