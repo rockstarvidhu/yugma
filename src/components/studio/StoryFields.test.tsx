@@ -8,6 +8,7 @@ it.each([
   "contact-sheet",
   "noor",
   "under-the-same-sky",
+  "mazha",
 ])(
   "preserves existing family text and handles optional prefixes in %s",
   (template) => {
@@ -27,7 +28,9 @@ it.each([
     );
     fireEvent.click(
       screen.getByText(
-        template === "noor" || template === "under-the-same-sky"
+        template === "noor" ||
+          template === "under-the-same-sky" ||
+          template === "mazha"
           ? "Our story and family"
           : "Parents and family",
       ),
@@ -57,7 +60,7 @@ it.each([
     expect(onChange).toHaveBeenLastCalledWith({ ...value, partnerTwo: "" });
   },
 );
-it("does not add relationship controls to Mazha", () => {
-  render(<StoryFields template="mazha" couple={{}} onChange={vi.fn()} />);
+it("keeps the plain family fields for All of Us", () => {
+  render(<StoryFields template="all-of-us" couple={{}} onChange={vi.fn()} />);
   expect(screen.queryByLabelText(/Prefix for/)).toBeNull();
 });

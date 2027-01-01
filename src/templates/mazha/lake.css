@@ -16,12 +16,20 @@
   font-display: swap;
 }
 @font-face {
+  font-family: mazha-garamond;
+  src: url("/invitations/mazha/monsoon/eb-garamond-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
   font-family: mazha-fraunces;
+  font-weight: 700;
   src: url("/invitations/mazha/monsoon/fraunces.woff") format("woff");
   font-display: swap;
 }
 @font-face {
   font-family: mazha-playfair-display;
+  font-style: italic;
   src: url("/invitations/mazha/monsoon/playfair-display.woff") format("woff");
   font-display: swap;
 }
@@ -99,14 +107,13 @@
 }
 .lake h2,
 .lake h3 {
-  font: 400 11.6cqi/1.1 var(--display);
+  font: italic 400 11.6cqi/1.1 var(--display);
   letter-spacing: -0.03em;
 }
 .lake .lake-label,
 .lake-date,
-.lake-formal time,
 .lake-zone {
-  font: 400 max(12px, 3.6cqi)/1.55 var(--heavy);
+  font: 700 max(12px, 3.6cqi)/1.55 var(--heavy);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--gold);
@@ -132,7 +139,7 @@
   padding: 10px 24px;
   border-radius: 40px;
   color: #103832;
-  font: 400 max(15px, 4cqi)/1.3 var(--heavy);
+  font: 700 max(15px, 4cqi)/1.3 var(--heavy);
   letter-spacing: 0.035em;
   background: var(--cream);
   text-decoration: none;
@@ -158,30 +165,40 @@
   padding: 6cqi 5% 0;
   min-height: 61cqi;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: center;
   justify-items: center;
-  gap: 2.5cqi;
+  gap: 3cqi;
+}
+.lake-ink {
+  position: absolute;
 }
 .lake-intro h1 {
-  font: 400 20cqi/0.96 var(--heavy);
-  letter-spacing: -0.065em;
+  font:
+    700 26cqi/0.88 mazha-garamond,
+    MazhaMalayalam,
+    Georgia,
+    serif;
+  letter-spacing: -0.035em;
   outline: none;
   max-width: 100%;
 }
 .lake-intro h1 span {
   display: block;
 }
+.lake-intro i {
+  font: italic 400 0.84em/1 var(--display);
+  -webkit-text-stroke: 0.026em;
+}
 .lake .lake-date {
   color: inherit;
-  font-size: 5.3cqi;
-  letter-spacing: 0.06em;
-  line-height: 1.1;
-  max-width: 65%;
+  font-size: clamp(16px, 5cqi, 28px);
+  letter-spacing: 0.065em;
+  line-height: 1.2;
 }
-/* Leave the middle of the sky for live type, including the date. */
 .lake-vista {
   aspect-ratio: 941/1181;
-  margin-top: -9cqi;
+  margin-top: -4cqi;
   background: url("/invitations/mazha/monsoon/canoe.webp") center/100% 100%;
   clip-path: polygon(
     0 0,
@@ -204,31 +221,42 @@
   align-items: center;
 }
 .lake-formal .lake-copy {
-  gap: 1.5cqi;
+  gap: 4cqi;
+  font: 400 clamp(16px, 4.55cqi, 24px)/1.5 var(--roman);
 }
 .lake-lotus {
   color: var(--gold);
-  width: 13cqi;
-  margin-bottom: 4cqi;
+  width: 12cqi;
 }
-.lake-formal h2 {
-  font-size: 13cqi;
-  margin-block: 1cqi 4cqi;
+.lake-invitation h2 {
+  font: inherit;
+  letter-spacing: normal;
 }
-.lake-formal h2:has(span) {
-  font-size: 19cqi;
-  line-height: 1.02;
+.lake-couple {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5cqi;
 }
-.lake-formal h2 span {
+.lake-couple p {
+  font-size: inherit;
+}
+.lake-couple bdi {
   display: block;
-  font-size: 0.72em;
+  font: italic 400 1em/1.16 var(--display);
+  letter-spacing: -0.03em;
 }
-.lake-formal time span {
+.lake-couple span {
   display: block;
+  margin-top: 1.6cqi;
+  color: #ffde99;
+  font: 400 clamp(15px, 4cqi, 20px)/1.45 var(--roman);
+}
+.lake-couple i {
+  font: italic 400 9cqi/1 var(--display);
+  color: var(--gold);
 }
 .lake-note {
   margin-top: 2cqi;
-  font-size: 0.87em;
 }
 .lake-steps {
   padding: 11cqi 5% 5cqi;
@@ -236,8 +264,21 @@
   display: grid;
   align-items: center;
 }
-.lake-zone {
-  margin-top: 3cqi;
+.lake-program {
+  min-width: 0;
+}
+.lake-steps h2 {
+  font-size: clamp(36px, 11cqi, 64px);
+  line-height: 1.18;
+}
+.lake-steps .lake-zone,
+.lake-steps [data-yg-main] h3::before {
+  font: 650 clamp(12px, 3.1cqi, 15px)/1.45 var(--utility);
+  color: #ffda87;
+  letter-spacing: 0.12em;
+}
+.lake-steps .lake-zone {
+  margin-top: 2cqi;
 }
 .lake-steps ol {
   list-style: none;
@@ -266,22 +307,29 @@
   flex-basis: auto;
 }
 .lake-steps h3 {
-  font: 400 8.8cqi/1.1 var(--roman);
-  margin-bottom: 2cqi;
+  font: italic 400 clamp(26px, 7.8cqi, 42px)/1.17 var(--display);
+  margin-bottom: 2.5cqi;
 }
 .lake-steps time,
 .lake-steps summary {
-  font: 400 max(13px, 3.75cqi)/1.4 var(--heavy);
-  color: var(--gold);
+  font: 550 clamp(15px, 4cqi, 20px)/1.55 var(--utility);
+  color: #fff6dc;
+}
+.lake-steps time span {
+  color: #ffda87;
+  font-weight: 750;
+  font-size: 1.12em;
+  white-space: nowrap;
 }
 .lake-steps summary {
   cursor: pointer;
-  color: var(--cream);
+  font-weight: 650;
   margin: 2cqi auto;
 }
 .lake-steps details,
 .lake-steps li p {
-  font-size: max(14px, 3.75cqi);
+  font-size: clamp(15px, 4cqi, 20px);
+  line-height: 1.5;
 }
 .lake-steps .lake-action {
   padding: 8px;
@@ -600,24 +648,6 @@
 .lake .mazha-rsvp-choice input {
   pointer-events: none;
 }
-.lake .lake-facts {
-  max-width: 100%;
-  text-align: center;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-  font-size: clamp(16px, 4cqi, 22px);
-  line-height: 1.25;
-}
-.lake .lake-facts .lake-date {
-  display: block;
-  max-width: none;
-  letter-spacing: 0.01em;
-  margin: 0 auto 0.25em;
-  font-size: clamp(17px, 5cqi, 28px);
-}
-.lake .lake-vista {
-  margin-top: -1.5cqi;
-}
 
 /* Invitation details */
 
@@ -645,21 +675,11 @@
 .lake-formal .yg-story {
   margin-bottom: 0;
 }
-.lake-formal .yg-story h3 {
-  font-style: normal;
-}
 .lake .lake-steps li {
   padding-block: 1.7rem;
 }
 .lake .lake-steps li + li {
   border-top: 1px solid #ffde9540;
-}
-.lake .lake-steps li time {
-  font-size: clamp(16px, 4.2cqi, 20px);
-  line-height: 1.55;
-}
-.lake .lake-steps li time span {
-  font-weight: 700;
 }
 .lake .lake-steps li summary {
   min-height: 44px;

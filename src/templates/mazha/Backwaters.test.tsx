@@ -186,7 +186,7 @@ it("keeps one illustrated opening and readable headings across the invitation", 
   );
   expect(container.querySelectorAll(".lake-vista")).toHaveLength(1);
   expect(container.querySelector(".lake-plate")).toBeNull();
-  expect(container.querySelector(".lake-steps time")?.textContent).toContain(
+  expect(container.querySelector(".lake-steps time")).toHaveTextContent(
     "Sunday, 20 June 2027",
   );
   expect(screen.getByRole("heading", { name: "Celebrations" })).toBeVisible();
@@ -194,9 +194,55 @@ it("keeps one illustrated opening and readable headings across the invitation", 
     screen.getByRole("heading", { name: "Will you join us?" }),
   ).toBeVisible();
   expect(screen.getByText("ഇനി ഒരുമിച്ച്")).toHaveAttribute("lang", "ml");
+  expect(container.querySelector(".lake-hero time")).toHaveTextContent(
+    "21 June 2027",
+  );
+  expect(container.querySelector(".lake-formal time")).toBeNull();
   expect(
-    container.querySelector(".lake-formal time span:last-child")?.textContent,
-  ).toContain("9:30 am");
+    container.querySelector(".lake-steps [data-yg-main] time"),
+  ).toHaveTextContent("9:30 am");
+  expect(container.querySelector(".lake-couple span")).toBeNull();
+});
+
+it("keeps the date on the cover and each optional family directly beneath its partner", () => {
+  const { container, rerender } = render(
+    <MazhaInvitation embedded invitation={mazhaKeepsake} />,
+  );
+  const hero = container.querySelector(".lake-hero")!;
+  expect(hero).toHaveTextContent(/^Leela & Ravi\s*18 June 1978$/);
+  expect(hero.querySelector("a")).toBeNull();
+  const formal = container.querySelector(".lake-formal")!;
+  expect(formal).toHaveTextContent(
+    "we invite you to the wedding celebrations of",
+  );
+  expect(formal).not.toHaveTextContent(
+    /1978|10:00|Kumarakom|Vembanad|Family of/,
+  );
+  expect(formal.querySelector(".lake-couple p:first-child")).toHaveTextContent(
+    "Leela D/o Nair & Devi",
+  );
+  expect(formal.querySelector(".lake-couple p:last-child")).toHaveTextContent(
+    "Ravi S/o Krishnan & Lakshmi",
+  );
+  rerender(
+    <MazhaInvitation
+      embedded
+      invitation={{
+        ...sample,
+        weddingStory: {
+          partnerOne: "S/o Hari",
+          partnerTwo: " ",
+          text: "Our first meeting",
+        },
+      }}
+    />,
+  );
+  expect(formal.querySelectorAll(".lake-couple span")).toHaveLength(1);
+  expect(formal.querySelector(".lake-couple p:first-child")).toHaveTextContent(
+    "Anand S/o Hari",
+  );
+  expect(formal).toHaveTextContent("Our first meeting");
+  expect(formal.querySelector(".yg-families")).toBeNull();
 });
 
 it("uses personal gallery photos in place of every demo image and handles an empty gallery", () => {
