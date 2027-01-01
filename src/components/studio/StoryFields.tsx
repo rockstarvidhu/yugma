@@ -29,6 +29,7 @@ export function StoryFields({
     "nayanakavya",
     "temple-vows",
     "noor",
+    "under-the-same-sky",
   ].includes(template);
   const showAddress =
     template === "contact-sheet" || template === "nayanakavya";
@@ -57,7 +58,7 @@ export function StoryFields({
           </label>
         )}
         <p>
-          {template === "noor"
+          {template === "noor" || template === "under-the-same-sky"
             ? "Choose S/o or D/o if you wish. Parents’ names will appear beneath each partner’s name."
             : inline
               ? "Choose S/o or D/o if you wish. Parents’ names and any address you enter will appear beneath each name for guests."

@@ -1,6 +1,6 @@
 "use client";
-import { sameGuestVenue } from "@/lib/venue-directions";
-import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
+import { eventVenueLabel } from "../event-locality";
+import { FamilyStory } from "../GuestDetails";
 import { heroDetails } from "../ceremony";
 import { guestTracks } from "../guest-tracks";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
@@ -130,8 +130,10 @@ export function skyPhotos({
           alt: "A couple embracing at golden hour",
         },
         {
-          src: "/under-the-same-sky/dance.webp",
-          alt: "A couple dancing beside the water at sunset",
+          // Tony Sebastian, Pexels photo 21382500 · https://www.pexels.com/license/
+          src: "/under-the-same-sky/leela-palace-21382500.webp",
+          alt: "The Leela Palace Udaipur overlooking Lake Pichola at sunset",
+          focalPosition: { x: 0.5, y: 0.6 },
         },
       ]
     : [
@@ -213,7 +215,6 @@ function Sky(props: Props & { mount: HTMLElement }) {
   const clock = (iso: string) =>
     date(iso, { timeStyle: "short", hour12: true });
   const venue = main.venue;
-  const single = events.every((e) => sameGuestVenue(e.venue, venue));
   const maps = (v: typeof venue) => (
     <a
       className="link"
@@ -221,7 +222,7 @@ function Sky(props: Props & { mount: HTMLElement }) {
       rel="noopener noreferrer"
       href={sheetDirections(v)}
     >
-      Google Maps <span>↗</span>
+      Get directions <span aria-hidden="true">↗</span>
     </a>
   );
   function photo(image: InvitationImage) {
@@ -326,18 +327,9 @@ function Sky(props: Props & { mount: HTMLElement }) {
             <h1>
               <span>{a}</span> <i>&amp;</i> <span>{b}</span>
             </h1>
-            <p className="when">
-              {date(main.startsAt, {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })}
-            </p>
-            <div className="sky-facts">
-              <time dateTime={main.startsAt}>{hero?.time}</time>
-              <p>{hero?.place}</p>
-              <GuestLinks venue={venue} target="celebrations" />
-            </div>
+            <time className="when" dateTime={main.startsAt}>
+              {hero?.date}
+            </time>
             <a
               className="enter"
               href="#letter"
@@ -371,10 +363,7 @@ function Sky(props: Props & { mount: HTMLElement }) {
                 .map((line, i) => (
                   <p key={i}>{line}</p>
                 ))}
-              <FamilyStory invitation={invitation} />
-              <div className="sign">
-                {a} &amp; {b}
-              </div>
+              <FamilyStory invitation={invitation} inlineFamilies />
             </div>
           </div>
         </section>
@@ -391,11 +380,23 @@ function Sky(props: Props & { mount: HTMLElement }) {
             {invitation.hosts?.length
               ? invitation.hosts.join(" · ")
               : "Together with our families,"}
-            <br />
-            we invite you to celebrate
+            <span>we invite you to celebrate the wedding&nbsp;of</span>
           </p>
-          <h2>
-            Our <em>wedding</em>
+          <h2 className="sky-couple">
+            {(["partnerOne", "partnerTwo"] as const).map((key) => {
+              const parents = invitation.weddingStory?.[key]?.trim();
+              return (
+                <span key={key} className="sky-partner">
+                  {key === "partnerTwo" && <i>&amp;</i>}
+                  <bdi>{couple[key]}</bdi>
+                  {parents && (
+                    <span className="sky-parents" dir="auto">
+                      {parents}
+                    </span>
+                  )}
+                </span>
+              );
+            })}
           </h2>
           <p>
             {date(main.startsAt, { dateStyle: "full" })}
@@ -444,23 +445,12 @@ function Sky(props: Props & { mount: HTMLElement }) {
                     {e.endsAt && !demo && " – " + clock(e.endsAt)}
                   </div>
                   <h3>{e.title}</h3>
-                  {e.location && <p>{e.location}</p>}
+                  <p>{eventVenueLabel(e.venue)}</p>
                   {e.description && <p>{e.description}</p>}
-                  {e.dressCode && <small>{e.dressCode}</small>}
-                  {!single && (
-                    <>
-                      <p>
-                        {e.venue.name}
-                        <br />
-                        {e.venue.address}
-                      </p>
-                      {maps(e.venue)}
-                      {e !== main && <AddressCopy venue={e.venue} />}
-                    </>
-                  )}
                   {e.venue.arrivalNote && e !== main && (
                     <p>{e.venue.arrivalNote}</p>
                   )}
+                  {maps(e.venue)}
                 </div>
               </article>
             ))}
@@ -469,15 +459,13 @@ function Sky(props: Props & { mount: HTMLElement }) {
         <section id="place">
           <div className="story rise">
             {scene && (
-              <div className="landscape orbit">
+              <div className="landscape orbit" data-demo={demo || undefined}>
                 {photo(scene)}
                 <span />
               </div>
             )}
             <div className="copy">
-              <div className="tiny">
-                {single ? "All celebrations at" : "Wedding venue"}
-              </div>
+              <div className="tiny">Wedding venue</div>
               <h2>
                 {demo && venue.name === "The Leela Palace" ? (
                   <>
@@ -492,7 +480,6 @@ function Sky(props: Props & { mount: HTMLElement }) {
               <p>{venue.address}</p>
               {venue.arrivalNote && <p>{venue.arrivalNote}</p>}
               {maps(venue)}
-              <AddressCopy venue={venue} />
             </div>
           </div>
         </section>

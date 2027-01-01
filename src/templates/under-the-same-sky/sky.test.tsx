@@ -23,7 +23,9 @@ it("separates the two optional photos and rejects untrusted private URLs", () =>
     undefined,
     second,
   ]);
-  expect(skyPhotos({ invitation, demo: true })).toHaveLength(2);
+  const demo = skyPhotos({ invitation, demo: true });
+  expect(demo).toHaveLength(2);
+  expect(demo[1]?.src).toBe("/under-the-same-sky/leela-palace-21382500.webp");
 });
 it("keeps dates, directions and RSVP consistent when a ceremony is removed and the wedding moves first", async () => {
   const invitation = invitationSchema.parse({
