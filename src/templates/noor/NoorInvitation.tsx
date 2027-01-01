@@ -262,9 +262,26 @@ export function NoorInvitation({
                 {arabic}
               </span>
             )}
-            <em>{english}</em>
+            {(["partnerOne", "partnerTwo"] as const).map((key) => {
+              const parents = invitation.weddingStory?.[key]?.trim();
+              return (
+                <span className="nr-partner" key={key}>
+                  {key === "partnerTwo" && (
+                    <span className="nr-ampersand">&amp;</span>
+                  )}
+                  <em>
+                    <bdi>{couple[key]}</bdi>
+                  </em>
+                  {parents && (
+                    <span className="nr-parents" dir="auto">
+                      {parents}
+                    </span>
+                  )}
+                </span>
+              );
+            })}
           </h2>
-          <FamilyStory invitation={invitation} />
+          <FamilyStory invitation={invitation} inlineFamilies />
           {hosts?.length ? <p>{hosts.join(" · ")}</p> : null}
           <Rule />
         </div>

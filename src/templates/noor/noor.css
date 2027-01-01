@@ -276,7 +276,10 @@
   background: linear-gradient(transparent 58%, var(--ivory));
 }
 .nr-verse {
-  min-height: 62svh;
+  padding-bottom: clamp(24px, 4svh, 44px);
+}
+.nr-verse + .nr-formal {
+  padding-top: clamp(24px, 4svh, 44px);
 }
 .nr-verse::before {
   opacity: 0.72;
@@ -288,15 +291,27 @@
   font-size: clamp(1.55rem, 2.6vw, 2.8rem);
   max-width: 28ch;
 }
-.nr-formal {
-  min-height: 86svh;
-}
 .nr-families {
   max-width: 42ch;
   line-height: 2.1;
 }
 .nr-formal .nr-sacred {
   font-size: clamp(1.55rem, 2vw, 2.2rem);
+}
+.nr-formal .nr-partner {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+}
+.nr-formal .nr-ampersand {
+  margin-top: 0.55rem;
+  font: italic 500 clamp(1.65rem, 5vw, 2.8rem)/1.15 var(--serif);
+}
+.nr-formal .nr-parents {
+  max-width: 36ch;
+  font: italic 500 clamp(1.18rem, 2.2vw, 1.6rem)/1.35 var(--serif);
+  text-wrap: balance;
+  white-space: pre-line;
 }
 .nr-formal h2 em {
   font-size: clamp(2.8rem, 9.6vw, 6.4rem);
@@ -1022,11 +1037,6 @@ dialog.invitation-opening[data-design="noor"] {
 }
 .nr-formal .yg-story {
   max-width: 29rem;
-}
-.nr-formal .yg-families dd {
-  font-family: "Noor Editorial", Georgia, serif;
-  font-size: clamp(1.35rem, 4vw, 1.8rem);
-  font-style: italic;
 }
 .noor .nr-families,
 .noor address {
