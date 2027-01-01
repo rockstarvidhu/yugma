@@ -26,7 +26,8 @@
     Georgia,
     serif;
   background: #27080e;
-  --stage-height: 100dvh;
+  --stage-height: max(544px, 100dvh);
+  --art-width: min(100%, calc(var(--stage-height) * 0.625));
   min-height: var(--stage-height);
   isolation: isolate;
   overflow-wrap: anywhere;
@@ -39,20 +40,6 @@
   background:
     linear-gradient(#20001291, #200007c9),
     url(/invitations/encore/sealed.webp) center/cover;
-}
-.encore-link,
-.encore .mazha-rsvp-send {
-  display: inline-block;
-  cursor: pointer;
-  border: 1px solid;
-  border-radius: 40px;
-  padding: 0.65em 1.5em;
-  letter-spacing: 0.1em;
-  font:
-    600 12px/1.4 EncoreSerif,
-    Georgia,
-    serif;
-  text-transform: uppercase;
 }
 .encore button {
   cursor: pointer;
@@ -68,7 +55,6 @@
   outline-offset: 4px;
 }
 .encore-stage {
-  --art-width: min(100%, calc(var(--stage-height) * 0.625));
   --curtain-dissolve: 1.1s;
   --hero-intro-delay: 0s;
   display: grid;
@@ -83,16 +69,13 @@
 .encore-stage[data-intro-complete="true"] {
   --curtain-dissolve: 0.25s;
 }
-.encore-arch,
-.encore-lockets {
+.encore-arch {
   container-type: inline-size;
   position: relative;
   box-shadow:
     0 18px 70px #12000599,
     0 0 0 1px #dabc7b8c;
   color: #42121a;
-}
-.encore-arch {
   height: 100%;
   width: var(--art-width);
   background: url(/invitations/encore/arch.webp) center/100% 100%;
@@ -101,13 +84,11 @@
   html:has(.encore) {
     scrollbar-width: none;
   }
-  .encore-stage {
-    --art-width: 100%;
+  .encore {
+    --art-width: min(100%, calc(var(--stage-height) * 0.68));
   }
 }
-.encore-lockets {
-  aspect-ratio: 9/16;
-}
+
 .encore-arch:before,
 .encore-arch:after {
   content: "";
@@ -147,9 +128,9 @@
 .encore-curtain span {
   position: absolute;
   z-index: 3;
-  top: 62%;
+  top: 50%;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   background: #460c19ec;
   border: 1px solid var(--gold);
   outline: 1px solid #e7c48885;
@@ -161,19 +142,6 @@
   text-transform: uppercase;
   letter-spacing: 0.16em;
 }
-.encore-curtain span:before {
-  content: "";
-  position: absolute;
-  bottom: 145%;
-  left: 25%;
-  width: 50%;
-  aspect-ratio: 1;
-  background: url(/invitations/mazha/wedding-nilavilakku-kasavu.webp)
-    center/contain no-repeat;
-}
-.encore-curtain[data-playing="true"] span:before {
-  display: none;
-}
 .encore-curtain[data-playing="true"] span {
   top: 92%;
   font-size: 3cqw;
@@ -182,7 +150,7 @@
 }
 .encore-type {
   position: absolute;
-  inset: 24% 18% 21%;
+  inset: 26% 15% 36%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -220,129 +188,164 @@
   width: 9cqw;
   background: currentColor;
 }
-.encore-type p,
 .encore small,
-.encore-scroll,
-.encore-lockets p {
+.encore-scroll {
   text-transform: uppercase;
-  letter-spacing: 0.16em;
-  font-weight: 600;
-}
-.encore-type p {
-  font-size: 3.5cqw;
-  max-width: 85%;
-}
-.encore-type strong {
+  letter-spacing: 0.18em;
   font:
-    600 5.3cqw/1.25 EncoreSerif,
+    600 13px/1.5 EncoreSerif,
     Georgia,
     serif;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--wine);
-  max-width: 96%;
-  text-wrap: balance;
 }
 .encore-arch time {
   position: absolute;
-  top: 83.3%;
-  left: 0;
-  width: 100%;
-  font-size: 5.3cqw;
-  letter-spacing: 0.17em;
-  font-weight: 600;
+  top: 64%;
+  left: 10%;
+  width: 80%;
+  font:
+    400 7.6cqw/1.25 EncoreDisplay,
+    Georgia,
+    serif;
+  font-variant-numeric: lining-nums;
+  color: #551521;
+  letter-spacing: -0.035em;
+  text-shadow: 0 1px 6px #fff8e8;
 }
 .encore-scroll {
   position: absolute;
   inset: auto 0 0;
-  width: 100%;
-  margin-inline: auto;
-  height: calc(42px + env(safe-area-inset-bottom, 0px));
-  display: grid;
-  align-items: center;
-  font-size: 12px;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  color: var(--gold);
-  background: linear-gradient(transparent, #27080e 65%);
+  margin: auto;
+  width: var(--art-width);
+  padding: 24px 0 calc(10px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(transparent, #310913ed);
+  color: var(--cream);
+  font-size: 11px;
 }
 .encore-pages {
-  width: min(100%, 640px);
+  width: var(--art-width);
+  container-type: inline-size;
   margin: auto;
-  box-shadow: 0 0 50px #17030b70;
+  box-shadow: 0 12px 45px #17030b70;
+  font-size: clamp(17px, 2.3vh, 22px);
+  background: #420c18;
+}
+.encore-pages h2 {
+  font-size: clamp(32px, 9.6cqw, 56px);
+  margin: 0 auto 0.55em;
+}
+.encore-pages h3 {
+  font:
+    italic 400 clamp(32px, 9.4cqw, 54px)/1.17 EncoreNames,
+    Georgia,
+    serif;
+  letter-spacing: -0.035em;
+}
+.encore-pages p {
+  text-wrap: pretty;
+  white-space: pre-line;
 }
 .encore-paper,
-.encore-night,
-.encore-finale {
-  padding: clamp(60px, 10vw, 95px) 9%;
-  position: relative;
+.encore-gallery {
+  color: #482120;
+  background:
+    linear-gradient(#fff9edf0, #faf0dfdb),
+    url(/invitations/mazha/ivory-paper.webp) center/cover;
 }
-.encore-paper {
-  background: #fff6e6 url(/invitations/mazha/ivory-paper.webp) center/cover;
-  color: #451c19;
-  border-block: 7px double #b18a43;
-  outline: 1px solid #c49c5080;
-  outline-offset: -15px;
+.encore-paper,
+.encore-events,
+.encore-finale,
+.encore-gallery {
+  position: relative;
+  padding: 14cqw 10cqw;
 }
 .encore-paper:before,
-.encore-paper:after {
+.encore-gallery:before,
+.encore-finale:before {
   content: "";
   position: absolute;
-  width: 23%;
-  aspect-ratio: 1;
-  top: 0;
-  left: 0;
-  background: url(/invitations/mazha/jasmine-branch.webp) center/contain
-    no-repeat;
-  transform: rotate(180deg);
-}
-.encore-paper:after {
-  inset: auto 0 0 auto;
-  transform: none;
-}
-.encore small {
-  display: block;
-  font-size: 14px;
-  letter-spacing: 0.23em;
-  color: var(--gold);
-}
-.encore-paper small {
-  color: #85521e;
-}
-.encore h2 {
-  font-size: clamp(32px, 9vw, 54px);
-  margin: 24px 0;
-  color: var(--gold);
+  pointer-events: none;
+  inset: 0 4cqw;
+  border-inline: 1px solid #b18a4366;
+  outline: 1px solid #c49c503b;
+  outline-offset: 4px;
+  clip-path: inset(0 -6px);
 }
 .encore-paper h2,
-.encore h3 {
+.encore-family h3 {
   color: var(--wine);
 }
-.encore-paper p {
-  max-width: 32ch;
-  margin: 1em auto;
-  text-wrap: pretty;
+.encore-paper > p {
+  font-size: clamp(17px, 4.95cqw, 23px);
+  line-height: 1.52;
+  max-width: 34ch;
+  margin: 0.95em auto;
+}
+.encore-paper > h2:before,
+.encore-family:before,
+.encore-events > h2:before,
+.encore-calendar:before {
+  content: "";
+  display: block;
+  margin: 0 auto 4.5cqw;
+  width: 43cqw;
+  aspect-ratio: 5;
+  background: url(/invitations/encore/bloom.svg) center/contain no-repeat;
+}
+.encore-family {
+  position: relative;
+  margin-top: 10cqw;
+  padding: 2cqw 0 4cqw;
+}
+.encore-family:first-child {
+  margin-top: 0;
+}
+.encore-family small {
+  display: block;
+  color: #905716;
+  margin-bottom: 5cqw;
+}
+.encore-partner p {
+  margin: 0.6em auto 0;
+  line-height: 1.5;
+  font-size: clamp(16px, 4.7cqw, 22px);
+  text-wrap: balance;
+}
+.encore-partner i {
+  margin: 4cqw auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4cqw;
+  color: #976327;
+  font:
+    italic 400 7cqw/1.3 EncoreNames,
+    Georgia,
+    serif;
+}
+.encore-partner i:before,
+.encore-partner i:after {
+  content: "";
+  width: 14cqw;
+  height: 1px;
+  background: #ad833e88;
 }
 .encore-pair {
   display: flex;
+  align-items: flex-start;
   flex-wrap: wrap;
   justify-content: center;
-  align-items: center;
-  padding: 24px 0;
-  row-gap: 20px;
+  gap: 4cqw;
+  margin: 7cqw auto;
+}
+.encore-pair:empty {
+  display: none;
 }
 .encore .encore-print {
-  width: 49%;
-  background: #fffcf3;
-  padding: 2% 2% 6%;
-  box-shadow: 0 4px 15px #582d2038;
-  transform: rotate(-6deg);
+  width: calc(50% - 2cqw);
   margin: 0;
 }
 .encore-print:nth-child(2) {
-  transform: rotate(6deg) translateY(6%);
-}
-.encore-print:nth-child(3) {
-  transform: rotate(-2deg);
+  margin-top: 7cqw;
 }
 .encore-print button,
 .encore-print span {
@@ -350,7 +353,12 @@
   place-items: center;
   overflow: hidden;
   width: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 0.76;
+  outline: 1px solid #b68e53;
+  outline-offset: 3px;
+  border-radius: 50% 50% 2px 2px / 38% 38% 2px 2px;
+  background: #ecdcc7;
+  box-shadow: 0 6px 12px #582d201e;
 }
 .encore-print img,
 .encore-inset img {
@@ -359,66 +367,232 @@
   object-fit: cover;
 }
 .encore-print figcaption {
+  margin-top: 10px;
   font-size: 16px;
-  color: #451c19;
 }
-.encore-type .encore-print {
-  width: 42%;
-  transform: rotate(4deg);
-  padding: 1.3%;
+.encore-events,
+.encore-finale {
+  color: var(--cream);
+  background:
+    linear-gradient(90deg, #22030b47, transparent 19% 81%, #22030b47),
+    linear-gradient(#480c19f5, #350813f7),
+    url(/invitations/encore/sealed.webp) center top/100% auto;
+  border-block: 4px double #d0ab6b;
 }
-.encore-type figcaption {
-  display: none;
+.encore-events {
+  padding-inline: 6cqw;
+  overflow: hidden;
 }
-.encore-night,
-.encore-lockets {
-  background: #29080d url(/invitations/encore/spotlight.webp) center/cover;
+.encore-events > h2 {
+  color: #ffe7b3;
 }
-.encore-night {
-  padding-block: 120px;
-  background-position: center 44%;
+.encore-events ol {
+  position: relative;
+  margin: 6cqw auto 0;
+  list-style: none;
+  padding: 0;
 }
-.encore-night h2 {
+.encore-events ol:before,
+.encore-events ol:after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 4cqw;
+  width: 1px;
+  background: #f3d19245;
+}
+.encore-events ol:after {
+  transform: scaleY(var(--path, 1));
+  transform-origin: top;
+  background: #ffe1a0;
+  box-shadow: 0 0 7px #ffbb54;
+}
+.encore-events li {
+  position: relative;
+  isolation: isolate;
+  padding: 6cqw 0 8cqw 8cqw;
+}
+.encore-events li:before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 4cqw;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  border: 1px solid #deb772;
+  background: #5a1721;
+  outline: 1px solid #dda65a80;
+  outline-offset: 3px;
+  z-index: 1;
+}
+.encore-events li:after {
+  content: "";
+  position: absolute;
+  inset: -3cqw -5cqw;
+  background: radial-gradient(ellipse closest-side, #e9a03d30, transparent);
+  z-index: -1;
+  opacity: 0;
+}
+.encore-events li[data-lit]:before {
+  background: #ffe7ae;
+  box-shadow:
+    0 0 9px 3px #fcbc5b,
+    0 0 26px 7px #da792987;
+}
+.encore-events li[data-lit]:after {
+  opacity: 1;
+}
+.encore-events li[data-lit] h3 {
+  color: #ffe3a3;
+  text-shadow: 0 0 18px #ffb63796;
+}
+.encore-events h3 {
+  margin: 0 0 0.24em;
+}
+.encore-event-illustration {
+  width: 25cqw;
+  height: 21cqw;
+  object-fit: contain;
+  margin: 0 auto 2cqw;
+  display: block;
+}
+.encore-events address {
+  font-style: normal;
+  font-weight: 600;
+  font-size: clamp(17px, 5cqw, 23px);
+  text-wrap: balance;
+}
+.encore-events p {
+  font-size: 0.93em;
+  margin: 0.35em auto;
+  max-width: 26ch;
+}
+.encore .encore-link,
+.encore .mazha-rsvp-send {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 42px;
+  gap: 0.65em;
+  padding: 0.6em 1.25em;
+  color: #ffe0a9;
+  border: 1px solid #eaca8eab;
   font:
-    500 clamp(32px, 7vw, 44px)/1.15 EncoreSerif,
+    600 clamp(14px, 3.8cqw, 18px)/1.2 EncoreSerif,
     Georgia,
     serif;
-  color: var(--cream);
-  text-shadow: 0 1px 8px #22040a;
+  letter-spacing: 0.045em;
+  text-decoration: none;
+  margin: 1em auto;
+  border-radius: 2px;
+}
+.encore .encore-link:hover,
+.encore .mazha-rsvp-send:hover {
+  color: #370b15;
+  background: #edca8c;
+}
+.encore-events time {
+  display: block;
+  font:
+    400 clamp(15px, 4.25cqw, 20px)/1.55 EncoreDisplay,
+    Georgia,
+    serif;
+  font-variant-numeric: lining-nums;
+  text-wrap: balance;
+}
+.encore-events time span {
+  display: block;
+  color: var(--gold);
+  font-variant-numeric: lining-nums;
+}
+.encore-calendar {
+  margin-top: 9cqw;
+}
+.encore-calendar h2 {
+  font-size: 7.2cqw;
+  margin: 0.5em auto;
 }
 .encore-count dl {
   display: flex;
   justify-content: space-evenly;
-  margin: 36px auto;
-  font-size: 14px;
+  margin: 6cqw 0 2cqw;
+  font-size: 15px;
 }
 .encore-count dl div {
   display: flex;
   flex-direction: column-reverse;
 }
 .encore-count dd {
-  font-size: 36px;
+  font-size: 8cqw;
+  line-height: 1.2;
+  color: var(--gold);
   font-variant-numeric: tabular-nums;
 }
-.encore-link:hover,
-.encore .mazha-rsvp-send:hover {
-  background: var(--gold);
-  color: #300911;
+.encore-gallery .encore-paper {
+  background: none;
+  padding: 0;
 }
-.encore-events li {
-  padding: 36px 0;
-  border-bottom: 1px solid #b890525e;
+.encore-gallery .encore-paper:before {
+  content: none;
 }
-.encore-events li:last-child {
-  border: 0;
-  padding-bottom: 0;
+.encore-gallery .encore-pair {
+  margin-bottom: 0;
 }
-.encore-event-illustration {
+.encore-gallery .encore-print:nth-child(3) {
+  width: 100%;
+}
+.encore-gallery .encore-print:nth-child(3) :is(button, span) {
+  aspect-ratio: 1.5;
+  border-radius: 2px;
+}
+.encore-lockets {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4cqw;
+  margin: 0 auto;
+}
+.encore-lockets:has(+ .encore-paper) {
+  margin-bottom: 10cqw;
+}
+.encore-inset {
+  overflow: hidden;
+  border-radius: 50%;
+  width: 26cqw;
+  aspect-ratio: 1;
+  outline: 1px solid #af8745;
+  outline-offset: 3px;
+}
+.encore-inset.inset-0 {
+  width: 70cqw;
+  aspect-ratio: 1.28;
+  border-radius: 50% 50% 2px 2px / 60% 60% 2px 2px;
+}
+.encore-inset.inset-0 ~ .encore-inset {
+  margin-top: -13cqw;
+  border: 3px solid #fff8eb;
+  outline-offset: 0;
+}
+.encore-finale h2 {
+  margin-top: 0.35em;
+  color: #ffdfaa;
+}
+.encore-finale small {
   display: block;
-  width: min(100%, 150px);
-  height: 110px;
-  margin: 0 auto 1em;
-  object-fit: contain;
+  color: var(--gold);
+  margin-top: 1em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .encore-events li:after,
+  .encore-events li:before,
+  .encore-events h3 {
+    transition:
+      opacity 0.45s,
+      color 0.45s,
+      text-shadow 0.45s,
+      box-shadow 0.45s,
+      background-color 0.45s;
+  }
 }
 .encore-motif-preview img {
   display: block;
@@ -426,81 +600,6 @@
   height: 72px;
   margin: 10px auto 0;
   object-fit: contain;
-}
-.encore h3 {
-  font-size: clamp(34px, 7vw, 44px);
-  line-height: 1.12;
-  margin: 12px 0;
-}
-.encore address {
-  font-style: normal;
-  margin: 20px auto;
-}
-.encore-gallery {
-  background: #23060a;
-}
-.encore-lockets {
-  width: min(100%, 490px);
-  margin: auto;
-  color: white;
-  background: #f5e8d7;
-}
-.encore-lockets:after {
-  position: absolute;
-  content: "";
-  inset: 0;
-  background: url(/invitations/encore/frame.webp) center/100% 100%;
-}
-.encore-inset {
-  position: absolute;
-  overflow: hidden;
-  filter: grayscale(1);
-}
-.encore-inset.inset-0 {
-  width: 40%;
-  height: 22.5%;
-  top: 31%;
-  left: 29.5%;
-  transform: rotate(10.6deg);
-}
-.encore-inset.inset-1 {
-  width: 21%;
-  height: 11%;
-  top: 56%;
-  left: 61%;
-}
-.encore-inset.inset-2 {
-  width: 19%;
-  height: 10.5%;
-  top: 61%;
-  left: 43%;
-}
-.encore-lockets small,
-.encore-lockets p {
-  position: absolute;
-  font-size: 6cqw;
-  left: 16%;
-  right: 16%;
-  top: 16%;
-  z-index: 1;
-  color: var(--cream);
-  font-weight: 400;
-}
-.encore-lockets p {
-  top: 78%;
-  font-size: 5.5cqw;
-}
-.encore-finale {
-  background:
-    linear-gradient(#310813db, #220309ec),
-    url(/invitations/encore/sealed.webp) center/cover;
-}
-.encore-finale:before {
-  content: "";
-  display: block;
-  height: 90px;
-  background: url(/invitations/mazha/canoe-jasmine.webp) center/contain
-    no-repeat;
 }
 .encore .mazha-rsvp {
   display: grid;
@@ -530,7 +629,27 @@
   border-radius: 5px;
 }
 .encore .mazha-rsvp-send {
-  padding: 14px;
+  background: var(--gold);
+  color: #3c0b17;
+  padding: 0.85em 1.8em;
+}
+.encore .mazha-rsvp :is(.mazha-rsvp-privacy, .mazha-rsvp-error) {
+  color: var(--cream);
+}
+.encore .mazha-rsvp-choice {
+  border-color: #edca8c91;
+}
+.encore .mazha-rsvp-choice:has(input:checked) {
+  background: #edca8c;
+  color: #3c0b17;
+  border-color: var(--gold);
+}
+.encore .mazha-rsvp-choice:has(input:focus-visible) {
+  outline-color: var(--gold);
+}
+.encore .mazha-rsvp-options,
+.encore .mazha-rsvp-fields {
+  grid-template-columns: minmax(0, 1fr);
 }
 .encore dialog {
   margin: auto;
@@ -588,9 +707,6 @@
   }
   .encore-type h1 span,
   .encore-type h1 i,
-  .encore-type > p,
-  .encore-type > strong,
-  .encore-type > .encore-print,
   .encore-arch time {
     animation: encore-hero-fade 2.2s cubic-bezier(0.25, 0.15, 0.25, 1) both;
     animation-delay: calc(var(--hero-intro-delay) + var(--hero-line-delay, 0s));
@@ -602,14 +718,6 @@
   .encore-type h1 span:last-child {
     --hero-enter-x: 28px;
     --hero-line-delay: 0.65s;
-  }
-  .encore-type > p {
-    --hero-line-delay: 1.1s;
-  }
-  .encore-type > strong,
-  .encore-type > .encore-print {
-    --hero-enter-x: 24px;
-    --hero-line-delay: 1.55s;
   }
   .encore-arch time {
     --hero-enter-x: -20px;
@@ -639,82 +747,7 @@
     rotate: var(--tilt, 0deg);
     scale: var(--start-scale, 0.97);
   }
-  .encore-pair .encore-print {
-    --drift: -9%;
-    --tilt: -7deg;
-  }
-  .encore-pair .encore-print:nth-child(even) {
-    --drift: 9%;
-    --tilt: 7deg;
-  }
   .encore-pages .encore-lockets {
     --start-scale: 0.92;
   }
-}
-.encore .encore-arch time {
-  top: 74%;
-  width: 72%;
-  left: 14%;
-  font-size: clamp(16px, 4.5cqw, 24px);
-  line-height: 1.25;
-  letter-spacing: 0.015em;
-  text-transform: none;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-}
-.encore .encore-venue {
-  display: block;
-  margin-top: 0.4em;
-  font-size: clamp(16px, 4cqw, 20px);
-  font-weight: 500;
-}
-.encore .encore-type {
-  bottom: 28%;
-}
-
-/* Invitation details */
-
-.encore {
-  --yg-reading: EncoreSerif, Georgia, serif;
-  --yg-accent: #782331;
-}
-#encore-story .yg-links {
-  margin: 0 auto 1.35rem;
-  border-bottom: 1px solid #905e4e57;
-  width: max-content;
-}
-#encore-story > p {
-  font-size: clamp(17px, 4.6cqw, 22px);
-  line-height: 1.65;
-  text-wrap: pretty;
-}
-.encore-events li + li {
-  border-top: 1px solid #97674d50;
-  padding-top: 2.3rem;
-}
-.encore-events li time {
-  display: block;
-  font:
-    650 16px/1.55 var(--font-inter, system-ui),
-    sans-serif;
-  color: #622533;
-  letter-spacing: 0.01em;
-}
-.encore-events li address {
-  font-style: normal;
-  font-size: clamp(17px, 4.8cqw, 22px);
-  line-height: 1.5;
-  margin: 1.1rem auto 0.25rem;
-  overflow-wrap: anywhere;
-}
-.encore-events li address b {
-  font-size: 1.15em;
-}
-.encore-events .encore-link {
-  font-size: 16px;
-  line-height: 1.5;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  letter-spacing: 0.02em;
 }

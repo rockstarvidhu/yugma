@@ -58,8 +58,6 @@ export const encoreSample = invitationSchema.parse({
   closingNote: "Come celebrate with us",
   scribbled: {
     heroMode: "illustration",
-    annotation: "Save the Date",
-    announcement: "Together with our families",
     city: "Kochi",
     storyEnding:
       "Eight summers later, we are going back to the backwaters. This time, we saved you a seat.",
@@ -73,7 +71,6 @@ export const encoreSample = invitationSchema.parse({
       title: "Mehendi",
       startsAt: "2027-01-11T18:30:00+05:30",
       venue: { name: "The Courtyard", address: "Fort Kochi, Kerala" },
-      dressCode: "Wear your favourite shade of green.",
     },
     {
       id: "wedding",
@@ -100,23 +97,33 @@ export const encoreSample = invitationSchema.parse({
   ],
 });
 
-function picture(index: number | string, alt: string) {
+export const encoreDemoFamily = {
+  partnerOne: "S/o Lakshmi & Rajan Nair\nPadma House, Ernakulam",
+  partnerTwo: "D/o Anitha & Ravi Menon\nMadhavam, Fort Kochi",
+};
+
+function picture(file: string, alt: string, y = 0.5) {
   return {
-    src:
-      "/invitations/encore/" +
-      (typeof index === "number" ? "photo-" + index : index) +
-      ".webp",
+    src: "/invitations/encore/" + file,
     alt,
-    focalPosition: { x: 0.5, y: 0.5 },
+    focalPosition: { x: 0.5, y },
   };
 }
 export const encorePhotos = {
-  childhoodOne: picture("child-1", "Arjun as a little boy"),
-  childhoodTwo: picture("child-0", "Meera as a little girl"),
-  cover: picture(0, "Arjun kissing Meera on the cheek"),
-  storyPortrait: picture(1, "Sharing chai in a courtyard"),
-  storyDetail: picture(2, "Together at sunset by the sea"),
-  galleryPortrait: picture(3, "Meera and Arjun under jasmine garlands"),
-  gallerySunset: picture(4, "Walking together through the colonnade"),
-  galleryHands: picture(5, "Wedding rings, mehendi and a white flower"),
+  childhoodOne: picture("child-1.webp", "Arjun as a little boy"),
+  childhoodTwo: picture("child-0.webp", "Meera as a little girl"),
+  cover: picture(
+    "courtyard.jpg",
+    "Arjun and Meera smiling together in Fort Kochi",
+    0.51,
+  ),
+  storyPortrait: picture(
+    "old-town.jpg",
+    "Walking together past the red facades of Fort Kochi",
+    0.66,
+  ),
+  storyDetail: picture("shore.jpg", "Hand in hand on the beach"),
+  galleryPortrait: picture("dusk.jpg", "A silhouette against the evening sky"),
+  gallerySunset: picture("running.jpg", "Running together along the shoreline"),
+  galleryHands: picture("hands.jpg", "Holding hands at sunset"),
 };

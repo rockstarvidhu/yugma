@@ -1,6 +1,7 @@
 "use client";
 
-import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
+import { eventVenueLabel } from "../event-locality";
+import { useCelebrationTrail } from "./useCelebrationTrail";
 import { heroDetails } from "../ceremony";
 import { kalyaniPhotoSlots } from "@/lib/invitation-schema";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
@@ -116,7 +117,14 @@ export function Encore({
   const hero = heroDetails("kalyani", invitation)!;
   const wedding = hero.event;
   const date = hero.date;
-  const city = wedding.venue.city || copy?.city;
+  const portrait =
+    photos.cover ?? photos.galleryPortrait ?? photos.storyPortrait;
+  const hasAlbum =
+    showPhotoSlots ||
+    photos.galleryPortrait ||
+    photos.gallerySunset ||
+    photos.galleryHands;
+  const hasLockets = portrait || photos.childhoodOne || photos.childhoodTwo;
   const names = couple.partnerOne + " & " + couple.partnerTwo;
   const [stage, setStage] = useState(embedded ? "open" : "closed");
   const [completedOpening, setCompletedOpening] = useState(false);
@@ -126,6 +134,7 @@ export function Encore({
   const pages = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<Slot>();
   const opened = stage === "open";
+  const trail = useCelebrationTrail(opened, events);
   useEffect(() => {
     if (
       !opened ||
@@ -146,7 +155,7 @@ export function Encore({
       { rootMargin: "0px 0px -8% 0px" },
     );
     const targets = pages.current.querySelectorAll<HTMLElement>(
-      ".encore-paper > small, .encore-paper > p, .encore-night > small, .encore-finale > small, .encore-finale > p, h2, .encore-print, .encore-events li, .encore-count, .encore-lockets, .mazha-rsvp, .encore-finale > a",
+      ".encore-paper > p, h2, .encore-print, .encore-partner, .encore-count, .encore-lockets, .mazha-rsvp",
     );
     for (const target of targets) {
       if (target.dataset.encoreReveal === "shown") continue;
@@ -262,16 +271,9 @@ export function Encore({
                 <i>&amp;</i>
                 <span>{couple.partnerTwo}</span>
               </h1>
-              <p>{copy?.announcement}</p>
-              <strong>{copy?.annotation}</strong>
             </div>
           )}
-          {opened && (
-            <time dateTime={wedding.startsAt}>
-              {hero.when}
-              <span className="encore-venue">{hero.place}</span>
-            </time>
-          )}
+          {opened && <time dateTime={wedding.startsAt}>{date}</time>}
         </div>
         {opened && (
           <a className="encore-scroll" href="#encore-story">
@@ -286,36 +288,45 @@ export function Encore({
             data-swl-scene="story"
             className="encore-paper"
           >
-            <small>
-              {city && city + " · "}
-              {date}
-            </small>
-            <GuestLinks venue={wedding.venue} target="encore-events" />
-            <h2>Our Story</h2>
-            <p>{invitation.welcomeNote}</p>
+            {(invitation.welcomeNote ||
+              invitation.weddingStory?.text ||
+              copy?.storyEnding ||
+              photos.storyPortrait ||
+              photos.storyDetail ||
+              showPhotoSlots) && <h2>{copy?.storyHeading || "Our Story"}</h2>}
+            {invitation.welcomeNote && <p>{invitation.welcomeNote}</p>}
+            {invitation.weddingStory?.text && (
+              <p>{invitation.weddingStory.text}</p>
+            )}
             <div className="encore-pair">
               {photo("storyPortrait")}
               {photo("storyDetail")}
             </div>
-            <p>{copy?.storyEnding}</p>
-            <FamilyStory invitation={invitation} />
-          </section>
-          <section className="encore-night">
-            <small>Save the date</small>
-            <h2>{weddingDate(wedding.startsAt, timeZone)}</h2>
-            {!copy?.dateOnlyEventIds?.includes(wedding.id) && (
-              <Countdown event={wedding} names={names} />
-            )}
+            {copy?.storyEnding && <p>{copy.storyEnding}</p>}
+            <div className="encore-family">
+              <small>{copy?.announcement || "The wedding of"}</small>
+              {(["partnerOne", "partnerTwo"] as const).map((key, i) => {
+                const family = invitation.weddingStory?.[key]?.trim();
+                return (
+                  <div className="encore-partner" key={key}>
+                    {i === 1 && <i aria-hidden="true">&amp;</i>}
+                    <h3>
+                      <bdi>{couple[key]}</bdi>
+                    </h3>
+                    {family && <p dir="auto">{family}</p>}
+                  </div>
+                );
+              })}
+            </div>
           </section>
           <section
             id="encore-events"
-            className="encore-paper encore-events"
+            className="encore-events"
             data-swl-scene="events"
           >
-            <small>Join us for</small>
             <h2>The Celebrations</h2>
-            <ol>
-              {events.map((e, i) => (
+            <ol ref={trail}>
+              {events.map((e) => (
                 <li
                   key={e.id}
                   data-motif={e.motif}
@@ -329,25 +340,10 @@ export function Encore({
                       alt=""
                     />
                   )}
-                  <small>{String(i + 1).padStart(2, "0")}</small>
                   <h3>{e.title}</h3>
-                  <time dateTime={e.startsAt}>
-                    {weddingDate(e.startsAt, timeZone)}
-                    {!copy?.dateOnlyEventIds?.includes(e.id) && (
-                      <>
-                        {" "}
-                        · {weddingTime(e.startsAt, timeZone)}
-                        {e.endsAt && " – " + weddingTime(e.endsAt, timeZone)}
-                      </>
-                    )}
-                  </time>
+                  <address>{eventVenueLabel(e.venue)}</address>
                   {e.description && <p>{e.description}</p>}
                   {e.dressCode && <p>{e.dressCode}</p>}
-                  <address>
-                    <b>{e.venue.name}</b>
-                    <br />
-                    {e.venue.address}
-                  </address>
                   {e.venue.arrivalNote && <p>{e.venue.arrivalNote}</p>}
                   <a
                     className="encore-link"
@@ -355,53 +351,65 @@ export function Encore({
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Get directions ↗
+                    Get directions <span aria-hidden="true">↗</span>
                   </a>
-                  <AddressCopy venue={e.venue} />
+                  <time dateTime={e.startsAt}>
+                    {weddingDate(e.startsAt, timeZone)}
+                    {!copy?.dateOnlyEventIds?.includes(e.id) && (
+                      <span>
+                        {weddingTime(e.startsAt, timeZone)}
+                        {e.endsAt && " – " + weddingTime(e.endsAt, timeZone)}
+                      </span>
+                    )}
+                  </time>
                 </li>
               ))}
             </ol>
-          </section>
-          <section className="encore-gallery" data-swl-scene="gallery">
-            <div className="encore-lockets">
-              {(["cover", "childhoodOne", "childhoodTwo"] as const).map(
-                (key, index) => {
-                  const item =
-                    key === "cover"
-                      ? (photos.cover ??
-                        photos.galleryPortrait ??
-                        photos.storyPortrait)
-                      : photos[key];
-                  return item ? (
-                    <div key={key} className={"encore-inset inset-" + index}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={item.src}
-                        alt={key === "cover" ? "" : item.alt}
-                        style={photoFraming(item)}
-                      />
-                    </div>
-                  ) : null;
-                },
-              )}
-              <small>
-                {city}
-                <br />
-                {date}
-              </small>
-              <p>{invitation.closingNote}</p>
-            </div>
-            <div className="encore-paper">
-              <h2>Our Album</h2>
-              <p>{copy?.memoriesNote}</p>
-              <div className="encore-pair">
-                {photo("galleryPortrait")}
-                {photo("gallerySunset")}
-                {photo("galleryHands")}
+            {!copy?.dateOnlyEventIds?.includes(wedding.id) && (
+              <div className="encore-calendar">
+                {copy?.annotation && <small>{copy.annotation}</small>}
+                <h2>{date}</h2>
+                <Countdown event={wedding} names={names} />
               </div>
-            </div>
+            )}
           </section>
+          {(hasAlbum || hasLockets) && (
+            <section className="encore-gallery" data-swl-scene="gallery">
+              {hasLockets && (
+                <div className="encore-lockets">
+                  {[portrait, photos.childhoodOne, photos.childhoodTwo].map(
+                    (item, index) =>
+                      item ? (
+                        <div
+                          key={index}
+                          className={"encore-inset inset-" + index}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={item.src}
+                            alt={item.alt}
+                            style={photoFraming(item)}
+                          />
+                        </div>
+                      ) : null,
+                  )}
+                </div>
+              )}
+              {hasAlbum && (
+                <div className="encore-paper">
+                  <h2>Our Album</h2>
+                  {copy?.memoriesNote && <p>{copy.memoriesNote}</p>}
+                  <div className="encore-pair">
+                    {photo("galleryPortrait")}
+                    {photo("gallerySunset")}
+                    {photo("galleryHands")}
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
           <section className="encore-finale">
+            {invitation.closingNote && <p>{invitation.closingNote}</p>}
             {invitation.rsvp?.enabled && (
               <>
                 <small>RSVP</small>

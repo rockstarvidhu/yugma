@@ -8,6 +8,7 @@ it.each([
   "contact-sheet",
   "noor",
   "under-the-same-sky",
+  "kalyani",
   "mazha",
 ])(
   "preserves existing family text and handles optional prefixes in %s",
@@ -36,7 +37,7 @@ it.each([
       ),
     );
     expect(screen.getByLabelText("Family of Dev")).toHaveValue("Kiran");
-    if (template === "contact-sheet" || template === "nayanakavya") {
+    if (["contact-sheet", "nayanakavya", "kalyani"].includes(template)) {
       const field = screen.getByLabelText("Family of Dev");
       expect(field.tagName).toBe("TEXTAREA");
       fireEvent.change(field, {
