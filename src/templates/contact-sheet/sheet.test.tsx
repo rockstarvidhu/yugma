@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { invitationSchema } from "@/lib/invitation-schema";
-import { sheetDirections, sheetPhotos } from "./ContactSheet";
+import { sheetArea, sheetDirections, sheetPhotos } from "./ContactSheet";
 import { sheetDemo } from "./content";
 import { mainCeremony } from "../all-of-us/content";
 it("uses the wedding venue and accepts Google Maps share and place links", () => {
@@ -25,6 +25,18 @@ it("uses the wedding venue and accepts Google Maps share and place links", () =>
     expect(link.searchParams.get("destination")).toContain(venue.name);
   }
 });
+it("shortens celebration locations without shortening the map destination", () => {
+  const venue = { ...sheetDemo.events[0].venue, mapsUrl: undefined };
+  expect(sheetArea(venue)).toBe("Rajasthan, India");
+  expect(
+    new URL(sheetDirections(venue)).searchParams.get("destination"),
+  ).toContain(venue.address);
+  expect(sheetArea({ ...venue, address: "Samode Palace\nJaipur" })).toBe(
+    "Jaipur",
+  );
+  expect(sheetArea({ ...venue, address: venue.name })).toBe(venue.city);
+});
+
 it("separates demo imagery from private and published galleries", () => {
   const invitation = {
     ...sheetDemo,

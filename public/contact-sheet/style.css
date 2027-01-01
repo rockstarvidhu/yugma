@@ -267,14 +267,26 @@ h1 i {
 section {
   padding: 110px 6vw;
 }
+.reveal small,
+.over {
+  font-size: clamp(15px, 4.4vw, 21px);
+  letter-spacing: 0.1em;
+  text-wrap: balance;
+}
+.reveal small {
+  padding-inline: 5vw;
+  overflow-wrap: anywhere;
+}
 .over {
   display: flex;
-  gap: 15px;
+  gap: clamp(9px, 3vw, 15px);
   align-items: center;
   justify-content: center;
   font-weight: bold;
 }
 .over b {
+  flex-shrink: 0;
+  font-size: 0.85em;
   display: grid;
   place-items: center;
   border: 1.5px solid var(--red);
@@ -510,8 +522,7 @@ dialog p {
   .mast,
   #scroll,
   .date span,
-  small,
-  .over {
+  small {
     font-size: 10px;
   }
   h1 {
@@ -796,6 +807,8 @@ footer {
   outline: 2px solid var(--red);
 }
 #film {
+  /* Let the assembling photos spread into the margin below the heading. */
+  clip-path: inset(-32px -100% -100%);
   position: relative;
   display: block;
   background: none;
@@ -817,20 +830,6 @@ footer {
 }
 [hidden] {
   display: none !important;
-}
-#swipe {
-  position: absolute;
-  top: 74%;
-  width: 100%;
-  font: 10px monospace;
-  letter-spacing: 0.18em;
-  color: #824128;
-  pointer-events: none;
-}
-@media (max-height: 600px) {
-  #swipe {
-    display: none;
-  }
 }
 .place {
   background: var(--paper) url(paper.webp);
@@ -902,7 +901,6 @@ figcaption,
   height: 100svh;
 }
 .empty #roll,
-.empty #swipe,
 .empty #pause {
   display: none;
 }
@@ -918,34 +916,6 @@ figcaption,
 .place p {
   white-space: pre-line;
 }
-.date .film-facts {
-  font-size: clamp(16px, 2vw, 22px);
-  line-height: 1.25;
-  letter-spacing: 0.01em;
-  max-width: 94%;
-  margin: auto;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-}
-.film-facts time {
-  color: #842817;
-  font-weight: 600;
-}
-.date:has(.film-facts) {
-  top: 84%;
-  gap: 3px;
-}
-@media (max-height: 720px) {
-  #swipe {
-    display: none;
-  }
-  .date:has(.film-facts) {
-    top: 82%;
-  }
-  .date .film-facts {
-    line-height: 1.15;
-  }
-}
 
 /* Invitation details */
 
@@ -953,16 +923,10 @@ figcaption,
   --yg-reading: B, Georgia, serif;
   --yg-accent: #ffce9e;
 }
-.stage .date .yg-links[role] {
-  margin-top: 0;
-}
-#start .date:has(.film-facts) {
+#start:not(.empty) .date {
   top: auto;
-  bottom: 36px;
-  transform: none;
-}
-#start .stage[data-opening] .date {
   bottom: calc(max(11svh, 58px) + 12px);
+  transform: none;
 }
 #start .stage[data-opening] #scroll {
   visibility: hidden;
@@ -974,19 +938,9 @@ figcaption,
   font-size: clamp(25px, 4.35svh, 50px);
   line-height: 1.12;
 }
-.date .film-facts time {
-  display: block;
-  font:
-    650 clamp(17px, 2.4svh, 22px)/1.35 system-ui,
-    sans-serif;
-  font-variant-numeric: tabular-nums;
-}
 @media (max-height: 750px) {
   #start #scroll {
     visibility: hidden;
-  }
-  #start .date:has(.film-facts) {
-    bottom: 6px;
   }
 }
 .intro .yg-story {
@@ -1002,6 +956,7 @@ figcaption,
 }
 #list .event-time {
   display: block;
+  margin-top: 16px;
   font:
     600 clamp(18px, 4.9vw, 22px)/1.35 B,
     Georgia,
@@ -1011,12 +966,11 @@ figcaption,
 }
 #list .event-time span {
   display: block;
-  margin-top: 3px;
-  font:
-    650 clamp(15px, 4.3vw, 18px)/1.35 system-ui,
-    sans-serif;
+  margin-top: 2px;
+  font-size: clamp(17px, 4.5vw, 21px);
+  font-style: italic;
+  font-weight: 400;
   color: #ffce9e;
-  text-transform: uppercase;
 }
 #list article .event-venue {
   font-weight: 600;
@@ -1042,13 +996,22 @@ figcaption,
   overflow-wrap: anywhere;
 }
 #list article a {
-  margin-top: 14px;
-  padding: 6px 10px;
+  position: relative;
+  margin-top: 12px;
+  min-height: 32px;
+  padding: 4px 8px;
+  text-decoration: none;
   justify-content: center;
   gap: 0.3em;
   border-radius: 2rem;
   border: 1px solid #f6efdf90;
-  font-size: clamp(12px, 3.3vw, 15px);
+  font-size: clamp(11px, 3vw, 13px);
+}
+/* Keep the event links easy to tap without enlarging the outline. */
+#list article a::after {
+  content: "";
+  position: absolute;
+  inset: -7px 0;
 }
 #list article a:hover,
 #list article a:focus-visible {

@@ -53,7 +53,7 @@ function mountSheet() {
   }
   const selected = roll.children[6],
     cells = all(".cell"),
-    overlays = all(".mast,h1,.date,#scroll,#swipe");
+    overlays = all(".mast,h1,.date,#scroll");
   function showFrame() {
     const photos = state.photos;
     cells.forEach((cell, i) => {
@@ -281,13 +281,11 @@ function mountSheet() {
     // Keep the moving strip between the names and the measured wedding details.
     // The opening film border occupies the space later used by the shortcuts.
     const date = $(".date");
-    const swipe = $("#swipe");
     const clearance = Math.ceil(W * 0.045) + 5;
     const above = title.offsetTop + title.offsetHeight / 2 + clearance;
-    const below = date.offsetTop - clearance - swipe.offsetHeight;
+    const below = date.offsetTop - clearance;
     h = Math.min(roll.offsetHeight, Math.max(72, below - above));
     roll.style.top = (above + below) / 2 + "px";
-    swipe.style.top = date.offsetTop - swipe.offsetHeight - 2 + "px";
     edge = parseFloat(getComputedStyle(selected).paddingTop);
     top = parseFloat(getComputedStyle(roll).top);
     tick();
