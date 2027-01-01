@@ -1,6 +1,6 @@
 "use client";
 
-import { FamilyStory, GuestLinks } from "../GuestDetails";
+import { FamilyStory } from "../GuestDetails";
 import { heroDetails } from "../ceremony";
 import { photoScale } from "@/lib/photo-framing";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
@@ -529,11 +529,9 @@ function EntreNousDetails({
             <span>{partnerTwo}</span>
           </h1>
           {hero && (
-            <div className="entre-facts">
-              <time dateTime={hero.event.startsAt}>{hero.when}</time>
-              <div>{hero.place}</div>
-              <GuestLinks venue={hero.event.venue} target="events" />
-            </div>
+            <time className="entre-wedding-date" dateTime={hero.event.startsAt}>
+              {hero.date}
+            </time>
           )}
           <a
             className="entre-scroll-cue"
