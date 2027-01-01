@@ -427,6 +427,8 @@ function EntreNousDetails({
 
   const firstEyes = resolvePhoto("partnerOneEyes");
   const secondEyes = resolvePhoto("partnerTwoEyes");
+  const firstFamily = invitation.weddingStory?.partnerOne?.trim();
+  const secondFamily = invitation.weddingStory?.partnerTwo?.trim();
   const firstPortrait = resolvePhoto("partnerOnePortrait");
   const secondPortrait = resolvePhoto("partnerTwoPortrait");
   const showSharedPortrait =
@@ -562,7 +564,7 @@ function EntreNousDetails({
               {details.story}
             </p>
           )}
-          <FamilyStory invitation={invitation} />
+          <FamilyStory invitation={invitation} inlineFamilies />
         </div>
       </section>
 
@@ -623,6 +625,16 @@ function EntreNousDetails({
             <span>{partnerOne}</span>
             <span aria-hidden="true" />
             <span>{partnerTwo}</span>
+            {(firstFamily || secondFamily) && (
+              <>
+                <span className="entre-family" dir="auto">
+                  {firstFamily}
+                </span>
+                <span className="entre-family" dir="auto">
+                  {secondFamily}
+                </span>
+              </>
+            )}
           </div>
           {(details?.partnerOneBio || details?.partnerTwoBio) && (
             <div className="entre-bios">

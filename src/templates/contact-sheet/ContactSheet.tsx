@@ -137,6 +137,11 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
   const days = new Set(
     events.map((e) => format(e.startsAt, { dateStyle: "short" })),
   ).size;
+  const lines = [
+    invitation.weddingStory?.partnerOne,
+    invitation.weddingStory?.partnerTwo,
+  ];
+  const hasFamily = lines.some((line) => line?.trim());
   const hasIntro = invitation.welcomeNote || hasStoryNote(invitation);
   const section = hasIntro ? 2 : 1;
   const positioned =
@@ -272,18 +277,22 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
               )}
             </h2>
             {invitation.welcomeNote && <p>{invitation.welcomeNote}</p>}
-            <FamilyStory invitation={invitation} />
-            {(positioned
-              ? frameAt(images, 1) || frameAt(images, 2)
-              : images.length >= 2) && (
-              <div className="prints">
+            <FamilyStory invitation={invitation} inlineFamilies />
+            {(hasFamily ||
+              (positioned
+                ? frameAt(images, 1) || frameAt(images, 2)
+                : images.length >= 2)) && (
+              <div className="prints" data-family={hasFamily || undefined}>
                 {[couple.partnerOne, couple.partnerTwo].map((name, i) => (
                   <figure key={i}>
                     {photo(
                       i +
                         (demo || (!positioned && images.length === 2) ? 0 : 1),
                     )}
-                    <figcaption>{name}</figcaption>
+                    <figcaption>
+                      {name}
+                      {lines[i]?.trim() && <span dir="auto">{lines[i]}</span>}
+                    </figcaption>
                   </figure>
                 ))}
               </div>

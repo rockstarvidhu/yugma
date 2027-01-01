@@ -323,11 +323,18 @@ function mountSheet() {
         : clamp((H - el.getBoundingClientRect().top) / (H + el.offsetHeight)) -
           0.5;
     if (prints.length) {
-      let f = travel($(".prints"));
+      const pair = $(".prints");
+      const f = travel(pair);
+      // Longer captions need clear inner edges throughout the scroll.
+      const tilt = pair.hasAttribute("data-family") ? 0.25 : 1;
       prints[0].style.transform =
-        "translateY(" + f * 82 + "px) rotate(" + (-8 + f * 9) + "deg)";
+        "translateY(" + f * 82 + "px) rotate(" + (-8 + f * 9) * tilt + "deg)";
       prints[1].style.transform =
-        "translateY(" + (14 - f * 82) + "px) rotate(" + (6 - f * 9) + "deg)";
+        "translateY(" +
+        (14 - f * 82) +
+        "px) rotate(" +
+        (6 - f * 9) * tilt +
+        "deg)";
     }
     eventsPhotos.forEach((el, i) =>
       el.style.setProperty(

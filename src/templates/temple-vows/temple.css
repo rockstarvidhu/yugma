@@ -398,6 +398,19 @@
   line-height: 1.4;
   white-space: pre-line;
 }
+.tv-partners[data-family] {
+  grid-template-columns: 1fr;
+  overflow-wrap: anywhere;
+}
+.tv-partners .tv-family {
+  font:
+    italic 400 clamp(0.9rem, 3.7cqw, 1.05rem)/1.5 Georgia,
+    serif;
+  text-wrap: balance;
+}
+.tv-family + dd {
+  margin-top: 0.45em;
+}
 .tv-album {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

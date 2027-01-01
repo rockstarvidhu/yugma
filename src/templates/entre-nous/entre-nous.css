@@ -541,6 +541,17 @@
   opacity: 0.55;
 }
 
+.entre-portrait-names .entre-family {
+  grid-column: 1;
+  align-self: start;
+  font: italic 500 clamp(1rem, 2vw, 1.2rem)/1.35 var(--entre-serif);
+  letter-spacing: normal;
+  text-transform: none;
+  text-wrap: balance;
+}
+.entre-portrait-names .entre-family + .entre-family {
+  grid-column: 3;
+}
 .entre-bios {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
