@@ -224,7 +224,20 @@ export function TempleInvitation({
     return () => observer.disconnect();
   }, [embedded, entered]);
 
-  const { couple, temple, timeZone } = invitation;
+  const { couple, temple, timeZone, weddingStory } = invitation;
+  const partners = [
+    {
+      name: couple.partnerOne,
+      family: weddingStory?.partnerOne?.trim(),
+      bio: temple?.partnerOneBio,
+    },
+    {
+      name: couple.partnerTwo,
+      family: weddingStory?.partnerTwo?.trim(),
+      bio: temple?.partnerTwoBio,
+    },
+  ];
+  const hasFamily = partners.some((p) => p.family);
   const ceremony = mainCeremony(invitation);
   const hero = heroDetails("temple-vows", invitation)!;
   const names = couple.partnerOne + " & " + couple.partnerTwo;
@@ -326,20 +339,26 @@ export function TempleInvitation({
               {temple.story}
             </p>
           )}
-          <FamilyStory invitation={invitation} />
-          {(temple?.partnerOneBio || temple?.partnerTwoBio) && (
-            <dl className="tv-partners" data-tv-reveal>
-              {temple.partnerOneBio && (
-                <div>
-                  <dt>{couple.partnerOne}</dt>
-                  <dd>{temple.partnerOneBio}</dd>
-                </div>
-              )}
-              {temple.partnerTwoBio && (
-                <div>
-                  <dt>{couple.partnerTwo}</dt>
-                  <dd>{temple.partnerTwoBio}</dd>
-                </div>
+          <FamilyStory invitation={invitation} inlineFamilies />
+          {(hasFamily || temple?.partnerOneBio || temple?.partnerTwoBio) && (
+            <dl
+              className="tv-partners"
+              data-tv-reveal
+              data-family={hasFamily || undefined}
+            >
+              {partners.map(
+                ({ name, family, bio }, index) =>
+                  (hasFamily || bio) && (
+                    <div key={index}>
+                      <dt>{name}</dt>
+                      {family && (
+                        <dd className="tv-family" dir="auto">
+                          {family}
+                        </dd>
+                      )}
+                      {bio && <dd>{bio}</dd>}
+                    </div>
+                  ),
               )}
             </dl>
           )}

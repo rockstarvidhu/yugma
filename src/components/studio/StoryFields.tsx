@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Invitation, InvitationDraft } from "@/lib/invitation-schema";
 import "./story-fields.css";
 
@@ -23,6 +24,10 @@ export function StoryFields({
   value?: Details;
   onChange: (value: Details) => void;
 }) {
+  const inline = ["contact-sheet", "nayanakavya", "temple-vows"].includes(
+    template,
+  );
+  const [choices, setChoices] = useState<Record<string, string>>({});
   const native = existingStory.has(template);
   return (
     <details className="studio-story-fields">
@@ -43,25 +48,76 @@ export function StoryFields({
           </label>
         )}
         <p>
-          Include parents or other family members on either side. Only the names
-          you enter will appear on the invitation.
+          {inline
+            ? "Choose S/o or D/o if you wish. Parents’ names and any address you enter will appear beneath each name for guests."
+            : "Include parents or other family members on either side. Only the names you enter will appear on the invitation."}
         </p>
-        {(["partnerOne", "partnerTwo"] as const).map((k, i) => (
-          <label key={k}>
-            Family of {couple?.[k]?.trim() || "Partner " + (i + 1)}
-            <input
-              type="text"
-              autoComplete="off"
-              dir="auto"
-              maxLength={160}
-              placeholder={
-                i === 0 ? "e.g. Lakshmi & Rajan" : "e.g. Anitha & Joseph"
-              }
-              value={value[k] ?? ""}
-              onChange={(e) => onChange({ ...value, [k]: e.target.value })}
-            />
-          </label>
-        ))}
+        {(["partnerOne", "partnerTwo"] as const).map((k, i) => {
+          const name = couple?.[k]?.trim() || "Partner " + (i + 1);
+          const raw = value[k] ?? "";
+          const prefix = raw.match(/^[SD]\/o (?=\S)/)?.[0] ?? "";
+          const relation = prefix.trim() || (!raw ? choices[k] : "") || "";
+          const body = raw.slice(prefix.length);
+          if (inline)
+            return (
+              <section key={k} className="family-entry">
+                <label>
+                  Prefix
+                  <select
+                    aria-label={"Prefix for " + name}
+                    value={relation}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setChoices((prev) => ({ ...prev, [k]: next }));
+                      if (body)
+                        onChange({
+                          ...value,
+                          [k]: next ? next + " " + body : body,
+                        });
+                    }}
+                  >
+                    <option value="">None</option>
+                    <option disabled={body.length > 156}>S/o</option>
+                    <option disabled={body.length > 156}>D/o</option>
+                  </select>
+                </label>
+                <label>
+                  Family of {name}
+                  <input
+                    type="text"
+                    dir="auto"
+                    autoComplete="off"
+                    maxLength={relation ? 156 : 160}
+                    value={body}
+                    onChange={(e) => {
+                      const text = e.target.value.trimStart();
+                      setChoices((prev) => ({ ...prev, [k]: relation }));
+                      onChange({
+                        ...value,
+                        [k]: relation && text ? relation + " " + text : text,
+                      });
+                    }}
+                  />
+                </label>
+              </section>
+            );
+          return (
+            <label key={k}>
+              Family of {couple?.[k]?.trim() || "Partner " + (i + 1)}
+              <input
+                type="text"
+                autoComplete="off"
+                dir="auto"
+                maxLength={160}
+                placeholder={
+                  i === 0 ? "e.g. Lakshmi & Rajan" : "e.g. Anitha & Joseph"
+                }
+                value={value[k] ?? ""}
+                onChange={(e) => onChange({ ...value, [k]: e.target.value })}
+              />
+            </label>
+          );
+        })}
       </div>
     </details>
   );

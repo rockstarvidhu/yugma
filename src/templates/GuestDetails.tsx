@@ -13,9 +13,20 @@ export function hasStoryNote({ weddingStory: s }: Invitation) {
   return !!(s?.text?.trim() || s?.partnerOne?.trim() || s?.partnerTwo?.trim());
 }
 
-export function FamilyStory({ invitation }: { invitation: Invitation }) {
+export function FamilyStory({
+  invitation,
+  inlineFamilies,
+}: {
+  invitation: Invitation;
+  inlineFamilies?: boolean;
+}) {
   const { weddingStory: story, couple } = invitation;
-  if (!story || !hasStoryNote(invitation)) return null;
+  if (
+    !story ||
+    !hasStoryNote(invitation) ||
+    (inlineFamilies && !story.text?.trim())
+  )
+    return null;
   const lines = (["partnerOne", "partnerTwo"] as const).filter((k) =>
     story[k]?.trim(),
   );
@@ -29,7 +40,7 @@ export function FamilyStory({ invitation }: { invitation: Invitation }) {
           </div>
         </>
       )}
-      {lines.length > 0 && (
+      {!inlineFamilies && lines.length > 0 && (
         <dl className="yg-families">
           {lines.map((k) => (
             <div key={k}>

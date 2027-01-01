@@ -320,6 +320,30 @@ figcaption {
   font: italic 24px B;
   padding: 12px 0 2px;
 }
+.prints[data-family] {
+  align-items: flex-start;
+  gap: 2%;
+}
+.prints[data-family] figure {
+  width: 47%;
+  min-width: 0;
+  transform-origin: center bottom;
+  transform: rotate(-2deg);
+}
+.prints[data-family] figure + figure {
+  margin-left: 0;
+  transform: translateY(14px) rotate(1.5deg);
+}
+.prints[data-family] figcaption span {
+  display: block;
+  margin: 0.35em 0.25em;
+  color: var(--ink);
+  font:
+    400 clamp(14px, 3.5vw, 18px)/1.35 B,
+    Georgia,
+    serif;
+  text-wrap: balance;
+}
 #events {
   background: #292e24;
   color: var(--paper);
