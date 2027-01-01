@@ -20,7 +20,7 @@ export const issueListing = {
     ["Photo essay", "Share up to 20 photographs, including the cover."],
     [
       "Celebrations",
-      "Edit up to five ceremonies with times, dress codes and directions.",
+      "Edit up to five ceremonies with times, venues and directions.",
     ],
   ],
   availability: "demo-available",
@@ -49,7 +49,6 @@ export const issueDemo: Invitation = {
     location: ["The Mughal Garden", "The Oriental Terrace", "The Palace Lawns"][
       i
     ],
-    dressCode: ["Bright linens", "Jewels & evening wear", "Indian formal"][i],
     venue: {
       name: "Rambagh Palace",
       city: "Jaipur",

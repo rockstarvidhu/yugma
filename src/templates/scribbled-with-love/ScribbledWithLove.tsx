@@ -1,5 +1,6 @@
 "use client";
-import { FamilyStory, GuestLinks, hasStoryNote } from "../GuestDetails";
+import { eventCity, eventLocality } from "../event-locality";
+import { FamilyStory, hasStoryNote } from "../GuestDetails";
 import { heroDetails } from "../ceremony";
 import { guestTracks } from "../guest-tracks";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
@@ -80,9 +81,6 @@ export function ScribbledWithLove({
     minute: "2-digit",
   });
   const hero = heroDetails("scribbled-with-love", invitation);
-  const hasTimes = events.some(
-    (event) => !details?.dateOnlyEventIds?.includes(event.id),
-  );
 
   const image = invitation.coverImage;
   const privateId = privateDraftId && privatePhotoId(image?.src);
@@ -229,17 +227,9 @@ export function ScribbledWithLove({
               <p className="swl-announcement">{details.announcement}</p>
             )}
             {hero && (
-              <>
-                <p className="swl-meta">
-                  <Doodle name="calendar" /> {hero.when}
-                </p>
-                <p className="swl-meta">
-                  <Doodle name="pin" /> {hero.place}
-                </p>
-                {events.length > 0 && (
-                  <GuestLinks venue={hero.event.venue} target={eventsId} />
-                )}
-              </>
+              <time className="swl-wedding-date" dateTime={hero.event.startsAt}>
+                {hero.date}
+              </time>
             )}
             {nextId && (
               <a
@@ -318,13 +308,12 @@ export function ScribbledWithLove({
           <h2 id={`${id}-events-title`} className="swl-script swl-underlined">
             The Big Days
           </h2>
-          {hasTimes && (
-            <p className="swl-zone">All times shown in {invitation.timeZone}</p>
-          )}
           <div className="swl-itinerary">
             <ol role="list">
               {events.map((event, index) => {
                 const instant = Date.parse(event.startsAt);
+                const locality = eventLocality(event.venue);
+                const city = eventCity(event.venue);
                 return (
                   <li
                     key={event.id}
@@ -356,11 +345,18 @@ export function ScribbledWithLove({
                           </time>
                         )}
                       </p>
-                      <p className="swl-meta">
-                        <Doodle name="pin" /> {event.venue.name}
+                      <p className="swl-meta swl-event-place">
+                        <Doodle name="pin" />{" "}
+                        <span>
+                          {event.venue.name}
+                          {city && ", " + city}
+                        </span>
                       </p>
 
                       {event.location &&
+                        event.location !== city &&
+                        event.location !== locality &&
+                        event.location !== event.venue.city &&
                         event.location !== event.venue.name &&
                         event.location !== event.venue.address && (
                           <p>{event.location}</p>

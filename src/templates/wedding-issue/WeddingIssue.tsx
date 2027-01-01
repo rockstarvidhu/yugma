@@ -1,6 +1,6 @@
 "use client";
-import { sameGuestVenue } from "@/lib/venue-directions";
-import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
+import { eventVenueLabel } from "../event-locality";
+import { FamilyStory } from "../GuestDetails";
 import { heroDetails } from "../ceremony";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { guestTracks } from "../guest-tracks";
@@ -216,7 +216,7 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
       target="_blank"
       rel="noopener noreferrer"
     >
-      Google Maps <span>↗</span>
+      Get directions <span aria-hidden="true">↗</span>
     </a>
   );
   return (
@@ -244,9 +244,7 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
               </div>
               <div className="coverfoot">
                 <div className="issue-facts">
-                  <time dateTime={main.startsAt}>{hero?.when}</time>
-                  <div>{hero?.place}</div>
-                  <GuestLinks venue={venue} target="events" />
+                  <time dateTime={main.startsAt}>{hero?.date}</time>
                 </div>
                 <div className="edition">
                   The Wedding
@@ -472,31 +470,16 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
                               : ""}
                           </p>
                         )}
-                        {event.location && <p>{event.location}</p>}
+                        <p className="location">
+                          {eventVenueLabel(event.venue)}
+                        </p>
                         {event.description && (
                           <p className="location">{event.description}</p>
                         )}
-                        {(!demo || !sameGuestVenue(event.venue, venue)) && (
-                          <>
-                            <p className="location">
-                              {event.venue.name}
-                              <br />
-                              {event.venue.address}
-                            </p>
-                            {event.venue.arrivalNote && (
-                              <p className="location">
-                                {event.venue.arrivalNote}
-                              </p>
-                            )}
-                            {maps(event.venue)}
-                            {event !== main && (
-                              <AddressCopy venue={event.venue} />
-                            )}
-                          </>
+                        {event.venue.arrivalNote && event !== main && (
+                          <p className="location">{event.venue.arrivalNote}</p>
                         )}
-                        {event.dressCode && (
-                          <p className="micro">{event.dressCode}</p>
-                        )}
+                        {maps(event.venue)}
                       </div>
                     </div>
                   </article>
@@ -511,24 +494,11 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
             </div>
             <div className={addressPhoto ? "venueGrid" : "venueGrid textOnly"}>
               <div>
-                <div className="micro">
-                  {demo ? "Jaipur / India" : main.title}
-                </div>
-                <h2>
-                  {demo && venue.name === "Rambagh Palace" ? (
-                    <>
-                      Rambagh
-                      <br />
-                      <i>Palace</i>
-                    </>
-                  ) : (
-                    venue.name
-                  )}
-                </h2>
+                <h2>Wedding Venue</h2>
+                <h3 className="venue-name">{venue.name}</h3>
                 <p>{venue.address}</p>
                 {venue.arrivalNote && <p>{venue.arrivalNote}</p>}
                 {maps(venue)}
-                <AddressCopy venue={venue} />
               </div>
               {addressPhoto && (
                 <figure>
@@ -573,7 +543,7 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
           <a href="#letter">The invitation</a>
           {images.length >= 2 && <a href="#story">A photo essay</a>}
           <a href="#events">The celebrations</a>
-          <a href="#venue">The address</a>
+          <a href="#venue">Wedding venue</a>
           <a href="#reply">{showRsvp ? "RSVP" : "The last word"}</a>
         </div>
         <button id="motion" className="line micro">

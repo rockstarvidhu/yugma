@@ -1,6 +1,6 @@
 "use client";
-import { FamilyStory, GuestLinks, hasStoryNote } from "../GuestDetails";
-import { heroDetails } from "../ceremony";
+import type { WeddingVenue } from "@/lib/invitation-schema";
+import { FamilyStory, hasStoryNote } from "../GuestDetails";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { guestTracks } from "../guest-tracks";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
@@ -106,7 +106,6 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
   const { invitation, demo, mount, liveRsvpSlug } = props;
   const { events, couple, timeZone } = invitation;
   const main = mainCeremony(invitation);
-  const hero = heroDetails("contact-sheet", invitation);
   const hasMain = Boolean(main);
   const images: InvitationImage[] = sheetPhotos(props);
   const key = sceneKey([images, invitation]);
@@ -213,10 +212,7 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
             <span id="first">{couple.partnerOne}</span> <i>&amp;</i>{" "}
             <span id="second">{couple.partnerTwo}</span>
           </h1>
-          <div id="swipe" hidden={!props.showControls || images.length < 2}>
-            ← SWIPE THE FILM →
-          </div>
-          <div className="date">
+          <time className="date" dateTime={main.startsAt}>
             <strong>
               {format(main.startsAt, {
                 day: "numeric",
@@ -224,14 +220,7 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
                 year: "numeric",
               })}
             </strong>
-            <div className="film-facts">
-              <time dateTime={main.startsAt}>{hero?.time}</time>
-              <div>{hero?.place}</div>
-              {props.showControls && (
-                <GuestLinks venue={venue} target="events" />
-              )}
-            </div>
-          </div>
+          </time>
           <button id="scroll">Scroll to develop ↓</button>
           <div
             tabIndex={0}
@@ -310,56 +299,46 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
             <i>{demo ? "in Jaipur" : "together"}</i>
           </h2>
           <div id="list">
-            {events.map((event, i) => (
-              <article
-                key={event.id}
-                data-yg-main={event.id === main.id || undefined}
-              >
-                {!!images.length && (
-                  <div className="little">
-                    {photo(demo ? [9, 6, 13][i] : i + (positioned ? 3 : 1))}
+            {events.map((event, i) => {
+              const area = sheetArea(event.venue);
+              return (
+                <article
+                  key={event.id}
+                  data-yg-main={event.id === main.id || undefined}
+                >
+                  {!!images.length && (
+                    <div className="little">
+                      {photo(demo ? [9, 6, 13][i] : i + (positioned ? 3 : 1))}
+                    </div>
+                  )}
+                  <div>
+                    <h3>{event.title}</h3>
+                    <p className="event-venue">{event.venue.name}</p>
+                    {area && <p>{area}</p>}
+                    <a
+                      href={sheetDirections(event.venue)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={"Get directions to " + event.title}
+                    >
+                      Get directions <span aria-hidden="true">↗</span>
+                    </a>
+                    <time className="event-time" dateTime={event.startsAt}>
+                      {format(event.startsAt, {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                      <span>
+                        {format(event.startsAt, { timeStyle: "short" })}
+                        {event.endsAt &&
+                          " – " + format(event.endsAt, { timeStyle: "short" })}
+                      </span>
+                    </time>
                   </div>
-                )}
-                <div>
-                  <time className="event-time" dateTime={event.startsAt}>
-                    {format(event.startsAt, {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}
-                    <span>
-                      {format(event.startsAt, { timeStyle: "short" })}
-                      {event.endsAt &&
-                        " – " + format(event.endsAt, { timeStyle: "short" })}
-                    </span>
-                  </time>
-                  <h3>{event.title}</h3>
-                  {event.location &&
-                    event.location !== event.venue.name &&
-                    event.location !== event.venue.address && (
-                      <p>{event.location}</p>
-                    )}
-                  <p className="event-venue">{event.venue.name}</p>
-                  <p>{event.venue.address}</p>
-                  {event.venue.city &&
-                    !event.venue.address
-                      .toLowerCase()
-                      .includes(
-                        event.venue.city.split(",")[0].trim().toLowerCase(),
-                      ) && <p>{event.venue.city}</p>}
-                  {event.venue.arrivalNote && <p>{event.venue.arrivalNote}</p>}
-                  {event.description && <p>{event.description}</p>}
-                  <a
-                    href={sheetDirections(event.venue)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={"Get directions to " + event.title}
-                  >
-                    Get directions <span aria-hidden="true">↗</span>
-                  </a>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
           <button id="calendar" onClick={calendar}>
             Add to calendar ↓
@@ -431,6 +410,24 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
     </>
   );
 }
+// Keep the full address for the map and wedding venue section.
+export function sheetArea({ name, address, city }: WeddingVenue) {
+  const distinct = (value: string) =>
+    value
+      .split(/[,\n]+/)
+      .map((part) => part.trim())
+      .filter(
+        (part) => part && part.toLowerCase() !== name.trim().toLowerCase(),
+      );
+  const parts = distinct(address);
+  const area = parts.slice(-2).join(", ");
+  const locality = city && distinct(city).join(", ");
+  if (area && area.length <= 48) return area;
+  if (locality) return locality;
+  const last = parts.at(-1);
+  return last && last.length <= 48 ? last : "";
+}
+
 export function sheetDirections(
   venue: InvitationTemplateProps["invitation"]["events"][number]["venue"],
 ) {

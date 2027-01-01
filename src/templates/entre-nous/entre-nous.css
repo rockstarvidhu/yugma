@@ -1186,27 +1186,16 @@
     transition: none !important;
   }
 }
-.entre-hero-content .entre-facts {
-  position: relative;
-  z-index: 3;
-  max-width: 94%;
-  text-align: center;
-  margin-top: 1rem;
-  font-size: clamp(16px, 1.6vw, 22px);
-  line-height: 1.35;
-  letter-spacing: 0.02em;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-  color: #341e13;
-  text-shadow: 0 1px 6px #fff0d4;
-}
-.entre-facts time {
+.entre-wedding-date {
+  margin-top: clamp(0.5rem, 1.6svh, 1rem);
+  color: var(--entre-ink);
+  font-size: clamp(1.55rem, min(7vw, 4.6svh), 2.625rem);
   font-weight: 600;
-  font-size: 1.1em;
-}
-.entre-hero-content h1[id] {
-  font-size: clamp(24px, 4vw, 42px);
-  letter-spacing: 0.12em;
+  font-variant-numeric: lining-nums;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-wrap: balance;
 }
 
 /* Invitation details */

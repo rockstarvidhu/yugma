@@ -1,11 +1,19 @@
 import { invitationSchema } from "@/lib/invitation-schema";
 import { noorDraftDefaults } from "./content";
-import { scribbledSamplePhotos } from "@/templates/scribbled-with-love/sample";
-
-// These existing AI-generated sample photographs are explicitly supplied only to the local preview.
+// Demo only. Photos by Hüsamettin Akgün, https://www.pexels.com/license/
+// https://www.pexels.com/photo/muslim-bride-and-groom-7310724/
+// https://www.pexels.com/photo/muslim-bride-and-groom-7310725/
 export const noorDemoPhotos = [
-  scribbledSamplePhotos.galleryPortrait,
-  scribbledSamplePhotos.gallerySunset,
+  {
+    src: "/templates/noor/couple-7310724.webp",
+    alt: "Bride covering the groom’s eyes outdoors",
+    focalPosition: { x: 0, y: 0, zoom: 1.12 },
+  },
+  {
+    src: "/templates/noor/couple-7310725.webp",
+    alt: "Newlyweds embracing outdoors",
+    focalPosition: { x: 1, y: 0, zoom: 1.25 },
+  },
 ];
 const venue = {
   name: "The Courtyard",
@@ -21,6 +29,10 @@ export const noorSample = invitationSchema.parse({
     mainEventId: "nikah",
   },
   couple: { partnerOne: "Zayn", partnerTwo: "Aisha" },
+  weddingStory: {
+    partnerOne: "S/o Mr. Ibrahim & Mrs. Fathima",
+    partnerTwo: "D/o Mr. Ahmed & Mrs. Zainab",
+  },
   rsvp: { enabled: true },
   events: [
     {

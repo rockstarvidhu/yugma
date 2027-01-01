@@ -275,9 +275,6 @@ export function ScribbledDemo({
           </button>
         )}
       </nav>
-      <p className="swl-demo-disclosure">
-        Fictional demo · AI-generated illustration and sample photos
-      </p>
       <ScribbledPreviewContext.Provider
         value={{
           photos,

@@ -2,7 +2,14 @@ import { cleanup, render, fireEvent, screen } from "@testing-library/react";
 import { afterEach, it, expect, vi } from "vitest";
 import { StoryFields } from "./StoryFields";
 afterEach(cleanup);
-it.each(["nayanakavya", "temple-vows", "contact-sheet", "mazha"])(
+it.each([
+  "nayanakavya",
+  "temple-vows",
+  "contact-sheet",
+  "noor",
+  "under-the-same-sky",
+  "mazha",
+])(
   "preserves existing family text and handles optional prefixes in %s",
   (template) => {
     const onChange = vi.fn();
@@ -21,11 +28,15 @@ it.each(["nayanakavya", "temple-vows", "contact-sheet", "mazha"])(
     );
     fireEvent.click(
       screen.getByText(
-        template === "mazha" ? "Our story and family" : "Parents and family",
+        template === "noor" ||
+          template === "under-the-same-sky" ||
+          template === "mazha"
+          ? "Our story and family"
+          : "Parents and family",
       ),
     );
     expect(screen.getByLabelText("Family of Dev")).toHaveValue("Kiran");
-    if (template !== "temple-vows" && template !== "mazha") {
+    if (template === "contact-sheet" || template === "nayanakavya") {
       const field = screen.getByLabelText("Family of Dev");
       expect(field.tagName).toBe("TEXTAREA");
       fireEvent.change(field, {
@@ -49,7 +60,7 @@ it.each(["nayanakavya", "temple-vows", "contact-sheet", "mazha"])(
     expect(onChange).toHaveBeenLastCalledWith({ ...value, partnerTwo: "" });
   },
 );
-it("keeps the plain family fields for Noor", () => {
-  render(<StoryFields template="noor" couple={{}} onChange={vi.fn()} />);
+it("keeps the plain family fields for All of Us", () => {
+  render(<StoryFields template="all-of-us" couple={{}} onChange={vi.fn()} />);
   expect(screen.queryByLabelText(/Prefix for/)).toBeNull();
 });
