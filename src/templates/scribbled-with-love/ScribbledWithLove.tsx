@@ -1,5 +1,10 @@
 "use client";
-import { FamilyStory, GuestLinks, hasStoryNote } from "../GuestDetails";
+import {
+  MeetCouple,
+  FamilyStory,
+  GuestLinks,
+  hasStoryNote,
+} from "../GuestDetails";
 import { heroDetails } from "../ceremony";
 import { guestTracks } from "../guest-tracks";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
@@ -149,7 +154,7 @@ export function ScribbledWithLove({
     remainingGallery.length ||
     showSlots,
   );
-  const nextId = hasStory ? storyId : events.length ? eventsId : undefined;
+  const nextId = `${id}-couple`;
   const Page = embedded ? "article" : "main";
 
   return (
@@ -245,9 +250,7 @@ export function ScribbledWithLove({
               <a
                 className="swl-down"
                 href={`#${nextId}`}
-                aria-label={
-                  hasStory ? "Read our story" : "View the celebrations"
-                }
+                aria-label="Meet the couple"
               >
                 <Doodle name="arrow-down" />
               </a>
@@ -255,6 +258,7 @@ export function ScribbledWithLove({
           </div>
         </div>
       </header>
+      <MeetCouple id={nextId} design="scribbled" invitation={invitation} />
       {hasStory && (
         <section
           id={storyId}
@@ -319,7 +323,12 @@ export function ScribbledWithLove({
             The Big Days
           </h2>
           {hasTimes && (
-            <p className="swl-zone">All times shown in {invitation.timeZone}</p>
+            <p className="swl-zone">
+              All times shown in{" "}
+              {invitation.timeZone === "Asia/Kolkata"
+                ? "IST"
+                : invitation.timeZone}
+            </p>
           )}
           <div className="swl-itinerary">
             <ol role="list">
@@ -356,6 +365,9 @@ export function ScribbledWithLove({
                           </time>
                         )}
                       </p>
+                      {event.id === hero?.event.id && (
+                        <span className="yg-venue-label">Wedding venue</span>
+                      )}
                       <p className="swl-meta">
                         <Doodle name="pin" /> {event.venue.name}
                       </p>

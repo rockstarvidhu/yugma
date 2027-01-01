@@ -1,3 +1,4 @@
+import { withDemoFamily } from "@/templates/demo-family";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { UnderTheSameSky } from "@/templates/under-the-same-sky/UnderTheSameSky";
 import {
@@ -14,7 +15,15 @@ export default function SkyDemo() {
   return (
     <>
       <DemoWatermark />
-      <UnderTheSameSky invitation={skyDemo} gestureSoundtrack={skyMusic} demo />
+      <UnderTheSameSky
+        invitation={withDemoFamily(
+          skyDemo,
+          "D/o Radha & Kumar",
+          "S/o Anu & Rajesh",
+        )}
+        gestureSoundtrack={skyMusic}
+        demo
+      />
     </>
   );
 }

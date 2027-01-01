@@ -2,6 +2,10 @@
 // For a live invite, set demo false, use verified map URLs and a WhatsApp number (digits with country code).
 window.wedding = {
   demo: true,
+  weddingStory: {
+    partnerOne: "D/o Grace & Francis",
+    partnerTwo: "S/o Asha & Joseph",
+  },
   lang: "en-IN",
   zone: "Asia/Kolkata",
   names: ["Nina", "Jai"],
@@ -80,7 +84,7 @@ window.wedding = {
     map: "Directions",
     calendar: "Add to calendar",
     couple: "The two of us",
-    venue: "The venue",
+    venue: "Wedding venue",
     info: "Good to know",
     reply: "Will you join us?",
     by: "Please reply by",

@@ -1,3 +1,4 @@
+import { withDemoFamily } from "@/templates/demo-family";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { AfterHours } from "@/templates/after-hours/AfterHours";
 import {
@@ -14,7 +15,15 @@ export default function HoursDemo() {
   return (
     <>
       <DemoWatermark />
-      <AfterHours invitation={hoursDemo} gestureSoundtrack={hoursMusic} demo />
+      <AfterHours
+        invitation={withDemoFamily(
+          hoursDemo,
+          "D/o Maya & Sunil",
+          "S/o Tara & Arvind",
+        )}
+        gestureSoundtrack={hoursMusic}
+        demo
+      />
     </>
   );
 }

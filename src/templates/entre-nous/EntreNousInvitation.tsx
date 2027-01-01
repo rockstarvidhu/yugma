@@ -1,6 +1,11 @@
 "use client";
 
-import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
+import {
+  CoupleNames,
+  FamilyStory,
+  GuestLinks,
+  AddressCopy,
+} from "../GuestDetails";
 import { heroDetails } from "../ceremony";
 import { photoScale } from "@/lib/photo-framing";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
@@ -535,34 +540,10 @@ function EntreNousDetails({
           )}
           <a
             className="entre-scroll-cue"
-            href="#story"
-            onClick={(event) => goToPanel(event, "story")}
-            aria-label="Continue to Our Story"
+            href="#couple"
+            onClick={(event) => goToPanel(event, "couple")}
+            aria-label="Meet the couple"
           />
-        </div>
-      </section>
-
-      <section
-        id="story"
-        tabIndex={-1}
-        className="entre-panel entre-story"
-        data-entre-panel
-        aria-labelledby="entre-story-title"
-      >
-        <div className="entre-story-content" data-entre-reveal>
-          <p className="entre-kicker" aria-hidden="true">
-            Our
-          </p>
-          <h2 id="entre-story-title">
-            <span className="sr-only">Our </span>Story
-          </h2>
-          <span className="entre-rule" />
-          {details?.story && (
-            <p className="entre-story-text" dir="auto">
-              {details.story}
-            </p>
-          )}
-          <FamilyStory invitation={invitation} />
         </div>
       </section>
 
@@ -620,9 +601,7 @@ function EntreNousDetails({
             )}
           </div>
           <div className="entre-portrait-names" data-entre-reveal>
-            <span>{partnerOne}</span>
-            <span aria-hidden="true" />
-            <span>{partnerTwo}</span>
+            <CoupleNames invitation={invitation} />
           </div>
           {(details?.partnerOneBio || details?.partnerTwoBio) && (
             <div className="entre-bios">
@@ -630,6 +609,30 @@ function EntreNousDetails({
               <p dir="auto">{details.partnerTwoBio}</p>
             </div>
           )}
+        </div>
+      </section>
+
+      <section
+        id="story"
+        tabIndex={-1}
+        className="entre-panel entre-story"
+        data-entre-panel
+        aria-labelledby="entre-story-title"
+      >
+        <div className="entre-story-content" data-entre-reveal>
+          <p className="entre-kicker" aria-hidden="true">
+            Our
+          </p>
+          <h2 id="entre-story-title">
+            <span className="sr-only">Our </span>Story
+          </h2>
+          <span className="entre-rule" />
+          {details?.story && (
+            <p className="entre-story-text" dir="auto">
+              {details.story}
+            </p>
+          )}
+          <FamilyStory invitation={invitation} />
         </div>
       </section>
 
@@ -679,6 +682,9 @@ function EntreNousDetails({
                   <div className="entre-event-content">
                     <h3>{item.title}</h3>
                     <div className="entre-event-location" dir="auto">
+                      {item.id === hero?.event.id && (
+                        <span className="yg-venue-label">Wedding venue</span>
+                      )}
                       <p className="entre-event-venue">{item.venue.name}</p>
                       {item.venue.address !== item.venue.name && (
                         <p className="entre-event-address">

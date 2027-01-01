@@ -684,10 +684,6 @@ footer {
   width: fit-content;
   margin: 1.3rem auto 0.45rem;
 }
-#story .yg-families {
-  border-bottom: 3px double;
-  padding-bottom: 1.2rem;
-}
 #story .column p,
 #story blockquote.storyText {
   line-height: 1.52;
@@ -724,4 +720,21 @@ footer {
 #weekend .event .yg-address button svg {
   width: 16px;
   max-width: none;
+}
+
+.yg-meet[data-design="gazette"] {
+  --pair-display: G, Georgia, serif;
+  --pair-ink: #2b1a10;
+  --pair-tone: #822a20;
+  border-block: 4px double currentColor;
+  --pair-name-style: italic;
+}
+
+#weekend .event h3 {
+  font-family: G, Georgia, serif;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+#weekend .event .cap {
+  font-variant-numeric: tabular-nums;
 }

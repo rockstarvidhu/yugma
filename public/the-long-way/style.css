@@ -667,9 +667,6 @@ main {
   font-size: clamp(20px, 5.2cqw, 23px);
   line-height: 1.4;
 }
-.intro .yg-families dd {
-  font-size: clamp(22px, 6cqw, 26px);
-}
 .frame[data-yg-main] {
   outline: 3px double #7a4026;
 }
@@ -694,4 +691,20 @@ main {
 }
 #celebrations {
   scroll-margin-top: 8cqw;
+}
+
+.yg-meet[data-design="coast"] {
+  --pair-display: Corm, Georgia, serif;
+  --pair-ink: #542211;
+  --pair-tone: #852e1a;
+  --pair-name-style: italic;
+}
+
+.day .events article h3 {
+  font-family: Corm, Georgia, serif;
+  line-height: 1.15;
+}
+.day .events article time {
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
 }

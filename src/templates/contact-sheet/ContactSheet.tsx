@@ -1,6 +1,7 @@
 "use client";
 import { sameGuestVenue } from "@/lib/venue-directions";
 import {
+  MeetCouple,
   FamilyStory,
   GuestLinks,
   AddressCopy,
@@ -253,6 +254,7 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
         </div>
       </header>
       <main>
+        <MeetCouple design="film" invitation={invitation} />
         {hasIntro && (
           <section className="intro">
             <div className="over">
@@ -352,7 +354,7 @@ function Sheet(props: Props & { mount: HTMLElement; showControls: boolean }) {
         <section className="place">
           <div>
             <div className="over">
-              <b>0{section + 1}</b> The venue
+              <b>0{section + 1}</b> Wedding venue
             </div>
             <h2>{venue.name}</h2>
             <p>{venue.address}</p>

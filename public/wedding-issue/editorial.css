@@ -421,9 +421,6 @@ h1 span {
   text-align: start;
   margin: 1.5rem 0;
 }
-#letter .yg-story .yg-families {
-  text-align: center;
-}
 #letter .copy > p,
 #venue .venueGrid p,
 #agenda .details .location {
@@ -461,4 +458,21 @@ h1 span {
 .coverType h1 span[style*="font-size"] {
   letter-spacing: -0.012em;
   line-height: 1;
+}
+
+.yg-meet[data-design="issue"] {
+  --pair-display: Moda, Georgia, serif;
+  --pair-name: EB, Georgia, serif;
+  --pair-name-style: italic;
+  --pair-ink: #281e16;
+  border-bottom: 1px solid #a89a82;
+}
+
+#agenda article h3 {
+  font-family: Moda, Georgia, serif;
+  line-height: 1.08;
+}
+#agenda .counter {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
 }

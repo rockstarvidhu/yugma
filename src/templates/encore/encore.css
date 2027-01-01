@@ -718,3 +718,22 @@
   min-height: 44px;
   letter-spacing: 0.02em;
 }
+
+.yg-meet[data-design="kalyani"] {
+  --pair-display: EncoreDisplay, Georgia, serif;
+  --pair-name: EncoreNames, Georgia, serif;
+  --pair-name-style: italic;
+  --pair-ink: #fff1d7;
+  --pair-tone: #efce97;
+  --pair-bg: radial-gradient(ellipse at top, #6a2030, #350d15);
+}
+
+.encore .encore-events h3 {
+  font-family: EncoreDisplay, Georgia, serif;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.encore .encore-events :is(time, address, .yg-venue-label) {
+  font-family: EncoreSerif, Georgia, serif;
+  line-height: 1.5;
+}

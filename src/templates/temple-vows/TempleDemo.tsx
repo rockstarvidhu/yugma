@@ -1,4 +1,5 @@
 "use client";
+import { withDemoFamily } from "@/templates/demo-family";
 import { useGuestAlbum, photoTitles } from "@/components/studio/GuestAlbum";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -280,7 +281,15 @@ export function TempleDemo({
         mode={invitation === templeSample ? "sample" : "personalized"}
       />
       <TempleInvitation
-        invitation={invitation}
+        invitation={
+          invitation === templeSample
+            ? withDemoFamily(
+                invitation,
+                "S/o Lakshmi & Raghavan",
+                "D/o Revathi & Sundar",
+              )
+            : invitation
+        }
         album={album}
         gestureSoundtrack={
           invitation.music?.enabled !== false ? TEMPLE_SOUNDTRACK : undefined

@@ -1,6 +1,11 @@
 "use client";
 
-import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
+import {
+  MeetCouple,
+  FamilyStory,
+  GuestLinks,
+  AddressCopy,
+} from "../GuestDetails";
 import { heroDetails } from "../ceremony";
 import { kalyaniPhotoSlots } from "@/lib/invitation-schema";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
@@ -274,13 +279,18 @@ export function Encore({
           )}
         </div>
         {opened && (
-          <a className="encore-scroll" href="#encore-story">
+          <a className="encore-scroll" href="#encore-couple">
             Scroll to explore ↓
           </a>
         )}
       </header>
       {opened && (
         <div className="encore-pages" ref={pages}>
+          <MeetCouple
+            id="encore-couple"
+            design="kalyani"
+            invitation={invitation}
+          />
           <section
             id="encore-story"
             data-swl-scene="story"
@@ -343,6 +353,9 @@ export function Encore({
                   </time>
                   {e.description && <p>{e.description}</p>}
                   {e.dressCode && <p>{e.dressCode}</p>}
+                  {e.id === wedding.id && (
+                    <span className="yg-venue-label">Wedding venue</span>
+                  )}
                   <address>
                     <b>{e.venue.name}</b>
                     <br />

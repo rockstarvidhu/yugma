@@ -1,4 +1,9 @@
-import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
+import {
+  MeetCouple,
+  FamilyStory,
+  GuestLinks,
+  AddressCopy,
+} from "../GuestDetails";
 import { heroDetails } from "../ceremony";
 import { Cormorant_Garamond, Mrs_Saint_Delafield } from "next/font/google";
 import type { ReactNode } from "react";
@@ -75,6 +80,7 @@ function EventCard({
         {date} <span aria-hidden="true">·</span> {time}
       </time>
       <div>
+        {primary && <span className="yg-venue-label">Wedding venue</span>}
         <p className="terrace-venue" dir="auto">
           {venue.name}
         </p>
@@ -216,6 +222,7 @@ export function TerraceInvitation({
         </section>
 
         <div className="terrace-details">
+          <MeetCouple design="olive" invitation={invitation} />
           <FamilyStory invitation={invitation} />
           <section
             className="terrace-celebration terrace-panel"

@@ -1,6 +1,11 @@
 "use client";
 import { sameGuestVenue } from "@/lib/venue-directions";
-import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
+import {
+  MeetCouple,
+  FamilyStory,
+  GuestLinks,
+  AddressCopy,
+} from "../GuestDetails";
 import { heroDetails } from "../ceremony";
 import { guestTracks } from "../guest-tracks";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
@@ -338,11 +343,7 @@ function Sky(props: Props & { mount: HTMLElement }) {
               <p>{hero?.place}</p>
               <GuestLinks venue={venue} target="celebrations" />
             </div>
-            <a
-              className="enter"
-              href="#letter"
-              aria-label="Scroll to the invitation"
-            >
+            <a className="enter" href="#couple" aria-label="Meet the couple">
               <svg viewBox="0 0 28 46">
                 <path d="M14 4v35M7 31l7 8 7-8" />
                 <use href="#spark" transform="translate(14 6) scale(.55)" />
@@ -350,6 +351,7 @@ function Sky(props: Props & { mount: HTMLElement }) {
             </a>
           </div>
         </section>
+        <MeetCouple id="couple" design="sky" invitation={invitation} />
         <section id="letter">
           <div className="story rise">
             {portrait && (
@@ -475,9 +477,7 @@ function Sky(props: Props & { mount: HTMLElement }) {
               </div>
             )}
             <div className="copy">
-              <div className="tiny">
-                {single ? "All celebrations at" : "Wedding venue"}
-              </div>
+              <div className="tiny">Wedding venue</div>
               <h2>
                 {demo && venue.name === "The Leela Palace" ? (
                   <>

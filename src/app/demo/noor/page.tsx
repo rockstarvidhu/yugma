@@ -1,3 +1,4 @@
+import { withDemoFamily } from "@/templates/demo-family";
 import type { Metadata } from "next";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { NoorInvitation } from "@/templates/noor/NoorInvitation";
@@ -15,7 +16,14 @@ export default function NoorDemo() {
     <div className="noor-preview">
       <DemoWatermark />
       <main>
-        <NoorInvitation invitation={noorSample} demoPhotos={noorDemoPhotos} />
+        <NoorInvitation
+          invitation={withDemoFamily(
+            noorSample,
+            "S/o Farah & Sameer",
+            "D/o Mariam & Imran",
+          )}
+          demoPhotos={noorDemoPhotos}
+        />
       </main>
     </div>
   );

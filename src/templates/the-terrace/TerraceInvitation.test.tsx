@@ -96,9 +96,14 @@ test("plays the envelope video and starts music from the guest’s click", async
   expect(
     screen
       .getAllByRole("region")
-      .map((section) => section.getAttribute("aria-labelledby")),
+      .map(
+        (section) =>
+          section.getAttribute("aria-labelledby") ??
+          section.getAttribute("aria-label"),
+      ),
   ).toEqual([
     "terrace-title",
+    "Meet the couple",
     "terrace-events-title",
     "terrace-story-title",
     "terrace-album-title",

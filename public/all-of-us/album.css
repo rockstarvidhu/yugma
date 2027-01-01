@@ -761,9 +761,6 @@ body:has(#sources:empty) #reply {
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
-#album .yg-story .yg-families dd {
-  font-style: italic;
-}
 #album .events article + article {
   border-top: 1px solid #d0b8a3;
   padding-top: clamp(2rem, 4vw, 4rem);
@@ -805,4 +802,23 @@ body:has(#sources:empty) #reply {
   overflow-wrap: anywhere;
   font-size: min(7vw, 5.5svh);
   text-shadow: 0 1px 5px #1b0704;
+}
+
+.yg-meet[data-design="album"] {
+  --pair-display: I, Georgia, serif;
+  --pair-name: G, Georgia, serif;
+  --pair-tone: #f7d5ac;
+  --pair-ink: #fff4e4;
+}
+
+#album .events article time,
+#album .events article a,
+#album #place a {
+  font-family: G, Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(17px, 1.5vw, 21px);
+}
+#album .events article h3 {
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }

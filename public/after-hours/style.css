@@ -1277,3 +1277,23 @@ dialog {
 .poster .date .yg-links {
   color: #fff4e6;
 }
+
+.yg-meet[data-design="hours"] {
+  --pair-display: Moda, Georgia, serif;
+  --pair-tone: var(--gold);
+  --pair-ink: #fff8ef;
+  --pair-bg: var(--ink);
+  --pair-name-style: italic;
+}
+
+#programme .credit .label {
+  font-family: Manrope, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+#programme .credit h3 {
+  font-family: Moda, Georgia, serif;
+  line-height: 1.12;
+}
+#programme .credit p {
+  font-family: Book, Georgia, serif;
+}

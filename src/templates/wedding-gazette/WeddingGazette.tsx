@@ -1,6 +1,7 @@
 "use client";
 import { sameGuestVenue } from "@/lib/venue-directions";
 import {
+  MeetCouple,
   FamilyStory,
   GuestLinks,
   AddressCopy,
@@ -216,12 +217,11 @@ function Gazette(props: Props & { mount: HTMLElement }) {
         </p>
         <GuestLinks venue={venue} target="weekend" />
       </section>
+      <MeetCouple design="gazette" invitation={invitation} />
       {(body || hasStoryNote(invitation)) && (
         <section id="story">
           {header()}
-          <div className="cap red">
-            {body ? "The love story" : "Our families"}
-          </div>
+          <div className="cap red">The love story</div>
           {body && (
             <>
               <h2>{heading}</h2>
@@ -290,6 +290,9 @@ function Gazette(props: Props & { mount: HTMLElement }) {
               {e.dressCode && <p>{e.dressCode}</p>}
               {!same && (
                 <>
+                  {e === main && (
+                    <span className="yg-venue-label">Wedding venue</span>
+                  )}
                   <p>
                     {e.venue.name}
                     <br />
@@ -318,7 +321,7 @@ function Gazette(props: Props & { mount: HTMLElement }) {
           <>
             <div className="cut" />
             <div className="notice">
-              <div className="cap red">Venue &amp; directions</div>
+              <div className="cap red">Wedding venue</div>
               <h3>{venue.name}</h3>
               {venue.address}
               {map(venue)}

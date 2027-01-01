@@ -1441,9 +1441,19 @@ it("switches the cover venue and saves the chosen ceremony without reordering th
   );
   vi.stubGlobal("fetch", request);
   edit(initial, true);
-  fireEvent.change(screen.getByLabelText("Family of Tara"), {
-    target: { value: "Lila & Raj" },
+  fireEvent.change(screen.getByLabelText("Relationship for Tara"), {
+    target: { value: "D/o" },
   });
+  const relation = screen.getByLabelText("Relationship for Tara");
+  const parents = screen.getByLabelText("Family of Tara");
+  fireEvent.change(parents, { target: { value: "Lila" } });
+  fireEvent.change(parents, { target: { value: "" } });
+  expect(relation).toHaveValue("D/o");
+  fireEvent.change(parents, { target: { value: "Lila & Raj" } });
+  fireEvent.change(relation, { target: { value: "" } });
+  expect(relation).toHaveValue("");
+  expect(parents).toHaveValue("Lila & Raj");
+  fireEvent.change(relation, { target: { value: "D/o" } });
   fireEvent.change(
     screen.getByRole("combobox", { name: /Primary wedding ceremony/ }),
     { target: { value: "second" } },
@@ -1458,7 +1468,7 @@ it("switches the cover venue and saves the chosen ceremony without reordering th
   fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
   await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
   expect(JSON.parse(request.mock.calls[0][1].body).data.weddingStory).toEqual({
-    partnerOne: "Lila & Raj",
+    partnerOne: "D/o Lila & Raj",
   });
   expect(JSON.parse(request.mock.calls[0][1].body).data.events).toMatchObject([
     { id: "ceremony" },

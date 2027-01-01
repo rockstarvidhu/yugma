@@ -251,7 +251,7 @@ export function StudioEditor({
     },
     {
       id: "venue",
-      label: "Venue details",
+      label: baptism ? "Venue details" : "Wedding venue",
       icon: "pin",
     },
     ...(mediaAvailable

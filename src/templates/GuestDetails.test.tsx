@@ -1,6 +1,11 @@
 import { afterEach, it, expect, vi } from "vitest";
 import { cleanup, render, screen, fireEvent } from "@testing-library/react";
-import { AddressCopy, FamilyStory, GuestLinks } from "./GuestDetails";
+import {
+  AddressCopy,
+  FamilyStory,
+  GuestLinks,
+  MeetCouple,
+} from "./GuestDetails";
 import { noorSample } from "./noor/sample";
 import { sameGuestVenue, venueAddress } from "@/lib/venue-directions";
 import { StoryFields } from "@/components/studio/StoryFields";
@@ -29,12 +34,53 @@ it("omits blank details and lets either family appear alone", () => {
       }}
     />,
   );
-  expect(screen.getAllByRole("term")).toHaveLength(1);
-  expect(screen.getByRole("term")).toHaveTextContent(
-    noorSample.couple.partnerTwo,
-  );
-  expect(screen.getByText("ലക്ഷ്മി & രാജൻ")).toBeVisible();
+  expect(screen.queryByText("ലക്ഷ്മി & രാജൻ")).toBeNull();
   expect(screen.getByText("<Our story>")).toBeVisible();
+  rerender(
+    <MeetCouple
+      design="noor"
+      invitation={{
+        ...noorSample,
+        weddingStory: { partnerTwo: "D/o ലക്ഷ്മി & രാജൻ" },
+      }}
+    />,
+  );
+  expect(
+    screen.getByRole("heading", { name: "Meet the couple" }),
+  ).toBeVisible();
+  const terms = screen.getAllByRole("term");
+  expect(terms).toHaveLength(2);
+  expect(terms[0].nextElementSibling).toBeNull();
+  expect(terms[1].nextElementSibling).toHaveTextContent("D/o ലക്ഷ്മി & രാജൻ");
+});
+
+it("keeps the relationship paired with the supplied names, including reversed order", () => {
+  const onChange = vi.fn();
+  render(
+    <StoryFields
+      template="noor"
+      couple={noorSample.couple}
+      value={{ partnerOne: "D/o Mary & Jo", partnerTwo: "Alex" }}
+      onChange={onChange}
+    />,
+  );
+  const input = screen.getByLabelText(
+    "Family of " + noorSample.couple.partnerOne,
+  );
+  expect(input).toHaveValue("Mary & Jo");
+  fireEvent.change(
+    screen.getByLabelText("Relationship for " + noorSample.couple.partnerTwo),
+    { target: { value: "S/o" } },
+  );
+  expect(onChange).toHaveBeenCalledWith({
+    partnerOne: "D/o Mary & Jo",
+    partnerTwo: "S/o Alex",
+  });
+  fireEvent.change(input, { target: { value: "" } });
+  expect(onChange).toHaveBeenLastCalledWith({
+    partnerOne: "",
+    partnerTwo: "Alex",
+  });
 });
 
 it("keeps the original story editor on designs with a built-in story", () => {

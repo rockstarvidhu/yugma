@@ -1,3 +1,4 @@
+import { withDemoFamily } from "@/templates/demo-family";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { AllOfUs } from "@/templates/all-of-us/AllOfUs";
 import { albumListing, albumDemo } from "@/templates/all-of-us/content";
@@ -10,7 +11,14 @@ export default function AlbumDemo() {
   return (
     <>
       <DemoWatermark />
-      <AllOfUs invitation={albumDemo} demo />
+      <AllOfUs
+        invitation={withDemoFamily(
+          albumDemo,
+          "S/o Lakshmi & Rajan",
+          "D/o Anitha & Joseph",
+        )}
+        demo
+      />
     </>
   );
 }

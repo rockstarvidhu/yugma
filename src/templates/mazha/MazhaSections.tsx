@@ -1,6 +1,6 @@
 "use client";
 
-import { FamilyStory, AddressCopy } from "../GuestDetails";
+import { MeetCouple, FamilyStory, AddressCopy } from "../GuestDetails";
 import { photoScale } from "@/lib/photo-framing";
 import { useEffect, useRef, useState } from "react";
 import type {
@@ -260,6 +260,7 @@ export function MazhaSections({
       data-open={open ? "" : undefined}
       className="mazha-chapters"
     >
+      <MeetCouple design="mazha" invitation={invitation} />
       <section
         className="mazha-stationery mazha-chapter"
         aria-labelledby="mazha-formal"
@@ -377,7 +378,7 @@ export function MazhaSections({
         <Art src={mazhaAssets.sprig} className="mazha-venue-sprig" />
         <div className="mazha-chapter-inner mazha-venue-content">
           <div>
-            <h2 id="mazha-venue">Venue</h2>
+            <h2 id="mazha-venue">Wedding venue</h2>
             <h3>{venue.name}</h3>
             <address>{venue.address}</address>
             {venue.arrivalNote && <p>{venue.arrivalNote}</p>}

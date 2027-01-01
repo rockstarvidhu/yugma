@@ -1,5 +1,6 @@
 "use client";
 
+import { splitParentLine } from "@/lib/parent-line";
 import { useState } from "react";
 import type { Invitation, WeddingVenue } from "@/lib/invitation-schema";
 import {
@@ -10,38 +11,62 @@ import {
 import "../../public/guest-details.css";
 
 export function hasStoryNote({ weddingStory: s }: Invitation) {
-  return !!(s?.text?.trim() || s?.partnerOne?.trim() || s?.partnerTwo?.trim());
+  return Boolean(s?.text?.trim());
 }
 
 export function FamilyStory({ invitation }: { invitation: Invitation }) {
-  const { weddingStory: story, couple } = invitation;
-  if (!story || !hasStoryNote(invitation)) return null;
-  const lines = (["partnerOne", "partnerTwo"] as const).filter((k) =>
-    story[k]?.trim(),
-  );
+  const text = invitation.weddingStory?.text?.trim();
+  if (!text) return null;
   return (
     <div className="yg-story">
-      {story.text?.trim() && (
-        <>
-          <h3>Our story</h3>
-          <div className="yg-prose" dir="auto">
-            {story.text}
-          </div>
-        </>
-      )}
-      {lines.length > 0 && (
-        <dl className="yg-families">
-          {lines.map((k) => (
-            <div key={k}>
-              <dt>
-                Family of <bdi>{couple[k]}</bdi>
-              </dt>
-              <dd dir="auto">{story[k]}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
+      <h3>Our story</h3>
+      <div className="yg-prose" dir="auto">
+        {text}
+      </div>
     </div>
+  );
+}
+
+type CoupleProps = { invitation: Invitation };
+
+export function CoupleNames({ invitation }: CoupleProps) {
+  return (
+    <dl className="yg-partners">
+      {(["partnerOne", "partnerTwo"] as const).map((k) => {
+        const { prefix, names } = splitParentLine(
+          invitation.weddingStory?.[k]?.trim(),
+        );
+        return (
+          <div key={k}>
+            <dt dir="auto">{invitation.couple[k]}</dt>
+            {names.trim() && (
+              <dd>
+                {prefix && <span>{prefix} </span>}
+                <bdi>{names}</bdi>
+              </dd>
+            )}
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
+
+export function MeetCouple({
+  invitation,
+  id,
+  design,
+}: CoupleProps & { id?: string; design: string }) {
+  return (
+    <section
+      id={id}
+      className="yg-meet"
+      data-design={design}
+      aria-label="Meet the couple"
+    >
+      <h2>Meet the couple</h2>
+      <CoupleNames invitation={invitation} />
+    </section>
   );
 }
 

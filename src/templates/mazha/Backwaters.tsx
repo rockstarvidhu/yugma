@@ -1,6 +1,11 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Authenticated photo paths must be served directly. */
-import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
+import {
+  MeetCouple,
+  FamilyStory,
+  GuestLinks,
+  AddressCopy,
+} from "../GuestDetails";
 import { heroDetails } from "../ceremony";
 import { usePhonePhoto } from "@/components/studio/phoneNavigation";
 import { photoScale } from "@/lib/photo-framing";
@@ -474,6 +479,7 @@ export function Backwaters({
           </div>
           <div className="lake-vista" aria-hidden="true" />
         </section>
+        <MeetCouple design="lake" invitation={invitation} />
         <Scene name="formal" label="Formal invitation">
           <svg
             className="lake-lotus"
@@ -521,8 +527,8 @@ export function Backwaters({
           venue={venue}
         />
         {venue && (
-          <Scene name="venue" label="Venue">
-            <p className="lake-label">The venue</p>
+          <Scene name="venue" label="Wedding venue">
+            <p className="lake-label">Wedding venue</p>
             <h2>{venue.name}</h2>
             <address>{venue.address}</address>
             <p>{venue.arrivalNote}</p>

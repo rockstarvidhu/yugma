@@ -1691,3 +1691,28 @@
   font-size: 1.22rem;
   font-weight: 700;
 }
+
+.yg-meet[data-design="mazha"] {
+  --pair-display: "Mazha Cormorant", Georgia, serif;
+  --pair-ink: #183e34;
+  --pair-tone: #785129;
+  --pair-bg: #fff5df url("/invitations/mazha/ivory-paper.webp") center/cover;
+}
+
+.mazha-itinerary .mazha-event-details h3,
+.mazha-venue-content h3 {
+  font:
+    600 clamp(1.8rem, 4vw, 2.65rem)/1.15 "Mazha Cormorant",
+    Georgia,
+    serif;
+  letter-spacing: -0.018em;
+}
+.mazha-itinerary .mazha-event-details :is(time, p, address),
+.mazha-venue-content address {
+  font-family: var(--yg-reading);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.mazha-itinerary .mazha-event-details .mazha-event-time {
+  font-weight: 600;
+}

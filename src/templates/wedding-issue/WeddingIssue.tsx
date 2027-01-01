@@ -1,6 +1,11 @@
 "use client";
 import { sameGuestVenue } from "@/lib/venue-directions";
-import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
+import {
+  MeetCouple,
+  FamilyStory,
+  GuestLinks,
+  AddressCopy,
+} from "../GuestDetails";
 import { heroDetails } from "../ceremony";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { guestTracks } from "../guest-tracks";
@@ -283,6 +288,7 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
             )}
             <div className="progress"></div>
           </nav>
+          <MeetCouple design="issue" invitation={invitation} />
           <section className="letter page" id="letter">
             <div className="folio micro">
               <span>01 &nbsp; / &nbsp; The invitation</span>
@@ -506,7 +512,7 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
           </section>
           <section id="venue" className="venue page">
             <div className="folio micro">
-              <span>04 &nbsp; / &nbsp; The address</span>
+              <span>04 &nbsp; / &nbsp; Wedding venue</span>
               <span>{demo ? "Rajasthan" : day(main.startsAt)}</span>
             </div>
             <div className={addressPhoto ? "venueGrid" : "venueGrid textOnly"}>
@@ -573,7 +579,7 @@ function Issue(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
           <a href="#letter">The invitation</a>
           {images.length >= 2 && <a href="#story">A photo essay</a>}
           <a href="#events">The celebrations</a>
-          <a href="#venue">The address</a>
+          <a href="#venue">Wedding venue</a>
           <a href="#reply">{showRsvp ? "RSVP" : "The last word"}</a>
         </div>
         <button id="motion" className="line micro">

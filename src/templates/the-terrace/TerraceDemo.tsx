@@ -1,4 +1,5 @@
 "use client";
+import { withDemoFamily } from "@/templates/demo-family";
 import { namedPanel } from "@/components/studio/photo-layout";
 
 import { useLocalPhotos } from "@/components/studio/useLocalPhotos";
@@ -383,7 +384,15 @@ export function TerraceDemo({
     <main className="terrace-demo">
       <DemoWatermark mode={invitation === sample ? "sample" : "personalized"} />
       <TerraceInvitation
-        invitation={invitation}
+        invitation={
+          invitation === sample
+            ? withDemoFamily(
+                invitation,
+                "D/o Mary & Thomas",
+                "S/o Susan & George",
+              )
+            : invitation
+        }
         publishedCover={photos.coverImage}
         publishedPhotos={photos}
         previewActions={

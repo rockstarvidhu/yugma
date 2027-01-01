@@ -1,4 +1,9 @@
-import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
+import {
+  MeetCouple,
+  FamilyStory,
+  GuestLinks,
+  AddressCopy,
+} from "../GuestDetails";
 import { heroDetails } from "../ceremony";
 import { Cormorant_Garamond, Pinyon_Script } from "next/font/google";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
@@ -50,6 +55,7 @@ function EventCard({
         <time dateTime={dateTime}>{date}</time>
         {time && <span>{time}</span>}
       </p>
+      {primary && <span className="yg-venue-label">Wedding venue</span>}
       <h3 dir="auto">{venue.name}</h3>
       <p dir="auto">{venue.address}</p>
       {event.location && <p>{event.location}</p>}
@@ -137,6 +143,7 @@ export function VowInVelvet({
       embedded={embedded}
       music={invitation.music?.enabled !== false}
     >
+      <MeetCouple design="velvet" invitation={invitation} />
       <FamilyStory invitation={invitation} />
       <section
         className="bp-events"

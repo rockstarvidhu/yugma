@@ -920,3 +920,20 @@
 .tv-suite .tv-events li[data-yg-main] h4 {
   font-size: clamp(1.65rem, 6cqw, 2.2rem);
 }
+
+.yg-meet[data-design="temple"] {
+  --pair-display: var(--tv-display);
+  --pair-ink: #4c2415;
+  --pair-tone: #872e20;
+  --pair-bg: linear-gradient(165deg, #f7daad, #fff1d6 50%, #f5d9aa);
+  border-block: 4px double #af7d3a;
+}
+
+.tv-suite .tv-events h4 {
+  font-family: var(--tv-display);
+  line-height: 1.2;
+  letter-spacing: 0.015em;
+}
+.tv-suite .tv-wedding-details .yg-venue-label {
+  color: #793229;
+}

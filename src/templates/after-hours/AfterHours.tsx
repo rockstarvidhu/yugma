@@ -1,6 +1,11 @@
 "use client";
 import { sameGuestVenue } from "@/lib/venue-directions";
-import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
+import {
+  MeetCouple,
+  FamilyStory,
+  GuestLinks,
+  AddressCopy,
+} from "../GuestDetails";
 import { heroDetails } from "../ceremony";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
@@ -300,17 +305,14 @@ function Hours(
                 <GuestLinks venue={venue} target="programme" />
               </div>
             </div>
-            <a
-              href="#invitation"
-              className="down"
-              aria-label="Read the invitation"
-            >
+            <a href="#couple" className="down" aria-label="Meet the couple">
               <svg viewBox="0 0 20 44" fill="none" stroke="currentColor">
                 <path d="M10 0v41m-7-8 7 8 7-8" />
               </svg>
             </a>
           </div>
         </section>
+        <MeetCouple id="couple" design="hours" invitation={invitation} />
         <section
           id="invitation"
           className={!photos.letter ? "solo" : undefined}
@@ -451,9 +453,7 @@ function Hours(
             unoptimized
           />
           <div className="location reveal">
-            <div className="label gold">
-              {single ? "All celebrations at" : "Wedding venue"}
-            </div>
+            <div className="label gold">Wedding venue</div>
             <h2>
               {demo && venue.name === "The Taj Mahal Palace" ? (
                 <>
@@ -546,7 +546,7 @@ function Hours(
         <nav>
           <a href="#invitation">Our note</a>
           <a href="#programme">Programme</a>
-          <a href="#venue">Venue</a>
+          <a href="#venue">Wedding venue</a>
           {attire.length > 0 && <a href="#attire">Dress code</a>}
           <a href="#reply">{reply ? "RSVP" : "Last dance"}</a>
         </nav>

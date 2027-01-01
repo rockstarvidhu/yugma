@@ -1,4 +1,5 @@
 "use client";
+import { withDemoFamily } from "@/templates/demo-family";
 import { namedPanel } from "@/components/studio/photo-layout";
 
 import { PhotoPicker } from "@/components/studio/PhotoPicker";
@@ -244,7 +245,15 @@ export function ScribbledDemo({
       <>
         <DemoWatermark mode={edited ? "personalized" : "sample"} />
         <Encore
-          invitation={invitation}
+          invitation={
+            !edited
+              ? withDemoFamily(
+                  invitation,
+                  "S/o Lakshmi & Rajan",
+                  "D/o Anitha & Joseph",
+                )
+              : invitation
+          }
           photos={photos}
           showPhotoSlots={showPhotoSlots}
         />
@@ -289,7 +298,15 @@ export function ScribbledDemo({
         <InvitationRenderer
           presentationKey={formVersion}
           templateId="scribbled-with-love"
-          invitation={invitation}
+          invitation={
+            !edited
+              ? withDemoFamily(
+                  invitation,
+                  "S/o Lakshmi & Rajan",
+                  "D/o Anitha & Joseph",
+                )
+              : invitation
+          }
         />
       </ScribbledPreviewContext.Provider>
     </div>

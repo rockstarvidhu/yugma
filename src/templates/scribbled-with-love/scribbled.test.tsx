@@ -86,7 +86,7 @@ describe("Scribbled With Love", () => {
         .getAllByRole("heading", { level: 3 })
         .map(({ textContent }) => textContent),
     ).toEqual(["Mehendi", "Wedding"]);
-    expect(screen.getByText("All times shown in Asia/Kolkata")).toBeVisible();
+    expect(screen.getByText("All times shown in IST")).toBeVisible();
     fireEvent.click(screen.getAllByText("Find your way")[0]);
     expect(
       screen.getByRole("link", { name: /Get directions to Fictional venue/ }),

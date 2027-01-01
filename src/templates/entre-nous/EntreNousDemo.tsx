@@ -1,4 +1,5 @@
 "use client";
+import { withDemoFamily } from "@/templates/demo-family";
 import { namedPanel } from "@/components/studio/photo-layout";
 
 import { useLocalPhotos } from "@/components/studio/useLocalPhotos";
@@ -246,7 +247,15 @@ export function EntreNousDemo({
       />
       <EntreNousInvitation
         publishedPhotos={photos}
-        invitation={invitation}
+        invitation={
+          invitation === entreNousSample
+            ? withDemoFamily(
+                invitation,
+                "S/o Kavitha & Ravi",
+                "D/o Suma & Gopal",
+              )
+            : invitation
+        }
         gestureSoundtrack={entreNousSoundtrack.src}
         sample
       />

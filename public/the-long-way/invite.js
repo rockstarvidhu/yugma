@@ -4,9 +4,11 @@
   if (mode.has("embedded")) {
     const data = window.frameElement?.getAttribute("data-programme");
     if (!data) return;
-    Object.assign(config, JSON.parse(data), {
+    const programme = JSON.parse(data);
+    Object.assign(config, programme, {
       demo: true,
       personalised: true,
+      weddingStory: programme.weddingStory,
       information: [],
       gallery: [],
       city: "",
@@ -48,6 +50,7 @@
         return;
       const [a, b, name, address] = Array.from(inputs, (i) => i.value.trim());
       config.names = [a, b];
+      config.weddingStory = undefined;
       config.venue = { name, address };
       config.city = address;
       config.information = [];
@@ -246,31 +249,21 @@ ${car().slice(0, -4)}<g transform="translate(542 761) rotate(1.5) skewX(-4)"><re
     const eventList = c.events || [];
     const story = c.weddingStory;
     const family = ["partnerOne", "partnerTwo"]
-      .map((k, i) =>
-        story?.[k]
-          ? "<div><dt>Family of " +
-            names[i] +
-            '</dt><dd dir="auto">' +
-            esc(story[k]) +
-            "</dd></div>"
-          : "",
-      )
+      .map((key, index) => {
+        const line = story?.[key]?.trim();
+        return `<div><dt dir="auto">${names[index]}</dt>${line ? '<dd dir="auto">' + esc(line) + "</dd>" : ""}</div>`;
+      })
       .join("");
-    const note =
-      story?.text || family
-        ? '<div class="yg-story">' +
-          (story.text
-            ? '<h3>Our story</h3><div class="yg-prose" dir="auto">' +
-              esc(story.text) +
-              "</div>"
-            : "") +
-          (family ? '<dl class="yg-families">' + family + "</dl>" : "") +
-          "</div>"
-        : "";
+    const note = story?.text
+      ? '<div class="yg-story"><h3>Our story</h3><div class="yg-prose" dir="auto">' +
+        esc(story.text) +
+        "</div></div>"
+      : "";
     main.innerHTML =
       hero() +
       `
-<section class="day"><div class="path"></div><div class="intro">${monogram()}${[c.invocation, ...(c.grandparents || []), ...(c.parents || []), c.intro].map(para).join("")}<h2>${names.join(" &amp; ")}</h2>${para(c.invitation)}<small>${esc(c.city)}</small>${note}</div>
+<section class="day"><div class="path"></div><section class="yg-meet" data-design="coast" aria-label="Meet the couple"><h2>Meet the couple</h2><dl class="yg-partners">${family}</dl></section>
+<div class="intro">${monogram()}${[c.invocation, ...(c.grandparents || []), ...(c.parents || []), c.intro].map(para).join("")}<h2>${names.join(" &amp; ")}</h2>${para(c.invitation)}<small>${esc(c.city)}</small>${note}</div>
 ${eventList.length ? '<h2 id="celebrations">' + esc(L.events) + '</h2><div class="events" data-count="' + eventList.length + '">' + eventList.map(event).join("") + "</div>" : ""}</section>
 <section class="night"><div class="midway">${illustration("car")}</div><div id="couple-portrait"></div>
 ${pic.length ? `<h2>${esc(L.couple)}</h2><div class="gallery"><div id="photo"></div><div class="switch"><button id="prev" aria-label="${esc(L.prev)}">‹</button><span id="index" aria-live="polite"></span><button id="next" aria-label="${esc(L.next)}">›</button></div></div>` : ""}

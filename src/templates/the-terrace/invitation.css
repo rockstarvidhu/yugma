@@ -834,3 +834,19 @@
 .terrace-event .yg-address {
   margin-top: -0.5rem;
 }
+
+.yg-meet[data-design="olive"] {
+  --pair-display: var(--terrace-serif);
+  --pair-name-style: italic;
+  --pair-tone: var(--terrace-champagne);
+  --pair-ink: var(--terrace-paper);
+}
+
+.terrace-event .yg-venue-label {
+  font-family: var(--terrace-copy);
+  color: #65472b;
+}
+.terrace-event :is(h3, .terrace-venue) {
+  font-family: var(--terrace-serif);
+  line-height: 1.2;
+}

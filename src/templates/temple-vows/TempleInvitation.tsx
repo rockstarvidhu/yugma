@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  MeetCouple,
   FamilyStory,
   GuestLinks,
   AddressCopy,
@@ -82,6 +83,7 @@ function EventProgramme({
         <p className="tv-formal-date">
           <time dateTime={ceremony.startsAt}>{date}</time>
         </p>
+        {featured && <span className="yg-venue-label">Wedding venue</span>}
         <p className="tv-venue">
           <a href={directions} target="_blank" rel="noreferrer">
             {ceremony.venue.name}
@@ -277,6 +279,7 @@ export function TempleInvitation({
         <GuestLinks target={detailsId} venue={ceremony.venue} />
       </div>
 
+      <MeetCouple design="temple" invitation={invitation} />
       <Scene id={detailsId} art="garden" title="Wedding celebrations">
         {invitation.welcomeNote && (
           <p className="tv-prose" data-tv-reveal>

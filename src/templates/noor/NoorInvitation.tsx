@@ -1,6 +1,11 @@
 "use client";
 
-import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
+import {
+  MeetCouple,
+  FamilyStory,
+  GuestLinks,
+  AddressCopy,
+} from "../GuestDetails";
 import { heroDetails } from "../ceremony";
 import Image from "next/image";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
@@ -83,7 +88,10 @@ export function NoorInvitation({
   const venuePhoto =
     publishedCover ?? privatePhoto(invitation.coverImage, privateDraftId);
   const venues = new Map(
-    events.map(({ venue }) => [
+    (main
+      ? [main, ...events.filter((event) => event.id !== main.id)]
+      : events
+    ).map(({ venue }) => [
       JSON.stringify([
         venueIdentity(venue),
         venue.placeId,
@@ -207,9 +215,7 @@ export function NoorInvitation({
         <a
           className="nr-down"
           href={`#${targetId}`}
-          aria-label={
-            verse ? "Continue to the verse" : "Continue to the invitation"
-          }
+          aria-label="Meet the couple"
         >
           <span aria-hidden="true" />
         </a>
@@ -222,9 +228,9 @@ export function NoorInvitation({
           </span>
         </div>
       )}
+      <MeetCouple id={targetId} design="noor" invitation={invitation} />
       {verse && (
         <section
-          id={targetId}
           className="nr-scene nr-ivory nr-verse"
           aria-label="Wedding verse"
         >
@@ -243,7 +249,6 @@ export function NoorInvitation({
         </section>
       )}
       <section
-        id={verse ? undefined : targetId}
         className="nr-scene nr-ivory nr-formal"
         aria-label="Formal invitation"
       >
@@ -342,7 +347,7 @@ export function NoorInvitation({
                   <br />
                   {weddingTime(e.startsAt, timeZone)}
                   {e.endsAt && ` – ${weddingTime(e.endsAt, timeZone)}`} ·{" "}
-                  {timeZone}
+                  {timeZone === "Asia/Kolkata" ? "IST" : timeZone}
                 </time>
                 <p>
                   {e.venue.name}
@@ -381,7 +386,7 @@ export function NoorInvitation({
             <span lang="ar" dir="rtl">
               مكان الاحتفال
             </span>
-            <em>The celebration venue.</em>
+            <em>Wedding venue</em>
           </h2>
           {Array.from(venues, ([key, v]) => (
             <div key={key}>

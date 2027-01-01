@@ -1,3 +1,4 @@
+import { withDemoFamily } from "@/templates/demo-family";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { WeddingGazette } from "@/templates/wedding-gazette/WeddingGazette";
 import {
@@ -13,7 +14,14 @@ export default function GazetteDemo() {
   return (
     <>
       <DemoWatermark />
-      <WeddingGazette invitation={gazetteDemo} demo />
+      <WeddingGazette
+        invitation={withDemoFamily(
+          gazetteDemo,
+          "D/o Prema & Ravi",
+          "S/o Anjali & Mohan",
+        )}
+        demo
+      />
     </>
   );
 }

@@ -146,6 +146,14 @@ export function useScribbledMotion(
               narrow ? width * 0.14 : width * 0.36,
               bottom - (narrow ? 95 : 74),
             );
+            const couple = root
+              .querySelector(".yg-meet")
+              ?.getBoundingClientRect();
+            if (couple) {
+              // Lead the illustration along the paper margin beside the family lines.
+              add(width * 0.055, couple.top - box.top + 24);
+              add(width * 0.055, couple.bottom - box.top - 30);
+            }
             break;
           }
           case "story": {
@@ -264,7 +272,7 @@ export function useScribbledMotion(
         // Reserve paper around live type even when a long name wraps or a map opens.
         const holes = [
           ...root.querySelectorAll(
-            "h1,h2,h3,.swl-story-inner > p,.swl-gallery-inner > p,.swl-hero .swl-meta,.swl-annotation,.swl-announcement,.swl-way[open],.swl-response",
+            "h1,h2,h3,.yg-partners dt,.yg-partners dd,.swl-story-inner > p,.swl-gallery-inner > p,.swl-hero .swl-meta,.swl-annotation,.swl-announcement,.swl-way[open],.swl-response",
           ),
         ]
           .filter((el) => !el.classList.contains("swl-visually-hidden"))

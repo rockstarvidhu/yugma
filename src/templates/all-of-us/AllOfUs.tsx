@@ -1,5 +1,10 @@
 "use client";
-import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
+import {
+  MeetCouple,
+  FamilyStory,
+  GuestLinks,
+  AddressCopy,
+} from "../GuestDetails";
 import { heroDetails } from "../ceremony";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { guestTracks } from "../guest-tracks";
@@ -224,6 +229,7 @@ function Album(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
       </header>
       <div id="album">
         <main className="paper">
+          <MeetCouple design="album" invitation={invitation} />
           <small>
             {venue.city && venue.city + " / "}
             {day.formatRange(ordered[0], ordered[ordered.length - 1])}
@@ -299,7 +305,7 @@ function Album(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
         </main>
         <section id="place">
           {photo(5)}
-          <small>Our venue</small>
+          <small>Wedding venue</small>
           <h2 className={demo ? "" : "long"}>
             {demo && venue.name === "Kumarakom Lake Resort" ? (
               <>

@@ -1,3 +1,4 @@
+import { withDemoFamily } from "@/templates/demo-family";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { ContactSheet } from "@/templates/contact-sheet/ContactSheet";
 import { sheetListing, sheetDemo } from "@/templates/contact-sheet/content";
@@ -10,7 +11,14 @@ export default function SheetDemo() {
   return (
     <>
       <DemoWatermark />
-      <ContactSheet invitation={sheetDemo} demo />
+      <ContactSheet
+        invitation={withDemoFamily(
+          sheetDemo,
+          "D/o Anita & Vikram",
+          "S/o Lata & Anand",
+        )}
+        demo
+      />
     </>
   );
 }

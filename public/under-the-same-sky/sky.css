@@ -1003,3 +1003,20 @@ dialog fieldset {
 #place .yg-address {
   color: inherit;
 }
+
+.yg-meet[data-design="sky"] {
+  --pair-display: Script, Cormorant, serif;
+  --pair-name: Cormorant, Georgia, serif;
+  --pair-tone: #ffdf9e;
+  --pair-ink: #fffaef;
+  --pair-tracking: normal;
+}
+
+#celebrations article h3 {
+  font-family: Cormorant, Georgia, serif;
+  line-height: 1.18;
+}
+#celebrations article time {
+  font-family: Sans, sans-serif;
+  letter-spacing: 0.025em;
+}

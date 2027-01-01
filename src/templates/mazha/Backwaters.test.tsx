@@ -244,7 +244,7 @@ it("keeps the artwork with a renamed ceremony and reflows on removal and additio
   expect(list().at(-1)).toBe("sangeet");
 });
 
-it("renders the seven keepsake scenes in order, with directions and a calendar after the date", () => {
+it("renders the eight keepsake scenes in order, with directions and a calendar after the date", () => {
   const { container } = render(
     <MazhaInvitation embedded invitation={mazhaKeepsake} demoPhotos={photos} />,
   );
@@ -254,6 +254,7 @@ it("renders the seven keepsake scenes in order, with directions and a calendar a
     ),
   ).toEqual([
     "lake-hero",
+    "yg-meet",
     "lake-formal",
     "lake-steps",
     "lake-venue",

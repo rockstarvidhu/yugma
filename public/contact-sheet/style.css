@@ -998,3 +998,20 @@ figcaption,
     font-size: 0.64em;
   }
 }
+
+.yg-meet[data-design="film"] {
+  --pair-display: B, Georgia, serif;
+  --pair-tone: #83361d;
+  --pair-ink: #2e2318;
+  --pair-name-style: italic;
+}
+
+#events article h3 {
+  font-family: B, Georgia, serif;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+#events article time {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.015em;
+}

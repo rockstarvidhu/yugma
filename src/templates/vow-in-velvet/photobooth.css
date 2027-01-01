@@ -642,3 +642,21 @@
 .bp-event .yg-address {
   margin-top: -0.35rem;
 }
+
+.yg-meet[data-design="velvet"] {
+  --pair-display: var(--bp-script);
+  --pair-name: var(--bp-body);
+  --pair-tone: #ebcea7;
+  --pair-ink: #fff4e4;
+  --pair-tracking: normal;
+  --pair-bg: var(--bp-wine);
+}
+
+.bp-invite .bp-event :is(time, address, .yg-venue-label, .bp-event-date) {
+  font-family: var(--bp-body);
+  line-height: 1.5;
+}
+.bp-event .yg-venue-label {
+  color: var(--bp-paper, #ebcea7);
+  margin-bottom: 0;
+}

@@ -120,8 +120,11 @@ describe("Noor private invitation", () => {
       "Zayn & Aisha",
     );
     expect(
-      screen.getByRole("link", { name: "Continue to the invitation" }),
-    ).toHaveAttribute("href", expect.stringContaining("#"));
+      screen.getByRole("link", { name: "Meet the couple" }),
+    ).toHaveAttribute(
+      "href",
+      "#" + screen.getByRole("region", { name: "Meet the couple" }).id,
+    );
   });
   it("uses the selected event instant across a timezone calendar boundary", () => {
     const changed = {

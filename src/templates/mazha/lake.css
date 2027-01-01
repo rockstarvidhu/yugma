@@ -103,9 +103,7 @@
   letter-spacing: -0.03em;
 }
 .lake .lake-label,
-.lake-date,
-.lake-formal time,
-.lake-zone {
+.lake-date {
   font: 400 max(12px, 3.6cqi)/1.55 var(--heavy);
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -212,11 +210,11 @@
   margin-bottom: 4cqi;
 }
 .lake-formal h2 {
-  font-size: 13cqi;
+  font-size: clamp(2rem, 9.8cqi, 3rem);
   margin-block: 1cqi 4cqi;
 }
 .lake-formal h2:has(span) {
-  font-size: 19cqi;
+  font-size: 12cqi;
   line-height: 1.02;
 }
 .lake-formal h2 span {
@@ -266,15 +264,11 @@
   flex-basis: auto;
 }
 .lake-steps h3 {
-  font: 400 8.8cqi/1.1 var(--roman);
+  font: 400 clamp(1.65rem, 7.5cqi, 2.4rem)/1.16 var(--display);
   margin-bottom: 2cqi;
 }
-.lake-steps time,
 .lake-steps summary {
-  font: 400 max(13px, 3.75cqi)/1.4 var(--heavy);
-  color: var(--gold);
-}
-.lake-steps summary {
+  font: 400 max(15px, 3.9cqi)/1.5 var(--roman);
   cursor: pointer;
   color: var(--cream);
   margin: 2cqi auto;
@@ -321,9 +315,46 @@
   display: grid;
   align-items: center;
 }
-.lake-venue h2 {
-  font-size: 13cqi;
+.lake .yg-meet[data-design="lake"] > h2,
+.lake-venue h2,
+.lake-steps h2 {
+  font: 400 clamp(2.15rem, 9.8cqi, 3.2rem)/1.15 var(--display);
+  letter-spacing: -0.025em;
 }
+.lake .lake-venue .lake-label,
+.lake .lake-zone {
+  font: 650 clamp(0.76rem, 3.3cqi, 0.9rem)/1.55 var(--utility);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.lake-formal time {
+  font: 500 clamp(1rem, 4.2cqi, 1.3rem)/1.55 var(--roman);
+  color: var(--gold);
+}
+.lake .lake-steps li time span,
+.lake-formal time span + span {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+.lake .lake-steps li time {
+  font: 400 clamp(16px, 4.2cqi, 20px)/1.55 var(--roman);
+  color: var(--cream);
+}
+.lake .lake-steps li time span {
+  color: var(--gold);
+  font-weight: 700;
+}
+.lake .lake-steps li p,
+.lake .lake-steps li details {
+  font: 400 clamp(1rem, 4cqi, 1.16rem)/1.55 var(--roman);
+}
+.lake .lake-steps .lake-action,
+.lake .lake-venue .lake-action {
+  font: 600 15px/1.4 var(--utility);
+  letter-spacing: 0.02em;
+}
+
 .lake address {
   font-style: normal;
 }
@@ -623,7 +654,7 @@
 
 .lake {
   --yg-reading: var(--roman);
-  --yg-title: var(--heavy);
+  --yg-title: var(--display);
   --yg-action: var(--utility);
   --yg-accent: #ffda87;
 }
@@ -654,13 +685,6 @@
 .lake .lake-steps li + li {
   border-top: 1px solid #ffde9540;
 }
-.lake .lake-steps li time {
-  font-size: clamp(16px, 4.2cqi, 20px);
-  line-height: 1.55;
-}
-.lake .lake-steps li time span {
-  font-weight: 700;
-}
 .lake .lake-steps li summary {
   min-height: 44px;
   align-content: center;
@@ -675,4 +699,10 @@
 .lake .lake-venue .lake-action {
   min-height: 44px;
   align-content: center;
+}
+
+.yg-meet[data-design="lake"] {
+  --pair-display: var(--display);
+  --pair-ink: var(--cream);
+  --pair-tone: var(--gold);
 }

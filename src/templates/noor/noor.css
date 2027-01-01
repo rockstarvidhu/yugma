@@ -1036,11 +1036,6 @@ dialog.invitation-opening[data-design="noor"] {
 .nr-formal .yg-story {
   max-width: 29rem;
 }
-.nr-formal .yg-families dd {
-  font-family: "Noor Editorial", Georgia, serif;
-  font-size: clamp(1.35rem, 4vw, 1.8rem);
-  font-style: italic;
-}
 .noor .nr-families,
 .noor .nr-event-meta p,
 .noor address {
@@ -1070,4 +1065,13 @@ dialog.invitation-opening[data-design="noor"] {
 }
 .noor .nr-event-meta[data-yg-main] time::before {
   font-family: "Noor Sans", sans-serif;
+}
+
+.yg-meet[data-design="noor"] {
+  --pair-ink: #48270f;
+  --pair-tone: #805327;
+  --pair-bg: linear-gradient(#f7e8cf, #fff8ec);
+  --pair-display: "Noor Editorial", Georgia, serif;
+  --pair-name-style: italic;
+  --yg-reading: "Noor Editorial", Georgia, serif;
 }

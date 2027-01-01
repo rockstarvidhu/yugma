@@ -1,5 +1,6 @@
 "use client";
 
+import { withDemoFamily } from "@/templates/demo-family";
 import { useLocalPhotos } from "@/components/studio/useLocalPhotos";
 import { WeddingInput } from "@/components/studio/WeddingWindow";
 import Link from "next/link";
@@ -261,7 +262,18 @@ export function VowInVelvetDemo({
           {editing ? "Close preview editor" : "Personalize"}
         </button>
       </nav>
-      <VowInVelvet invitation={invitation} publishedPhotos={photos} />
+      <VowInVelvet
+        invitation={
+          invitation === sample
+            ? withDemoFamily(
+                invitation,
+                "D/o Nisha & Ashok",
+                "S/o Priya & Vivek",
+              )
+            : invitation
+        }
+        publishedPhotos={photos}
+      />
     </main>
   );
 }

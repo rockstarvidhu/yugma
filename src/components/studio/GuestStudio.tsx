@@ -113,6 +113,7 @@ export function GuestStudio({
     "music",
   ]);
   function sectionTitle(key: Section) {
+    if (key === "venue" && templateKey !== "baptism") return "Wedding venue";
     return key === "photos" && gallery ? gallery : sections[key][0];
   }
   const key = "yugma:preferences:v1:" + templateKey;

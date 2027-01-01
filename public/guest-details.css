@@ -104,52 +104,6 @@
   white-space: pre-line;
   text-wrap: pretty;
 }
-.yg-story .yg-families {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1.4rem 0.9rem;
-  position: relative;
-  margin: 1.6rem auto 0;
-  padding: 1.55rem 0 0;
-  max-width: 100%;
-}
-.yg-story .yg-families:before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 25%;
-  width: 50%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, currentColor, transparent);
-  opacity: 0.65;
-}
-.yg-story .yg-families:after {
-  content: "";
-  width: 7px;
-  height: 7px;
-  transform: rotate(45deg);
-  position: absolute;
-  top: -3px;
-  left: calc(50% - 3.5px);
-  background: currentColor;
-}
-.yg-story .yg-families > div {
-  flex: 1 1 12rem;
-  min-width: 0;
-  max-width: 23rem;
-}
-.yg-story .yg-families dt {
-  font: 600 0.86rem/1.5 var(--yg-action, system-ui, sans-serif);
-  letter-spacing: 0.015em;
-  margin: 0 0 0.3rem;
-}
-.yg-story .yg-families dd {
-  font: 500 clamp(1.18rem, 2vw, 1.5rem)/1.3 var(--yg-reading, Georgia, serif);
-  text-wrap: balance;
-  margin: 0;
-}
-
 @media (max-width: 350px) {
   .yg-links[role] > a {
     font-size: 13px;
@@ -160,7 +114,7 @@
 /* Invitation details */
 
 .yg-story,
-.yg-families,
+.yg-partners,
 .yg-links,
 .yg-address {
   box-sizing: border-box;
@@ -200,4 +154,116 @@
 }
 [data-yg-main] :is(time, address) {
   overflow-wrap: anywhere;
+}
+
+/* Shared proportions, with type and colours supplied by each design. */
+section.yg-meet[data-design] {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  box-sizing: border-box;
+  container-type: inline-size;
+  text-align: center;
+  margin: 0 auto;
+  min-height: 0;
+  height: auto;
+  width: 100%;
+  max-width: 100%;
+  padding: clamp(3.5rem, 8vw, 7rem) 6%;
+  color: var(--pair-ink, inherit);
+  background: var(--pair-bg, transparent);
+  overflow-wrap: anywhere;
+  text-transform: none;
+  letter-spacing: normal;
+  scroll-margin-top: 3.5rem;
+}
+section.yg-meet[data-design] > h2 {
+  position: relative;
+  display: block;
+  margin: 0 auto clamp(1.6rem, 6cqi, 3rem);
+  padding: 0;
+  text-align: center;
+  color: var(--pair-tone, currentColor);
+  font: var(--pair-style, normal) 400 clamp(2rem, 9.8cqi, 3.9rem)/1.18
+    var(--pair-display, var(--yg-reading, Georgia, serif));
+  text-transform: none;
+  letter-spacing: var(--pair-tracking, -0.025em);
+  text-wrap: balance;
+}
+section.yg-meet[data-design] > h2:after {
+  content: "";
+  display: block;
+  width: 6rem;
+  height: 0.5rem;
+  margin: 1rem auto 0;
+  background:
+    linear-gradient(currentColor, currentColor) left center/40% 1px no-repeat,
+    linear-gradient(currentColor, currentColor) right center/40% 1px no-repeat,
+    radial-gradient(circle, currentColor 3px, transparent 3.5px) center/100%
+      100% no-repeat;
+  opacity: 0.7;
+}
+dl.yg-partners {
+  margin: 0 auto;
+  padding: 0;
+  display: grid;
+  max-width: 54rem;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  text-transform: none;
+  letter-spacing: normal;
+  text-align: center;
+}
+dl.yg-partners > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  position: relative;
+}
+dl.yg-partners dt {
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font: var(--pair-name-style, normal) 400 clamp(1.85rem, 8cqi, 3rem)/1.15
+    var(--pair-name, var(--pair-display, var(--yg-reading, Georgia, serif)));
+  text-wrap: balance;
+  letter-spacing: -0.018em;
+}
+dl.yg-partners dd {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  color: inherit;
+  font: 400 clamp(1.06rem, 4.6cqi, 1.35rem)/1.5
+    var(--yg-reading, Georgia, serif);
+  text-wrap: balance;
+  letter-spacing: normal;
+}
+dl.yg-partners dd span {
+  font: inherit;
+  font-style: italic;
+  color: var(--pair-tone, currentColor);
+  text-transform: none;
+}
+@container (min-width: 36rem) {
+  .yg-meet dl.yg-partners {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem;
+  }
+  .yg-meet dl.yg-partners > div + div:before {
+    content: "";
+    position: absolute;
+    top: 5%;
+    left: -1.5rem;
+    height: 90%;
+    width: 1px;
+    background: currentColor;
+    opacity: 0.35;
+  }
+}
+.yg-venue-label {
+  display: block;
+  margin: 1.1rem 0 0.32rem;
+  font: 600 0.78rem/1.5 var(--yg-action, var(--yg-reading, Georgia, serif));
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
 }
