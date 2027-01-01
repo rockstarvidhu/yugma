@@ -49,6 +49,10 @@ export const mazhaSample = invitationSchema.parse({
 // with a future wedding so couples can also preview the countdown.
 export const mazhaKeepsake = invitationSchema.parse({
   couple: { partnerOne: "Leela", partnerTwo: "Ravi" },
+  weddingStory: {
+    partnerOne: "D/o Nair & Devi",
+    partnerTwo: "S/o Krishnan & Lakshmi",
+  },
   timeZone: "Asia/Kolkata",
   mazha: { edition: "backwaters", mainEventId: "wedding" },
   rsvp: { enabled: true },

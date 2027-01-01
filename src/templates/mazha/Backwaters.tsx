@@ -1,11 +1,11 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Authenticated photo paths must be served directly. */
-import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
-import { heroDetails } from "../ceremony";
+import { FamilyStory, AddressCopy } from "../GuestDetails";
 import { usePhonePhoto } from "@/components/studio/phoneNavigation";
 import { photoScale } from "@/lib/photo-framing";
 import {
   useEffect,
+  useId,
   useRef,
   useState,
   useSyncExternalStore,
@@ -72,7 +72,7 @@ function Directions({ venue }: { venue: WeddingVenue }) {
 // Chromium and Node can place the comma differently in en-IN date strings.
 function ceremonyDate(value: string, zone: string) {
   const { weekday, date } = formalWeddingDate(value, zone);
-  return weekday + ", " + date;
+  return weekday + ", " + date.replaceAll(" ", "\u00a0");
 }
 function Ceremonies({
   primary,
@@ -423,7 +423,8 @@ export function Backwaters({
   );
   const { couple, events, timeZone, mazha, hosts, welcomeNote, closingNote } =
     invitation;
-  const hero = heroDetails("mazha", invitation);
+  const ink = useId();
+  const family = invitation.weddingStory;
   const main = events.length ? mazhaEvents(invitation).mainEvent : undefined;
   const date = main && formalWeddingDate(main.startsAt, timeZone);
   const venue = main?.venue;
@@ -440,6 +441,10 @@ export function Backwaters({
     : gallery;
   const names = couple.partnerOne + " & " + couple.partnerTwo;
 
+  // Use the same scale for both partners and allow full names to wrap at spaces.
+  const longestWord = Math.max(
+    ...names.split(/\s+/).map((word) => Array.from(word).length),
+  );
   const canReply =
     invitation.rsvp?.enabled &&
     Boolean(liveRsvpSlug || privateDraftId || demoPhotos);
@@ -453,23 +458,45 @@ export function Backwaters({
         <Monsoon />
         <section className="lake-hero" aria-label="Wedding invitation">
           <div className="lake-intro">
+            <svg width="0" height="0" aria-hidden="true" className="lake-ink">
+              <defs>
+                <filter id={ink} colorInterpolationFilters="sRGB">
+                  <feTurbulence
+                    type="fractalNoise"
+                    baseFrequency="0.58"
+                    numOctaves="3"
+                    result="grain"
+                  />
+                  <feDisplacementMap
+                    in="SourceGraphic"
+                    in2="grain"
+                    scale={longest > 14 ? 1 : 2.4}
+                    xChannelSelector="R"
+                    yChannelSelector="G"
+                  />
+                </filter>
+              </defs>
+            </svg>
             <h1
               tabIndex={-1}
               ref={heading}
               style={{
-                fontSize: Math.min(23, Math.max(7, 138 / longest)) + "cqi",
+                fontSize: Math.min(26, Math.max(7, 146 / longest)) + "cqi",
+                filter: `url(#${ink})`,
+                lineHeight: longest > 12 ? 1.1 : 0.88,
               }}
             >
-              {couple.partnerOne} <span>&amp; {couple.partnerTwo}</span>
+              <bdi>{couple.partnerOne}</bdi>{" "}
+              <span>
+                <i>&amp;</i>
+                {"\u00a0"}
+                <bdi>{couple.partnerTwo}</bdi>
+              </span>
             </h1>
-            {hero && (
-              <div className="lake-facts">
-                <time className="lake-date" dateTime={hero.event.startsAt}>
-                  {hero.when}
-                </time>
-                <div>{hero.place}</div>
-                <GuestLinks venue={hero.event.venue} target="lake-programme" />
-              </div>
+            {main && date && (
+              <time className="lake-date" dateTime={main.startsAt}>
+                {date.date}
+              </time>
             )}
           </div>
           <div className="lake-vista" aria-hidden="true" />
@@ -492,27 +519,35 @@ export function Backwaters({
             ))}
             <path d="M15 58Q50 63 85 58" />
           </svg>
-          <p>{mazha?.blessing ?? "Together with our families,"}</p>
-          <p>{hosts?.join(" · ")}</p>
-          {!mazha?.heading && <p>we invite you to</p>}
-          <h2>
-            {mazha?.heading || (
-              <>
-                <span>our</span> wedding
-              </>
-            )}
-          </h2>
-          {main && date && (
-            <time dateTime={main.startsAt}>
-              <span>
-                {date.weekday}, {date.date}
-              </span>
-              <span>{weddingTime(main.startsAt, timeZone)}</span>
-            </time>
-          )}
-          <p>{venue?.address}</p>
-          <p className="lake-note">{welcomeNote}</p>
-          <FamilyStory invitation={invitation} />
+          <div className="lake-invitation">
+            <p>{mazha?.blessing || "Together with our families,"}</p>
+            {hosts?.length ? <p>{hosts.join(" · ")}</p> : null}
+            <h2>
+              {mazha?.heading || "we invite you to the wedding celebrations of"}
+            </h2>
+          </div>
+          <div
+            className="lake-couple"
+            style={{
+              fontSize: `clamp(1.6rem, ${Math.min(14, 142 / longestWord)}cqi, 5.25rem)`,
+            }}
+          >
+            <p>
+              <bdi>{couple.partnerOne}</bdi>{" "}
+              {family?.partnerOne?.trim() && (
+                <span dir="auto">{family.partnerOne}</span>
+              )}
+            </p>
+            <i aria-hidden="true">&amp;</i>
+            <p>
+              <bdi>{couple.partnerTwo}</bdi>{" "}
+              {family?.partnerTwo?.trim() && (
+                <span dir="auto">{family.partnerTwo}</span>
+              )}
+            </p>
+          </div>
+          {welcomeNote && <p className="lake-note">{welcomeNote}</p>}
+          <FamilyStory invitation={invitation} inlineFamilies />
         </Scene>
         <Ceremonies
           primary={main?.id}

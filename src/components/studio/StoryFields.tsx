@@ -24,9 +24,12 @@ export function StoryFields({
   value?: Details;
   onChange: (value: Details) => void;
 }) {
-  const inline = ["contact-sheet", "nayanakavya", "temple-vows"].includes(
-    template,
-  );
+  const inline = [
+    "contact-sheet",
+    "nayanakavya",
+    "temple-vows",
+    "mazha",
+  ].includes(template);
   const showAddress =
     template === "contact-sheet" || template === "nayanakavya";
   const [choices, setChoices] = useState<Record<string, string>>({});
@@ -54,9 +57,11 @@ export function StoryFields({
           </label>
         )}
         <p>
-          {inline
-            ? "Choose S/o or D/o if you wish. Parents’ names and any address you enter will appear beneath each name for guests."
-            : "Include parents or other family members on either side. Only the names you enter will appear on the invitation."}
+          {template === "mazha"
+            ? "Choose S/o or D/o and enter each partner’s parents’ names. Leave either family blank to omit it."
+            : inline
+              ? "Choose S/o or D/o if you wish. Parents’ names and any address you enter will appear beneath each name for guests."
+              : "Include parents or other family members on either side. Only the names you enter will appear on the invitation."}
         </p>
         {(["partnerOne", "partnerTwo"] as const).map((k, i) => {
           const name = couple?.[k]?.trim() || "Partner " + (i + 1);
