@@ -40,16 +40,32 @@ it("updates the programme, names, links and optional sections", async () => {
   expect(doc.querySelector("#venue a")?.getAttribute("href")).toBe(
     invitation.events[0].venue.mapsUrl,
   );
+  expect(doc.querySelector("#start .date")?.textContent).toBe("24 · 01 · 2027");
+  expect(
+    doc.querySelector(
+      "#start .night-facts, #calendar, .encore, #attire img, .yg-address",
+    ),
+  ).toBeNull();
+  expect(doc.querySelector("#venue .label")?.textContent).toBe(
+    "The wedding venue",
+  );
+  expect(doc.querySelector("#venue a")?.textContent).toContain(
+    "Get directions",
+  );
+  expect(doc.querySelector("#venue")?.textContent).not.toContain(
+    "Copy address",
+  );
   for (const id of ["#attire", "#music", "#rsvp"])
     expect(doc.querySelector(id)).toBeTruthy();
   const next = {
     ...invitation,
     couple: { partnerOne: "Anjali", partnerTwo: "Dev" },
     showCountdown: false,
-    events: [invitation.events[1]],
+    events: [{ ...invitation.events[1], dressCode: "   " }],
     rsvp: { enabled: false },
   };
   rerender(<AfterHours invitation={next} />);
+  expect(doc.querySelector('a[href="#attire"]')).toBeNull();
   expect(doc.querySelector(".seal")?.textContent).toBe("A&D");
   expect(doc.querySelector("#reply .signature")?.textContent).toBe(
     "Anjali & Dev",

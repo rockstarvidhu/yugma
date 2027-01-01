@@ -199,8 +199,7 @@ header button {
   height: 131svh;
 }
 .poster,
-.stage,
-.strip {
+.stage {
   position: sticky;
   top: 0;
   width: 100%;
@@ -352,17 +351,15 @@ h1 i {
   color: var(--ink);
   text-align: center;
 }
-.veil,
-.portrait {
+.veil {
   height: 102svh;
   overflow: hidden;
 }
-.veil img,
-.portrait img {
+.veil img {
   transform: scale(1.13) translateY(var(--dy, 0%));
 }
 .letter,
-#attire > div + div {
+#attire > div {
   padding: 10svh 6vw;
 }
 h2,
@@ -560,35 +557,12 @@ article:after {
   margin: 0.36em 0;
 }
 #attire {
-  grid-template-columns: 1.05fr 0.95fr;
+  grid-template-columns: minmax(0, 1fr);
 }
-.portrait {
-  height: 84svh;
-  order: 1;
-}
-.encore {
-  height: 153svh;
-}
-.strip {
-  display: grid;
-  place-items: center;
-  isolation: isolate;
-}
-.strip img,
 .light {
   position: absolute;
   inset: 0;
   z-index: -1;
-}
-.strip img {
-  filter: brightness(0.68) saturate(0.6);
-  transform: scale(calc(1 + var(--end, 0) * 0.12));
-}
-.strip p {
-  font: 400 min(16vw, 26svh)/1.2 Hand;
-  transform: rotate(-8deg);
-  color: var(--paper);
-  text-shadow: 0 3px 16px #0005;
 }
 .light {
   background: linear-gradient(110deg, #ff8620aa, #fff9ed 62%);
@@ -889,27 +863,8 @@ form .cta {
   .location h2 {
     font-size: 13vw;
   }
-  .portrait {
-    order: 0;
-    width: 100%;
-    height: 53svh;
-  }
-  .portrait img {
-    object-position: 50% 32%;
-  }
-  #attire > div + div {
+  #attire > div {
     padding: 9svh 5vw;
-  }
-  .encore {
-    height: 127svh;
-  }
-  .strip img {
-    object-position: 47% center;
-  }
-  .strip p {
-    font-size: 24vw;
-    text-align: center;
-    line-height: 1.02;
   }
   #reply {
     display: grid;
@@ -986,13 +941,11 @@ form .cta {
   .letter {
     padding: 8vh 4vw;
   }
-  .veil,
-  .portrait {
+  .veil {
     height: 100%;
     position: relative;
   }
-  .veil img,
-  .portrait img {
+  .veil img {
     position: absolute;
     inset: 0;
   }
@@ -1003,13 +956,11 @@ form .cta {
 }
 .still #start,
 :is(.still #programme, #programme.expanded, #programme.overflowing),
-.still .encore,
 .still .stage {
   height: auto;
 }
 .still .poster,
-.still .stage,
-.still .strip {
+.still .stage {
   position: relative;
 }
 .still .skip {
@@ -1106,8 +1057,7 @@ h1 .ink {
 }
 .street img,
 .veil img,
-#reply img,
-.portrait img {
+#reply img {
   filter: grayscale(1);
 }
 main,
@@ -1213,23 +1163,6 @@ dialog {
     padding: 46svh 6vw 11svh;
   }
 }
-.poster .night-facts {
-  font-size: clamp(16px, 1.6vw, 22px);
-  line-height: 1.35;
-  letter-spacing: 0.04em;
-  margin: 6px auto;
-  max-width: 92%;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-  text-shadow: 0 2px 8px #000;
-}
-.night-facts time {
-  display: block;
-  color: var(--gold);
-  font-weight: 600;
-  margin-bottom: 4px;
-}
-
 /* Invitation details */
 
 #root {
@@ -1270,10 +1203,4 @@ dialog {
   letter-spacing: 0.03em;
   text-transform: none;
   font-size: 16px;
-}
-#venue .yg-address {
-  color: #f6ddb6;
-}
-.poster .date .yg-links {
-  color: #fff4e6;
 }

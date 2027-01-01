@@ -1750,9 +1750,7 @@ export function StudioEditor({
                     (slot, i) =>
                       (slot.event === undefined ||
                         slot.event < (draft.events?.length ?? 0)) &&
-                      (!slot.dressCode ||
-                        draft.events?.some((e) => e.dressCode?.trim()) ||
-                        gallery.some((image) => image.position === i)) && (
+                      !slot.retired && (
                         <div key={i} data-editor-panel={slot.panel}>
                           {galleryPhoto(i)}
                         </div>
