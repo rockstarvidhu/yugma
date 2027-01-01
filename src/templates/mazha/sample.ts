@@ -54,7 +54,14 @@ export const mazhaKeepsake = invitationSchema.parse({
     partnerTwo: "S/o Krishnan & Lakshmi",
   },
   timeZone: "Asia/Kolkata",
-  mazha: { edition: "backwaters", mainEventId: "wedding" },
+  mazha: {
+    edition: "backwaters",
+    mainEventId: "wedding",
+    houseNames: {
+      partnerOne: "Mullassery House",
+      partnerTwo: "Nandanam House",
+    },
+  },
   rsvp: { enabled: true },
   events: [
     {

@@ -192,7 +192,13 @@ const noorDetailsSchema = z.strictObject({
   showVerse: z.boolean().optional(),
   showBlessing: z.boolean().optional(),
 });
+export const mazhaHouseNamesSchema = z.strictObject({
+  partnerOne: optionalText("First partner’s house name", 100),
+  partnerTwo: optionalText("Second partner’s house name", 100),
+});
+
 const mazhaDetailsSchema = z.strictObject({
+  houseNames: mazhaHouseNamesSchema.optional(),
   // Absent on existing drafts and published invitations. Never default on read.
   edition: z.literal("backwaters").optional(),
   countdown: z.boolean().optional(),

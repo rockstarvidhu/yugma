@@ -371,3 +371,30 @@ it("builds the calendar from the local wedding day even across midnight and in l
     "The ceremony",
   );
 });
+
+it("places each house under its own family and omits blank lines without requiring parents", () => {
+  const { container, rerender } = render(
+    <MazhaInvitation embedded invitation={mazhaKeepsake} />,
+  );
+  const partners = container.querySelectorAll(".lake-couple p");
+  expect(partners[0].querySelector("span + .lake-house")).toHaveTextContent(
+    "Mullassery House",
+  );
+  expect(partners[1].querySelector("span + .lake-house")).toHaveTextContent(
+    "Nandanam House",
+  );
+  const draft = invitationDraftSchema.parse({
+    ...sample,
+    mazha: {
+      ...sample.mazha,
+      houseNames: { partnerOne: "  ", partnerTwo: "  തറവാട്  " },
+    },
+  });
+  const invitation = invitationSchema.parse(JSON.parse(JSON.stringify(draft)));
+  rerender(<MazhaInvitation embedded invitation={invitation} />);
+  expect(partners[0].querySelector("span")).toBeNull();
+  expect(partners[1].querySelector("bdi + .lake-house")).toHaveTextContent(
+    "തറവാട്",
+  );
+  expect(container.querySelectorAll(".lake-house")).toHaveLength(1);
+});

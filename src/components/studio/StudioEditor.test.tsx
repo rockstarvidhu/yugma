@@ -1465,3 +1465,41 @@ it("switches the cover venue and saves the chosen ceremony without reordering th
     { id: "second", primary: true, venue: { city: "Kochi" } },
   ]);
 });
+
+it("saves both Mazha house names independently of the optional family lines", async () => {
+  const initial = {
+    ...fixture,
+    templateKey: "mazha",
+    data: {
+      ...fixture.data,
+      mazha: { edition: "backwaters" as const, countdown: false },
+    },
+  };
+  const request = vi.fn((_url, init) =>
+    Promise.resolve(
+      response({ ...initial, version: 3, data: JSON.parse(init.body).data }),
+    ),
+  );
+  vi.stubGlobal("fetch", request);
+  edit(initial);
+  fireEvent.click(screen.getByText("Our story and family"));
+  fireEvent.change(screen.getByLabelText(/House name for Tara/), {
+    target: { value: "Mullassery House" },
+  });
+  fireEvent.change(screen.getByLabelText(/House name for Neel/), {
+    target: { value: "Nandanam" },
+  });
+  fireEvent.change(screen.getByLabelText("Family of Tara"), {
+    target: { value: "Meera & Hari" },
+  });
+  fireEvent.submit(screen.getByRole("form", { name: "Invitation editor" }));
+  await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
+  expect(JSON.parse(request.mock.calls[0][1].body).data).toMatchObject({
+    mazha: {
+      edition: "backwaters",
+      countdown: false,
+      houseNames: { partnerOne: "Mullassery House", partnerTwo: "Nandanam" },
+    },
+    weddingStory: { partnerOne: "Meera & Hari" },
+  });
+});

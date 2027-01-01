@@ -154,6 +154,21 @@
   outline-offset: 3px;
 }
 .lake-hero {
+  /* Feather the water over the pond, following the last two lilies.
+     Keep the mask tied to the bottom edge as the names change height. */
+  z-index: 1;
+  mask-image:
+    radial-gradient(
+      ellipse 16cqi 9cqi at 17% calc(100% - 9cqi),
+      black 73%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 19cqi 9.5cqi at 65% calc(100% - 9.5cqi),
+      black 84%,
+      transparent
+    ),
+    linear-gradient(to top, transparent, black 8cqi);
   background: #96e1b9 url("/invitations/mazha/monsoon/sky.webp") center top/100%
     auto;
   color: #042e20;
@@ -213,10 +228,12 @@
 }
 .lake-formal {
   background: url("/invitations/mazha/monsoon/pond.webp") center/100% 100%;
-  min-height: 177.68cqi;
-  padding: 30cqi 9% 49cqi;
-  mask-image: linear-gradient(transparent, #000 1.5%, #000 97%, transparent);
-  margin-top: -1.5cqi;
+  /* The underlying pond must be fully opaque throughout the overlap. */
+  --pond-overlap: 9cqi;
+  margin-top: calc(-1 * var(--pond-overlap));
+  min-height: calc(177.68cqi + var(--pond-overlap));
+  padding: calc(30cqi + var(--pond-overlap)) 9% 49cqi;
+  mask-image: linear-gradient(black 97%, transparent);
   display: grid;
   align-items: center;
 }
@@ -250,6 +267,23 @@
   margin-top: 1.6cqi;
   color: #ffde99;
   font: 400 clamp(15px, 4cqi, 20px)/1.45 var(--roman);
+}
+.lake-couple .lake-house {
+  font: 500 clamp(14px, 3.7cqi, 18px)/1.45 var(--utility);
+  color: var(--cream);
+  letter-spacing: 0.025em;
+}
+.lake-couple span + .lake-house {
+  margin-top: 0.8cqi;
+}
+/* Spend the space above the lotus on the extra family lines. Long names
+   wrap in normal flow, with the fish artwork pinned below the last line. */
+.lake-formal:has(.lake-house) {
+  padding-top: calc(15cqi + var(--pond-overlap));
+  padding-bottom: 51cqi;
+}
+.lake-formal:has(.lake-house) .lake-copy {
+  gap: 3.5cqi;
 }
 .lake-couple i {
   font: italic 400 9cqi/1 var(--display);
@@ -677,11 +711,23 @@
   --yg-accent: #ffda87;
 }
 /* Keep the pond artwork at the foot of longer family letters. */
-.lake-formal:has(.yg-story) {
+.lake-formal:has(.yg-story, .lake-house) {
   background: none;
+}
+.lake-formal:has(.yg-story) {
   padding-bottom: 62cqi;
 }
-.lake-formal:has(.yg-story)::before {
+.lake-formal:has(.yg-story, .lake-house)::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(28cqi + var(--pond-overlap));
+  z-index: -1;
+  background: url("/invitations/mazha/monsoon/pond.webp") top / 100% auto
+    no-repeat;
+  mask-image: linear-gradient(black var(--pond-overlap), transparent);
+}
+.lake-formal:has(.yg-story, .lake-house)::before {
   content: "";
   position: absolute;
   inset: auto 0 0;

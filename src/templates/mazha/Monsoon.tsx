@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { drawRipples, placeRipples } from "./ripples";
 
 // Positions use the original 941px wide painting as the coordinate system.
 const width = 941;
@@ -18,9 +19,8 @@ export function Monsoon() {
     if (!ctx) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const hero = scroll.querySelector<HTMLElement>(".lake-vista")!;
-    const formal = scroll.querySelector<HTMLElement>(".lake-formal")!;
     let dateBox: DOMRect | undefined;
-    let ripples: { x: number; y: number; phase: number; radius: number }[] = [];
+    let ripples: ReturnType<typeof placeRipples> = [];
     const drops = Array.from({ length: 820 }, (_, i) => {
       const layer = i % 3;
       const v = [910, 1490, 2180][layer] * (0.74 + Math.random() * 0.57);
@@ -67,34 +67,72 @@ export function Monsoon() {
         dateBox.x -= bounds.x;
         dateBox.y -= bounds.y;
       }
-      heroTop = (hero.getBoundingClientRect().top - bounds.top) * scale - 491;
-      waterStart = (formal.getBoundingClientRect().top - bounds.top) * scale;
+      const vista = hero.getBoundingClientRect();
+      heroTop = (vista.top - bounds.top) * scale - 491;
+      waterStart = (vista.bottom - bounds.top) * scale;
 
-      // Anchor the rings to the painting, leaving clear space for text and photos.
       const protectedAreas = Array.from(
         scroll.querySelectorAll(
-          ".lake-copy, .lake-steps header, .lake-steps li > div, .river-art",
+          ".lake-copy > :not(dialog), .lake-steps header, .lake-steps li > div, .river-art",
         ),
-        (node) => node.getBoundingClientRect(),
+        (node) => {
+          const rect = node.getBoundingClientRect();
+          // The ceremony illustrations have transparent borders.
+          const inset = node.matches(".river-art") ? rect.width * 0.1 : 0;
+          return {
+            left: (rect.left - bounds.left + inset) * scale,
+            right: (rect.right - bounds.left - inset) * scale,
+            top: (rect.top - bounds.top) * scale,
+            bottom: (rect.bottom - bounds.top) * scale,
+          };
+        },
       );
-      ripples = [];
-      for (let y = waterStart + 44; y < bounds.height * scale; y += 78) {
-        const radius = 38 + Math.random() * 52;
-        for (let attempt = 0; attempt < 4; attempt++) {
-          const x = Math.random() * width;
-          const blocked = protectedAreas.some(
-            (rect) =>
-              x + radius > (rect.left - bounds.left) * scale &&
-              x - radius < (rect.right - bounds.left) * scale &&
-              y + 32 > (rect.top - bounds.top) * scale &&
-              y - 32 < (rect.bottom - bounds.top) * scale,
-          );
-          if (!blocked) {
-            ripples.push({ x, y, radius, phase: Math.random() });
-            break;
-          }
+      // Reserve the central artwork in the painted backgrounds, which has
+      // no DOM box of its own. The calendar and night scene scale with height.
+      for (const scene of scroll.querySelectorAll(
+        ".lake-count, .lake-reply, .lake-end, .lake-venue, .lake-story",
+      )) {
+        const rect = scene.getBoundingClientRect();
+        const top = (rect.top - bounds.top) * scale;
+        const bottom = (rect.bottom - bounds.top) * scale;
+        const h = bottom - top;
+        if (scene.matches(".lake-count")) {
+          protectedAreas.push({
+            left: 58,
+            right: width - 58,
+            top: top + h * 0.16,
+            bottom: bottom - h * 0.14,
+          });
+        } else if (scene.matches(".lake-venue")) {
+          protectedAreas.push({
+            left: 190,
+            right: width - 190,
+            top: bottom - 490,
+            bottom,
+          });
+        } else if (scene.matches(".lake-story")) {
+          protectedAreas.push({
+            left: 230,
+            right: width - 230,
+            top,
+            bottom: top + h * 0.19,
+          });
+        } else {
+          protectedAreas.push({
+            left: 170,
+            right: width - 170,
+            top: top + h * 0.54,
+            bottom,
+          });
         }
       }
+      // Place the first impact in the channel between the painted lilies.
+      ripples = placeRipples(
+        waterStart + 65,
+        bounds.height * scale,
+        protectedAreas,
+      );
+      ripples.unshift({ x: 412, y: waterStart - 41, radius: 66, phase: 0.64 });
       update();
     }
     function update() {
@@ -102,14 +140,16 @@ export function Monsoon() {
       offset =
         (el.getBoundingClientRect().top - scroll.getBoundingClientRect().top) *
         scale;
-      cancelAnimationFrame(animation);
       if (reduced.matches || document.hidden || !visible) {
+        cancelAnimationFrame(animation);
+        animation = 0;
         ctx?.clearRect(0, 0, width, height);
         return;
       }
-      animation = requestAnimationFrame(draw);
+      if (!animation) animation = requestAnimationFrame(draw);
     }
     function draw(ms: number) {
+      animation = 0;
       if (!ctx || !height) return;
       const t = ms * 0.001 * speed;
       ctx.clearRect(0, 0, width, height);
@@ -122,40 +162,8 @@ export function Monsoon() {
         drawRain(ctx, t);
         ctx.restore();
       }
-      if (edge < height) {
-        ctx.strokeStyle = "#c2f5e5";
-        ctx.fillStyle = "#e2fff9";
-        for (const ring of ripples) {
-          const y = ring.y - offset;
-          if (y < -32 || y > height + 32) continue;
-          const age = (t / 5.8 + ring.phase) % 1;
-          if (age >= 0.38) continue;
-          const progress = age / 0.38;
-          // A small rebound, followed by two expanding, fading wave fronts.
-          if (progress < 0.18) {
-            const bounce = progress / 0.18;
-            ctx.globalAlpha = 0.62 * (1 - bounce);
-            ctx.beginPath();
-            ctx.arc(
-              ring.x,
-              y - 54 * bounce * (1 - bounce),
-              3.5,
-              0,
-              Math.PI * 2,
-            );
-            ctx.fill();
-          }
-          for (const delay of [0, 0.14]) {
-            const f = progress - delay;
-            if (f <= 0) continue;
-            const radius = ring.radius * (1 - (1 - f) ** 2);
-            ctx.globalAlpha = (delay ? 0.2 : 0.39) * (1 - progress) ** 1.5;
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.ellipse(ring.x, y, radius, radius * 0.28, 0, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-        }
+      if (edge < height + 130) {
+        drawRipples(ctx, ripples, ms / 1000, offset, height);
       }
       animation = requestAnimationFrame(draw);
     }
@@ -168,7 +176,10 @@ export function Monsoon() {
         const x = (((d.x - y * wind + width * 4) % width) + width) % width;
         if (h > 780 && h < 1400 && x > 95 && x < 755 && h > canopy(x)) continue;
         const alpha = h < 620 ? 0.33 : 0.92;
-        ctx.globalAlpha = d.a * alpha;
+        ctx.globalAlpha =
+          d.a *
+          alpha *
+          Math.min(1, Math.max(0, (waterStart - offset - y) / 240));
         ctx.strokeStyle = h < 615 ? "#146c5e" : "#edfff9";
         ctx.lineWidth = d.w;
         ctx.beginPath();

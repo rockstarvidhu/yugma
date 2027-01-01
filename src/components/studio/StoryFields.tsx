@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Invitation, InvitationDraft } from "@/lib/invitation-schema";
 import "./story-fields.css";
 
+type HouseNames = NonNullable<Invitation["mazha"]>["houseNames"];
 type Details = NonNullable<Invitation["weddingStory"]>;
 
 // These designs have their own story or editorial copy fields.
@@ -17,11 +18,15 @@ export function StoryFields({
   template,
   couple,
   value = {},
+  houseNames,
+  onHouseNamesChange,
   onChange,
 }: {
   template: string;
   couple: InvitationDraft["couple"];
   value?: Details;
+  houseNames?: HouseNames;
+  onHouseNamesChange?: (houses: NonNullable<HouseNames>) => void;
   onChange: (value: Details) => void;
 }) {
   const inline = [
@@ -66,6 +71,8 @@ export function StoryFields({
             : inline
               ? "Choose S/o or D/o if you wish. Parents’ names and any address you enter will appear beneath each name for guests."
               : "Include parents or other family members on either side. Only the names you enter will appear on the invitation."}
+          {onHouseNamesChange &&
+            " House names appear below the parents’ names."}
         </p>
         {(["partnerOne", "partnerTwo"] as const).map((k, i) => {
           const name = couple?.[k]?.trim() || "Partner " + (i + 1);
@@ -124,6 +131,24 @@ export function StoryFields({
                     <input {...field} type="text" />
                   )}
                 </label>
+                {onHouseNamesChange && (
+                  <label className="family-house">
+                    House name for {name} (optional)
+                    <input
+                      type="text"
+                      autoComplete="off"
+                      dir="auto"
+                      maxLength={100}
+                      value={houseNames?.[k] ?? ""}
+                      onChange={(event) =>
+                        onHouseNamesChange({
+                          ...houseNames,
+                          [k]: event.target.value,
+                        })
+                      }
+                    />
+                  </label>
+                )}
               </section>
             );
           return (
