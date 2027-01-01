@@ -77,7 +77,16 @@ it.each([0, 1, 2, 3, 4, 5])(
       expect(
         container.querySelector("[data-art]")?.getAttribute("data-art"),
       ).toBe("celebration");
-    expect(screen.queryByRole("link", { name: /Get directions/ })).toBeNull();
+    const links =
+      container.querySelectorAll<HTMLAnchorElement>(".lake-steps a");
+    expect(links).toHaveLength(n);
+    for (const link of links) {
+      expect(link.previousElementSibling?.tagName).toBe("TIME");
+      expect(new URL(link.href).searchParams.get("destination")).toBe(
+        "River Retreat Hall, Kottayam, Kerala 686001",
+      );
+    }
+    expect(screen.queryByText(/Copy address/)).toBeNull();
   },
 );
 it("uses the supplied main venue link safely and respects explicit no illustration", () => {
@@ -96,6 +105,38 @@ it("uses the supplied main venue link safely and respects explicit no illustrati
   const a = container.querySelector(".lake-venue a");
   expect(a?.getAttribute("href")).toBe(mapsUrl);
   expect(a?.getAttribute("rel")).toContain("noopener");
+});
+it("links directly to each ceremony’s location, without duplicate actions in venue details", () => {
+  const [haldi, wedding] = mazhaKeepsake.events;
+  const venue = {
+    ...haldi.venue,
+    name: "Garden",
+    coordinates: { latitude: 9.6, longitude: 76.4 },
+  };
+  const { container } = render(
+    <MazhaInvitation
+      embedded
+      invitation={{
+        ...mazhaKeepsake,
+        events: [
+          { ...haldi, venue, endsAt: "1978-06-17T18:00:00+05:30" },
+          wedding,
+        ],
+      }}
+    />,
+  );
+  const links = container.querySelectorAll<HTMLAnchorElement>(".lake-steps a");
+  expect(links).toHaveLength(2);
+  expect(links[0].previousElementSibling).toHaveTextContent("6:00 pm");
+  expect(new URL(links[0].href).searchParams.get("destination")).toBe(
+    "9.6,76.4",
+  );
+  expect(links[1]).toHaveAttribute("href", wedding.venue.mapsUrl);
+  expect(container.querySelector(".lake-steps details a")).toBeNull();
+  expect(
+    screen.getByRole("region", { name: "Wedding venue" }),
+  ).toHaveTextContent("Wedding venue");
+  expect(screen.queryByText(/Copy address/)).toBeNull();
 });
 it.each([0, 1, 2, 3, 4, 5])(
   "shows up to three editable frames for %i photos",

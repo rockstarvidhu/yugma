@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Authenticated photo paths must be served directly. */
-import { FamilyStory, AddressCopy } from "../GuestDetails";
+import { FamilyStory } from "../GuestDetails";
 import { usePhonePhoto } from "@/components/studio/phoneNavigation";
 import { photoScale } from "@/lib/photo-framing";
 import {
@@ -53,21 +53,21 @@ function Scene({
 }
 
 function Directions({ venue }: { venue: WeddingVenue }) {
-  const url =
-    venue.coordinates || venue.placeId
-      ? venueDirections(venue).link
-      : supportedMapLink(venue.mapsUrl);
-  return url ? (
+  const { link } = venueDirections({
+    ...venue,
+    mapsUrl: supportedMapLink(venue.mapsUrl),
+  });
+  return (
     <a
       className="lake-action"
       aria-label={"Get directions to " + venue.name + ", " + venue.address}
-      href={url}
+      href={link}
       target="_blank"
       rel="noopener noreferrer"
     >
       Get directions ↗
     </a>
-  ) : null;
+  );
 }
 // Chromium and Node can place the comma differently in en-IN date strings.
 function ceremonyDate(value: string, zone: string) {
@@ -101,6 +101,7 @@ function Ceremonies({
         </header>
         <ol>
           {events.map((e) => {
+            const destination = e.venue ?? venue;
             const day = ceremonyDate(e.startsAt, zone);
             const endDay = e.endsAt && ceremonyDate(e.endsAt, zone);
             return (
@@ -124,13 +125,12 @@ function Ceremonies({
                       <span>{weddingTime(e.endsAt, zone)}</span>
                     </time>
                   )}
+                  {destination && <Directions venue={destination} />}
                   {e.venue && (!venue || !sameGuestVenue(e.venue, venue)) && (
                     <details>
                       <summary>{e.venue.name}</summary>
                       <address>{e.venue.address}</address>
                       <p>{e.venue.arrivalNote}</p>
-                      <Directions venue={e.venue} />
-                      <AddressCopy venue={e.venue} />
                     </details>
                   )}
                   {e.description && <p>{e.description}</p>}
@@ -556,13 +556,12 @@ export function Backwaters({
           venue={venue}
         />
         {venue && (
-          <Scene name="venue" label="Venue">
-            <p className="lake-label">The venue</p>
+          <Scene name="venue" label="Wedding venue">
+            <p className="lake-label">Wedding venue</p>
             <h2>{venue.name}</h2>
             <address>{venue.address}</address>
             <p>{venue.arrivalNote}</p>
             <Directions venue={venue} />
-            <AddressCopy venue={venue} />
           </Scene>
         )}
         <Story photos={photos} />
