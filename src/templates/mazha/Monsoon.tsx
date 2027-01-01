@@ -18,7 +18,9 @@ export function Monsoon() {
     if (!ctx) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const hero = scroll.querySelector<HTMLElement>(".lake-vista")!;
-    const finale = scroll.querySelector<HTMLElement>(".lake-reply,.lake-end")!;
+    const formal = scroll.querySelector<HTMLElement>(".lake-formal")!;
+    let dateBox: DOMRect | undefined;
+    let ripples: { x: number; y: number; phase: number; radius: number }[] = [];
     const drops = Array.from({ length: 820 }, (_, i) => {
       const layer = i % 3;
       const v = [910, 1490, 2180][layer] * (0.74 + Math.random() * 0.57);
@@ -45,27 +47,54 @@ export function Monsoon() {
       visible = true,
       offset = 0,
       height = 0,
-      landing = 0,
-      night = 0,
+      waterStart = 0,
       scale = 1,
       heroTop = 0;
     function measure() {
       if (!el || !scroll || !ctx || !el.clientWidth) return;
-      scale = width / el.clientWidth;
+      const bounds = scroll.getBoundingClientRect();
+      if (!bounds.width) return;
+      scale = width / bounds.width;
       const resolution = Math.min(2, window.devicePixelRatio || 1);
       el.width = Math.round(el.clientWidth * resolution);
       el.height = Math.round(el.clientHeight * resolution);
-      height = el.clientHeight * scale;
-      ctx.setTransform(resolution / scale, 0, 0, resolution / scale, 0, 0);
-      heroTop =
-        (hero.getBoundingClientRect().top -
-          scroll.getBoundingClientRect().top) *
-          scale -
-        491;
-      landing =
-        (scroll.querySelector<HTMLElement>(".lake-story,.lake-count")
-          ?.offsetTop ?? finale.offsetTop) * scale;
-      night = finale.offsetTop * scale;
+      // Keep the canvas pixel density independent of the preview's rendered scale.
+      const pixels = el.width / width;
+      height = el.height / pixels;
+      ctx.setTransform(pixels, 0, 0, pixels, 0, 0);
+      dateBox = scroll.querySelector(".lake-date")?.getBoundingClientRect();
+      if (dateBox) {
+        dateBox.x -= bounds.x;
+        dateBox.y -= bounds.y;
+      }
+      heroTop = (hero.getBoundingClientRect().top - bounds.top) * scale - 491;
+      waterStart = (formal.getBoundingClientRect().top - bounds.top) * scale;
+
+      // Anchor the rings to the painting, leaving clear space for text and photos.
+      const protectedAreas = Array.from(
+        scroll.querySelectorAll(
+          ".lake-copy, .lake-steps header, .lake-steps li > div, .river-art",
+        ),
+        (node) => node.getBoundingClientRect(),
+      );
+      ripples = [];
+      for (let y = waterStart + 44; y < bounds.height * scale; y += 78) {
+        const radius = 38 + Math.random() * 52;
+        for (let attempt = 0; attempt < 4; attempt++) {
+          const x = Math.random() * width;
+          const blocked = protectedAreas.some(
+            (rect) =>
+              x + radius > (rect.left - bounds.left) * scale &&
+              x - radius < (rect.right - bounds.left) * scale &&
+              y + 32 > (rect.top - bounds.top) * scale &&
+              y - 32 < (rect.bottom - bounds.top) * scale,
+          );
+          if (!blocked) {
+            ripples.push({ x, y, radius, phase: Math.random() });
+            break;
+          }
+        }
+      }
       update();
     }
     function update() {
@@ -74,12 +103,7 @@ export function Monsoon() {
         (el.getBoundingClientRect().top - scroll.getBoundingClientRect().top) *
         scale;
       cancelAnimationFrame(animation);
-      if (
-        reduced.matches ||
-        document.hidden ||
-        !visible ||
-        (offset >= landing && offset + height <= night)
-      ) {
+      if (reduced.matches || document.hidden || !visible) {
         ctx?.clearRect(0, 0, width, height);
         return;
       }
@@ -88,26 +112,62 @@ export function Monsoon() {
     function draw(ms: number) {
       if (!ctx || !height) return;
       const t = ms * 0.001 * speed;
-      const wind = 0.22 + 0.027 * Math.sin((t * Math.PI) / 4);
       ctx.clearRect(0, 0, width, height);
+      const edge = waterStart - offset;
+      if (edge > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, width, edge);
+        ctx.clip();
+        drawRain(ctx, t);
+        ctx.restore();
+      }
+      if (edge < height) {
+        ctx.strokeStyle = "#c2f5e5";
+        ctx.fillStyle = "#e2fff9";
+        for (const ring of ripples) {
+          const y = ring.y - offset;
+          if (y < -32 || y > height + 32) continue;
+          const age = (t / 5.8 + ring.phase) % 1;
+          if (age >= 0.38) continue;
+          const progress = age / 0.38;
+          // A small rebound, followed by two expanding, fading wave fronts.
+          if (progress < 0.18) {
+            const bounce = progress / 0.18;
+            ctx.globalAlpha = 0.62 * (1 - bounce);
+            ctx.beginPath();
+            ctx.arc(
+              ring.x,
+              y - 54 * bounce * (1 - bounce),
+              3.5,
+              0,
+              Math.PI * 2,
+            );
+            ctx.fill();
+          }
+          for (const delay of [0, 0.14]) {
+            const f = progress - delay;
+            if (f <= 0) continue;
+            const radius = ring.radius * (1 - (1 - f) ** 2);
+            ctx.globalAlpha = (delay ? 0.2 : 0.39) * (1 - progress) ** 1.5;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(ring.x, y, radius, radius * 0.28, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+      }
+      animation = requestAnimationFrame(draw);
+    }
+    function drawRain(ctx: CanvasRenderingContext2D, t: number) {
+      const wind = 0.22 + 0.027 * Math.sin((t * Math.PI) / 4);
       ctx.lineCap = "round";
       for (const d of drops) {
         const y = (d.phase * (height + 120) + t * d.v) % (height + 120);
-        const world = offset + y;
-        const end = world >= night;
-        if (world >= landing && !end) continue;
-        const h = world - heroTop;
+        const h = offset + y - heroTop;
         const x = (((d.x - y * wind + width * 4) % width) + width) % width;
         if (h > 780 && h < 1400 && x > 95 && x < 755 && h > canopy(x)) continue;
-        const alpha = end
-          ? 0.26
-          : h < 620
-            ? 0.33
-            : h < 1672
-              ? 0.92
-              : x > 120 && x < 820
-                ? 0.15
-                : 0.56;
+        const alpha = h < 620 ? 0.33 : 0.92;
         ctx.globalAlpha = d.a * alpha;
         ctx.strokeStyle = h < 615 ? "#146c5e" : "#edfff9";
         ctx.lineWidth = d.w;
@@ -145,12 +205,19 @@ export function Monsoon() {
           ctx.stroke();
         }
       }
-      animation = requestAnimationFrame(draw);
+      if (dateBox)
+        ctx.clearRect(
+          dateBox.x * scale,
+          dateBox.y * scale - offset,
+          dateBox.width * scale,
+          dateBox.height * scale,
+        );
     }
     const resize = new ResizeObserver(measure);
     resize.observe(scroll);
     resize.observe(el);
     resize.observe(hero);
+    resize.observe(hero.parentElement!);
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       update();
