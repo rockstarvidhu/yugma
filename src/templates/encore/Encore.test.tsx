@@ -38,11 +38,21 @@ it("opens onto the wedding date, ceremony details and Indian album", () => {
     screen.getByRole("heading", { name: "Arjun & Meera", level: 1 }),
   ).toBeVisible();
   expect(container.querySelector("header time")).toHaveTextContent(
-    "12 January 2027 · 1:00 AM",
+    /^12 January 2027$/,
   );
-  expect(container.querySelector("header time")).toHaveTextContent(
-    "Lotus Mandapam · Ernakulam",
+  expect(container.querySelector("header")).not.toHaveTextContent(
+    /Lotus Mandapam|Save the date|Together with our families/i,
   );
+  expect(screen.queryByText(/copy address|schedule/i)).toBeNull();
+  expect(container.querySelector(".encore-family p")).toBeNull();
+  const ceremony = container.querySelector(".encore-events li:nth-child(2)")!;
+  expect(ceremony.querySelector("address")).toHaveTextContent(
+    /^Lotus Mandapam, Ernakulam$/,
+  );
+  const url = new URL(ceremony.querySelector("a")!.href);
+  expect(url.searchParams.get("destination")).toContain("Marine Drive");
+  expect(ceremony.lastElementChild?.tagName).toBe("TIME");
+  expect(ceremony.lastElementChild).toHaveTextContent("1:00 am");
   expect(screen.getByText("Muhurtham")).toBeVisible();
   expect(screen.getAllByRole("link", { name: /Get directions/ })).toHaveLength(
     3,
@@ -224,4 +234,27 @@ it("keeps the couple portrait in the lockets even for legacy photo covers", () =
   expect(
     container.querySelector(".encore-lockets .inset-0 img"),
   ).toHaveAttribute("src", encorePhotos.cover.src);
+});
+
+it("keeps family lines with the selected partner and honours date-only events", () => {
+  const { container } = render(
+    <Encore
+      embedded
+      invitation={{
+        ...encoreSample,
+        weddingStory: { partnerTwo: "S/o John & Maya\nRose Cottage, Kochi" },
+        scribbled: { ...encoreSample.scribbled, dateOnlyEventIds: ["welcome"] },
+      }}
+    />,
+  );
+  const [first, second] = container.querySelectorAll(".encore-partner");
+  expect(first.querySelector("p")).toBeNull();
+  expect(second.querySelector("h3")).toHaveTextContent("Meera");
+  expect(second.querySelector("p")?.textContent).toBe(
+    "S/o John & Maya\nRose Cottage, Kochi",
+  );
+  expect(
+    container.querySelector(".encore-events li:first-child time span"),
+  ).toBeNull();
+  expect(container.querySelector(".encore-gallery")).toBeNull();
 });

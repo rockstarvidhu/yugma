@@ -5,6 +5,7 @@ import { PhotoPicker } from "@/components/studio/PhotoPicker";
 import { WeddingInput } from "@/components/studio/WeddingWindow";
 import { Encore, type EncorePhotos } from "../encore/Encore";
 import {
+  encoreDemoFamily,
   encoreSample,
   encorePhotos,
   encoreIllustrations,
@@ -244,7 +245,11 @@ export function ScribbledDemo({
       <>
         <DemoWatermark mode={edited ? "personalized" : "sample"} />
         <Encore
-          invitation={invitation}
+          invitation={
+            edited
+              ? invitation
+              : { ...invitation, weddingStory: encoreDemoFamily }
+          }
           photos={photos}
           showPhotoSlots={showPhotoSlots}
         />
