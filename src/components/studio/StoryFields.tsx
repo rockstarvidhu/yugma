@@ -27,13 +27,19 @@ export function StoryFields({
   const inline = ["contact-sheet", "nayanakavya", "temple-vows"].includes(
     template,
   );
+  const showAddress =
+    template === "contact-sheet" || template === "nayanakavya";
   const [choices, setChoices] = useState<Record<string, string>>({});
   const native = existingStory.has(template);
   return (
-    <details className="studio-story-fields">
+    <details
+      className="studio-story-fields"
+      data-address={showAddress || undefined}
+    >
       <summary>
         {native ? "Parents and family" : "Our story and family"}{" "}
         <span>Optional</span>
+        {showAddress && <small>S/o or D/o · House name and address</small>}
       </summary>
       <div>
         {!native && (
@@ -58,6 +64,22 @@ export function StoryFields({
           const prefix = raw.match(/^[SD]\/o (?=\S)/)?.[0] ?? "";
           const relation = prefix.trim() || (!raw ? choices[k] : "") || "";
           const body = raw.slice(prefix.length);
+          const field = {
+            dir: "auto",
+            autoComplete: "off",
+            maxLength: relation ? 156 : 160,
+            value: body,
+            onChange: (
+              e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+            ) => {
+              const text = e.target.value.trimStart();
+              setChoices((prev) => ({ ...prev, [k]: relation }));
+              onChange({
+                ...value,
+                [k]: relation && text ? relation + " " + text : text,
+              });
+            },
+          };
           if (inline)
             return (
               <section key={k} className="family-entry">
@@ -83,21 +105,15 @@ export function StoryFields({
                 </label>
                 <label>
                   Family of {name}
-                  <input
-                    type="text"
-                    dir="auto"
-                    autoComplete="off"
-                    maxLength={relation ? 156 : 160}
-                    value={body}
-                    onChange={(e) => {
-                      const text = e.target.value.trimStart();
-                      setChoices((prev) => ({ ...prev, [k]: relation }));
-                      onChange({
-                        ...value,
-                        [k]: relation && text ? relation + " " + text : text,
-                      });
-                    }}
-                  />
+                  {showAddress ? (
+                    <textarea
+                      {...field}
+                      rows={3}
+                      placeholder={"Parents’ names\nHouse name and address"}
+                    />
+                  ) : (
+                    <input {...field} type="text" />
+                  )}
                 </label>
               </section>
             );

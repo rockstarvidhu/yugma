@@ -1,6 +1,6 @@
 "use client";
 
-import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
+import { FamilyStory, GuestLinks } from "../GuestDetails";
 import { heroDetails } from "../ceremony";
 import { photoScale } from "@/lib/photo-framing";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
@@ -725,7 +725,6 @@ function EntreNousDetails({
                     >
                       {map.addressSearch ? "Find by address" : "Get directions"}
                     </a>
-                    <AddressCopy venue={item.venue} />
                   </div>
                 </li>
               );

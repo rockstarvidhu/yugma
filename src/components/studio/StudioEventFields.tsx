@@ -7,6 +7,7 @@ import { StudioField } from "./StudioField";
 export function StudioEventFields({
   quickZone,
   weddingVenue = true,
+  showDressCode = true,
   photo,
   event,
   index,
@@ -23,6 +24,7 @@ export function StudioEventFields({
 }: {
   quickZone?: string;
   weddingVenue?: boolean;
+  showDressCode?: boolean;
   photo?: React.ReactNode;
   event: DraftEvent;
   arabicTitleEnabled?: boolean;
@@ -297,15 +299,17 @@ export function StudioEventFields({
             issues={issues}
           />
         </div>
-        <div className="ux-field-stack" data-ceremony-only>
-          <StudioField
-            path={`${prefix}.dressCode`}
-            label="Dress code"
-            value={event.dressCode}
-            onChange={(dressCode) => update({ dressCode })}
-            issues={issues}
-          />
-        </div>
+        {showDressCode && (
+          <div className="ux-field-stack" data-ceremony-only>
+            <StudioField
+              path={`${prefix}.dressCode`}
+              label="Dress code"
+              value={event.dressCode}
+              onChange={(dressCode) => update({ dressCode })}
+              issues={issues}
+            />
+          </div>
+        )}
       </div>
       <div className="ux-field-stack" data-ceremony-only>
         <StudioField

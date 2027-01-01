@@ -278,7 +278,16 @@ function mountSheet() {
     roll.style.height = "";
     selected.style.width = "";
     w = parseFloat(getComputedStyle(cells[5]).width);
-    h = roll.offsetHeight;
+    // Keep the moving strip between the names and the measured wedding details.
+    // The opening film border occupies the space later used by the shortcuts.
+    const date = $(".date");
+    const swipe = $("#swipe");
+    const clearance = Math.ceil(W * 0.045) + 5;
+    const above = title.offsetTop + title.offsetHeight / 2 + clearance;
+    const below = date.offsetTop - clearance - swipe.offsetHeight;
+    h = Math.min(roll.offsetHeight, Math.max(72, below - above));
+    roll.style.top = (above + below) / 2 + "px";
+    swipe.style.top = date.offsetTop - swipe.offsetHeight - 2 + "px";
     edge = parseFloat(getComputedStyle(selected).paddingTop);
     top = parseFloat(getComputedStyle(roll).top);
     tick();
@@ -368,6 +377,8 @@ function mountSheet() {
       behavior: paused ? "instant" : "smooth",
     });
   addEventListener("scroll", tick, { passive: true });
+  const detailsSize = new ResizeObserver(layout);
+  detailsSize.observe($(".date"));
   addEventListener("resize", layout);
   addEventListener("load", layout);
 
@@ -383,6 +394,7 @@ function mountSheet() {
   });
   return () => {
     document.removeEventListener("sheet-focus", focusFrame);
+    detailsSize.disconnect();
     framing.disconnect();
     active = false;
     version++;
