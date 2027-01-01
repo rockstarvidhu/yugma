@@ -436,6 +436,7 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
                 </span>
               </summary>
               <StudioEventFields
+                showDressCode={slug !== "contact-sheet"}
                 event={event}
                 index={index}
                 issues={newEvent === event.id ? {} : errors}

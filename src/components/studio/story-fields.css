@@ -50,3 +50,22 @@
     font: 400 16px/1.45 var(--ux-font, sans-serif);
   }
 }
+
+.studio-story-fields[data-address] {
+  & summary small {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: #536657;
+  }
+  & .family-entry {
+    align-items: start;
+  }
+  & .family-entry label {
+    min-width: 0;
+  }
+  & textarea {
+    resize: vertical;
+  }
+}

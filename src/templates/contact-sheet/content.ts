@@ -22,7 +22,7 @@ export const sheetListing = {
     ],
     [
       "Celebrations",
-      "Personalise up to five ceremonies, their venues and dress codes.",
+      "Personalise up to five ceremonies with venues and directions.",
     ],
     [
       "Photo monogram",
@@ -52,7 +52,6 @@ export const sheetDemo: Invitation = {
     ...event,
     startsAt: "2027-03-" + ["20T12", "20T19", "21T16"][i] + ":00:00+05:30",
     location: ["The courtyard", "The palace lawn", "The royal terrace"][i],
-    dressCode: ["Bright colours", "Cocktail attire", "Indian formal"][i],
     venue: {
       name: "Samode Palace",
       city: "Samode, Jaipur",

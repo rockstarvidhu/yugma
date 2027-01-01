@@ -21,6 +21,17 @@ it.each(["nayanakavya", "temple-vows", "contact-sheet"])(
     );
     fireEvent.click(screen.getByText("Parents and family"));
     expect(screen.getByLabelText("Family of Dev")).toHaveValue("Kiran");
+    if (template !== "temple-vows") {
+      const field = screen.getByLabelText("Family of Dev");
+      expect(field.tagName).toBe("TEXTAREA");
+      fireEvent.change(field, {
+        target: { value: "Kiran & Ravi\nLotus House, Kochi" },
+      });
+      expect(onChange).toHaveBeenLastCalledWith({
+        ...value,
+        partnerTwo: "S/o Kiran & Ravi\nLotus House, Kochi",
+      });
+    }
     fireEvent.change(screen.getByLabelText("Prefix for Ira"), {
       target: { value: "D/o" },
     });

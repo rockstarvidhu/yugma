@@ -10,7 +10,16 @@ export default function SheetDemo() {
   return (
     <>
       <DemoWatermark />
-      <ContactSheet invitation={sheetDemo} demo />
+      <ContactSheet
+        invitation={{
+          ...sheetDemo,
+          weddingStory: {
+            partnerOne: "D/o Mira & Raj Mehta, Gulmohar House, Jaipur",
+            partnerTwo: "S/o Asha & Vivek Shah, Ashoka House, Udaipur",
+          },
+        }}
+        demo
+      />
     </>
   );
 }

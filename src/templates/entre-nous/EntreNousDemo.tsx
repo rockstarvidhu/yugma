@@ -246,7 +246,18 @@ export function EntreNousDemo({
       />
       <EntreNousInvitation
         publishedPhotos={photos}
-        invitation={invitation}
+        invitation={
+          invitation === entreNousSample
+            ? {
+                ...invitation,
+                weddingStory: {
+                  partnerOne:
+                    "S/o Devika & Suresh Menon, Thekkethil House, Kochi",
+                  partnerTwo: "D/o Anitha & Ravi Nair, Lotus House, Alappuzha",
+                },
+              }
+            : invitation
+        }
         gestureSoundtrack={entreNousSoundtrack.src}
         sample
       />
