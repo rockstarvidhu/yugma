@@ -29,6 +29,10 @@ export const noorSample = invitationSchema.parse({
     mainEventId: "nikah",
   },
   couple: { partnerOne: "Zayn", partnerTwo: "Aisha" },
+  weddingStory: {
+    partnerOne: "S/o Mr. Ibrahim & Mrs. Fathima",
+    partnerTwo: "D/o Mr. Ahmed & Mrs. Zainab",
+  },
   rsvp: { enabled: true },
   events: [
     {

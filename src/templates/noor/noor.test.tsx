@@ -168,6 +168,51 @@ describe("Noor private invitation", () => {
     );
     expect(container.querySelectorAll(".nr-sweep")).toHaveLength(2);
   });
+  it("pairs optional parent lines with the right names only in the formal invitation", () => {
+    const { container, rerender } = render(
+      <NoorInvitation invitation={noorSample} />,
+    );
+    const formal = screen.getByRole("region", { name: "Formal invitation" });
+    expect(formal).toHaveTextContent(/With the blessings of our families/i);
+    expect(formal.querySelector("h2 [lang=ar]")).toHaveTextContent(
+      "زين وعائشة",
+    );
+    expect(container.querySelector(".nr-hero")).not.toHaveTextContent(
+      /S\/o|D\/o/,
+    );
+    const partners = formal.querySelectorAll(".nr-partner");
+    expect(partners[0].querySelector("em")).toHaveTextContent("Zayn");
+    expect(partners[0].querySelector(".nr-parents")).toHaveTextContent(
+      "S/o Mr. Ibrahim & Mrs. Fathima",
+    );
+    expect(partners[1].querySelector("em")).toHaveTextContent("Aisha");
+    expect(partners[1].querySelector(".nr-parents")).toHaveTextContent(
+      "D/o Mr. Ahmed & Mrs. Zainab",
+    );
+    expect(formal.querySelector(".yg-families")).toBeNull();
+    rerender(
+      <NoorInvitation
+        invitation={{
+          ...noorSample,
+          weddingStory: {
+            partnerOne: " ",
+            partnerTwo: "S/o Kiran",
+            text: "Our first meeting",
+          },
+        }}
+      />,
+    );
+    expect(formal.querySelectorAll(".nr-parents")).toHaveLength(1);
+    expect(partners[1]).toHaveTextContent("S/o Kiran");
+    expect(formal).toHaveTextContent("Our first meeting");
+    rerender(
+      <NoorInvitation
+        invitation={{ ...noorSample, weddingStory: undefined }}
+      />,
+    );
+    expect(formal.querySelector(".nr-parents")).toBeNull();
+    expect(formal.querySelector(".nr-ampersand")).toHaveTextContent("&");
+  });
   it("keeps the Nikah date on the hero and provides directions for every ceremony", () => {
     const { container } = render(
       <NoorInvitation invitation={noorSample} demoPhotos={noorDemoPhotos} />,
