@@ -413,10 +413,6 @@ h1 span {
   --yg-reading: EB, Georgia, serif;
   --yg-title: Moda, Georgia, serif;
 }
-#cover .coverfoot .yg-links {
-  justify-content: flex-start;
-  color: #fff8ed;
-}
 #letter .yg-story {
   text-align: start;
   margin: 1.5rem 0;
@@ -450,8 +446,36 @@ h1 span {
   display: inline-flex;
   align-items: center;
 }
-#venue .yg-address button {
-  padding-inline: 0;
+#venue h2 {
+  font-weight: 700;
+  font-size: clamp(42px, 7vw, 102px);
+  letter-spacing: -0.035em;
+  line-height: 1.01;
+  text-wrap: balance;
+  margin-bottom: 0.36em;
+}
+@media (max-width: 740px) {
+  #venue h2 {
+    font-size: clamp(42px, 14vw, 80px);
+  }
+}
+#venue .venue-name {
+  letter-spacing: -0.015em;
+  font:
+    italic 400 clamp(30px, 3.2vw, 56px)/1.12 EB,
+    Georgia,
+    serif;
+  margin-bottom: 0.35em;
+}
+#agenda .details .map {
+  gap: 0.8em;
+  margin-top: 0.3rem;
+  padding: 0.45rem 0;
+  font-size: 0.9rem;
+}
+#agenda .map span,
+#venue .map span {
+  font-size: 1.25em;
 }
 
 /* Resolve tracking against each fitted line, even when the masthead shrinks. */

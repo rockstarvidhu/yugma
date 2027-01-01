@@ -28,3 +28,11 @@ export function eventCity(venue: WeddingVenue) {
     /^(Andhra Pradesh|Arunachal Pradesh|Assam|Bihar|Chhattisgarh|Goa|Gujarat|Haryana|Himachal Pradesh|Jharkhand|Karnataka|Kerala|Madhya Pradesh|Maharashtra|Manipur|Meghalaya|Mizoram|Nagaland|Odisha|Punjab|Rajasthan|Sikkim|Tamil Nadu|Telangana|Tripura|Uttar Pradesh|Uttarakhand|West Bengal)$/i;
   return state.test(last) ? (parts.at(-2) ?? "") : last;
 }
+
+export function eventVenueLabel(venue: WeddingVenue) {
+  const city = eventCity(venue);
+  const name = venue.name.trim();
+  return city && name.toLowerCase() !== city.toLowerCase()
+    ? [name, city].filter(Boolean).join(", ")
+    : name;
+}

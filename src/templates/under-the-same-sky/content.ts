@@ -38,15 +38,18 @@ export const skyDefaults = {
 export const skyDemo: Invitation = {
   timeZone: skyDefaults.timeZone,
   couple: { partnerOne: "Meera", partnerTwo: "Vihaan" },
+  weddingStory: {
+    partnerOne: "D/o Anitha & Rajesh",
+    partnerTwo: "S/o Kavita & Arjun",
+  },
   welcomeNote:
-    "For three years, we ended our calls with the same question. “Can you see the moon?”\nThis February, we get to stand beneath it together. And we’d love to have you beside us.",
+    "For three years, we ended our calls with the same question. “Can you see the moon?”\nOne of us would be out on the balcony, the other leaning out of a window, trying to find it between the buildings. Some nights we stayed on the phone until the clouds moved.\nThis February, we’ll stand side by side on the banks of Lake Pichola. When we look up at the moon, we’d love to have you there with us.",
   rsvp: { enabled: true },
   events: skyDefaults.events.map((event, i) => ({
     ...event,
     startsAt: "2027-02-" + ["13T11", "13T19", "14T16"][i] + ":00:00+05:30",
     endsAt: "2027-02-" + ["13T14", "13T22", "14T19"][i] + ":00:00+05:30",
     location: ["The Courtyard", "The Ballroom", "The Lakeside Lawn"][i],
-    dressCode: ["Garden colours", "Evening wear", "Indian formal"][i],
     venue: {
       name: "The Leela Palace",
       city: "Udaipur",

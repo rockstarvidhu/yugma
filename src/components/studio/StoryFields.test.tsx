@@ -2,7 +2,13 @@ import { cleanup, render, fireEvent, screen } from "@testing-library/react";
 import { afterEach, it, expect, vi } from "vitest";
 import { StoryFields } from "./StoryFields";
 afterEach(cleanup);
-it.each(["nayanakavya", "temple-vows", "contact-sheet", "noor"])(
+it.each([
+  "nayanakavya",
+  "temple-vows",
+  "contact-sheet",
+  "noor",
+  "under-the-same-sky",
+])(
   "preserves existing family text and handles optional prefixes in %s",
   (template) => {
     const onChange = vi.fn();
@@ -21,7 +27,9 @@ it.each(["nayanakavya", "temple-vows", "contact-sheet", "noor"])(
     );
     fireEvent.click(
       screen.getByText(
-        template === "noor" ? "Our story and family" : "Parents and family",
+        template === "noor" || template === "under-the-same-sky"
+          ? "Our story and family"
+          : "Parents and family",
       ),
     );
     expect(screen.getByLabelText("Family of Dev")).toHaveValue("Kiran");
