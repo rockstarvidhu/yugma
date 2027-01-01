@@ -114,7 +114,7 @@ export function TemplateCover({
           <div className="yv4-scribbled-photo">
             <Layer
               priority={priority}
-              src={scribbled + "/v3.1/photos/gallery-02-travel.webp"}
+              src={scribbled + "/v3.1/photos/alibag-36484488.webp"}
               name="yv4-art-base"
               sizes="200px"
             />

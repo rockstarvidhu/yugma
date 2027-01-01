@@ -31,13 +31,7 @@ export function NoorPhoto({
   return priority ? image : <span className="nr-photo-frame">{image}</span>;
 }
 
-export function NoorGallery({
-  photos,
-  sample = false,
-}: {
-  photos: InvitationImage[];
-  sample?: boolean;
-}) {
+export function NoorGallery({ photos }: { photos: InvitationImage[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLAnchorElement>(null);
   const [index, setIndex] = useState<number | null>(null);
@@ -61,9 +55,6 @@ export function NoorGallery({
           </span>
           <em>Our memories.</em>
         </h2>
-        {sample && (
-          <p className="nr-photo-credit">Fictional sample photographs</p>
-        )}
       </header>
       <div className="nr-album">
         {photos.map((photo, i) => (
@@ -120,7 +111,6 @@ export function NoorGallery({
           ×
         </button>
         {selected && <NoorPhoto photo={selected} priority />}
-        <p>{selected?.caption ?? selected?.alt}</p>
         {photos.length > 1 && (
           <div>
             <button aria-label="Previous photograph" onClick={() => move(-1)}>

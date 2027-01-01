@@ -14,21 +14,19 @@ export const scribbledSample = invitationSchema.parse({
     city: "Kochi",
     storyEnding: "...and somewhere along the way, we just knew this was it.",
     memoriesNote: "A few of our favourite moments...",
-    dateOnlyEventIds: ["mehendi", "sangeet"],
   },
-  // Midnight anchors a local calendar date. Only the wedding has a confirmed time.
   events: [
     {
       id: "mehendi",
       title: "Mehendi",
       motif: "mehendi",
-      startsAt: "2027-04-24T00:00:00+05:30",
+      startsAt: "2027-04-24T16:00:00+05:30",
     },
     {
       id: "sangeet",
       title: "Sangeet",
       motif: "sangeet",
-      startsAt: "2027-04-25T00:00:00+05:30",
+      startsAt: "2027-04-25T19:00:00+05:30",
     },
     {
       id: "wedding",
@@ -45,7 +43,7 @@ export const scribbledSample = invitationSchema.parse({
             city: "Kochi",
             address: "Fort Kochi, Kerala",
           }
-        : { name: "Kochi", address: "Kochi" },
+        : { name: "Lulu Bolgatty", city: "Kochi", address: "Kochi, Kerala" },
   })),
 });
 
@@ -57,42 +55,40 @@ function samplePhoto(file: string, alt: string, x: number, y: number) {
   };
 }
 
-// Only the demo editor and preview receive this media map.
+// Alibag beach series by Sourabh Narwade, https://www.pexels.com/license/.
+// The number in each filename is the original Pexels photo ID.
+const beachPortrait = samplePhoto(
+  "alibag-36484488",
+  "The couple smiling at each other on a rocky beach",
+  0.5,
+  0.44,
+);
+
 export const scribbledSamplePhotos = {
-  storyPortrait: samplePhoto(
-    "story-01-cafe",
-    "Fictional couple laughing at an outdoor café",
-    0.51,
-    0.47,
-  ),
+  storyPortrait: beachPortrait,
   storyDetail: samplePhoto(
-    "story-02-seaside",
-    "Fictional couple on seaside rocks at sunset",
-    0.53,
-    0.46,
+    "alibag-36484521",
+    "The couple holding hands and twirling at the water’s edge",
+    0.49,
+    0.45,
   ),
   galleryPortrait: samplePhoto(
-    "gallery-01-portrait",
-    "Fictional couple smiling together in a garden",
-    0.53,
-    0.43,
+    "alibag-36484489",
+    "A kiss on the forehead by the sea",
+    0.51,
+    0.35,
   ),
   gallerySunset: samplePhoto(
-    "gallery-02-travel",
-    "Fictional couple holding hands on a heritage lane",
+    "alibag-36484495",
+    "The couple walking barefoot towards the waves",
+    0.51,
     0.5,
-    0.49,
   ),
   galleryHands: samplePhoto(
-    "gallery-03-engagement",
-    "Fictional couple holding hands with an engagement ring",
-    0.49,
-    0.58,
+    "alibag-36484497",
+    "A joyful lift on the beach against a green headland",
+    0.5,
+    0.62,
   ),
-  cover: samplePhoto(
-    "gallery-01-portrait",
-    "Fictional couple smiling together in a garden",
-    0.53,
-    0.43,
-  ),
+  cover: beachPortrait,
 } satisfies LocalPhotos;

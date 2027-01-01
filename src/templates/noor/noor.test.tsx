@@ -168,7 +168,32 @@ describe("Noor private invitation", () => {
     );
     expect(container.querySelectorAll(".nr-sweep")).toHaveLength(2);
   });
-  it("deduplicates actual venues, preserves distinct pins and omits unverified directions", () => {
+  it("keeps the Nikah date on the hero and provides directions for every ceremony", () => {
+    const { container } = render(
+      <NoorInvitation invitation={noorSample} demoPhotos={noorDemoPhotos} />,
+    );
+    expect(container.querySelector(".nr-hero time")).toHaveTextContent(
+      /^14 February 2027$/,
+    );
+    expect(container.querySelector(".nr-formal")).not.toHaveTextContent(
+      /Sunday|The Courtyard|February/,
+    );
+    expect(container).not.toHaveTextContent(
+      /Asia\/Kolkata|Copy address|Fictional sample photographs/,
+    );
+    const events = within(
+      screen.getByRole("region", { name: "Wedding festivities" }),
+    );
+    expect(events.getAllByText("Kochi, Kerala")).toHaveLength(3);
+    const links = events.getAllByRole("link", { name: /Get directions/ });
+    expect(links).toHaveLength(3);
+    for (const link of links)
+      expect(
+        new URL(link.getAttribute("href")!).searchParams.get("destination"),
+      ).toContain("Garden Lane");
+    expect(screen.getByText("The Wedding Venue")).toBeVisible();
+  });
+  it("deduplicates venues and keeps street details in the map destination only", () => {
     const base = noorSample.events[0];
     const events = [
       base,
@@ -186,11 +211,19 @@ describe("Noor private invitation", () => {
     expect(
       venues.getAllByRole("heading", { name: base.venue.name }),
     ).toHaveLength(2);
-    expect(venues.getAllByRole("link")).toHaveLength(1);
-    expect(venues.getByRole("link")).toHaveAttribute(
-      "rel",
-      "noopener noreferrer",
-    );
+    const links = venues.getAllByRole("link", {
+      name: "Get directions to The Courtyard",
+    });
+    expect(links).toHaveLength(2);
+    expect(venues.getAllByText("Kochi, Kerala")).toHaveLength(2);
+    expect(venues.queryByText(/Garden Lane/)).toBeNull();
+    expect(
+      links.map((link) =>
+        new URL(link.getAttribute("href")!).searchParams.get("destination"),
+      ),
+    ).toEqual([expect.stringContaining("Garden Lane"), "10,76"]);
+    for (const link of links)
+      expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
   it("rehearses a decline without requiring guest count or issuing network writes", () => {
     const transport = vi.fn();
