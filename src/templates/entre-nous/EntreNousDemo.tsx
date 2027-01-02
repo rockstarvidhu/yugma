@@ -5,7 +5,6 @@ import { useLocalPhotos } from "@/components/studio/useLocalPhotos";
 import { entreNousPhotoSlots } from "@/lib/invitation-schema";
 import { entreNousPhotoLabels } from "./content";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
-import Link from "next/link";
 import "@/components/studio/studio.css";
 import { useState, type FormEvent } from "react";
 import { GuestStudio } from "@/components/studio/GuestStudio";
@@ -25,13 +24,7 @@ import {
 } from "./content";
 import { EntreNousInvitation } from "./EntreNousInvitation";
 
-export function EntreNousDemo({
-  editHref,
-  startEditing,
-}: {
-  editHref?: string;
-  startEditing: boolean;
-}) {
+export function EntreNousDemo({ startEditing }: { startEditing: boolean }) {
   const { photos, field, localPhotos, problem } =
     useLocalPhotos<(typeof entreNousPhotoSlots)[number]>();
   const [invitation, setInvitation] = useState(entreNousSample);
@@ -40,17 +33,6 @@ export function EntreNousDemo({
   const [dates, setDates] = useState<DateFields>({});
   const [issues, setIssues] = useState<Record<string, string>>({});
   const events = draft.events ?? [];
-
-  function showEditor() {
-    if (editHref) {
-      window.open(editHref, "_top");
-      return;
-    }
-    setDraft(invitation);
-    setDates({});
-    setIssues({});
-    setEditing(true);
-  }
 
   function showInvitation() {
     setEditing(false);
@@ -261,12 +243,6 @@ export function EntreNousDemo({
         gestureSoundtrack={entreNousSoundtrack.src}
         sample
       />
-      <footer className="entre-demo-footer">
-        <Link href="/templates">All templates</Link>
-        <button id="entre-open-invitation" type="button" onClick={showEditor}>
-          Personalize
-        </button>
-      </footer>
     </main>
   );
 }

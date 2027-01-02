@@ -258,28 +258,26 @@ export function ScribbledDemo({
   return (
     <div className="swl-demo">
       <DemoWatermark mode={edited ? "personalized" : "sample"} />
-      <nav className="swl-demo-nav" aria-label="Scribbled With Love preview">
-        <Link href="/templates">YUGMA invitations</Link>
-        <button
-          type="button"
-          ref={editorToggle}
-          aria-expanded={editing}
-          onClick={() => {
-            if (editHref) {
-              window.open(editHref, "_top");
-              return;
-            }
-            setEditing(!editing);
-          }}
-        >
-          {editing ? "Close preview editor" : "Try Your Details"}
-        </button>
-        {edited && (
-          <button type="button" onClick={reset}>
-            Reset to Sample
+      {!editHref && (
+        <nav className="swl-demo-nav" aria-label="Scribbled With Love preview">
+          <Link href="/templates">YUGMA invitations</Link>
+          <button
+            type="button"
+            ref={editorToggle}
+            aria-expanded={editing}
+            onClick={() => {
+              setEditing(!editing);
+            }}
+          >
+            {editing ? "Close preview editor" : "Try Your Details"}
           </button>
-        )}
-      </nav>
+          {edited && (
+            <button type="button" onClick={reset}>
+              Reset to Sample
+            </button>
+          )}
+        </nav>
+      )}
       <ScribbledPreviewContext.Provider
         value={{
           photos,

@@ -2,7 +2,6 @@
 
 import { useLocalPhotos } from "@/components/studio/useLocalPhotos";
 import { WeddingInput } from "@/components/studio/WeddingWindow";
-import Link from "next/link";
 import { GuestStudio } from "@/components/studio/GuestStudio";
 import { useRef, useState, type FormEvent } from "react";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
@@ -16,11 +15,9 @@ import { VowInVelvet } from "./VowInVelvet";
 
 export function VowInVelvetDemo({
   sample,
-  editHref,
   startEditing,
 }: {
   sample: Invitation;
-  editHref?: string;
   startEditing: boolean;
 }) {
   const [invitation, setInvitation] = useState(sample);
@@ -34,7 +31,7 @@ export function VowInVelvetDemo({
   const [editing, setEditing] = useState(startEditing);
 
   const [error, setError] = useState("");
-  const toggle = useRef<HTMLButtonElement>(null);
+  const preview = useRef<HTMLElement>(null);
 
   async function apply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -98,7 +95,11 @@ export function VowInVelvetDemo({
         sections={["couple", "content", "celebrations", "venue", "photos"]}
         close={() => {
           setEditing(false);
-          requestAnimationFrame(() => toggle.current?.focus());
+          requestAnimationFrame(() =>
+            preview.current
+              ?.querySelector<HTMLButtonElement>(".bp-shutter")
+              ?.focus(),
+          );
         }}
         preview={(data) => (
           <VowInVelvet demoPhotos invitation={data} publishedPhotos={photos} />
@@ -258,28 +259,8 @@ export function VowInVelvetDemo({
   }
 
   return (
-    <main className="bp-demo">
+    <main className="bp-demo" ref={preview}>
       <DemoWatermark mode={invitation === sample ? "sample" : "personalized"} />
-      <nav className="bp-demo-nav" aria-label="Vow in Velvet preview">
-        <Link href="/templates">All templates</Link>
-        <button
-          type="button"
-          ref={toggle}
-          aria-expanded={editing}
-          aria-controls={editing ? "preview-editor" : undefined}
-          disabled={applying}
-          onClick={() => {
-            if (editHref) {
-              window.open(editHref, "_top");
-              return;
-            }
-            setError("");
-            setEditing(!editing);
-          }}
-        >
-          {editing ? "Close preview editor" : "Personalize"}
-        </button>
-      </nav>
       <VowInVelvet
         demoPhotos
         invitation={invitation}
