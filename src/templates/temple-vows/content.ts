@@ -82,10 +82,6 @@ export const templeSample: Invitation = {
   timeZone: "Asia/Kolkata",
   temple: {
     mainEventId: "muhurtham",
-    partnerOneBio:
-      "An architect who sketches temple courtyards and makes filter coffee for two.",
-    partnerTwoBio:
-      "A violinist who knows every jasmine seller on her walk home.",
     story:
       "We first met on the steps of a music hall in Chennai. The evening rain had started, the last bus had gone, and one small umbrella took us both home.",
   },
