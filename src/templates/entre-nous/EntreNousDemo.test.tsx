@@ -29,6 +29,7 @@ function openInvitation() {
 
 test("plays the supplied song when the guest opens the entrance cover", () => {
   const { container } = render(<EntreNousDemo startEditing={false} />);
+  expect(screen.queryByText(/^(All templates|Personalize)$/i)).toBeNull();
   expect(screen.getByRole("heading", { name: "Arjun & Radha" })).toBeVisible();
   expect(screen.getByText("Marriage Invitation")).toBeVisible();
   expect(screen.queryByRole("region", { name: "Wedding Events" })).toBeNull();

@@ -19,6 +19,13 @@ import { ScribbledDemo } from "./ScribbledDemo";
 afterEach(cleanup);
 
 describe("Scribbled With Love", () => {
+  it("keeps the public demo free of storefront links", () => {
+    render(<ScribbledDemo editHref="/create/scribbled-with-love" />);
+    expect(
+      screen.queryByText(/^(YUGMA invitations|Try Your Details)$/i),
+    ).toBeNull();
+  });
+
   it("lists the demo without configuring a commercial price", () => {
     expect(
       templateRegistry.get("scribbled-with-love")?.listing?.price,

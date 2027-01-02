@@ -507,22 +507,10 @@
   color: #f5ebd9;
   background: #310818;
 }
-.bp-demo > .bp-invite {
-  height: calc(100dvh - 4.25rem);
-}
-.bp-demo-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem clamp(0.8rem, 4vw, 2.5rem);
-  background: #270713;
-}
 .bp-demo :is(a, button):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
-.bp-demo-nav button,
 .bp-editor button {
   min-height: 2.75rem;
   padding: 0.5rem 0.9rem;
