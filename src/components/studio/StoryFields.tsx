@@ -36,6 +36,7 @@ export function StoryFields({
     "contact-sheet",
     "nayanakavya",
     "temple-vows",
+    "wedding-gazette",
     "noor",
     "under-the-same-sky",
     "the-terrace",
@@ -45,6 +46,7 @@ export function StoryFields({
   const showAddress = [
     "vow-in-velvet",
     "temple-vows",
+    "wedding-gazette",
     "contact-sheet",
     "nayanakavya",
     "kalyani",

@@ -4,7 +4,7 @@ import type { Invitation, InvitationDraft } from "@/lib/invitation-schema";
 export const gazetteListing = {
   templateId: "wedding-gazette",
   name: "The Wedding Gazette",
-  paletteLabel: "Vintage newsprint, black ink and crimson",
+  paletteLabel: "White newsprint, black ink and crimson",
   description:
     "Your wedding makes the front page, with a love story, a photo spread and a tear-off reply card.",
   demoUrl: "/demo/wedding-gazette",
@@ -19,7 +19,7 @@ export const gazetteListing = {
     ["Front page", "Your names, wedding date and cover photograph."],
     [
       "In pictures",
-      "Your story and up to seven photographs in black and white.",
+      "Your story and up to seven photographs in a newspaper photo spread.",
     ],
     [
       "The weekend",
@@ -41,13 +41,17 @@ export const gazetteDefaults = {
 export const gazetteDemo: Invitation = {
   timeZone: gazetteDefaults.timeZone,
   couple: { partnerOne: "Maya", partnerTwo: "Dev" },
+  weddingStory: {
+    partnerOne: "D/o Latha & Rajan\nRose Villa, Fort Kochi",
+    partnerTwo: "S/o Meera & Anand\nNandanam, Aluva",
+  },
   welcomeNote:
-    "It began with a cup of coffee.\nA rainy afternoon in Kochi. Two strangers waiting for the same table. One very good excuse to stay.\n“We missed the last ferry home.”",
+    "It began with a cup of coffee\nOn a wet afternoon in Kochi, Maya and Dev were both waiting for the only free table at a café by the jetty. They agreed to share it until the rain stopped. By the time the waiter came to stack the chairs, the sun had been out for hours.\n“We missed the last ferry home.”",
   closingNote: "With love,",
   rsvp: { enabled: true },
   events: gazetteDefaults.events.map((e, i) => ({
     ...e,
-    startsAt: "2027-12-" + ["11T11", "11T19", "12T10"][i] + ":00:00+05:30",
+    startsAt: "2027-01-" + ["24T11", "24T19", "25T06"][i] + ":00:00+05:30",
     location: ["The Courtyard", "The Garden", "The Pavilion"][i],
     venue: {
       name: "Bolgatty Palace",
@@ -58,14 +62,14 @@ export const gazetteDemo: Invitation = {
     },
   })),
 };
-export const gazettePhotos = [9, 12, 14, 10, 16, 4, 0].map((id, i) => ({
+export const gazettePhotos = [9, 12, 16, 10, 14, 4, 0].map((id, i) => ({
   src: "/all-of-us/" + id + ".webp",
   alt: [
     "The happy couple among water lilies",
     "Together on a hillside",
-    "Hand in hand",
-    "A kiss among the lotus blossoms",
     "Across the lake",
+    "A kiss among the lotus blossoms",
+    "Hand in hand",
     "In bloom",
     "Up in the clouds",
   ][i],

@@ -53,7 +53,7 @@ import { hoursDemo } from "@/templates/after-hours/content";
 
 const samples: Record<string, Invitation> = {
   "the-long-way": longWaySample,
-  "wedding-gazette": gazetteDemo,
+  "wedding-gazette": { ...gazetteDemo, weddingStory: undefined },
   mazha: mazhaSample,
   noor: noorSample,
   "after-hours": hoursDemo,
@@ -352,7 +352,7 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
             }
           />
         ))}
-        {slug === "the-long-way" && (
+        {(slug === "the-long-way" || slug === "wedding-gazette") && (
           <StoryFields
             template={slug}
             couple={draft.couple}
@@ -391,16 +391,14 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
             }
           />
           {slug === "wedding-gazette" && (
-            <>
-              <StudioField
-                path="closingNote"
-                label="Closing message"
-                multiline
-                issues={errors}
-                value={draft.closingNote}
-                onChange={(v) => update({ closingNote: v || undefined })}
-              />
-            </>
+            <StudioField
+              path="closingNote"
+              label="Closing message"
+              multiline
+              issues={errors}
+              value={draft.closingNote}
+              onChange={(v) => update({ closingNote: v || undefined })}
+            />
           )}
           {(slug === "wedding-gazette" || slug === "after-hours") && (
             <label>
