@@ -19,7 +19,7 @@
   display: grid;
   justify-items: center;
   align-content: start;
-  gap: clamp(1rem, 3vw, 2.5rem);
+  gap: 0;
   min-height: 100svh;
   isolation: isolate;
 }
@@ -84,6 +84,8 @@
   background-color: #d99d83;
 }
 .tv-cover {
+  /* Keep the date above the temple spire, including when names wrap. */
+  grid-template-rows: 1fr 1fr;
   position: relative;
   display: grid;
   align-items: start;
@@ -111,7 +113,8 @@
 .tv-cover-copy {
   display: grid;
   justify-items: center;
-  margin: 24svh auto 38cqw;
+  align-self: end;
+  margin: 19svh auto 0;
   width: min(76%, 27rem);
   overflow-wrap: anywhere;
   text-shadow: 0 1px 16px #ffdcb1a8;
@@ -148,7 +151,7 @@
   line-height: 0.82;
 }
 .tv-cover-date {
-  margin-top: 0.62em;
+  margin-top: 0.45em;
 }
 .tv-ornament {
   display: flex;
@@ -465,17 +468,11 @@
     0 20px 38px #20081072;
 }
 .tv-embedded .tv-cover-copy {
-  margin-block: 53cqw 12cqw;
+  margin-block: 35cqw 0;
 }
 @media (max-width: 520px) {
   .tv-suite {
     --tv-page-width: 100%;
-    gap: 0;
-  }
-}
-@media (max-width: 520px) and (min-aspect-ratio: 11/20), (max-height: 620px) {
-  .tv-opening .tv-cover-copy {
-    margin-block-start: 21svh;
   }
 }
 @media (max-height: 480px) {
@@ -786,13 +783,10 @@
 
 .tv-cover .tv-cover-date {
   letter-spacing: 0.01em;
-  font-size: clamp(1.22rem, min(6.5cqw, 4.25svh), 2rem);
+  font-size: clamp(1.1rem, min(5.85cqw, 3.8svh), 1.8rem);
   text-transform: none;
   line-height: 1.25;
   color: #471c10;
-}
-.tv-embedded .tv-cover-copy {
-  margin-block-start: 46cqw;
 }
 
 /* Invitation details */
@@ -829,9 +823,11 @@
   object-fit: cover;
 }
 .tv-portrait[data-sample] img {
-  transform: scale(2.55) translate(-12.5%, 33%);
+  object-position: center 35%;
+  transform: scale(2.55) translate(-12.5%, 30%);
 }
 .tv-partners > div + div .tv-portrait[data-sample] img {
+  object-position: center;
   transform: scale(2.55) translate(21%, 26.5%);
 }
 .tv-partners {
