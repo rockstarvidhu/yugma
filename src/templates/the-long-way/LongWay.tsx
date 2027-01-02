@@ -19,7 +19,7 @@ export const longWayListing = {
     ],
     ["The destination", "Directions and a postcard reply preview."],
   ],
-  paletteLabel: "Ivory, antique gold and burgundy",
+  paletteLabel: "Ivory, antique gold and twilight blue",
   demoUrl: "/demo/the-long-way",
   personalizeUrl: "/demo/the-long-way?personalize=1#preview-editor",
   preview: {
@@ -86,7 +86,10 @@ export function LongWay({
           },
           events: invitation.events.map((e) => ({
             name: e.title,
-            icon: e.title.toLowerCase(),
+            icon:
+              e.motif && e.motif !== "celebration"
+                ? e.motif
+                : e.title.toLowerCase(),
             start: e.startsAt,
             end: e.endsAt,
             place: eventVenueLabel(e.venue),

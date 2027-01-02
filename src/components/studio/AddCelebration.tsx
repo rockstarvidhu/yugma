@@ -5,6 +5,7 @@ import type { DraftEvent } from "@/lib/studio/draft-fields";
 import { EventArt } from "@/templates/mazha/EventArt";
 import { mazhaAssets } from "@/templates/mazha/assets";
 import { encoreIllustrations } from "@/templates/encore/sample";
+import { longWayMotifs } from "@/templates/the-long-way/motifs";
 import { V4Icon } from "../storefront/V4Icon";
 import "./celebration.css";
 
@@ -36,6 +37,8 @@ const noor: Partial<Record<Motif, string>> = {
 };
 function illustrations(template: string, river: boolean) {
   const all = Object.keys(labels) as Motif[];
+  if (template === "the-long-way")
+    return all.filter((m) => m !== "celebration" && m in longWayMotifs);
   if (template === "mazha" && river) return all;
   if (template === "mazha")
     return all.filter((m) => original[m] || m === "none");
@@ -45,6 +48,29 @@ function illustrations(template: string, river: boolean) {
 }
 function art(template: string, river: boolean, m: Motif) {
   if (m === "none") return null;
+  if (template === "the-long-way") {
+    const positions: Partial<Record<Motif, string>> = {
+      mehendi: "left top",
+      haldi: "right top",
+      sangeet: "left center",
+      "wedding-rings": "right center",
+      reception: "left bottom",
+    };
+    return (
+      <span
+        aria-hidden="true"
+        style={{
+          width: "90%",
+          height: "auto",
+          aspectRatio: "2.26",
+          marginBlock: "auto",
+          backgroundImage: "url(/the-long-way/web/celebrations.webp)",
+          backgroundSize: "202% 304%",
+          backgroundPosition: positions[m],
+        }}
+      />
+    );
+  }
   if (template === "mazha" && river) return <EventArt motif={m} />;
   const src =
     template === "noor"
@@ -92,20 +118,25 @@ export function AddCelebration({
   const [day, time] = initial?.startsAt
     ? localEventTime(initial.startsAt, "Asia/Kolkata").split("T")
     : [date, "16:00"];
-  const [motif, setMotif] = useState<Motif | undefined>(initial?.motif);
+  const road = template === "the-long-way";
+  const [motif, setMotif] = useState<Motif | undefined>(
+    road && initial?.motif === "celebration" ? undefined : initial?.motif,
+  );
   const [error, setError] = useState("");
   const options = illustrations(template, river);
   const names = {
     ...labels,
-    ...(river
-      ? { "wedding-rings": "Lamp", "welcome-dinner": "Sadya" }
-      : template === "noor"
-        ? {
-            "wedding-rings": "Ivory blossoms",
-            mehendi: "Emerald Mehendi",
-            reception: "Espresso brass",
-          }
-        : {}),
+    ...(road
+      ? longWayMotifs
+      : river
+        ? { "wedding-rings": "Lamp", "welcome-dinner": "Sadya" }
+        : template === "noor"
+          ? {
+              "wedding-rings": "Ivory blossoms",
+              mehendi: "Emerald Mehendi",
+              reception: "Espresso brass",
+            }
+          : {}),
   };
   const automatic =
     options.find(
@@ -153,7 +184,11 @@ export function AddCelebration({
       title: title.trim(),
       startsAt,
       endsAt,
-      motif: options.length ? (motif ?? automatic) : initial?.motif,
+      motif: road
+        ? (motif ?? "celebration")
+        : options.length
+          ? (motif ?? automatic)
+          : initial?.motif,
       venue: same
         ? venue
         : {
@@ -273,7 +308,11 @@ export function AddCelebration({
           <details>
             <summary>
               Illustration ·{" "}
-              {motif ? names[motif] : "Auto (" + names[automatic] + ")"}
+              {motif
+                ? names[motif]
+                : road
+                  ? "Automatic"
+                  : "Auto (" + names[automatic] + ")"}
             </summary>
             <div className="celebration-illustrations">
               <button

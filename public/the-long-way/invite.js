@@ -29,7 +29,7 @@
     function row(e) {
       const el = document.createElement("div");
       el.innerHTML =
-        '<label>Ceremony<input required maxlength="64"></label><label>Starts<input type="datetime-local" required></label><button type="button">Remove</button>';
+        '<label>Ceremony<input required maxlength="64"></label><label>Starts<input type="datetime-local" required></label><label>Illustration<select><option value="">Automatic</option><option value="mehendi">Mehendi</option><option value="haldi">Haldi</option><option value="sangeet">Sangeet</option><option value="wedding">Wedding</option><option value="reception">Reception</option><option value="none">None</option></select></label><button type="button">Remove</button>';
       el.children[0].firstChild.nextSibling.value = e.name;
       el.querySelector("[type=datetime-local]").value = e.start.slice(0, 16);
       el.querySelector("button").onclick = () => {
@@ -59,12 +59,13 @@
         const [n, d] = el.querySelectorAll("input");
         return {
           name: n.value.trim(),
-          icon: n.value.trim().toLowerCase(),
+          icon: el.querySelector("select").value,
           start: d.value + ":00+05:30",
         };
       });
       config.date = (
-        config.events.find((v) => v.icon === "wedding") || config.events[0]
+        config.events.find((v) => v.name.toLowerCase() === "wedding") ||
+        config.events[0]
       ).start;
       editor.close();
       editor.remove();
@@ -182,7 +183,12 @@
         <a class="scroll" href="#invitation" aria-label="Read invitation"></a>
       </section>`;
     }
-    function illustration(icon) {
+    function illustration(e) {
+      if (e.icon === "none") return "";
+      const custom = clean(e.illustration);
+      if (custom)
+        return `<div class="object"><img src="${custom}" alt=""></div>`;
+      const icon = e.icon || e.name;
       const scene = /meh[ae]nd[iy]|henna/i.test(icon)
         ? "mehendi"
         : /haldi|turmeric/i.test(icon)
@@ -193,8 +199,10 @@
               ? "reception"
               : /wedding|phera|muhur/i.test(icon)
                 ? "wedding"
-                : "botanical";
-      return `<div class="painting ${scene}" aria-hidden="true"></div>`;
+                : "";
+      return scene
+        ? `<div class="object"><div class="painting ${scene}" aria-hidden="true"></div></div>`
+        : "";
     }
     const mapLink = (o) =>
       /^https:\/\//i.test(o.map)
@@ -206,7 +214,7 @@
     const para = (s) => (s ? "<p>" + esc(s) + "</p>" : "");
     function event(e) {
       const loc = e.address || e.map ? { ...e, name: e.place || "" } : c.venue;
-      return `<article ${(c.primary ? e.id === c.primary : e.start === c.date) ? "data-yg-main" : ""} class="frame"><div class="object">${clean(e.illustration) ? '<img src="' + clean(e.illustration) + '" alt="">' : illustration(e.icon || e.name)}</div>
+      return `<article ${(c.primary ? e.id === c.primary : e.start === c.date) ? "data-yg-main" : ""} class="frame">${illustration(e)}
           <h3>${esc(e.name)}</h3>
           <time datetime="${esc(e.start)}">${esc(fmt(e.start, { weekday: "short", day: "numeric", month: "long" }))}
           <span>${esc(fmt(e.start, { hour: "numeric", minute: "2-digit", hour12: true }))}${e.end ? " – " + esc(fmt(e.end, { hour: "numeric", minute: "2-digit", hour12: true })) : ""}</span></time>${para(e.place || c.venue?.name)}${para(e.description)}${para(e.arrivalNote)}${loc ? link(loc) : ""}</article>`;

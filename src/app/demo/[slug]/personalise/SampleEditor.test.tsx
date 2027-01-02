@@ -96,3 +96,22 @@ it("restores RSVP and keeps the ceremony clock on IST", async () => {
   fireEvent.click(screen.getByRole("button", { name: /^Celebrations/ }));
   expect(screen.getByText("Times in India Standard Time")).toBeTruthy();
 });
+
+it("keeps each Long Way ceremony when choosing or hiding its painting", async () => {
+  render(<SampleEditor slug="the-long-way" title="The Long Way" />);
+  const fields = screen.getAllByLabelText(/Illustration/);
+  fireEvent.change(fields[0], { target: { value: "none" } });
+  fireEvent.change(fields[1], { target: { value: "reception" } });
+  fireEvent.click(screen.getByRole("button", { name: "Preview" }));
+  const frame = await screen.findByTitle("The Long Way wedding invitation");
+  const programme = JSON.parse(frame.getAttribute("data-programme")!);
+  expect(programme.events).toHaveLength(fields.length);
+  expect(programme.events[0]).toMatchObject({
+    icon: "none",
+    start: expect.any(String),
+    place: expect.any(String),
+    map: expect.any(String),
+  });
+  expect(programme.events[1].icon).toBe("reception");
+  expect(programme.events[2].icon).toBe("sangeet");
+});

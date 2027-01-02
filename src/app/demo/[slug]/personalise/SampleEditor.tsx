@@ -26,6 +26,7 @@ import {
 } from "@/lib/invitation-schema";
 import { readEditorSnapshot, type DateFields } from "@/lib/studio/draft-fields";
 import { localEventTime } from "@/lib/preview-invitation";
+import { longWayMotifs } from "@/templates/the-long-way/motifs";
 import { riverMotifLabels } from "@/templates/mazha/content";
 import { MazhaInvitation } from "@/templates/mazha/MazhaInvitation";
 import { mazhaSample, mazhaSamplePhotos } from "@/templates/mazha/sample";
@@ -457,7 +458,12 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
                   setDates({ ...dates, [event.id]: value })
                 }
                 details={{
-                  motifLabels: slug === "mazha" ? riverMotifLabels : undefined,
+                  motifLabels:
+                    slug === "the-long-way"
+                      ? longWayMotifs
+                      : slug === "mazha"
+                        ? riverMotifLabels
+                        : undefined,
                   localEnd: ends[event.id] ?? local(event.endsAt),
                   updateEnd: (v) => setEnds({ ...ends, [event.id]: v }),
                   coordinateInput: pins[event.id] ?? "",
