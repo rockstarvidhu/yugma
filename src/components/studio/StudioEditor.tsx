@@ -1901,7 +1901,9 @@ export function StudioEditor({
                   <>
                     {events.map((event, index) => (
                       <StudioEventFields
-                        showDressCode={key !== "contact-sheet"}
+                        showDressCode={
+                          key !== "contact-sheet" && key !== "all-of-us"
+                        }
                         weddingVenue={!baptism}
                         quickZone={
                           quick && index === primary ? displayZone : undefined

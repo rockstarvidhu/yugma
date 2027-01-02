@@ -3,6 +3,7 @@ import { afterEach, it, expect, vi } from "vitest";
 import { StoryFields } from "./StoryFields";
 afterEach(cleanup);
 it.each([
+  "all-of-us",
   "nayanakavya",
   "temple-vows",
   "contact-sheet",
@@ -30,7 +31,8 @@ it.each([
     );
     fireEvent.click(
       screen.getByText(
-        template === "noor" ||
+        template === "all-of-us" ||
+          template === "noor" ||
           template === "the-terrace" ||
           template === "under-the-same-sky" ||
           template === "mazha"
@@ -67,7 +69,7 @@ it.each([
     expect(onChange).toHaveBeenLastCalledWith({ ...value, partnerTwo: "" });
   },
 );
-it("keeps the plain family fields for All of Us", () => {
-  render(<StoryFields template="all-of-us" couple={{}} onChange={vi.fn()} />);
+it("keeps the plain family fields for After Hours", () => {
+  render(<StoryFields template="after-hours" couple={{}} onChange={vi.fn()} />);
   expect(screen.queryByLabelText(/Prefix for/)).toBeNull();
 });
