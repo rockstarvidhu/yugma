@@ -275,12 +275,10 @@ export function TempleInvitation({
     {
       name: couple.partnerOne,
       family: weddingStory?.partnerOne?.trim(),
-      bio: temple?.partnerOneBio,
     },
     {
       name: couple.partnerTwo,
       family: weddingStory?.partnerTwo?.trim(),
-      bio: temple?.partnerTwoBio,
     },
   ];
   const hasFamily = partners.some((p) => p.family);
@@ -344,14 +342,12 @@ export function TempleInvitation({
         <EventProgramme events={invitation.events} timeZone={timeZone} />
       </Scene>
       {(temple?.story ||
-        temple?.partnerOneBio ||
-        temple?.partnerTwoBio ||
         hasStoryNote(invitation) ||
         portraits.some(Boolean) ||
         demo) && (
         <Scene art="garden" title="Our story">
           <dl className="tv-partners" data-family={hasFamily || undefined}>
-            {partners.map(({ name, family, bio }, i) => {
+            {partners.map(({ name, family }, i) => {
               const photo =
                 portraits[i] ?? (demo ? templeSampleAlbum[2] : undefined);
               return (
@@ -389,7 +385,6 @@ export function TempleInvitation({
                       {family}
                     </dd>
                   )}
-                  {bio && <dd>{bio}</dd>}
                 </div>
               );
             })}

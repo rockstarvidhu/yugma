@@ -15,23 +15,14 @@ export function TempleFields({
   return (
     <fieldset className="temple-fields">
       <legend>Couple and story</legend>
-      {(
-        [
-          ["partnerOneBio", draft.couple?.partnerOne || "First partner"],
-          ["partnerTwoBio", draft.couple?.partnerTwo || "Second partner"],
-          ["story", "Our story"],
-        ] as const
-      ).map(([key, name]) => (
-        <StudioField
-          key={key}
-          path={"temple." + key}
-          label={key === "story" ? name : "About " + name}
-          multiline
-          value={details[key]}
-          onChange={(value) => onChange({ ...details, [key]: value })}
-          issues={issues}
-        />
-      ))}
+      <StudioField
+        path="temple.story"
+        label="Our story"
+        multiline
+        value={details.story}
+        onChange={(story) => onChange({ ...details, story })}
+        issues={issues}
+      />
       <label>
         Save the date ceremony
         <select
