@@ -836,7 +836,7 @@ form .cta {
   }
   .credit {
     width: 100%;
-    padding: 0 6vw max(14svh, 90px);
+    padding: 0 6vw max(17svh, 104px);
   }
   .credit h3 {
     font-size: min(16vw, 8svh);
@@ -1203,4 +1203,21 @@ dialog {
   letter-spacing: 0.03em;
   text-transform: none;
   font-size: 16px;
+}
+#programme .credit .line {
+  margin-top: 12px;
+  padding: 8px 16px;
+  gap: 9px;
+  border: 1px solid #f4d59f99;
+  border-radius: 999px;
+  color: var(--gold);
+  background: #0a090866;
+  font-size: 0.875rem;
+}
+#programme .credit .line span {
+  font-size: 18px;
+}
+#programme .credit .line:is(:hover, :focus-visible) {
+  color: var(--ink);
+  background: var(--gold);
 }
