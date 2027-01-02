@@ -13,6 +13,7 @@ import { z } from "zod";
 import { useRouter } from "next/navigation";
 import { useState, useDeferredValue, useEffect } from "react";
 import { GuestStudio } from "@/components/studio/GuestStudio";
+import { StoryFields } from "@/components/studio/StoryFields";
 import { StudioField } from "@/components/studio/StudioField";
 import { StudioEventFields } from "@/components/studio/StudioEventFields";
 import {
@@ -52,7 +53,7 @@ import { hoursDemo } from "@/templates/after-hours/content";
 
 const samples: Record<string, Invitation> = {
   "the-long-way": longWaySample,
-  "wedding-gazette": gazetteDemo,
+  "wedding-gazette": { ...gazetteDemo, weddingStory: undefined },
   mazha: mazhaSample,
   noor: noorSample,
   "after-hours": hoursDemo,
@@ -383,6 +384,12 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
           />
           {slug === "wedding-gazette" && (
             <>
+              <StoryFields
+                template={slug}
+                couple={draft.couple}
+                value={draft.weddingStory}
+                onChange={(weddingStory) => update({ weddingStory })}
+              />
               <StudioField
                 path="closingNote"
                 label="Closing message"

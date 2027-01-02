@@ -1,11 +1,4 @@
 "use client";
-import { sameGuestVenue } from "@/lib/venue-directions";
-import {
-  FamilyStory,
-  GuestLinks,
-  AddressCopy,
-  hasStoryNote,
-} from "../GuestDetails";
 import { heroDetails } from "../ceremony";
 import { guestTracks } from "../guest-tracks";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
@@ -18,7 +11,6 @@ import { useEffect, useRef, useState } from "react";
 import type { InvitationImage } from "@/lib/invitation-schema";
 import type { InvitationTemplateProps } from "../types";
 import { MazhaRsvp } from "../mazha/MazhaRsvp";
-import { mainCeremony } from "../all-of-us/content";
 import { sheetDirections } from "../contact-sheet/ContactSheet";
 import { gazettePhotos } from "./content";
 type Props = InvitationTemplateProps & { demo?: boolean };
@@ -73,7 +65,7 @@ export function WeddingGazette(props: Props) {
         title="The Wedding Gazette wedding invitation"
         style={{
           display: "block",
-          background: "#f5e9d6",
+          background: "#fff",
           width: "100%",
           margin: "auto",
           height: "100dvh",
@@ -89,7 +81,6 @@ export function WeddingGazette(props: Props) {
 function Gazette(props: Props & { mount: HTMLElement }) {
   const { invitation, demo, mount, liveRsvpSlug } = props;
   const { events, couple, timeZone } = invitation;
-  const main = mainCeremony(invitation);
   const hero = heroDetails("wedding-gazette", invitation);
   const resolved: InvitationImage[] = resolveGazettePhotos(props);
   const photos: InvitationImage[] = [];
@@ -104,24 +95,13 @@ function Gazette(props: Props & { mount: HTMLElement }) {
       doc.dispatchEvent(new Event("gazette-stop"));
     };
   }, [mount, key]);
-  if (!main) return null;
+  if (!hero) return null;
+  const main = hero.event;
   const names = couple.partnerOne + " & " + couple.partnerTwo;
   const format = (iso: string, opts: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat("en-GB", { timeZone, ...opts }).format(
       Date.parse(iso),
     );
-  const venue = main.venue;
-  const same = events.every((e) => sameGuestVenue(e.venue, venue));
-  const map = (v: typeof venue) => (
-    <a
-      className="cap"
-      href={sheetDirections(v)}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      Open Google Maps ↗
-    </a>
-  );
   const picture = (i: number) => {
     const p: InvitationImage | undefined = photos[i];
     if (!p) return null;
@@ -156,184 +136,138 @@ function Gazette(props: Props & { mount: HTMLElement }) {
   const body = story.length > 1 ? story[1] : story[0];
   const reply =
     invitation.rsvp?.enabled && (demo || liveRsvpSlug || props.privateDraftId);
-  const doves = (
-    <svg className="doves" aria-hidden="true">
-      <use href="#birds" />
-    </svg>
-  );
-  let page = 1;
-  const header = () => (
-    <header>
-      The Wedding Gazette <span>{String(++page).padStart(2, "0")}</span>
-    </header>
-  );
-  const albumStart = body ? 4 : 1;
-  const album = photos.slice(albumStart).filter(Boolean);
-  const imageCaption = (i: number) => (
-    <figure key={i}>
-      {picture(photos.indexOf(album[i]))}
-      <figcaption>
-        Fig. 0{i + 1}
-        {demo && photos === gazettePhotos ? " · " + album[i].alt : ""}
-      </figcaption>
-    </figure>
-  );
+  const family = invitation.weddingStory;
+  const hasFamilies = family?.partnerOne?.trim() || family?.partnerTwo?.trim();
+  const images = photos.map((p, i) => (p ? i : -1)).filter((i) => i >= 0);
+  const lead = images[0];
+  const inset = body ? images[1] : undefined;
+  const album = images.filter((i) => i !== lead && i !== inset);
   return (
     <main>
       <section id="front">
-        {doves}
         <div className="mast">The Wedding Gazette</div>
-        <div className="line cap gazette-facts">
-          <time dateTime={main.startsAt}>{hero?.when}</time>
-          <span>{hero?.place}</span>
-        </div>
-        <h1>
-          <span className={"names" + (names.length > 10 ? " long" : "")}>
-            {names}
-          </span>
-          <em>
-            are getting{" "}
-            <span className="mark">
-              married!
-              <svg viewBox="0 0 165 18">
-                <path d="M3 15Q84 -3 162 10" />
-              </svg>
+        <div className="lead">
+          <h1>
+            <span className={"names" + (names.length > 12 ? " long" : "")}>
+              {names}
             </span>
-          </em>
-        </h1>
-        {photos[0] && (
-          <figure>
-            {picture(0)}
-            <figcaption>The happy couple, caught on film.</figcaption>
-          </figure>
-        )}
+            <em>are getting married!</em>
+            <time dateTime={main.startsAt}>{hero.date}</time>
+          </h1>
+          {lead !== undefined && picture(lead)}
+        </div>
+      </section>
+      <section id="couple">
+        <h2 className="rubric">The invitation</h2>
         <p className="invite">
           {invitation.hosts?.length
             ? invitation.hosts.join(" · ")
-            : "Together with our families,"}
-          <br />
+            : "Together with our families,"}{" "}
           we invite you to celebrate our wedding.
         </p>
-        <GuestLinks venue={venue} target="weekend" />
+        {hasFamilies && (
+          <dl className="families">
+            {(["partnerOne", "partnerTwo"] as const).map((k) => (
+              <div key={k}>
+                <dt dir="auto">{couple[k]}</dt>
+                {family?.[k]?.trim() && <dd dir="auto">{family[k].trim()}</dd>}
+              </div>
+            ))}
+          </dl>
+        )}
       </section>
-      {(body || hasStoryNote(invitation)) && (
+      {(body || family?.text?.trim()) && (
         <section id="story">
-          {header()}
-          <div className="cap red">
-            {body ? "The love story" : "Our families"}
-          </div>
-          {body && (
-            <>
-              <h2>{heading}</h2>
-              <div className={"column" + (!photos[1] ? " solo" : "")}>
-                {picture(1)}
-                <p className="drop">{body}</p>
-              </div>
-            </>
-          )}
-          {story.length > 2 && (
-            <blockquote className="storyText">
-              {story.slice(2).join("\n")}
-            </blockquote>
-          )}
-          <FamilyStory invitation={invitation} />
-          {body && photos[2] && (
-            <div className="pair">
-              <div>
-                {picture(2)}
-                <div className="pen">just us ↗</div>
-              </div>
-              {picture(3)}
+          <h2 className="rubric">Our story</h2>
+          <div className="feature">
+            <div>
+              {body && story.length > 1 && <h3>{heading}</h3>}
+              {body && (
+                <p className="drop" dir="auto">
+                  {body}
+                </p>
+              )}
+              {family?.text?.trim() && (
+                <p className={body ? "" : "drop"} dir="auto">
+                  {family.text}
+                </p>
+              )}
+              {story.length > 2 && (
+                <blockquote>{story.slice(2).join("\n")}</blockquote>
+              )}
             </div>
-          )}
-        </section>
-      )}
-      {album.length > 0 && (
-        <section id="album">
-          {header()}
-          <h2 className="italic">In Pictures</h2>
-          <div className="rule cap">From the archives</div>
-          {imageCaption(0)}
-          <div className="two">
-            {album.slice(1).map((_, i) => imageCaption(i + 1))}
+            {inset !== undefined && picture(inset)}
           </div>
-          <div className="cap hint">Tap a photograph to enlarge</div>
         </section>
       )}
       <section id="weekend">
-        {header()}
-        <h2 className="italic">
-          {events.length === 1 ? "The Big Day" : "The Weekend"}
-        </h2>
-        <div className="rule cap">Special edition</div>
-        {events.map((e) => (
-          <article
-            data-main={e === main || undefined}
-            data-yg-main={e === main || undefined}
-            key={e.id}
-            className="event"
-          >
-            <div>
-              <h3>{e.title}</h3>
-              <div className="cap">
-                {format(e.startsAt, { day: "numeric", month: "short" })} ·{" "}
+        <h2 className="rubric">Wedding celebrations</h2>
+        <div className="programme">
+          {events.map((e) => (
+            <article
+              key={e.id}
+              className="event"
+              data-main={e === main || undefined}
+            >
+              <time dateTime={e.startsAt}>
+                {format(e.startsAt, {
+                  weekday: "short",
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
                 <b>
                   {format(e.startsAt, {
                     hour: "numeric",
                     minute: "2-digit",
                     hour12: true,
-                  })}
+                  }).toUpperCase()}
                 </b>
-              </div>
-              {e.location}
+              </time>
+              <h3>{e.title}</h3>
               {e.description && <p>{e.description}</p>}
               {e.dressCode && <p>{e.dressCode}</p>}
-              {!same && (
-                <>
-                  <p>
-                    {e.venue.name}
-                    <br />
-                    {e.venue.address}
-                  </p>
-                  {map(e.venue)}
-                  {e.venue.arrivalNote && <p>{e.venue.arrivalNote}</p>}
-                  <AddressCopy venue={e.venue} />
-                </>
-              )}
-            </div>
-            <svg aria-hidden="true">
-              <use
-                href={
-                  e === main
-                    ? "#lamp"
-                    : e.motif === "sangeet" || /sangeet|party/i.test(e.title)
-                      ? "#music"
-                      : "#lotus"
-                }
-              />
-            </svg>
-          </article>
-        ))}
-        {same && (
-          <>
-            <div className="cut" />
-            <div className="notice">
-              <div className="cap red">Venue &amp; directions</div>
-              <h3>{venue.name}</h3>
-              {venue.address}
-              {map(venue)}
-              {venue.arrivalNote && <p>{venue.arrivalNote}</p>}
-              <AddressCopy venue={venue} />
-            </div>
-          </>
-        )}
+              <address>
+                <strong>
+                  {[e.location, e.venue.name]
+                    .filter((v, i, a) => v && a.indexOf(v) === i)
+                    .join(" · ")}
+                </strong>
+                {e.venue.address}
+                {e.venue.city &&
+                  !e.venue.address
+                    .toLowerCase()
+                    .includes(e.venue.city.toLowerCase()) &&
+                  ", " + e.venue.city}
+              </address>
+              {e.venue.arrivalNote && <p>{e.venue.arrivalNote}</p>}
+              <a
+                className="cap directions"
+                href={sheetDirections(e.venue)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={"Get directions to " + e.title}
+              >
+                Get directions <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+          ))}
+        </div>
       </section>
+      {album.length > 0 && (
+        <section id="album">
+          <h2 className="rubric">In pictures</h2>
+          <div className="spread">
+            {album.map((i) => (
+              <figure key={i}>{picture(i)}</figure>
+            ))}
+          </div>
+        </section>
+      )}
       <section id="reply">
-        {header()}
         {invitation.showCountdown !== false && (
           <>
-            <h2 className="italic">Counting Down</h2>
-            <div className="rule cap">Until the wedding</div>
+            <h2 className="rubric">Until the wedding</h2>
             <div
               id="clock"
               key={main.startsAt}
@@ -350,7 +284,6 @@ function Gazette(props: Props & { mount: HTMLElement }) {
         )}
         {reply && (
           <>
-            <div className="cut" />
             <div className="notice coupon">
               <h3>Will you join us?</h3>
               <button className="solid cap" id="rsvp">
@@ -374,8 +307,8 @@ function Gazette(props: Props & { mount: HTMLElement }) {
           <br />
           <span className="names">{names}</span>
         </div>
-        {doves}
-        <div className="line cap">
+
+        <div className="folio cap">
           <span>Final edition</span>
           <a href="#front">Back to top ↑</a>
         </div>

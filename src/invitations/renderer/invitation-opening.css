@@ -334,11 +334,6 @@ dialog[data-design="wedding-issue"] {
   font-display: swap;
 }
 @font-face {
-  font-family: OpeningPress;
-  src: url("/wedding-gazette/unifrakturmaguntia-latin-400-normal.woff2");
-  font-display: swap;
-}
-@font-face {
   font-family: OpeningHeadline;
   src: url("/wedding-gazette/bodoni-moda-latin-800-normal.woff2");
   font-display: swap;
@@ -436,88 +431,77 @@ dialog.invitation-opening[data-design="scribbled-with-love"]
 
 /* A folded broadsheet, set in the same type as the invitation inside. */
 dialog[data-design="wedding-gazette"] {
-  background: #3024198c;
-  backdrop-filter: blur(8px);
-  color: #231811;
+  background: #09171ec4;
+  backdrop-filter: blur(6px);
+  color: #081922;
 }
 [data-design="wedding-gazette"] .opening-face {
-  --size: min(10.6vw, 7svh);
-  width: min(87vw, 78svh, 620px);
-  background:
-    linear-gradient(
-      90deg,
-      #6747240d,
-      transparent 47%,
-      #654b2a16 49.8%,
-      #fff8 50.1%,
-      transparent 52%
-    ),
-    #f6ebda url("/contact-sheet/paper.webp");
-  background-blend-mode: normal, multiply;
-  padding: min(4svh, 30px) min(5vw, 36px);
-  transform: rotate(-2deg);
+  --size: min(12vw, 8svh, 76px);
+  width: min(90vw, 620px);
+  background: linear-gradient(
+    92deg,
+    #fff 44%,
+    #f4f4f3 49.6%,
+    #e6e6e5 50%,
+    #fff 51%
+  );
   box-shadow:
-    0 1px #927f62,
-    1px 4px #efe2ca,
-    2px 5px #8e7d64,
-    3px 8px #d8c7ae,
-    4px 18px 40px #160d0666;
+    0 1px #97999a,
+    1px 4px white,
+    2px 5px #9a9a9a,
+    3px 8px #ececeb,
+    4px 18px 40px #0a101655;
+  transform: rotate(-1.5deg);
+  padding: min(4svh, 32px) min(4vw, 29px);
+  container-type: inline-size;
 }
 .opening-masthead {
   font:
-    min(8vw, 7svh, 56px)/1 OpeningPress,
+    7.45cqw/1.25 OpeningHeadline,
     Georgia,
     serif;
-  letter-spacing: -0.03em;
-}
-.opening-masthead::before {
-  content: "";
-  display: block;
-  background: url("/wedding-gazette/doves.svg") center/contain no-repeat;
-  height: min(6.5svh, 13vw);
-  margin-bottom: 1.2svh;
+  text-transform: uppercase;
+  letter-spacing: -0.035em;
+  border-top: 2px solid;
+  padding-block: 0.17em;
 }
 .opening-edition {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-top: 1px solid;
-  border-bottom: 4px double;
-  padding: 0.85em 0;
+  border-block: 4px double currentColor;
+  padding: 0.76em 0;
   font:
-    bold clamp(9px, 1.5vw, 12px) Georgia,
-    serif;
-  letter-spacing: 0.06em;
+    bold clamp(9px, 2.75cqw, 13px)/1.2 Arial,
+    sans-serif;
+  letter-spacing: 0.065em;
   text-transform: uppercase;
-  margin: 1.6svh 0 0;
 }
 .opening-edition strong {
-  color: #95251d;
+  color: #a51521;
 }
 [data-design="wedding-gazette"] .opening-names {
   font-family: OpeningHeadline, Georgia, serif;
   margin: min(4svh, 30px) 0;
-  line-height: 1.14;
+  line-height: 1.12;
 }
 [data-design="wedding-gazette"] .opening-names i {
-  color: #95251d;
-  font-size: 0.9em;
+  color: #a51521;
+  font-size: 0.85em;
 }
 [data-design="wedding-gazette"] button {
-  color: #95251d;
   width: 100%;
-  border-top: 4px double #211a14;
-  border-bottom: 1px solid #211a14;
+  color: white;
+  background: #a51521;
   text-transform: uppercase;
   font:
-    bold 13px/1.1 Georgia,
-    serif;
+    bold 13px/1.1 Arial,
+    sans-serif;
   letter-spacing: 0.1em;
 }
-[data-design="wedding-gazette"] button::before,
 [data-design="wedding-gazette"] button::after {
-  content: "✦";
-  font-size: 10px;
+  content: "↓";
+  font-size: 18px;
 }
 
 /* Frame the actual moving portraits between the two edges of a film roll. */

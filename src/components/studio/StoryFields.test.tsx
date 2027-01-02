@@ -6,6 +6,7 @@ it.each([
   "all-of-us",
   "nayanakavya",
   "temple-vows",
+  "wedding-gazette",
   "vow-in-velvet",
   "contact-sheet",
   "noor",
@@ -46,6 +47,7 @@ it.each([
     if (
       [
         "temple-vows",
+        "wedding-gazette",
         "vow-in-velvet",
         "contact-sheet",
         "nayanakavya",

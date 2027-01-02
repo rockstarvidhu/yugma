@@ -6,16 +6,6 @@ document.addEventListener("gazette-ready", () => {
   const signal = new AbortController();
   const on = (el, name, fn) =>
     el?.addEventListener(name, fn, { signal: signal.signal });
-  const obs = new IntersectionObserver(
-    (entries) =>
-      entries.forEach((e) => {
-        if (e.isIntersecting) {
-          e.target.classList.add("visible");
-          obs.unobserve(e.target);
-        }
-      }),
-    { rootMargin: "80px" },
-  );
   let index = 0;
   function show(i) {
     index = (i + pictures.length) % pictures.length;
@@ -27,10 +17,6 @@ document.addEventListener("gazette-ready", () => {
       index + 1 + " / " + pictures.length;
   }
   pictures.forEach((button, i) => {
-    if (i) {
-      button.classList.add("armed");
-      obs.observe(button);
-    }
     on(button, "click", () => {
       show(i);
       viewer.showModal();
@@ -54,11 +40,6 @@ document.addEventListener("gazette-ready", () => {
   on(document.querySelector("#rsvp"), "click", () =>
     document.querySelector("#card").showModal(),
   );
-  const change = new MutationObserver(() => {
-    if (document.querySelector(".mazha-rsvp-success"))
-      document.querySelector(".coupon")?.classList.add("sent");
-  });
-  change.observe(root, { subtree: true, childList: true });
   const clock = document.getElementById("clock");
   function tick() {
     if (!clock || document.hidden) return;
@@ -84,21 +65,10 @@ document.addEventListener("gazette-ready", () => {
   }
   tick();
   const timer = clock ? setInterval(tick, 1000) : null;
-  const more = document.querySelector(".scroll");
-  on(more, "click", (e) => {
-    e.preventDefault();
-    const pages = root.querySelectorAll("section");
-    const next = Array.from(pages).find(
-      (p) => p.offsetTop > pages[0].offsetTop + 10,
-    );
-    next?.scrollIntoView();
-  });
   document.addEventListener(
     "gazette-stop",
     () => {
       signal.abort();
-      obs.disconnect();
-      change.disconnect();
       clearInterval(timer);
       viewer.close();
       viewer.querySelector("img").removeAttribute("src");
