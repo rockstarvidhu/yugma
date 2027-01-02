@@ -18,7 +18,7 @@
   box-sizing: border-box;
 }
 body {
-  background: #232228;
+  background: #142226;
   color: #612c24;
   margin: 0;
   text-align: center;
@@ -31,8 +31,8 @@ main {
   margin: auto;
   max-width: min(100%, max(360px, 56svh));
   container-type: inline-size;
-  overflow: hidden;
-  background: #42101d;
+  overflow: clip;
+  background: #17282c;
   box-shadow: 0 0 100px #0009;
 }
 section,
@@ -205,40 +205,33 @@ h1 small {
   border: solid currentColor;
   border-width: 0 1.5px 1.5px 0;
 }
+/* One continuous view of the coast behind the scrolling programme. */
 .album {
   position: relative;
   isolation: isolate;
-  color: #fff0d7;
-  background: radial-gradient(
-      ellipse 70% 60% at 50% 50%,
-      #651f2c,
-      #42101d 80%,
-      #340e18
-    )
-    center top/100% 186cqw repeat-y;
+  display: flow-root;
+  color: #fff1d8;
+  background: #17282c;
   margin-top: -5cqw;
   mask-image: linear-gradient(transparent, #000 5cqw);
-}
-.album::before,
-.album::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
+  text-shadow: 0 1px 4px #08191dcc;
 }
 .album::before {
-  background: url(../all-of-us/paper.svg);
-  opacity: 0.3;
-  mix-blend-mode: soft-light;
-}
-.album::after {
+  content: "";
+  display: block;
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  margin-bottom: -100lvh;
   background:
-    url(../all-of-us/zari.svg) left 2% top/5px 14px repeat-y,
-    url(../all-of-us/zari.svg) right 2% top/5px 14px repeat-y;
-  opacity: 0.55;
+    linear-gradient(transparent 55%, #081b2155 82%, #081b211f),
+    url(web/sea-dusk.webp) center bottom/100% 100% no-repeat;
+  z-index: -1;
+  pointer-events: none;
 }
 .intro {
+  text-shadow: none;
+  mask-image: linear-gradient(black calc(100% - 15cqw), transparent);
   display: grid;
   align-items: center;
   min-height: 178cqw;
@@ -247,18 +240,12 @@ h1 small {
   background: url(web/veranda.webp) center/100% 100% no-repeat;
   position: relative;
 }
-.intro::before,
-.intro::after {
+.intro::before {
   content: "";
   position: absolute;
   inset: -1px 0 auto;
   height: 7cqw;
   background: linear-gradient(#40281d66, transparent);
-}
-.intro::after {
-  inset: auto 0 -1px;
-  height: 14cqw;
-  background: linear-gradient(transparent, #42101d);
 }
 .letter {
   min-width: 0;
@@ -330,58 +317,23 @@ h2 {
 }
 #celebrations::before,
 .frame + .frame::before {
-  content: "✦";
+  content: "";
   display: block;
-  margin: 0 auto 5cqw;
-  font:
-    4cqw Georgia,
-    serif;
-  color: #e7bf85;
-  width: 50%;
-  background: linear-gradient(
-      to right,
-      transparent,
-      #c89d67 40%,
-      transparent 40% 60%,
-      #c89d67 60%,
-      transparent
-    )
-    center/100% 1px no-repeat;
+  margin: 0 auto 4cqw;
+  width: 43cqw;
+  aspect-ratio: 192/34;
+  background: url(bearing.svg) center/contain no-repeat;
 }
 .frame {
   margin: 0 auto;
   width: 84%;
   font-size: clamp(18px, 5.2cqw, 26px);
 }
-.frame::after,
-.night .gallery::before,
-.info::before {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  z-index: -1;
-  background: url(../all-of-us/botanical.svg) center/contain no-repeat;
-  width: 54cqw;
-  aspect-ratio: 44/74;
-  opacity: 0.085;
-  left: -18cqw;
-  bottom: -10cqw;
-}
-.frame:nth-child(even)::after,
-.info::before {
-  left: auto;
-  right: -18cqw;
-  transform: scaleX(-1);
-}
-.gallery,
-.info {
-  position: relative;
-}
 .frame time,
 .frame a,
 .night .mono,
 .switch {
-  color: #f0ce96;
+  color: #ffdc9e;
 }
 .frame time {
   font-variant-numeric: lining-nums;
@@ -395,16 +347,8 @@ h2 {
 .night h3 {
   max-width: 88%;
 }
-.night .gallery::before {
-  left: -23cqw;
-  bottom: 0;
-}
 .night .actions {
   margin: 5cqw auto;
-}
-.night .info::before {
-  bottom: 0;
-  right: -20cqw;
 }
 .night #couple-portrait:empty {
   display: none;
@@ -458,11 +402,6 @@ h2 {
 .reception {
   background-position: left bottom;
 }
-.botanical {
-  background:
-    linear-gradient(90deg, #30061333, #290a1233),
-    url(../all-of-us/botanical.svg) center 27%/60% auto no-repeat;
-}
 .object img {
   display: block;
   width: 100%;
@@ -474,7 +413,7 @@ h3 {
     serif;
   margin: 0 auto 0.25em;
 }
-.frame h3 {
+.object + h3 {
   margin-top: 7cqw;
 }
 .frame time {
@@ -492,7 +431,7 @@ h3 {
 .frame a {
   margin-top: 2.5cqw;
   text-decoration: none;
-  border-bottom: 1px solid #ab7954;
+  border-bottom: 1px solid #dbb77e;
   font:
     600 17px Corm,
     serif;
@@ -559,7 +498,7 @@ dialog button[type="submit"],
 }
 #open {
   background: #ffe8bf;
-  color: #661c1b;
+  color: #193338;
   letter-spacing: 0.18em;
   outline: 1px solid #bc8145;
   outline-offset: -5px;
@@ -630,7 +569,7 @@ dialog {
   width: min(90%, 440px);
   border: 5px double #a47741;
   background: #ffedcb;
-  color: #751d22;
+  color: #193338;
   padding: 24px;
   max-height: 88svh;
 }
@@ -662,13 +601,13 @@ textarea {
   padding: 10px;
   border: 1px solid #bd975f;
   background: #fff7e1;
-  color: #551419;
+  color: #193338;
 }
 fieldset {
   border: 1px solid #be9359;
 }
 dialog button[type="submit"] {
-  background: #712029;
+  background: #193338;
   color: #fff4d5;
 }
 #result strong {

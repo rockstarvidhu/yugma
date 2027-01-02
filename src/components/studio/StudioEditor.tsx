@@ -79,6 +79,7 @@ import { CartButton } from "@/components/account/CartButton";
 import type { AccountHeaderData } from "@/lib/account/model";
 import { SharingPreview } from "./SharingPreview";
 import { StudioField } from "./StudioField";
+import { longWayMotifs } from "@/templates/the-long-way/motifs";
 import { AddCelebration } from "./AddCelebration";
 import { StudioEventFields } from "./StudioEventFields";
 import { ScribbledFields } from "./ScribbledFields";
@@ -1944,7 +1945,7 @@ export function StudioEditor({
                             : undefined
                         }
                         details={
-                          album || scrapbook || mazha || noor
+                          album || scrapbook || mazha || noor || road
                             ? {
                                 localEnd:
                                   endDates[event.id] ??
@@ -1972,19 +1973,21 @@ export function StudioEditor({
                                   }));
                                   markEdited();
                                 },
-                                motifLabels: noor
-                                  ? {
-                                      mehendi: "Emerald Mehendi",
-                                      "wedding-rings": "Ivory blossoms",
-                                      reception: "Espresso brass",
-                                      celebration: "Neutral",
-                                      none: "None",
-                                    }
-                                  : mazha
-                                    ? draft.mazha?.edition === "backwaters"
-                                      ? riverMotifLabels
-                                      : mazhaMotifLabels
-                                    : undefined,
+                                motifLabels: road
+                                  ? longWayMotifs
+                                  : noor
+                                    ? {
+                                        mehendi: "Emerald Mehendi",
+                                        "wedding-rings": "Ivory blossoms",
+                                        reception: "Espresso brass",
+                                        celebration: "Neutral",
+                                        none: "None",
+                                      }
+                                    : mazha
+                                      ? draft.mazha?.edition === "backwaters"
+                                        ? riverMotifLabels
+                                        : mazhaMotifLabels
+                                      : undefined,
                               }
                             : undefined
                         }
