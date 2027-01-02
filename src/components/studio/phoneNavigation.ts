@@ -108,9 +108,10 @@ const scenes: Record<string, Record<string, string>> = {
     photos: "#album",
   },
   "the-long-way": {
+    content: "#invitation",
     photos: "#couple-portrait, .couple-frame",
-    celebrations: ".day",
-    venue: ".night",
+    celebrations: "#celebrations",
+    venue: "#venue",
   },
 };
 
