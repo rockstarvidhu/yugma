@@ -57,6 +57,26 @@ it("updates the programme, names, links and optional sections", async () => {
   );
   for (const id of ["#attire", "#music", "#rsvp"])
     expect(doc.querySelector(id)).toBeTruthy();
+  function checkDirections(events: typeof invitation.events) {
+    const links = doc.querySelectorAll("article .credit a");
+    expect(links).toHaveLength(events.length);
+    events.forEach((event, i) => {
+      expect(links[i].getAttribute("aria-label")).toBe(
+        `Get directions for ${event.title}`,
+      );
+      expect(links[i].getAttribute("href")).toBe(event.venue.mapsUrl);
+      expect(links[i].parentElement?.lastElementChild).toBe(links[i]);
+    });
+  }
+  checkDirections(invitation.events);
+  const separate = invitationSchema.parse(hoursDemo);
+  separate.events[1].venue = {
+    ...separate.events[1].venue,
+    name: "Garden",
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Garden",
+  };
+  rerender(<AfterHours invitation={separate} />);
+  checkDirections(separate.events);
   const next = {
     ...invitation,
     couple: { partnerOne: "Anjali", partnerTwo: "Dev" },

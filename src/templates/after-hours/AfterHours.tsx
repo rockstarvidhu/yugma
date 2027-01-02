@@ -180,14 +180,15 @@ function Hours(
     date(iso, { timeStyle: "short", hour12: true });
   const venue = main.venue;
   const single = events.every((e) => sameGuestVenue(e.venue, venue));
-  const maps = (v: typeof venue) => (
+  const maps = (v: typeof venue, ceremony?: string) => (
     <a
       className="line"
       target="_blank"
       rel="noopener noreferrer"
       href={sheetDirections(v)}
+      aria-label={ceremony ? `Get directions for ${ceremony}` : undefined}
     >
-      Get directions <span>↗</span>
+      Get directions <span aria-hidden="true">↗</span>
     </a>
   );
   function photo(image: InvitationImage, eager = false) {
@@ -386,18 +387,16 @@ function Hours(
                     {e.location && <p>{e.location}</p>}
                     {e.description && <p className="detail">{e.description}</p>}
                     {!single && (
-                      <>
-                        <p>
-                          {e.venue.name}
-                          <br />
-                          {e.venue.address}
-                        </p>
-                        {maps(e.venue)}
-                      </>
+                      <p>
+                        {e.venue.name}
+                        <br />
+                        {e.venue.address}
+                      </p>
                     )}
                     {e !== main && e.venue.arrivalNote && (
                       <p>{e.venue.arrivalNote}</p>
                     )}
+                    {maps(e.venue, e.title)}
                   </div>
                 </article>
               ))}
