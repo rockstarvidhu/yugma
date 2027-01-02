@@ -11,7 +11,7 @@ import { MAX_PHOTO_BYTES } from "@/lib/media/contract";
 import { supportedMapLink } from "@/lib/venue-directions";
 import type { Invitation } from "@/types/invitation";
 
-import { PHOTOBOOTH_SLOTS } from "./content";
+import { VELVET_SLOTS } from "./content";
 import { VowInVelvet } from "./VowInVelvet";
 
 export function VowInVelvetDemo({
@@ -30,7 +30,7 @@ export function VowInVelvetDemo({
     field: photoField,
     problem,
     localPhotos,
-  } = useLocalPhotos<(typeof PHOTOBOOTH_SLOTS)[number]>(MAX_PHOTO_BYTES);
+  } = useLocalPhotos<(typeof VELVET_SLOTS)[number]>(MAX_PHOTO_BYTES);
   const [editing, setEditing] = useState(startEditing);
 
   const [error, setError] = useState("");
@@ -44,7 +44,11 @@ export function VowInVelvetDemo({
     const next = validatePreview(
       {
         ...invitation,
-        closingNote: read("closingNote"),
+        weddingStory: {
+          text: read("story"),
+          partnerOne: read("familyOne"),
+          partnerTwo: read("familyTwo"),
+        },
         events: invitation.events.map((current, index) => ({
           ...current,
           venue: {
@@ -56,7 +60,7 @@ export function VowInVelvetDemo({
       {
         partnerOne: read("partnerOne"),
         partnerTwo: read("partnerTwo"),
-        welcomeNote: read("welcomeNote"),
+        welcomeNote: fields.welcomeNote,
         events: invitation.events.map((_, index) => ({
           date: read(`date-${index}`),
           time: read(`time-${index}`),
@@ -97,7 +101,7 @@ export function VowInVelvetDemo({
           requestAnimationFrame(() => toggle.current?.focus());
         }}
         preview={(data) => (
-          <VowInVelvet invitation={data} publishedPhotos={photos} />
+          <VowInVelvet demoPhotos invitation={data} publishedPhotos={photos} />
         )}
       >
         <form className="bp-editor" onSubmit={apply}>
@@ -206,26 +210,41 @@ export function VowInVelvetDemo({
           <fieldset data-guest-panel="photos">
             <legend>Photo strip and album</legend>
             {problem && <p role="alert">{problem}</p>}
-            {PHOTOBOOTH_SLOTS.map((slot, index) =>
-              photoField(slot, "Photo " + (index + 1)),
+            {VELVET_SLOTS.map((slot, index) =>
+              photoField(
+                slot,
+                index < 3
+                  ? "Photo " + (index + 1)
+                  : index === 3
+                    ? "First partner portrait"
+                    : "Second partner portrait",
+              ),
             )}
           </fieldset>
           <fieldset data-guest-panel="content">
-            <legend>With Love</legend>
+            <legend>Our story</legend>
             <label>
-              Couple’s message
+              Our story
               <textarea
-                name="welcomeNote"
-                defaultValue={fields.welcomeNote}
-                maxLength={500}
+                name="story"
+                defaultValue={invitation.weddingStory?.text}
+                maxLength={600}
               />
             </label>
             <label>
-              Family wishes
+              First partner’s family and address
               <textarea
-                name="closingNote"
-                defaultValue={invitation.closingNote}
-                maxLength={500}
+                name="familyOne"
+                defaultValue={invitation.weddingStory?.partnerOne}
+                maxLength={160}
+              />
+            </label>
+            <label>
+              Second partner’s family and address
+              <textarea
+                name="familyTwo"
+                defaultValue={invitation.weddingStory?.partnerTwo}
+                maxLength={160}
               />
             </label>
           </fieldset>
@@ -261,7 +280,11 @@ export function VowInVelvetDemo({
           {editing ? "Close preview editor" : "Personalize"}
         </button>
       </nav>
-      <VowInVelvet invitation={invitation} publishedPhotos={photos} />
+      <VowInVelvet
+        demoPhotos
+        invitation={invitation}
+        publishedPhotos={photos}
+      />
     </main>
   );
 }

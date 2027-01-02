@@ -7,6 +7,7 @@ export type Placement = {
   panel: PhotoPanel;
   event?: number;
   retired?: boolean;
+  optionalPortrait?: boolean;
   extra?: boolean;
   scene?: string;
 };
@@ -32,6 +33,7 @@ export function photoSection(key: string, legacyMazha = false) {
 }
 export function namedPanel(key: string, slot: string): PhotoPanel {
   if (
+    key === "vow-in-velvet" ||
     slot.startsWith("gallery") ||
     slot.startsWith("childhood") ||
     (key === "kalyani" && slot === "cover")

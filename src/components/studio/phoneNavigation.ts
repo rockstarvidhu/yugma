@@ -31,7 +31,7 @@ const scenes: Record<string, Record<string, string>> = {
     rsvp: ".mazha-rsvp,.lake-reply",
   },
   "temple-vows": {
-    content: ".tv-story",
+    content: ".tv-partners",
     celebrations: ".tv-events",
     venue: ".tv-venue",
     photos: ".tv-album",
@@ -53,7 +53,7 @@ const scenes: Record<string, Record<string, string>> = {
   },
   "vow-in-velvet": {
     couple: ".bp-announcement",
-    content: ".bp-wishes",
+    content: ".bp-story",
     celebrations: ".bp-events",
     venue: ".bp-event .bp-action",
     photos: ".bp-album",

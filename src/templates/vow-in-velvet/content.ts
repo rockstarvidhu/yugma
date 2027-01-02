@@ -9,21 +9,23 @@ export const PHOTOBOOTH_SLOTS = [
   "galleryHands",
 ] as const;
 
+export const VELVET_PORTRAITS = ["storyPortrait", "storyDetail"] as const;
+export const VELVET_SLOTS = [...PHOTOBOOTH_SLOTS, ...VELVET_PORTRAITS] as const;
 export const photoboothPhotos = {
   galleryPortrait: {
-    src: "/templates/vow-in-velvet/photography/together.webp",
-    alt: "An Indian couple in wedding attire smiling at the camera",
-    focalPosition: { x: 0.5, y: 0.38 },
+    src: "/templates/vow-in-velvet/photography/pexels-36683129.webp",
+    alt: "The couple holding each other under the trees",
+    focalPosition: { x: 0.5, y: 0.27 },
   },
   gallerySunset: {
-    src: "/templates/vow-in-velvet/photography/laughter.webp",
-    alt: "The same couple laughing together in the photo booth",
-    focalPosition: { x: 0.5, y: 0.4 },
+    src: "/templates/vow-in-velvet/photography/pexels-36683128.webp",
+    alt: "The couple smiling at each other by the water",
+    focalPosition: { x: 0.5, y: 0.45 },
   },
   galleryHands: {
-    src: "/templates/vow-in-velvet/photography/foreheads.webp",
-    alt: "The couple smiling with their foreheads touching",
-    focalPosition: { x: 0.5, y: 0.4 },
+    src: "/templates/vow-in-velvet/photography/pexels-36683126.webp",
+    alt: "The couple touching foreheads in the afternoon light",
+    focalPosition: { x: 0.5, y: 0.28 },
   },
 } satisfies Record<(typeof PHOTOBOOTH_SLOTS)[number], CoverPhotoSource>;
 
@@ -39,7 +41,7 @@ export function createPhotoboothDemo(): Invitation {
     events: [
       {
         id: "photobooth-wedding",
-        title: "Wedding Details",
+        title: "Wedding",
         startsAt: new Date(startsAt).toISOString(),
         venue: {
           name: "The Courtyard",
@@ -49,7 +51,7 @@ export function createPhotoboothDemo(): Invitation {
       },
       {
         id: "photobooth-reception",
-        title: "Reception Details",
+        title: "Reception",
         motif: "reception",
         startsAt: new Date(startsAt + day).toISOString(),
         venue: {
@@ -58,9 +60,10 @@ export function createPhotoboothDemo(): Invitation {
         },
       },
     ],
-    welcomeNote:
-      "We’re so happy to share this day with the people we love most.",
-    closingNote:
-      "May you always find a home in one another. With love from both families.",
+    weddingStory: {
+      text: "We met in the queue for a photo booth. Ananya had the coins. Ishaan had a spare ticket. The first strip came out blurry, and neither of us wanted to leave.",
+      partnerOne: "D/o Geetha & Rajan\nMadhavam, Kochi",
+      partnerTwo: "S/o Priya & Anand\nLake House, Aluva",
+    },
   };
 }

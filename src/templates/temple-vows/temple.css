@@ -56,54 +56,29 @@
   display: grid;
   justify-items: center;
   width: min(74%, 23rem);
-  margin: 22svh auto 20cqw;
-  padding: clamp(0.8rem, 3.5cqw, 1.35rem);
-  border: 3px double #966331;
-  background: radial-gradient(ellipse at center, #fae7c5, #eed0a1), #f4dcb6;
-  box-shadow: 0 8px 25px #4a211651;
+  margin: 25svh auto 42cqw;
+  gap: clamp(0.65rem, 3cqw, 1.15rem);
   text-align: center;
   overflow-wrap: anywhere;
 }
-.tv-entry-seal {
-  width: clamp(2rem, 12cqw, 3.75rem);
-  aspect-ratio: 1;
-  margin-bottom: 0.7rem;
-  border: 1px solid #a16c34;
-  border-radius: 50%;
-  background: #31543c url("/templates/temple-vows/lotus.png") center / cover;
-  box-shadow: 0 0 0 2px #dfb985;
-}
+
 .tv-entry-card p {
   margin: 0 0 0.3rem;
-  font-size: 0.69rem;
+  font-size: clamp(0.75rem, 3cqw, 0.95rem);
   font-weight: 700;
   letter-spacing: 0.17em;
   text-transform: uppercase;
 }
 .tv-entry-card h1 {
   margin: 0;
-  font: italic 400 clamp(1.25rem, min(7.2cqw, 5svh), 2rem) / 1.16
+  font: italic 400 clamp(1.65rem, min(10cqw, 6svh), 3.2rem) / 1.16
     var(--tv-display);
   text-wrap: balance;
 }
 .tv-entry-card .tv-preview-action span {
   margin-inline-start: 0.35rem;
 }
-@media (max-height: 620px) {
-  .tv-entry-card {
-    margin-block-start: 18.5svh;
-  }
-  .tv-entry-card h1 {
-    font-size: clamp(1.15rem, min(6.5cqw, 3.75svh), 1.55rem);
-  }
-  .tv-entry-seal {
-    width: 2rem;
-    margin-bottom: 0.45rem;
-  }
-  .tv-entry-card .tv-ornament {
-    margin-block: 0.35rem;
-  }
-}
+
 .tv-opening {
   display: grid;
   background-color: #d99d83;
@@ -130,7 +105,6 @@
   background-image: url("/templates/temple-vows/opening.png");
 }
 .tv-intro-glints,
-.tv-intro-seal,
 .tv-skip-intro {
   display: none;
 }
@@ -142,9 +116,7 @@
   overflow-wrap: anywhere;
   text-shadow: 0 1px 16px #ffdcb1a8;
 }
-.tv-cover[data-intro] > .tv-cover-copy {
-  display: none;
-}
+
 .tv-cover small,
 .tv-cover-date {
   font-size: clamp(0.68rem, 2.7cqw, 0.85rem);
@@ -312,58 +284,61 @@
   font-style: italic;
   white-space: pre-line;
 }
-.tv-wedding-details,
-.tv-programme {
-  width: min(100%, 25rem);
-  border-block-start: 1px solid #9f6a3c5e;
-  padding-block-start: 0.8rem;
-}
-.tv-chapter .tv-formal-date {
-  margin-bottom: 0.38rem;
-  font-size: 1.05em;
-  font-weight: 700;
-}
-.tv-venue {
-  font-size: 0.91em;
-}
+
 .tv-chapter a {
   text-decoration: underline;
   text-decoration-color: #926020ab;
   text-underline-offset: 0.2em;
 }
+
 .tv-events {
-  margin: 0 auto;
-  padding: 0 0 0 0.86rem;
-  border-left: 1px solid #b78447;
-  width: fit-content;
-  max-width: 100%;
   list-style: none;
-  text-align: left;
-  font-size: clamp(0.86rem, 3.55cqw, 1rem);
+  width: 100%;
+  padding: 0;
+  margin: 0.5rem auto 0;
 }
 .tv-events li {
-  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
 }
-.tv-events li + li {
-  margin-top: 0.58rem;
+.tv-events li + li::before {
+  content: "✥";
+  margin: 1rem auto;
+  color: var(--tv-gold);
+  width: 66%;
+  background:
+    linear-gradient(#b7844780, #b7844780) left center/40% 1px no-repeat,
+    linear-gradient(#b7844780, #b7844780) right center/40% 1px no-repeat;
 }
-.tv-events li::before {
-  content: "";
-  position: absolute;
-  top: 0.42em;
-  left: calc(-0.86rem - 3px);
-  width: 6px;
-  height: 6px;
-  background: var(--tv-gold);
-  rotate: 45deg;
+.tv-events li h3 {
+  font: 600 clamp(1.18rem, 5.7cqw, 1.8rem)/1.2 var(--tv-display);
+  letter-spacing: 0.03em;
+  margin: 0 0 0.24rem;
+  text-transform: none;
 }
-.tv-events h4 {
-  font-size: 0.94em;
-  letter-spacing: 0.09em;
+.tv-suite .tv-events .tv-event-time {
+  font-size: clamp(0.96rem, 4cqw, 1.13rem);
+  color: #803323;
+  font-weight: 600;
 }
-.tv-event-time {
-  font-variant-numeric: tabular-nums;
+.tv-chapter .tv-directions {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5em 1.2em;
+  border: 1px solid #935d2e;
+  border-radius: 2rem;
+  color: var(--tv-ink);
+  font-size: 0.95rem;
+  text-decoration: none;
+  margin-top: 0.25rem;
 }
+.tv-directions:hover {
+  background: #661c29;
+  color: #ffedca;
+}
+
 .tv-signature {
   font-family: var(--tv-display);
   font-size: clamp(1.35rem, 6.6cqw, 2.2rem);
@@ -427,8 +402,11 @@
 .tv-album figure:first-child {
   grid-column: 1 / -1;
 }
-.tv-album a {
+.tv-album button {
   display: block;
+  width: 100%;
+  overflow: hidden;
+  cursor: zoom-in;
 }
 .tv-album img {
   display: block;
@@ -455,20 +433,7 @@
 .tv-preview-action:hover {
   background: #7a2c32;
 }
-.tv-event-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.6rem;
-  margin-top: 1rem;
-}
-.tv-programme > .tv-preview-action {
-  margin-top: 1rem;
-}
-.tv-preview-action:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
+
 .temple-programme {
   display: grid;
   gap: 1rem;
@@ -530,7 +495,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .tv-cover[data-intro] {
-    --tv-intro-duration: 25s;
+    --tv-intro-duration: 13s;
   }
   .tv-cover[data-intro] .tv-cover-art::before,
   .tv-cover[data-intro] .tv-cover-art::after {
@@ -547,33 +512,7 @@
     display: grid;
     animation: tv-intro-names var(--tv-intro-duration) both;
   }
-  .tv-cover[data-intro] > .tv-entry-card {
-    display: none;
-  }
-  .tv-intro-seal {
-    display: grid;
-    position: absolute;
-    inset: 29% 14% auto;
-    justify-items: center;
-    gap: 0.55rem;
-    color: #521d24;
-    font-style: italic;
-    font-size: clamp(0.85rem, 4.1cqw, 1.25rem);
-    pointer-events: none;
-    animation: tv-seal-reveal var(--tv-intro-duration) both;
-  }
-  .tv-intro-seal::before {
-    content: "";
-    width: 17cqw;
-    aspect-ratio: 1;
-    border: 2px solid #d49853;
-    border-radius: 50%;
-    background: #416348 url("/templates/temple-vows/lotus.png") center / cover
-      no-repeat;
-    box-shadow:
-      0 0 0 2px #7e412a6b,
-      0 2px 15px #f7bf7b80;
-  }
+
   .tv-intro-glints {
     display: block;
     position: absolute;
@@ -697,26 +636,9 @@
     transform: translateY(-23svh);
   }
   43%,
-  73%,
   100% {
     opacity: 1;
     transform: translateY(0);
-  }
-  78%,
-  96% {
-    opacity: 0;
-    transform: translateY(0);
-  }
-}
-@keyframes tv-seal-reveal {
-  0%,
-  76%,
-  100% {
-    opacity: 0;
-  }
-  82%,
-  96% {
-    opacity: 1;
   }
 }
 @keyframes tv-intro-controls {
@@ -861,39 +783,16 @@
   border-bottom: 1px solid #cbb899;
   padding-bottom: 1rem;
 }
+
 .tv-cover .tv-cover-date {
-  display: block;
   letter-spacing: 0.01em;
-  font-size: clamp(16px, 4.5cqw, 22px);
+  font-size: clamp(1.22rem, min(6.5cqw, 4.25svh), 2rem);
   text-transform: none;
   line-height: 1.25;
-  text-wrap: balance;
+  color: #471c10;
 }
-.tv-cover-date .tv-place {
-  display: block;
-  font-size: clamp(16px, 4cqw, 20px);
-  font-weight: 500;
-  margin-top: 0.3em;
-}
-.tv-cover .tv-cover-copy {
-  background: radial-gradient(ellipse at center, #ffdcadbb, transparent 80%);
-}
-
 .tv-embedded .tv-cover-copy {
   margin-block-start: 46cqw;
-}
-.tv-cover .tv-cover-date {
-  padding: 0.24em 0.6em;
-  color: #471c10;
-  background: radial-gradient(
-    ellipse,
-    #ffddbbf2 30%,
-    #ffddbb9e 65%,
-    transparent 76%
-  );
-  text-shadow:
-    0 0 4px #ffdbb0,
-    0 0 2px #ffdbb0;
 }
 
 /* Invitation details */
@@ -902,9 +801,7 @@
   --yg-reading: var(--tv-display);
   --yg-accent: #7c301f;
 }
-.tv-shortcuts {
-  color: #ffebc0;
-}
+
 .tv-suite .tv-prose {
   line-height: 1.65;
   font-size: clamp(16px, 4cqw, 20px);
@@ -914,22 +811,77 @@
   line-height: 1.55;
   font-style: normal;
 }
-.tv-suite .tv-venue a,
-.tv-suite .tv-events a {
-  font-weight: 700;
-  text-underline-offset: 0.2em;
+
+.tv-portrait {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  inline-size: clamp(6rem, 32cqw, 10rem);
+  aspect-ratio: 4/5;
+  margin: 0 auto 0.7rem;
+  border-radius: 50% 50% 5% 5% /40% 40% 4% 4%;
+  outline: 1px solid var(--tv-gold);
+  outline-offset: 3px;
 }
-.tv-suite .tv-event-time {
-  font-size: 17px;
-  letter-spacing: 0.02em;
-  text-transform: none;
-  line-height: 1.5;
-  font-weight: 700;
+.tv-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-.tv-suite .tv-events li p:not(.tv-event-time) {
-  font-size: 16px;
-  line-height: 1.6;
+.tv-portrait[data-sample] img {
+  transform: scale(2.55) translate(-12.5%, 33%);
 }
-.tv-suite .tv-events li[data-yg-main] h4 {
-  font-size: clamp(1.65rem, 6cqw, 2.2rem);
+.tv-partners > div + div .tv-portrait[data-sample] img {
+  transform: scale(2.55) translate(21%, 26.5%);
+}
+.tv-partners {
+  gap: 1.65rem;
+  margin: 0;
+  padding: 1.25rem 0;
+}
+.tv-partners dt {
+  font-size: clamp(1.42rem, 6.4cqw, 2rem);
+}
+.tv-viewer {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100dvh;
+  color: #ffe6b8;
+  background: #21080df7;
+  padding: 0.6rem;
+}
+.tv-viewer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 0.5rem;
+}
+.tv-viewer::backdrop {
+  background: #21080d;
+}
+.tv-viewer img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.tv-viewer button {
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.6rem;
+}
+.tv-viewer > button {
+  justify-self: end;
+}
+.tv-viewer div {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+}
+body:has(.tv-viewer[open]) {
+  overflow: hidden;
 }
