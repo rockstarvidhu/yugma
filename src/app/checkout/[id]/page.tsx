@@ -124,6 +124,21 @@ export default async function CheckoutPage({
       email={accountEmail}
       state={initialState}
       total={priceFormat.format(amount / 100)}
+      original={
+        payment?.order?.promo_original_paise ??
+        payment?.reservation?.promo_original_paise ??
+        undefined
+      }
+      eligiblePrice={
+        payment &&
+        !payment.order &&
+        !payment.reservation &&
+        keyId &&
+        amount >= 200 &&
+        Date.now() < Date.parse("2027-02-01T00:00:00+05:30")
+          ? amount
+          : undefined
+      }
       live={mode === "live"}
       policies={
         <>

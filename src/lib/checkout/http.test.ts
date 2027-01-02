@@ -969,3 +969,74 @@ describe("Razorpay payment webhooks", () => {
     expect(mocks.recordTestPayment).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("January promotions", () => {
+  const promo = {
+    code: "YUGMA50-TESTTESTTEST",
+    original: cataloguePrice,
+    quoteOnly: false,
+  };
+  const amount = Math.floor(cataloguePrice / 2);
+  it("quotes without opening Razorpay or holding a code", async () => {
+    const rpc = vi
+      .fn()
+      .mockResolvedValue({ data: { original: cataloguePrice, amount } });
+    mocks.createServiceClient.mockReturnValue({ rpc });
+    const result = await createOrder(
+      request({ draftId, promo: { ...promo, quoteOnly: true } }),
+    );
+    expect(await result.json()).toEqual({ original: cataloguePrice, amount });
+    expect(rpc).toHaveBeenCalledWith("january_promo_order", {
+      p_owner_id: ownerId,
+      p_invitation_id: draftId,
+      p_mode: "test",
+      p_digest: createHash("sha256").update(promo.code).digest("hex"),
+      p_expected: cataloguePrice,
+      p_quote: true,
+    });
+    expect(mocks.createGatewayOrder).not.toHaveBeenCalled();
+    expect(mocks.reserveTestOrder).not.toHaveBeenCalled();
+  });
+  it("never falls back to full price on conflict or tampering", async () => {
+    mocks.findTestOrder.mockResolvedValue(null);
+    mocks.createServiceClient.mockReturnValue({
+      rpc: vi.fn().mockResolvedValue({ data: null }),
+    });
+    expect((await createOrder(request({ draftId, promo }))).status).toBe(422);
+    expect(
+      (
+        await createOrder(
+          request({ draftId, promo: { ...promo, original: 200 } }),
+        )
+      ).status,
+    ).toBe(422);
+    expect(mocks.reserveTestOrder).not.toHaveBeenCalled();
+    expect(mocks.createGatewayOrder).not.toHaveBeenCalled();
+  });
+  it("sends the reserved discount to Razorpay", async () => {
+    mocks.findTestOrder.mockResolvedValue(null);
+    mocks.createServiceClient.mockReturnValue({
+      rpc: vi
+        .fn()
+        .mockResolvedValue({ data: { ...reservation, amount_paise: amount } }),
+    });
+    mocks.createGatewayOrder.mockResolvedValue({
+      id: order.gateway_order_id,
+      amount,
+      currency: "INR",
+      receipt,
+    });
+    mocks.attachGatewayTestOrder.mockResolvedValue({
+      ...order,
+      amount_paise: amount,
+    });
+    const result = await createOrder(request({ draftId, promo }));
+    expect(await result.json()).toMatchObject({ amount });
+    expect(mocks.createGatewayOrder).toHaveBeenCalledWith({
+      amount,
+      currency: "INR",
+      receipt,
+      partial_payment: false,
+    });
+  });
+});

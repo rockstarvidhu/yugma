@@ -1,3 +1,4 @@
+import { PaymentTotal } from "./PaymentTotal";
 import { PaymentProvider, PaymentSteps, PaymentHeading } from "./PaymentStage";
 import {
   act,
@@ -312,5 +313,53 @@ describe("Studio Test Mode checkout", () => {
     expect(screen.getByRole("status")).toHaveTextContent(
       "Checkout could not load.",
     );
+  });
+});
+
+it("applies and removes a code, then locks the selection on Pay", async () => {
+  const quote = { amount: 84950, original: 169900 };
+  fetcher
+    .mockResolvedValueOnce(Response.json(quote))
+    .mockResolvedValueOnce(Response.json(quote))
+    .mockResolvedValueOnce(Response.json({ ...order, amount: quote.amount }));
+  render(
+    <PaymentProvider state="ready">
+      <PaymentTotal
+        draftId={draftId}
+        eligiblePrice={quote.original}
+        total="₹1,699"
+        live
+      >
+        <CheckoutButton
+          draftId={draftId}
+          amount={quote.original}
+          currency="INR"
+          initialState="ready"
+          keyId={keyId}
+          paymentMode="live"
+        />
+      </PaymentTotal>
+    </PaymentProvider>,
+  );
+  fireEvent.click(screen.getByText("Load checkout script"));
+  async function apply() {
+    fireEvent.change(screen.getByLabelText(/Promo code/), {
+      target: { value: "yugma50-testtesttest" },
+    });
+    expect(screen.getByText("Pay ₹1,699")).toBeDisabled();
+    fireEvent.click(screen.getByText("Apply"));
+    await screen.findByText("Pay ₹849.50");
+  }
+  await apply();
+  fireEvent.click(screen.getByText("Remove"));
+  expect(screen.getByText("Pay ₹1,699")).toBeEnabled();
+  await apply();
+  fireEvent.click(screen.getByText("Pay ₹849.50"));
+  await waitFor(() => expect(open).toHaveBeenCalledOnce());
+  expect(options).toMatchObject({ amount: 84950 });
+  expect(screen.queryByText("Remove")).toBeNull();
+  expect(JSON.parse(fetcher.mock.calls[2][1].body)).toEqual({
+    draftId,
+    promo: { code: "YUGMA50-TESTTESTTEST", original: 169900, quoteOnly: false },
   });
 });

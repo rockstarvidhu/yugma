@@ -61,7 +61,7 @@ export async function loadCheckoutDraft(
 }
 
 const orderColumns =
-  "id,gateway_order_id,gateway_payment_id,amount_paise,currency,status,test_entitlement";
+  "id,gateway_order_id,gateway_payment_id,amount_paise,promo_original_paise,currency,status,test_entitlement";
 const states = {
   test_created: "pending",
   test_failed: "failed",
@@ -76,6 +76,7 @@ const testOrderSchema = z.object({
   gateway_payment_id: z.string().nullable(),
   amount_paise: z.number().int().min(100),
   currency: z.literal(CHECKOUT_CURRENCY),
+  promo_original_paise: z.number().int().min(200).nullish(),
   status: orderStatus,
   test_entitlement: z
     .enum(["unconfirmed", "active", "suspended", "revoked"])
@@ -146,7 +147,7 @@ export async function reconcileTestAttempts(
 // A reservation fixes the price before Razorpay assigns an order ID.
 // Keep it out of payment verification and entitlement lookups.
 const reservedPrice = testOrderSchema
-  .pick({ amount_paise: true, currency: true })
+  .pick({ amount_paise: true, promo_original_paise: true, currency: true })
   .extend({
     status: z.literal("test_reserving"),
     gateway_order_id: z.null(),
@@ -272,7 +273,7 @@ export async function authorizeTestCheckout(
   return z.boolean().parse(data);
 }
 
-const reservationSchema = z.object({
+export const reservationSchema = z.object({
   id: draftIdSchema,
   amount_paise: z.number().int().min(100),
   currency: z.literal(CHECKOUT_CURRENCY),

@@ -244,6 +244,54 @@
   & .yc-summary li svg {
     color: #427952;
   }
+  & .yc-promo {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    color: var(--ink);
+    & label {
+      font-weight: 600;
+    }
+    & span,
+    & small {
+      font-weight: 400;
+      color: var(--muted);
+    }
+    & div {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    & small {
+      flex: 1 1 145px;
+      line-height: 1.45;
+    }
+    & [role="alert"] {
+      color: #943825;
+    }
+    & input {
+      flex: 1 1 140px;
+      min-width: 0;
+      border: var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 1rem;
+    }
+    & button {
+      border: 1px solid currentColor;
+      border-radius: 30px;
+      min-height: 42px;
+      padding: 6px 18px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    & button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+  }
   & .yc-total {
     padding-top: 12px;
     border-top: var(--line);
