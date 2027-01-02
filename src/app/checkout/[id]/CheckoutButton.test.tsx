@@ -344,7 +344,7 @@ it("applies and removes a code, then locks the selection on Pay", async () => {
   fireEvent.click(screen.getByText("Load checkout script"));
   async function apply() {
     fireEvent.change(screen.getByLabelText(/Promo code/), {
-      target: { value: "yugma50-testtesttest" },
+      target: { value: "yugma50" },
     });
     expect(screen.getByText("Pay ₹1,699")).toBeDisabled();
     fireEvent.click(screen.getByText("Apply"));
@@ -360,6 +360,6 @@ it("applies and removes a code, then locks the selection on Pay", async () => {
   expect(screen.queryByText("Remove")).toBeNull();
   expect(JSON.parse(fetcher.mock.calls[2][1].body)).toEqual({
     draftId,
-    promo: { code: "YUGMA50-TESTTESTTEST", original: 169900, quoteOnly: false },
+    promo: { code: "YUGMA50", original: 169900, quoteOnly: false },
   });
 });

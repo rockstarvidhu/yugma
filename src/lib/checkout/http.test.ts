@@ -972,7 +972,7 @@ describe("Razorpay payment webhooks", () => {
 
 describe("January promotions", () => {
   const promo = {
-    code: "YUGMA50-TESTTESTTEST",
+    code: "YUGMA50",
     original: cataloguePrice,
     quoteOnly: false,
   };

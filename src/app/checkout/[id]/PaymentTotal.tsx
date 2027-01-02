@@ -46,7 +46,7 @@ export function PaymentTotal({
   async function apply() {
     if (!eligiblePrice || checking || paying) return;
     const entered = code.trim().toUpperCase();
-    if (!/^YUGMA50-[A-Z2-9]{12}$/.test(entered)) {
+    if (!/^YUGMA50$/.test(entered)) {
       setError("Check the promo code and try again.");
       return;
     }
@@ -132,7 +132,8 @@ export function PaymentTotal({
           {editable && (
             <div>
               <small>
-                Applied. Your code locks to this invitation when you select Pay.
+                Applied. First 15 accounts through 31 January 2027 (IST). Select
+                Pay to lock your spot for this invitation.
               </small>
               <button
                 type="button"

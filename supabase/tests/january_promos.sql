@@ -61,6 +61,25 @@ begin
  if public.january_promo_order(b,d2,'test',first_code,169900,true) is not null then
    raise exception 'paid code was available'; end if;
  reset role;
+ -- Add fourteen more places after the first claim and test the final slot and the first rejection.
+ delete from yugma_private.january_promos where payment_mode='test' and slot in (2,3);
+ insert into yugma_private.january_promos(payment_mode,slot,digest,expires_at)
+ select 'test',n,first_code,now()+interval '1 day' from generate_series(2,15) n;
+ if public.january_promo_order(a,d3,'test',first_code,169900,false) is not null then
+   raise exception 'repeat customer accepted';end if;
+ for n in 2..16 loop
+   buyer:=gen_random_uuid();
+   insert into auth.users(id) values(buyer);
+   select id into strict sample_id from public.create_private_draft(buyer,'noor','{}');
+   perform public.save_private_draft(buyer,sample_id,1,payload);
+   if n=15 and public.january_promo_order(buyer,sample_id,'test',first_code,169900,true) is null then
+     raise exception 'last place not quoted';end if;
+   result:=public.january_promo_order(buyer,sample_id,'test',first_code,169900,false);
+   if (n<=15) is distinct from (result is not null) then raise exception 'wrong campaign limit %',n;end if;
+ end loop;
+ if (select count(distinct owner_id) from yugma_private.january_promos where payment_mode='test')<>15
+   or public.january_promo_order(buyer,sample_id,'test',first_code,169900,true) is not null
+   then raise exception 'incorrect final availability';end if;
 end;
 $$;
 rollback;

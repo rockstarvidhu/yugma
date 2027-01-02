@@ -41,14 +41,14 @@ const orderInput = z.strictObject({
         .string()
         .trim()
         .toUpperCase()
-        .regex(/^YUGMA50-[A-Z2-9]{12}$/),
+        .regex(/^YUGMA50$/),
       original: z.number().int().min(200).max(2147483647),
       quoteOnly: z.boolean(),
     })
     .optional(),
 });
 const unavailable =
-  "This code is invalid, expired or already linked to an order. Check the code or reload checkout.";
+  "YUGMA50 is unavailable. The offer may have ended, all 15 spots may be taken, or you may already have an order.";
 const orderId = z
   .string()
   .max(80)
