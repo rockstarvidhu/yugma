@@ -141,21 +141,76 @@ h1 i {
     transform: scaleY(0.5);
   }
 }
+/* The portrait gets a moment of its own before the names scroll into
+   the centre. The outer rows grow for long hosts and family names. */
 #letter {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  position: relative;
   z-index: 4;
-  background: linear-gradient(transparent, #180d09db);
-  padding: 24svh 12px 9svh;
-  opacity: 0;
+  margin-top: -72svh;
   pointer-events: none;
+  background: linear-gradient(transparent, #250a12c9 27svh, #380e16 72svh);
+}
+.dedication {
+  display: grid;
+  grid-template-rows: 1fr auto auto auto 1fr;
+  /* Equal space either side of the names between 24% and 76% of the screen. */
+  min-height: 76svh;
+  padding: 24svh 7vw 0;
+  text-wrap: balance;
+  text-shadow: 0 1px 6px #210b10;
+}
+.invitation-line {
+  align-self: end;
+}
+body:has(#sources:empty) #letter {
+  margin-top: 0;
+}
+#letter small {
+  display: block;
+  color: #f2d6a9;
+  letter-spacing: 0.16em;
+  font-size: clamp(10px, 1vw, 13px);
 }
 #letter p {
-  font: italic clamp(30px, 5vw, 68px)/1.03 G;
-  margin: 15px auto;
-  letter-spacing: -0.04em;
+  font:
+    italic clamp(23px, min(6.5vw, 4svh), 43px)/1.06 G,
+    Georgia,
+    serif;
+  margin: 0.48em auto 0.7em;
+  letter-spacing: -0.02em;
+}
+.partner bdi {
+  display: block;
+  font:
+    clamp(30px, min(10vw, 5.1svh), 62px)/1.1 I,
+    Georgia,
+    serif;
+  letter-spacing: -0.035em;
+}
+.partner div {
+  max-width: 34rem;
+  margin: 0.25em auto 0;
+  font-size: clamp(16px, 1.5vw, 21px);
+  line-height: 1.24;
+  white-space: pre-line;
+}
+.dedication > i {
+  color: #e4c597;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.56em;
+  margin: 0.18em auto;
+  font-size: clamp(22px, 3svh, 34px);
+  line-height: 1;
+}
+.dedication > i::before,
+.dedication > i::after {
+  content: "";
+  width: 1.24em;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.55;
 }
 #pause {
   position: fixed;
@@ -237,14 +292,6 @@ h3 {
 }
 .events p {
   font-size: 20px;
-}
-.events small {
-  display: block;
-  margin-top: 20px;
-  letter-spacing: 0.15em;
-}
-.events time {
-  letter-spacing: 0.14em;
 }
 #place {
   background: #511914;
@@ -375,11 +422,6 @@ dialog p {
     padding: 35px 0;
     gap: 4%;
   }
-  .events time,
-  .events small {
-    letter-spacing: 0.08em;
-    font-size: 9px;
-  }
   .events p {
     font-size: 17px;
   }
@@ -417,9 +459,6 @@ footer,
   background: #210b10;
   color: #f4e8d5;
 }
-#letter {
-  background: linear-gradient(transparent, #210b1066 34%, #380e16 100%);
-}
 #album {
   position: relative;
   isolation: isolate;
@@ -448,8 +487,7 @@ footer,
 #album small,
 #album time,
 #place a,
-#reply small,
-#letter small {
+#reply small {
   color: #e4c597;
 }
 .paper > p,
@@ -595,6 +633,8 @@ footer,
   min-width: 0;
 }
 .events h3 {
+  margin: 0.3em auto 0.42em;
+  text-wrap: balance;
   font-size: clamp(34px, 4.7vw, 61px);
 }
 @media (max-width: 700px) {
@@ -605,9 +645,6 @@ footer,
   }
   .events h3 {
     font-size: 8vw;
-  }
-  .events article:last-child h3 {
-    font-size: 7.2vw;
   }
   .paper:before,
   .paper:after,
@@ -633,9 +670,6 @@ footer,
   #album small {
     letter-spacing: 0.15em;
   }
-  .events small {
-    letter-spacing: 0.07em;
-  }
 }
 
 body {
@@ -649,7 +683,7 @@ body {
 }
 #album article a {
   display: inline-block;
-  margin-top: 15px;
+  margin-top: 6px;
   color: #e4c597;
 }
 #album .events div {
@@ -713,38 +747,19 @@ body:has(#sources:empty) .cue {
 body:has(#sources:empty) #reply {
   bottom: 40%;
 }
-#calendar {
-  color: #e4c597;
-  text-decoration: underline;
-  text-underline-offset: 6px;
-  padding: 12px 6px;
-}
 #cover {
   background: radial-gradient(ellipse at center, #1a090abb, transparent 68%);
 }
-.album-facts {
-  text-align: center;
-  max-width: min(90%, 42rem);
-  text-wrap: balance;
-  overflow-wrap: anywhere;
+#cover time {
+  font:
+    400 clamp(19px, 4.9vw, 30px)/1.25 G,
+    Georgia,
+    serif;
+  text-transform: none;
+  letter-spacing: 0.055em;
   text-shadow:
     0 1px 5px #180909,
     0 0 16px #000;
-  font-size: clamp(16px, 1.6vw, 21px);
-  line-height: 1.4;
-  letter-spacing: 0.02em;
-}
-.album-facts time {
-  display: block;
-  margin-bottom: 0.25em;
-  font-weight: 600;
-  letter-spacing: 0.09em;
-  font-size: clamp(16px, 1.5vw, 21px);
-}
-.album-facts time span {
-  display: block;
-  font-size: 1rem;
-  letter-spacing: 0.05em;
 }
 
 /* Invitation details */
@@ -761,39 +776,72 @@ body:has(#sources:empty) #reply {
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
-#album .yg-story .yg-families dd {
-  font-style: italic;
-}
 #album .events article + article {
   border-top: 1px solid #d0b8a3;
   padding-top: clamp(2rem, 4vw, 4rem);
 }
-#album .events article time {
+#album .events [data-yg-main] h3::before {
   font:
-    650 clamp(16px, 1.4vw, 19px)/1.55 system-ui,
+    500 clamp(10px, 1vw, 13px)/1.5 Arial,
     sans-serif;
-  letter-spacing: 0.025em;
+  letter-spacing: 0.15em;
+  color: #e4c597;
+  margin-bottom: 0.5em;
+}
+#album .events article time {
+  display: block;
+  font:
+    400 clamp(16px, 1.65vw, 21px)/1.25 G,
+    Georgia,
+    serif;
+  letter-spacing: 0.02em;
   text-transform: none;
+  text-wrap: balance;
+}
+.events time span {
+  white-space: nowrap;
+}
+#album .events p {
+  line-height: 1.21;
+  text-wrap: balance;
+}
+#album .events .location {
+  font-style: italic;
+  font-size: clamp(15px, 1.5vw, 19px);
+  margin-top: 0.25em;
 }
 #album article a,
-#album #place a,
-#album #calendar {
+#album #place a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  gap: 0.38em;
   min-height: 44px;
-  letter-spacing: 0.025em;
+  letter-spacing: 0.015em;
   text-transform: none;
   font:
-    600 16px/1.3 system-ui,
+    400 clamp(16px, 1.5vw, 20px)/1.2 G,
+    Georgia,
+    serif;
+  text-decoration: none;
+  position: relative;
+}
+#album :is(article, #place) a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 calc(50% - 0.78em);
+  height: 1px;
+  background: currentColor;
+  opacity: 0.75;
+}
+#album a span {
+  font:
+    0.85em Arial,
     sans-serif;
 }
-#album .events small {
-  font-size: 14px;
-  letter-spacing: 0.035em;
-  line-height: 1.55;
-}
-#album #place .yg-address {
-  color: #ffe0b9;
+#album a:hover,
+#album a:focus-visible {
+  color: #fff8e9;
 }
 #album-events {
   scroll-margin-top: 3rem;

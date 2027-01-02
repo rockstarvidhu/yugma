@@ -18,10 +18,7 @@ export const albumListing = {
   },
   features: [
     ["Photo wall", "Bring up to 18 portraits together in a moving photo wall."],
-    [
-      "Celebrations",
-      "Personalise up to five ceremonies, their venues and dress codes.",
-    ],
+    ["Celebrations", "Share times and directions for up to five ceremonies."],
     ["A heart of memories", "Close with a photo heart and an optional RSVP."],
   ],
   availability: "demo-available",
@@ -47,7 +44,6 @@ export const albumDemo: Invitation = {
     ...event,
     startsAt: "2027-02-" + ["13T12", "13T19", "14T10"][i] + ":00:00+05:30",
     location: ["The courtyard", "The garden", "The lakeside terrace"][i],
-    dressCode: ["Bright colours", "Cocktail attire", "Indian formal"][i],
     venue: {
       name: "Kumarakom Lake Resort",
       city: "Kumarakom",

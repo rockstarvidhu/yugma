@@ -30,6 +30,7 @@ export function StoryFields({
   onChange: (value: Details) => void;
 }) {
   const inline = [
+    "all-of-us",
     "contact-sheet",
     "nayanakavya",
     "temple-vows",
@@ -71,7 +72,8 @@ export function StoryFields({
           </label>
         )}
         <p>
-          {template === "noor" ||
+          {template === "all-of-us" ||
+          template === "noor" ||
           template === "under-the-same-sky" ||
           template === "mazha"
             ? "Choose S/o or D/o if you wish. Parents’ names will appear beneath each partner’s name."

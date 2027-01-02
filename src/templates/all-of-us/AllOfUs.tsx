@@ -1,6 +1,5 @@
 "use client";
-import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
-import { heroDetails } from "../ceremony";
+import { FamilyStory } from "../GuestDetails";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { guestTracks } from "../guest-tracks";
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
@@ -10,15 +9,11 @@ import Image from "next/image";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
-import {
-  sameGuestVenue,
-  supportedMapLink,
-  venueDirections,
-} from "@/lib/venue-directions";
+import { supportedMapLink, venueDirections } from "@/lib/venue-directions";
 import type { InvitationImage } from "@/lib/invitation-schema";
 import type { InvitationTemplateProps } from "../types";
 import { MazhaRsvp } from "../mazha/MazhaRsvp";
-import { albumCalendar, mainCeremony } from "./content";
+import { mainCeremony } from "./content";
 
 type Props = InvitationTemplateProps & {
   demo?: boolean;
@@ -113,7 +108,6 @@ function Album(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
   const { invitation, demo, liveRsvpSlug, mount } = props;
   const { couple, events, timeZone } = invitation;
   const main = mainCeremony(invitation);
-  const hero = heroDetails("all-of-us", invitation);
   const hasMain = Boolean(main);
   const editingPhotos = usePhoneSection() === "photos";
   const images = albumPhotos(props);
@@ -159,13 +153,14 @@ function Album(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
       />
     ) : null;
   }
-  function calendar() {
-    const a = mount.ownerDocument.createElement("a");
-    a.href =
-      "data:text/calendar;charset=utf-8," +
-      encodeURIComponent(albumCalendar(invitation, Date.now()));
-    a.download = "All-of-Us.ics";
-    a.click();
+  function partner(key: keyof typeof couple) {
+    const family = invitation.weddingStory?.[key]?.trim();
+    return (
+      <div className="partner">
+        <bdi>{couple[key]}</bdi>
+        {family && <div dir="auto">{family}</div>}
+      </div>
+    );
   }
   const venue = main.venue;
   const directions = (v: typeof venue) =>
@@ -200,16 +195,16 @@ function Album(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
             >
               {couple.partnerOne} <i>&amp;</i> {couple.partnerTwo}
             </h1>
-            <div className="album-facts">
-              <time dateTime={main.startsAt}>
-                {hero?.date} <span>{hero?.time}</span>
-              </time>
-              <div>{hero?.place}</div>
-              <GuestLinks venue={venue} target="album-events" />
-            </div>
+            <time dateTime={main.startsAt}>
+              {day.format(Date.parse(main.startsAt))}
+            </time>
             <span className="cue">Scroll down ↓</span>
           </div>
-          <div id="letter">
+        </div>
+      </header>
+      <div id="letter">
+        <div className="dedication">
+          <div className="invitation-line">
             <small>
               {invitation.hosts?.join(" · ") || "Together with our families"}
             </small>
@@ -218,10 +213,12 @@ function Album(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
               <br />
               at our wedding.
             </p>
-            <small>{names}</small>
           </div>
+          {partner("partnerOne")}
+          <i>&amp;</i>
+          {partner("partnerTwo")}
         </div>
-      </header>
+      </div>
       <div id="album">
         <main className="paper">
           <small>
@@ -242,7 +239,7 @@ function Album(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
             )}
           </h2>
           {invitation.welcomeNote && <p>{invitation.welcomeNote}</p>}
-          <FamilyStory invitation={invitation} />
+          <FamilyStory invitation={invitation} inlineFamilies />
           {!!images.length && (
             <div className="pair">
               {photo(14)}
@@ -255,6 +252,7 @@ function Album(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
           <div className="events">
             {events.map((event, i) => {
               const date = Date.parse(event.startsAt);
+              const { name, city, arrivalNote } = event.venue;
               return (
                 <article
                   key={event.id}
@@ -263,34 +261,35 @@ function Album(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
                   {photo([3, 6, 7, 8, 9][i % 5])}
                   <div>
                     <time dateTime={event.startsAt}>
-                      {fmt({ day: "numeric", month: "short" }).format(date)} ·{" "}
-                      {time.format(date)}
-                      {event.endsAt &&
-                        " – " + time.format(Date.parse(event.endsAt))}
+                      <span>
+                        {fmt({ day: "numeric", month: "short" }).format(date)}
+                      </span>
+                      {" · "}
+                      <span>{time.format(date)}</span>
+                      {event.endsAt && (
+                        <>
+                          {" "}
+                          – <span>{time.format(Date.parse(event.endsAt))}</span>
+                        </>
+                      )}
                     </time>
                     <h3 className={event.title.length > 12 ? "long" : ""}>
                       {event.title}
                     </h3>
-                    {event.location && <p>{event.location}</p>}
-                    {(!demo || !sameGuestVenue(event.venue, venue)) && (
-                      <>
-                        <p>{event.venue.name}</p>
-                        <p>{event.venue.address}</p>
-                        {event.venue.arrivalNote && (
-                          <p>{event.venue.arrivalNote}</p>
-                        )}
-                        <a
-                          href={directions(event.venue)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Directions ↗
-                        </a>
-                        {event !== main && <AddressCopy venue={event.venue} />}
-                      </>
+                    <p>{[name, city].filter(Boolean).join(", ")}</p>
+                    {event.location && (
+                      <p className="location">{event.location}</p>
                     )}
+                    {arrivalNote && <p>{arrivalNote}</p>}
                     {event.description && <p>{event.description}</p>}
-                    {event.dressCode && <small>{event.dressCode}</small>}
+                    <a
+                      href={directions(event.venue)}
+                      aria-label={`Get directions for ${event.title}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Get directions <span aria-hidden="true">↗</span>
+                    </a>
                   </div>
                 </article>
               );
@@ -299,7 +298,7 @@ function Album(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
         </main>
         <section id="place">
           {photo(5)}
-          <small>Our venue</small>
+          <small>The wedding venue</small>
           <h2 className={demo ? "" : "long"}>
             {demo && venue.name === "Kumarakom Lake Resort" ? (
               <>
@@ -314,12 +313,8 @@ function Album(props: Props & { mount: HTMLElement; showCoverText: boolean }) {
           <p>{venue.address}</p>
           {venue.arrivalNote && <p>{venue.arrivalNote}</p>}
           <a href={directions(venue)} target="_blank" rel="noopener noreferrer">
-            Directions ↗
+            Get directions <span aria-hidden="true">↗</span>
           </a>
-          <AddressCopy venue={venue} />
-          <button id="calendar" onClick={calendar}>
-            Add to calendar ↓
-          </button>
         </section>
       </div>
       <section id="finish">

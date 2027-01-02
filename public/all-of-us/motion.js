@@ -157,7 +157,6 @@ function animate(photos) {
       $("#cover").style.opacity = 1 - fade;
       $("#cover").style.visibility = fade === 1 ? "hidden" : "visible";
       $(".screen").style.setProperty("--shade", paused ? 1 : 1 - zoom * 0.9);
-      $("#letter").style.opacity = ease((progress - 0.62) / 0.33);
     }
     $("#pause").hidden = editing || y > H * 1.32;
     $("#pause").style.display = editing || y > H * 1.32 ? "none" : "grid";

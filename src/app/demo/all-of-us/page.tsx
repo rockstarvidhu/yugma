@@ -10,7 +10,16 @@ export default function AlbumDemo() {
   return (
     <>
       <DemoWatermark />
-      <AllOfUs invitation={albumDemo} demo />
+      <AllOfUs
+        invitation={{
+          ...albumDemo,
+          weddingStory: {
+            partnerOne: "S/o Meera & Rajan",
+            partnerTwo: "D/o Lakshmi & Hari",
+          },
+        }}
+        demo
+      />
     </>
   );
 }
