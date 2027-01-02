@@ -118,7 +118,7 @@ export function photoRequirements(
   const requiredGallery = (slot: Placement) =>
     requirePhotos &&
     slot.panel !== "venue" &&
-    !slot.dressCode &&
+    !slot.retired &&
     (slot.event === undefined || slot.event < (draft.events?.length ?? 0));
   const galleryCount = galleryPlan.length;
   const namedSlots = entreNous ? entreNousPhotoSlots : photoSlots;

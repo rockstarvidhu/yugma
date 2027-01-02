@@ -10,7 +10,6 @@ document.addEventListener("hours-ready", () => {
     programme = $("#programme"),
     stage = $(".stage"),
     hero = $("#start"),
-    final = $(".encore"),
     pref = matchMedia("(prefers-reduced-motion: reduce)");
 
   let still = pref.matches,
@@ -78,7 +77,7 @@ document.addEventListener("hours-ready", () => {
   const ease = (x) => x * x * (3 - 2 * x);
   let current = -1,
     queued = false;
-  const crops = all(".veil,.portrait");
+  const crops = all(".veil");
   function draw() {
     queued = false;
     const H = innerHeight;
@@ -87,8 +86,7 @@ document.addEventListener("hours-ready", () => {
       clamp(scrollY / Math.max(1, root.scrollHeight - H)),
     );
     root.classList.toggle("past", scrollY > H * 0.7);
-    const prog = programme.getBoundingClientRect(),
-      fin = final.getBoundingClientRect();
+    const prog = programme.getBoundingClientRect();
     const stacked = still || programme.matches(".expanded,.overflowing");
     const p = stacked
       ? 0
@@ -126,9 +124,6 @@ document.addEventListener("hours-ready", () => {
       el.style.setProperty("--zoom", still ? 0 : clamp((d + 0.75) / 1.5));
     });
     hero.style.setProperty("--exit", still ? 0 : clamp(scrollY / (H * 0.86)));
-    const end = still ? 0 : clamp((H * 0.55 - fin.top) / H);
-    final.style.setProperty("--end", end);
-
     for (const el of crops) {
       const r = el.getBoundingClientRect();
       if (r.bottom > 0 && r.top < H)

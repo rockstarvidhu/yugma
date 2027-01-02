@@ -6,7 +6,7 @@ export type Placement = {
   label: string;
   panel: PhotoPanel;
   event?: number;
-  dressCode?: boolean;
+  retired?: boolean;
   extra?: boolean;
   scene?: string;
 };
@@ -93,11 +93,9 @@ export function photoPlan(
         photo("Cover portrait", "couple", "#start"),
         photo("Letter photo", "content", "#invitation"),
         photo("Closing portrait", "rsvp", "#reply"),
-        photo("Evening photo", "content", ".encore"),
-        {
-          ...photo("Dress code photo", "celebrations", "#attire"),
-          dressCode: true,
-        },
+        // Reserve old positions so saved ceremony images keep their event.
+        { label: "Former evening photo", panel: "content", retired: true },
+        { label: "Former attire photo", panel: "content", retired: true },
         ...events.map((_, i) => ceremony(i)),
       ];
     case "wedding-gazette":

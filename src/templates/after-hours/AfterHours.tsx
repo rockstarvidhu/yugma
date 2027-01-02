@@ -1,7 +1,7 @@
 "use client";
 import { sameGuestVenue } from "@/lib/venue-directions";
-import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
-import { heroDetails } from "../ceremony";
+import { FamilyStory } from "../GuestDetails";
+
 import { InvitationOpening } from "@/invitations/renderer/InvitationOpening";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { photoScale, sceneKey } from "@/lib/photo-framing";
@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import type { InvitationImage } from "@/lib/invitation-schema";
 import type { InvitationTemplateProps } from "../types";
 import { MazhaRsvp } from "../mazha/MazhaRsvp";
-import { albumCalendar, mainCeremony } from "../all-of-us/content";
+import { mainCeremony } from "../all-of-us/content";
 
 type Props = InvitationTemplateProps & {
   demo?: boolean;
@@ -52,10 +52,7 @@ export function hoursPhotos({
     closing: demo
       ? stock("last", "Cutting the cake under a spotlight")
       : (photos[1] ?? fallback),
-    evening: demo
-      ? stock("toast", "Guests holding sparklers")
-      : (photos[2] ?? fallback),
-    attire: demo ? stock("tie", "Black tie") : (photos[3] ?? stock("tie")),
+    // Gallery positions 2 and 3 belonged to the retired evening and attire photos.
     events: invitation.events.map((_, i) =>
       demo
         ? stock(["light", "dinner", "party"][i] ?? "glow")
@@ -157,7 +154,7 @@ function Hours(
   const { invitation, demo, mount, liveRsvpSlug } = props;
   const { events, couple, timeZone } = invitation;
   const main = mainCeremony(invitation);
-  const hero = heroDetails("after-hours", invitation);
+
   const hasMain = Boolean(main);
   const photos = hoursPhotos(props);
   const reply =
@@ -190,7 +187,7 @@ function Hours(
       rel="noopener noreferrer"
       href={sheetDirections(v)}
     >
-      Google Maps <span>↗</span>
+      Get directions <span>↗</span>
     </a>
   );
   function photo(image: InvitationImage, eager = false) {
@@ -214,15 +211,6 @@ function Hours(
       />
     );
   }
-  function calendar() {
-    const el = mount.ownerDocument.createElement("a");
-    el.href =
-      "data:text/calendar;charset=utf-8," +
-      encodeURIComponent(albumCalendar(invitation, Date.now(), "After Hours"));
-    el.download = "After-Hours.ics";
-    el.click();
-  }
-
   const names = a + " & " + b;
   const monogram = (
     <>
@@ -231,7 +219,7 @@ function Hours(
       {initial(b)}
     </>
   );
-  const attire = events.filter((e) => e.dressCode);
+  const attire = events.filter((e) => e.dressCode?.trim());
   const dateParts = date(main.startsAt, {
     day: "2-digit",
     month: "2-digit",
@@ -294,11 +282,6 @@ function Hours(
             </div>
             <div className="date">
               <p>{dateParts.join(" · ")}</p>
-              <div className="night-facts">
-                <time dateTime={main.startsAt}>{hero?.time}</time>
-                <div>{hero?.place}</div>
-                <GuestLinks venue={venue} target="programme" />
-              </div>
             </div>
             <a
               href="#invitation"
@@ -367,9 +350,6 @@ function Hours(
                 ))}
               </div>
             )}
-            <button className="line" id="calendar" onClick={calendar}>
-              Save the date <span>↓</span>
-            </button>
           </div>
         </section>
         <section
@@ -413,7 +393,6 @@ function Hours(
                           {e.venue.address}
                         </p>
                         {maps(e.venue)}
-                        {e !== main && <AddressCopy venue={e.venue} />}
                       </>
                     )}
                     {e !== main && e.venue.arrivalNote && (
@@ -451,9 +430,7 @@ function Hours(
             unoptimized
           />
           <div className="location reveal">
-            <div className="label gold">
-              {single ? "All celebrations at" : "Wedding venue"}
-            </div>
+            <div className="label gold">The wedding venue</div>
             <h2>
               {demo && venue.name === "The Taj Mahal Palace" ? (
                 <>
@@ -468,12 +445,10 @@ function Hours(
             <p>{venue.address}</p>
             {venue.arrivalNote && <p>{venue.arrivalNote}</p>}
             {maps(venue)}
-            <AddressCopy venue={venue} />
           </div>
         </section>
         {attire.length > 0 && (
           <section id="attire">
-            <div className="portrait">{photo(photos.attire)}</div>
             <div className="reveal">
               <div className="label">The dress code</div>
               <h2>
@@ -505,16 +480,10 @@ function Hours(
             </div>
           </section>
         )}
-        <section className="encore" aria-label="After hours">
-          <div className="strip">
-            {photo(photos.evening)}
-            <p>After Hours</p>
-          </div>
-        </section>
         <section id="reply">
           {photo(photos.closing)}
           <div className="answer reveal">
-            {demo && <p className="label gold">Kindly reply by 20 October</p>}
+            {demo && <p className="label gold">Kindly reply by 17 January</p>}
             <h2>
               {invitation.closingNote || (
                 <>

@@ -43,8 +43,8 @@ export const hoursDemo: Invitation = {
   rsvp: { enabled: true },
   events: hoursDefaults.events.map((event, i) => ({
     ...event,
-    startsAt: "2027-11-20T" + [17, 19, 21][i] + ":00:00+05:30",
-    endsAt: "2027-11-" + ["20T18", "20T21", "21T02"][i] + ":00:00+05:30",
+    startsAt: "2027-01-24T" + [17, 19, 21][i] + ":00:00+05:30",
+    endsAt: "2027-01-" + ["24T18", "24T21", "25T02"][i] + ":00:00+05:30",
     location: ["The Ballroom", "The Crystal Room", "The Ballroom"][i],
     description: [
       "Take your seats by 4:45 for our ceremony.",
@@ -95,14 +95,6 @@ export const credits = [
     "https://unsplash.com/photos/people-lifting-bride-in-the-air-at-a-celebration-LdpSdMmy29E",
   ],
   ["@bfigas", "https://unsplash.com/photos/fairy-lights-FXfUYwQi9lc"],
-  [
-    "@alvinmahmudov",
-    "https://unsplash.com/photos/man-in-black-suit-jacket-ZHmES480_XE",
-  ],
-  [
-    "@elisabetha",
-    "https://unsplash.com/photos/people-gathering-in-a-concert-during-night-time-QL5PgKelw4s",
-  ],
   [
     "@tronle_sg",
     "https://unsplash.com/photos/bride-and-groom-standing-beside-taqble-PEnHcPYVeOA",

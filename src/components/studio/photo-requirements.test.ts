@@ -16,7 +16,7 @@ it.each([
   ["contact-sheet", 16],
   ["wedding-issue", 16],
   ["under-the-same-sky", 1],
-  ["after-hours", 5],
+  ["after-hours", 4],
   ["wedding-gazette", 7],
   ["vow-in-velvet", 3],
   ["the-terrace", 5],
@@ -39,7 +39,7 @@ it("does not require venue or attire photos", () => {
     photoRequirements("after-hours", {
       coverImage: photo,
       events: [{ id: "one", dressCode: "Formal" }],
-      gallery: [0, 1, 2, 4].map((position) => ({ ...photo, position })),
+      gallery: [0, 1, 4].map((position) => ({ ...photo, position })),
     }).missingPhotos(),
   ).toEqual([]);
 });

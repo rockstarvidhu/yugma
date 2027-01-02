@@ -173,13 +173,12 @@ function renderInvitation(
           gestureSoundtrack={guestTracks["after-hours"]}
           invitation={invitation}
           publishedCover={at(0) ?? p.cover}
-          publishedGallery={[
-            p.letter,
-            p.closing,
-            p.evening,
-            p.attire,
-            ...p.events,
-          ].map((fallback, i) => at(i + 1) ?? fallback ?? p.cover)}
+          publishedGallery={[p.letter, p.closing, ...p.events].map(
+            (fallback, i) => {
+              const position = i < 2 ? i : i + 2;
+              return { ...(at(position + 1) ?? fallback ?? p.cover), position };
+            },
+          )}
         />
       );
     }
@@ -515,9 +514,7 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
       <div data-guest-panel="photos">
         {plan.map((p, i) =>
           (p.event === undefined || p.event < (draft.events?.length ?? 0)) &&
-          (!p.dressCode ||
-            draft.events?.some((e) => e.dressCode?.trim()) ||
-            album.slots[i])
+          !p.retired
             ? album.field(i, p.scene)
             : null,
         )}
