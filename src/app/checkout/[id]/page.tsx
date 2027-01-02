@@ -134,8 +134,7 @@ export default async function CheckoutPage({
         !payment.order &&
         !payment.reservation &&
         keyId &&
-        amount >= 200 &&
-        Date.now() < Date.parse("2027-02-01T00:00:00+05:30")
+        eligible?.promoEligible
           ? amount
           : undefined
       }

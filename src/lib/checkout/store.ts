@@ -56,6 +56,9 @@ export async function loadCheckoutDraft(
     id: draftId,
     templateId: draft.template_id,
     amount: draft.template.price_in_paise,
+    promoEligible:
+      draft.template.price_in_paise >= 200 &&
+      Date.now() < Date.parse("2027-02-01T00:00:00+05:30"),
     currency: draft.template.currency,
   };
 }
