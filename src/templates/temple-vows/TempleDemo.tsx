@@ -1,8 +1,9 @@
 "use client";
-import { useGuestAlbum, photoTitles } from "@/components/studio/GuestAlbum";
+import { useGuestAlbum } from "@/components/studio/GuestAlbum";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { GuestStudio } from "@/components/studio/GuestStudio";
+import { StoryFields } from "@/components/studio/StoryFields";
 import { StudioField } from "@/components/studio/StudioField";
 import {
   invitationSchema,
@@ -22,23 +23,14 @@ import {
   templeSampleAlbum,
 } from "./content";
 import { TempleProgrammeEditor } from "./TempleProgrammeEditor";
-import {
-  addTempleProgrammeItem,
-  canAddTempleProgrammeItem,
-  type TempleProgrammeAction,
-} from "./programme";
-
-type EditMode = "all" | "album" | TempleProgrammeAction;
 
 function TempleEditor({
   initial,
-  mode,
   apply,
   cancel,
   album,
 }: {
   initial: Invitation;
-  mode: EditMode;
   apply: (
     value: Invitation,
     photos: File[],
@@ -47,30 +39,22 @@ function TempleEditor({
   cancel: () => void;
   album: readonly InvitationImage[];
 }) {
-  const [focus] = useState(() =>
-    typeof mode === "object"
-      ? { kind: mode.kind, id: crypto.randomUUID() }
-      : undefined,
-  );
-  const [draft, setDraft] = useState<InvitationDraft>(() =>
-    focus && typeof mode === "object"
-      ? addTempleProgrammeItem(initial, mode, focus.id)
-      : initial,
-  );
+  const [draft, setDraft] = useState<InvitationDraft>(initial);
   const [dates, setDates] = useState<DateFields>({});
   const [issues, setIssues] = useState<Record<string, string>>({});
-  const gallery = useGuestAlbum(
-    photoTitles("temple-vows").slice(0, TEMPLE_ALBUM_LIMIT),
-  );
-  const {
-    images: local,
-    files: photos,
-    picker: photoInput,
-    error: photoError,
-  } = gallery;
-  useEffect(() => {
-    if (mode === "album") photoInput.current?.focus();
-  }, [mode, photoInput]);
+  const gallery = useGuestAlbum([
+    ...Array.from(
+      { length: TEMPLE_ALBUM_LIMIT },
+      (_, i) => "Album photo " + (i + 1),
+    ),
+    "First partner portrait",
+    "Second partner portrait",
+  ]);
+  const { files: photos, picker: photoInput, error: photoError } = gallery;
+  const local = Object.entries(gallery.slots).map(([slot, item]) => ({
+    ...item.image,
+    position: Number(slot),
+  }));
   const zone = timeZoneSchema.safeParse(draft.timeZone);
   function update(patch: Partial<InvitationDraft>) {
     setDraft((current) => ({ ...current, ...patch }));
@@ -108,13 +92,6 @@ function TempleEditor({
       title={TEMPLE_NAME}
       invitation={live.success ? live.data : initial}
       sections={["couple", "content", "celebrations", "photos"]}
-      initialSection={
-        mode === "all"
-          ? undefined
-          : mode === "album"
-            ? "photos"
-            : "celebrations"
-      }
       close={cancel}
       soundAvailable
       preview={(data) => (
@@ -142,6 +119,12 @@ function TempleEditor({
               issues={issues}
             />
           ))}
+          <StoryFields
+            template="temple-vows"
+            couple={draft.couple}
+            value={draft.weddingStory}
+            onChange={(weddingStory) => update({ weddingStory })}
+          />
         </div>
         <div className="ux-guest-field-group" data-guest-panel="content">
           <StudioField
@@ -180,7 +163,6 @@ function TempleEditor({
             }
             zone={zone.success ? zone.data : undefined}
             issues={issues}
-            initialFocus={focus}
           />
         </div>
         {!!Object.keys(issues).length && (
@@ -197,7 +179,6 @@ function TempleEditor({
   );
 }
 export function TempleDemo({
-  editHref,
   startEditing,
 }: {
   editHref?: string;
@@ -206,58 +187,29 @@ export function TempleDemo({
   const [invitation, setInvitation] = useState(templeSample);
   const [album, setAlbum] =
     useState<readonly InvitationImage[]>(templeSampleAlbum);
-  const [editing, setEditing] = useState<EditMode | null>(
-    startEditing ? "all" : null,
-  );
-  const [playIntro, setPlayIntro] = useState(!startEditing);
+  const [editing, setEditing] = useState(startEditing);
   const uploadedUrls = useRef<string[]>([]);
-  const eventButton = useRef<HTMLButtonElement>(null);
-  const flowButtons = useRef(new Map<string | undefined, HTMLButtonElement>());
-  const musicPosition = useRef(0);
-  const albumButton = useRef<HTMLButtonElement>(null);
+
   useEffect(
     () => () => uploadedUrls.current.forEach((url) => URL.revokeObjectURL(url)),
     [],
   );
 
-  function edit(mode: EditMode) {
-    if (editHref) {
-      window.open(editHref, "_top");
-      return;
-    }
-    setPlayIntro(false);
-    setEditing(mode);
-  }
-
   function closeEditor() {
-    setEditing(null);
-    if (editing === "all") {
-      window.scrollTo(0, 0);
-      return;
-    }
-    requestAnimationFrame(() => {
-      const button =
-        typeof editing === "object" && editing
-          ? editing.kind === "page"
-            ? eventButton.current
-            : flowButtons.current.get(editing.pageId)
-          : albumButton.current;
-      button?.focus();
-      button?.scrollIntoView?.({ block: "center" });
-    });
+    setEditing(false);
+    window.scrollTo(0, 0);
   }
-
   if (editing)
     return (
       <TempleEditor
         initial={invitation}
-        mode={editing}
         album={album}
         apply={(value, photos, framing) => {
           setInvitation(value);
           if (photos.length) {
             const nextAlbum = photos.map((photo, index) => ({
               src: URL.createObjectURL(photo),
+              position: framing[index]?.position,
               focalPosition: framing[index]?.focalPosition,
               alt:
                 photo.name
@@ -269,7 +221,6 @@ export function TempleDemo({
             uploadedUrls.current = nextAlbum.map(({ src }) => src);
             setAlbum(nextAlbum);
           }
-          if (editing !== "all") closeEditor();
         }}
         cancel={closeEditor}
       />
@@ -285,46 +236,7 @@ export function TempleDemo({
         gestureSoundtrack={
           invitation.music?.enabled !== false ? TEMPLE_SOUNDTRACK : undefined
         }
-        musicPosition={musicPosition}
-        playIntro={playIntro}
-        eventFlowAction={(pageId) => {
-          const action = { kind: "flow", pageId } as const;
-          return (
-            <button
-              ref={(button) => {
-                if (button) flowButtons.current.set(pageId, button);
-                else flowButtons.current.delete(pageId);
-              }}
-              type="button"
-              className="tv-preview-action"
-              disabled={!canAddTempleProgrammeItem(invitation, action)}
-              onClick={() => edit(action)}
-            >
-              Add event flow
-            </button>
-          );
-        }}
-        eventPageAction={
-          <button
-            ref={eventButton}
-            type="button"
-            className="tv-preview-action"
-            disabled={!canAddTempleProgrammeItem(invitation, { kind: "page" })}
-            onClick={() => edit({ kind: "page" })}
-          >
-            Add event
-          </button>
-        }
-        albumAction={
-          <button
-            ref={albumButton}
-            type="button"
-            className="tv-preview-action"
-            onClick={() => edit("album")}
-          >
-            Edit photos
-          </button>
-        }
+        playIntro={!startEditing}
       />
     </main>
   );

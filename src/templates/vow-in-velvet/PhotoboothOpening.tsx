@@ -35,9 +35,6 @@ export function PhotoboothOpening({
   connector,
   announcement,
   date,
-  time,
-  place,
-  shortcuts,
   stripDate,
   dateTime,
   photos,
@@ -51,9 +48,6 @@ export function PhotoboothOpening({
   connector: string;
   announcement: string;
   date: string;
-  time: string;
-  place: string;
-  shortcuts: ReactNode;
   stripDate: string;
   dateTime: string;
   photos: StripPhoto[];
@@ -230,11 +224,6 @@ export function PhotoboothOpening({
                   <time dateTime={dateTime}>{date}</time>
                 </div>
                 <PhotoStrip photos={photos} date={stripDate} />
-              </div>
-              <div className="bp-place">
-                <strong>{time}</strong>
-                <div>{place}</div>
-                {shortcuts}
               </div>
               <WeddingCountdown key={dateTime} startsAt={dateTime} />
             </section>

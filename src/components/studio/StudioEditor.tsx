@@ -205,6 +205,7 @@ export function StudioEditor({
     requirePhotos,
     requiredCover,
     requiredGallery,
+    requiredNamed,
     missingPhotos,
     plan,
     coverPanel,
@@ -1799,7 +1800,7 @@ export function StudioEditor({
                     <div key={slot} data-editor-panel={namedPanel(key, slot)}>
                       <StudioPhoto
                         key={slot}
-                        required={requirePhotos}
+                        required={requiredNamed(slot)}
                         field={"scribbled.photos." + slot}
                         label={
                           slot === "childhoodOne"
@@ -1807,7 +1808,11 @@ export function StudioEditor({
                             : slot === "childhoodTwo"
                               ? "Second childhood photo"
                               : velvet
-                                ? "Photo booth photo " + (index + 1)
+                                ? slot === "storyPortrait"
+                                  ? "First partner portrait"
+                                  : slot === "storyDetail"
+                                    ? "Second partner portrait"
+                                    : "Photo booth photo " + (index + 1)
                                 : terrace && slot !== "storyDetail"
                                   ? TERRACE_PHOTO_LABELS[slot]
                                   : index < 2

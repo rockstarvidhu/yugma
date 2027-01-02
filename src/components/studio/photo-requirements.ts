@@ -9,7 +9,7 @@ import {
 } from "@/templates/mazha/content";
 import { NAYANAKAVYA_ID } from "@/templates/entre-nous/content";
 import {
-  PHOTOBOOTH_SLOTS,
+  VELVET_SLOTS,
   VOW_IN_VELVET_ID,
 } from "@/templates/vow-in-velvet/content";
 import {
@@ -18,7 +18,11 @@ import {
   kalyaniPhotoSlots,
   type InvitationDraft,
 } from "@/lib/invitation-schema";
-import { TEMPLE_ALBUM_LIMIT, TEMPLE_ID } from "@/templates/temple-vows/content";
+import {
+  TEMPLE_ALBUM_LIMIT,
+  TEMPLE_PORTRAITS,
+  TEMPLE_ID,
+} from "@/templates/temple-vows/content";
 import {
   photoSection,
   photoPlan,
@@ -78,6 +82,14 @@ export function photoRequirements(
         : road || story || album
           ? plan.slice(1)
           : [];
+  if (temple)
+    TEMPLE_PORTRAITS.forEach((position, i) => {
+      galleryPlan[position] = {
+        label: (i ? "Second" : "First") + " partner portrait",
+        panel: "photos",
+        optionalPortrait: true,
+      };
+    });
   const gallery = placed(draft.gallery);
   // Keep older drafts with additional album photographs editable.
   for (const { position } of gallery) {
@@ -98,7 +110,7 @@ export function photoRequirements(
       : terrace
         ? TERRACE_DRAFT_PHOTO_SLOTS
         : velvet
-          ? PHOTOBOOTH_SLOTS
+          ? VELVET_SLOTS
           : emptySlots;
 
   const requirePhotos =
@@ -118,10 +130,14 @@ export function photoRequirements(
   const requiredGallery = (slot: Placement) =>
     requirePhotos &&
     slot.panel !== "venue" &&
+    !slot.optionalPortrait &&
     !slot.retired &&
     (slot.event === undefined || slot.event < (draft.events?.length ?? 0));
   const galleryCount = galleryPlan.length;
   const namedSlots = entreNous ? entreNousPhotoSlots : photoSlots;
+  const requiredNamed = (slot: string) =>
+    requirePhotos &&
+    !(velvet && (slot === "storyPortrait" || slot === "storyDetail"));
   function missingPhotos() {
     const missing: string[] = [];
     if (!requirePhotos) return missing;
@@ -139,7 +155,7 @@ export function photoRequirements(
           missing.push("entreNous.photos." + slot);
       }
     for (const slot of photoSlots)
-      if (!draft.scribbled?.photos?.[slot]?.src)
+      if (requiredNamed(slot) && !draft.scribbled?.photos?.[slot]?.src)
         missing.push("scribbled.photos." + slot);
     return missing;
   }
@@ -147,6 +163,7 @@ export function photoRequirements(
     requirePhotos,
     requiredCover,
     requiredGallery,
+    requiredNamed,
     missingPhotos,
     plan,
     coverPanel,

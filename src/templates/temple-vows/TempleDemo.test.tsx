@@ -12,7 +12,7 @@ import { TempleInvitation } from "./TempleInvitation";
 import { templeSample } from "./content";
 
 afterEach(cleanup);
-it("adds a wedding flow and a separate reception page with its own flow", () => {
+it("keeps the invitation in one flow and opens photos in place", () => {
   vi.spyOn(window, "scrollTo").mockImplementation(() => {});
   const play = vi
     .spyOn(HTMLMediaElement.prototype, "play")
@@ -27,9 +27,61 @@ it("adds a wedding flow and a separate reception page with its own flow", () => 
   expect(
     screen.getByRole("region", { name: "Mayura Mangalam wedding invitation" }),
   ).not.toHaveAttribute("data-awaiting-entry");
-  const wedding = () =>
-    within(screen.getByRole("region", { name: "Wedding celebrations" }));
-  fireEvent.click(wedding().getByRole("button", { name: "Add event flow" }));
+  const wedding = within(
+    screen.getByRole("region", { name: "Wedding celebrations" }),
+  );
+  expect(wedding.getAllByRole("link", { name: /Get directions/ })).toHaveLength(
+    3,
+  );
+  expect(
+    screen.queryByText(
+      /Copy address|Add event|Edit photos|Seven monsoons|Schedule/,
+    ),
+  ).toBeNull();
+  expect(screen.getByText(/S\/o Lakshmi/)).toBeVisible();
+  expect(screen.getByText(/D\/o Revathi/)).toBeVisible();
+  const album = within(screen.getByRole("region", { name: "Our moments" }));
+  const portraits = screen
+    .getByRole("region", { name: "Our story" })
+    .querySelectorAll("img");
+  expect(portraits).toHaveLength(2);
+  for (const photo of portraits)
+    expect(photo.getAttribute("src")).toBe(
+      album.getAllByRole("img")[2].getAttribute("src"),
+    );
+  const dialog = screen.getByRole("dialog", {
+    hidden: true,
+  }) as HTMLDialogElement;
+  dialog.showModal = () => dialog.setAttribute("open", "");
+  dialog.close = () => dialog.removeAttribute("open");
+  fireEvent.click(album.getAllByRole("button", { name: /View photo/ })[0]);
+  const viewer = within(dialog);
+  expect(viewer.getByRole("img")).toHaveAttribute(
+    "src",
+    expect.stringContaining("35441107"),
+  );
+  fireEvent.click(viewer.getByRole("button", { name: "Next photo" }));
+  expect(viewer.getByRole("img")).toHaveAttribute(
+    "src",
+    expect.stringContaining("35441123"),
+  );
+  fireEvent.keyDown(dialog, { key: "ArrowLeft" });
+  fireEvent.click(viewer.getByRole("button", { name: "Previous photo" }));
+  expect(viewer.getByRole("img")).toHaveAttribute(
+    "src",
+    expect.stringContaining("35441120"),
+  );
+  fireEvent.click(viewer.getByRole("button", { name: "Close photo" }));
+  expect(dialog.open).toBe(false);
+  vi.restoreAllMocks();
+});
+it("keeps controls for additional celebrations in the editor", () => {
+  vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockRejectedValue(
+    new DOMException("", "NotAllowedError"),
+  );
+  render(<TempleDemo startEditing />);
+  fireEvent.click(screen.getByText("Add event flow"));
   expect(
     within(screen.getByRole("group", { name: "Event flow 4" })).getByLabelText(
       "Event flow name",
@@ -62,15 +114,15 @@ it("adds a wedding flow and a separate reception page with its own flow", () => 
     },
   });
   fireEvent.click(screen.getByRole("button", { name: "Move event flow 3 up" }));
-  fireEvent.click(screen.getByRole("button", { name: "Preview invitation" }));
-  fireEvent.click(wedding().getByRole("button", { name: /^Add event$/ }));
+  fireEvent.click(screen.getByText("Add event"));
   const pageTitle = screen.getByLabelText("Event page title");
   expect(pageTitle).toHaveFocus();
   fireEvent.change(pageTitle, { target: { value: "Wedding Reception" } });
-  fireEvent.click(screen.getByRole("button", { name: "Preview invitation" }));
-  const reception = () =>
-    within(screen.getByRole("region", { name: "Wedding Reception" }));
-  fireEvent.click(reception().getByRole("button", { name: "Add event flow" }));
+  fireEvent.click(
+    within(screen.getByRole("group", { name: "Wedding Reception" })).getByText(
+      "Add event flow",
+    ),
+  );
   const receptionFlow = within(
     screen.getByRole("group", { name: "Event flow 4" }),
   );
@@ -99,7 +151,7 @@ it("adds a wedding flow and a separate reception page with its own flow", () => 
   ).toEqual([
     "Invitation",
     "Wedding celebrations",
-    "Wedding Reception",
+
     "Our story",
     "Our moments",
     "Blessings",
@@ -107,16 +159,16 @@ it("adds a wedding flow and a separate reception page with its own flow", () => 
   expect(
     invitation.queryByRole("button", { name: "Skip intro" }),
   ).not.toBeInTheDocument();
+  const wedding = () =>
+    within(invitation.getByRole("region", { name: "Wedding celebrations" }));
   const programme = within(wedding().getByRole("list"));
   expect(
-    programme.getAllByRole("heading", { level: 4 }).map((h) => h.textContent),
-  ).toEqual(["Vratham", "Oonjal", "Kalyana sapadu"]);
+    programme.getAllByRole("heading", { level: 3 }).map((h) => h.textContent),
+  ).toEqual(["Vratham", "Oonjal", "Kalyana sapadu", "Dinner and dancing"]);
   expect(wedding().getByText(/15 February 2027/)).toBeVisible();
   expect(wedding().getByText("Jasmine Courtyard")).toBeVisible();
-  expect(wedding().queryByText("Dinner and dancing")).not.toBeInTheDocument();
-  expect(reception().getByText("Dinner and dancing")).toBeVisible();
-  expect(reception().getByText("Lotus Hall")).toBeVisible();
-  expect(screen.getByText("We met at a concert.")).toBeVisible();
+  expect(wedding().getByText("Lotus Hall")).toBeVisible();
+  expect(invitation.getByText("We met at a concert.")).toBeVisible();
   expect(
     screen.getByRole("region", { name: "Our moments" }).querySelectorAll("img"),
   ).toHaveLength(3);

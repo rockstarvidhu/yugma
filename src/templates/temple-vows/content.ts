@@ -10,6 +10,11 @@ export const TEMPLE_ID = "temple-vows";
 export const TEMPLE_NAME = "Mayura Mangalam";
 export const TEMPLE_SOUNDTRACK = "/media/soundtracks/temple-vows-reference.m4a";
 export const TEMPLE_ALBUM_LIMIT = 5;
+// Reserve positions beyond the original album so old invitations keep all their photos.
+export const TEMPLE_PORTRAITS = [
+  TEMPLE_ALBUM_LIMIT,
+  TEMPLE_ALBUM_LIMIT + 1,
+] as const;
 export const templeListing: StorefrontTemplate = {
   templateId: TEMPLE_ID,
   name: TEMPLE_NAME,
@@ -49,20 +54,27 @@ export const templeDraftDefaults: InvitationDraft = {
 };
 export const templeSampleAlbum: readonly InvitationImage[] = [
   {
-    src: "/templates/temple-vows/moments-courtyard.webp",
-    alt: "A fictional couple laughing under carved temple pillars",
+    src: "/templates/temple-vows/pexels-35441107.webp",
+    alt: "The bride and groom touching foreheads at their Chennai wedding",
+    focalPosition: { x: 0.5, y: 0.1 },
   },
   {
-    src: "/templates/temple-vows/moments-rain.webp",
-    alt: "A couple sharing an umbrella on the wet steps of a music hall",
+    src: "/templates/temple-vows/pexels-35441123.webp",
+    alt: "The groom kissing the smiling bride on the cheek",
+    focalPosition: { x: 0.5, y: 0.07 },
   },
   {
-    src: "/templates/temple-vows/moments-jasmine.webp",
-    alt: "A brass lamp glowing beside fresh jasmine and rose silk",
+    src: "/templates/temple-vows/pexels-35441120.webp",
+    alt: "The newlyweds wearing pink and white garlands",
+    focalPosition: { x: 0.5, y: 0.02 },
   },
 ];
 export const templeSample: Invitation = {
   couple: { partnerOne: "Aravind", partnerTwo: "Meenakshi" },
+  weddingStory: {
+    partnerOne: "S/o Lakshmi & Ramesh\nSundaram Illam, Kumbakonam",
+    partnerTwo: "D/o Revathi & Kannan\nJasmine House, Chennai",
+  },
   welcomeNote:
     "With the blessings of our families, we invite you to our wedding.",
   closingNote:
@@ -75,7 +87,7 @@ export const templeSample: Invitation = {
     partnerTwoBio:
       "A violinist who knows every jasmine seller on her walk home.",
     story:
-      "We first met on the steps of a music hall in Chennai. The evening rain had started, the last bus had gone, and one small umbrella took us both home.\n\nSeven monsoons later, we are taking our next steps together.",
+      "We first met on the steps of a music hall in Chennai. The evening rain had started, the last bus had gone, and one small umbrella took us both home.",
   },
   events: ceremonies.map((event, i) => ({
     ...event,

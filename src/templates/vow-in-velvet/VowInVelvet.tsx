@@ -1,4 +1,5 @@
-import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
+import Image from "next/image";
+import { photoScale } from "@/lib/photo-framing";
 import { heroDetails } from "../ceremony";
 import { Cormorant_Garamond, Pinyon_Script } from "next/font/google";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
@@ -7,7 +8,12 @@ import type { WeddingVenue } from "@/lib/invitation-schema";
 import type { InvitationTemplateProps } from "@/templates/types";
 import { PhotoboothAlbum } from "./PhotoboothPhoto";
 import { PhotoboothOpening } from "./PhotoboothOpening";
-import { PHOTOBOOTH_SLOTS, photoboothPhotos } from "./content";
+import {
+  PHOTOBOOTH_SLOTS,
+  VELVET_PORTRAITS,
+  VELVET_SLOTS,
+  photoboothPhotos,
+} from "./content";
 import "./photobooth.css";
 
 const script = Pinyon_Script({
@@ -63,9 +69,8 @@ function EventCard({
         rel="noopener noreferrer"
         aria-label={`Open ${heading.toLowerCase()} location in Google Maps`}
       >
-        Open Google Maps
+        Get directions ↗
       </a>
-      <AddressCopy venue={venue} />
     </article>
   );
 }
@@ -76,14 +81,14 @@ export function VowInVelvet({
   privateDraftId,
   publishedPhotos,
   embedded,
-}: InvitationTemplateProps) {
+  demoPhotos = false,
+}: InvitationTemplateProps & { demoPhotos?: boolean }) {
   const {
     couple,
     events,
     timeZone,
     scribbled: details,
-    welcomeNote,
-    closingNote,
+    weddingStory,
   } = invitation;
   const names = [couple.partnerOne, couple.partnerTwo] as const;
   const hero = heroDetails("vow-in-velvet", invitation)!;
@@ -105,7 +110,7 @@ export function VowInVelvet({
   });
   const weddingDate = dateFormat.format(new Date(wedding.startsAt));
 
-  const photos = PHOTOBOOTH_SLOTS.map((slot) => {
+  function resolvePhoto(slot: (typeof VELVET_SLOTS)[number]) {
     const image = details?.photos?.[slot];
     const id = privatePhotoId(image?.src);
     const photo =
@@ -113,8 +118,21 @@ export function VowInVelvet({
       (image && privateDraftId && id
         ? { ...image, src: draftMediaPath(privateDraftId, id) }
         : undefined);
-    return { slot, photo, fallback: photoboothPhotos[slot] };
-  });
+    return photo;
+  }
+  const portraits = VELVET_PORTRAITS.map(resolvePhoto);
+  const strip = PHOTOBOOTH_SLOTS.map((slot) => ({
+    slot,
+    photo: resolvePhoto(slot),
+  }));
+  const useSamples =
+    demoPhotos && !strip.some((item) => item.photo) && !portraits.some(Boolean);
+  const photos = strip.map((item) => ({
+    ...item,
+    fallback: useSamples
+      ? photoboothPhotos[item.slot]
+      : { src: "/studio-photo-placeholder.svg", alt: "Photo unavailable" },
+  }));
 
   return (
     <PhotoboothOpening
@@ -124,11 +142,6 @@ export function VowInVelvet({
       connector="&"
       announcement={details?.announcement || "We’re getting married"}
       date={weddingDate}
-      time={hero.time}
-      place={hero.place}
-      shortcuts={
-        <GuestLinks venue={wedding.venue} target="photobooth-events" />
-      }
       stripDate={dayFormat
         .format(new Date(wedding.startsAt))
         .replaceAll("/", ".")}
@@ -137,7 +150,47 @@ export function VowInVelvet({
       embedded={embedded}
       music={invitation.music?.enabled !== false}
     >
-      <FamilyStory invitation={invitation} />
+      <section className="bp-story" aria-labelledby="bp-story-title">
+        <h2 id="bp-story-title">Our Story</h2>
+        <div className="bp-pair">
+          {(["partnerOne", "partnerTwo"] as const).map((key, i) => {
+            const photo =
+              portraits[i] ??
+              (useSamples ? photoboothPhotos.gallerySunset : undefined);
+            const focal = portraits[i]?.focalPosition;
+            return (
+              <div key={key} data-bp-reveal>
+                {photo && (
+                  <div
+                    className="bp-portrait"
+                    data-sample={useSamples || undefined}
+                  >
+                    <Image
+                      src={photo.src}
+                      alt=""
+                      fill
+                      sizes={useSamples ? "768px" : "220px"}
+                      unoptimized={!useSamples}
+                      style={
+                        focal
+                          ? {
+                              ...photoScale(focal),
+                              objectPosition:
+                                focal.x * 100 + "% " + focal.y * 100 + "%",
+                            }
+                          : undefined
+                      }
+                    />
+                  </div>
+                )}
+                <h3 dir="auto">{couple[key]}</h3>
+                {weddingStory?.[key] && <p dir="auto">{weddingStory[key]}</p>}
+              </div>
+            );
+          })}
+        </div>
+        {weddingStory?.text && <p dir="auto">{weddingStory.text}</p>}
+      </section>
       <section
         className="bp-events"
         id="photobooth-events"
@@ -175,13 +228,8 @@ export function VowInVelvet({
             With Love
           </h2>
           <p dir="auto">
-            {welcomeNote || "We look forward to celebrating with you."}
+            <bdi>{names[0]}</bdi> &amp; <bdi>{names[1]}</bdi>
           </p>
-          {closingNote && (
-            <p className="bp-family-wishes" dir="auto">
-              {closingNote}
-            </p>
-          )}
         </div>
       </section>
     </PhotoboothOpening>

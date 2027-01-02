@@ -16,8 +16,9 @@ export function PhotoboothPhoto({
   photo,
   fallback,
   preview = false,
+  album = false,
   eager = false,
-}: StripPhoto & { preview?: boolean; eager?: boolean }) {
+}: StripPhoto & { preview?: boolean; album?: boolean; eager?: boolean }) {
   const [failed, setFailed] = useState<string>();
   const customPhoto = photo && photo.src !== failed ? photo : undefined;
   const image = customPhoto ?? fallback;
@@ -33,7 +34,9 @@ export function PhotoboothPhoto({
       sizes={
         preview
           ? "(max-width: 680px) 92vw, 65rem"
-          : "(max-width: 690px) 31vw, 280px"
+          : album
+            ? "(max-width: 950px) 90vw, 864px"
+            : "(max-width: 540px) 36vw, 220px"
       }
       unoptimized={Boolean(customPhoto)}
       loading={eager || preview ? "eager" : "lazy"}
@@ -68,7 +71,7 @@ export function PhotoboothAlbum({ photos }: { photos: StripPhoto[] }) {
               dialog.current?.showModal();
             }}
           >
-            <PhotoboothPhoto {...item} />
+            <PhotoboothPhoto {...item} album />
           </button>
         ))}
       </div>

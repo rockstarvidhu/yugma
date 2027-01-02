@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  FamilyStory,
-  GuestLinks,
-  AddressCopy,
-  hasStoryNote,
-} from "../GuestDetails";
-import { heroDetails } from "../ceremony";
+import { hasStoryNote } from "../GuestDetails";
 import { photoScale } from "@/lib/photo-framing";
 import { usePhoneSection } from "@/components/studio/phoneNavigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
@@ -17,7 +11,12 @@ import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
 import { venueDirections } from "@/lib/venue-directions";
 import { weddingDate, weddingTime } from "../mazha/dates";
 import type { InvitationTemplateProps } from "../types";
-import { mainCeremony, TEMPLE_NAME } from "./content";
+import {
+  mainCeremony,
+  TEMPLE_NAME,
+  TEMPLE_PORTRAITS,
+  templeSampleAlbum,
+} from "./content";
 import { TempleCoverCard, TempleOpening } from "./TempleOpening";
 import "./temple.css";
 
@@ -61,99 +60,152 @@ function Ornament() {
 }
 function EventProgramme({
   events,
-  featured,
-  heading = "Event flow",
   timeZone,
-  actions,
 }: {
   events: WeddingEvent[];
-  featured?: WeddingEvent;
-  heading?: string;
   timeZone: string;
-  actions?: ReactNode;
 }) {
-  const ceremony = featured ?? events[0];
-  if (!ceremony) return actions;
-  const date = weddingDate(ceremony.startsAt, timeZone);
-  const directions = venueDirections(ceremony.venue).link;
+  return (
+    <ol className="tv-events" role="list">
+      {events.map((event) => (
+        <li key={event.id} data-tv-reveal>
+          <h3>{event.title}</h3>
+          <p className="tv-event-time">
+            <time dateTime={event.startsAt}>
+              {weddingDate(event.startsAt, timeZone)}
+              <br />
+              {weddingTime(event.startsAt, timeZone)}
+            </time>
+            {event.endsAt && (
+              <>
+                {" "}
+                –{" "}
+                <time dateTime={event.endsAt}>
+                  {weddingTime(event.endsAt, timeZone)}
+                </time>
+              </>
+            )}
+          </p>
+          <p className="tv-venue">
+            <strong>{event.venue.name}</strong>
+            <br />
+            {event.venue.address}
+          </p>
+          {[event.location, event.venue.arrivalNote, event.description].map(
+            (text, i) => text && <p key={i}>{text}</p>,
+          )}
+          {event.dressCode && <p>Dress code · {event.dressCode}</p>}
+          <a
+            className="tv-directions"
+            href={venueDirections(event.venue).link}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={"Get directions to " + event.title}
+          >
+            Get directions ↗
+          </a>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Moments({ photos }: { photos: readonly InvitationImage[] }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [index, setIndex] = useState<number | null>(null);
+  const start = useRef<number | null>(null);
+  const selected = index === null ? undefined : photos[index];
+  function move(step: number) {
+    setIndex((i) => ((i ?? 0) + step + photos.length) % photos.length);
+  }
   return (
     <>
-      <div className="tv-wedding-details" data-tv-reveal>
-        <p className="tv-formal-date">
-          <time dateTime={ceremony.startsAt}>{date}</time>
-        </p>
-        <p className="tv-venue">
-          <a href={directions} target="_blank" rel="noreferrer">
-            {ceremony.venue.name}
-          </a>
-          <br />
-          {ceremony.venue.address}
-        </p>
-        {ceremony.venue.arrivalNote && <p>{ceremony.venue.arrivalNote}</p>}
-        <AddressCopy venue={ceremony.venue} />
+      <div className="tv-album">
+        {photos.map(({ src, alt, focalPosition }, i) => (
+          <figure key={src + i} data-tv-reveal>
+            <button
+              type="button"
+              aria-label={"View photo: " + alt}
+              aria-haspopup="dialog"
+              onClick={() => {
+                setIndex(i);
+                dialog.current?.showModal();
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- Private media and local previews. */}
+              <img
+                src={src}
+                alt={alt}
+                loading="lazy"
+                decoding="async"
+                style={
+                  focalPosition && {
+                    ...photoScale(focalPosition),
+                    objectPosition:
+                      focalPosition.x * 100 +
+                      "% " +
+                      focalPosition.y * 100 +
+                      "%",
+                  }
+                }
+              />
+            </button>
+          </figure>
+        ))}
       </div>
-      <div className="tv-programme">
-        <h3 data-tv-reveal>{heading}</h3>
-        <ol className="tv-events" role="list">
-          {events.map((event) => {
-            const eventDate = weddingDate(event.startsAt, timeZone);
-            const eventDirections = venueDirections(event.venue).link;
-            const differentVenue =
-              event.venue.name !== ceremony.venue.name ||
-              event.venue.address !== ceremony.venue.address ||
-              eventDirections !== directions;
-            return (
-              <li
-                key={event.id}
-                data-tv-reveal
-                data-yg-main={event.id === featured?.id || undefined}
-              >
-                <h4>{event.title}</h4>
-                <p className="tv-event-time">
-                  <time dateTime={event.startsAt}>
-                    {eventDate !== date && eventDate + " · "}
-                    {weddingTime(event.startsAt, timeZone)}
-                  </time>
-                  {event.endsAt && (
-                    <>
-                      {" "}
-                      –{" "}
-                      <time dateTime={event.endsAt}>
-                        {weddingTime(event.endsAt, timeZone)}
-                      </time>
-                    </>
-                  )}
-                </p>
-                {event.description && <p>{event.description}</p>}
-                {differentVenue && (
-                  <p>
-                    <a href={eventDirections} target="_blank" rel="noreferrer">
-                      {event.venue.name}
-                    </a>
-                    {event.venue.address !== ceremony.venue.address && (
-                      <>
-                        <br />
-                        {event.venue.address}
-                      </>
-                    )}
-                  </p>
-                )}
-                {differentVenue && (
-                  <>
-                    {event.venue.arrivalNote && (
-                      <p>{event.venue.arrivalNote}</p>
-                    )}
-                    <AddressCopy venue={event.venue} />
-                  </>
-                )}
-                {event.location && <p>{event.location}</p>}
-                {event.dressCode && <p>Dress code · {event.dressCode}</p>}
-              </li>
-            );
-          })}
-        </ol>
-        {actions}
-      </div>
+      <dialog
+        className="tv-viewer"
+        aria-label="Our moments"
+        ref={dialog}
+        onClose={() => setIndex(null)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            move(e.key === "ArrowRight" ? 1 : -1);
+          }
+        }}
+        onTouchStart={(e) => {
+          start.current = e.touches.length === 1 ? e.touches[0].clientX : null;
+        }}
+        onTouchEnd={(e) => {
+          if (start.current !== null) {
+            const delta = e.changedTouches[0].clientX - start.current;
+            if (Math.abs(delta) > 50) move(delta < 0 ? 1 : -1);
+          }
+          start.current = null;
+        }}
+      >
+        <button
+          type="button"
+          aria-label="Close photo"
+          onClick={() => dialog.current?.close()}
+        >
+          ×
+        </button>
+        {/* eslint-disable-next-line @next/next/no-img-element -- Display original uploaded photo. */}
+        {selected && <img src={selected.src} alt={selected.alt} />}
+        {photos.length > 1 && (
+          <div>
+            <button
+              type="button"
+              aria-label="Previous photo"
+              onClick={() => move(-1)}
+            >
+              ←
+            </button>
+            <span aria-live="polite">
+              {(index ?? 0) + 1} / {photos.length}
+            </span>
+            <button
+              type="button"
+              aria-label="Next photo"
+              onClick={() => move(1)}
+            >
+              →
+            </button>
+          </div>
+        )}
+      </dialog>
     </>
   );
 }
@@ -167,15 +219,9 @@ export function TempleInvitation({
   gestureSoundtrack,
   musicPosition,
   album,
-  eventFlowAction,
-  eventPageAction,
-  albumAction,
   playIntro: withIntro = true,
 }: InvitationTemplateProps & {
   album?: readonly InvitationImage[];
-  eventFlowAction?: (pageId?: string) => ReactNode;
-  eventPageAction?: ReactNode;
-  albumAction?: ReactNode;
   playIntro?: boolean;
 }) {
   const inPhone = usePhoneSection() !== null;
@@ -239,14 +285,11 @@ export function TempleInvitation({
   ];
   const hasFamily = partners.some((p) => p.family);
   const ceremony = mainCeremony(invitation);
-  const hero = heroDetails("temple-vows", invitation)!;
   const names = couple.partnerOne + " & " + couple.partnerTwo;
   const cover = (
     <TempleOpening
       couple={couple}
       startsAt={ceremony.startsAt}
-      ceremonyTime={hero.time}
-      place={hero.place}
       timeZone={timeZone}
       detailsId={embedded ? undefined : detailsId}
       playIntro={playIntro && entered}
@@ -274,7 +317,14 @@ export function TempleInvitation({
         : [];
     });
 
-  const photos = portrait ? [portrait, ...gallery] : gallery;
+  const moments = gallery.filter(
+    (photo) => !TEMPLE_PORTRAITS.some((pos) => pos === photo.position),
+  );
+  const photos = portrait ? [portrait, ...moments] : moments;
+  const portraits = TEMPLE_PORTRAITS.map((pos) =>
+    gallery.find((photo) => photo.position === pos),
+  );
+  const demo = gallery === templeSampleAlbum && !portrait;
   const programme = (
     <section
       ref={suite}
@@ -286,118 +336,79 @@ export function TempleInvitation({
       <section className="tv-scene tv-opening" aria-label="Invitation">
         {cover}
       </section>
-      <div className="tv-shortcuts">
-        <GuestLinks target={detailsId} venue={ceremony.venue} />
-      </div>
-
       <Scene id={detailsId} art="garden" title="Wedding celebrations">
-        {invitation.welcomeNote && (
-          <p className="tv-prose" data-tv-reveal>
-            {invitation.welcomeNote}
-          </p>
-        )}
-        <EventProgramme
-          events={invitation.events.filter((event) => !event.templePageId)}
-          featured={ceremony}
-          heading="Ceremony details"
-          timeZone={timeZone}
-          actions={
-            (eventFlowAction || eventPageAction) && (
-              <div className="tv-event-actions">
-                {eventFlowAction?.()}
-                {eventPageAction}
-              </div>
-            )
-          }
-        />
+        <p className="tv-prose" data-tv-reveal>
+          {invitation.welcomeNote ||
+            "With the blessings of our families, we invite you to our wedding."}
+        </p>
+        <EventProgramme events={invitation.events} timeZone={timeZone} />
       </Scene>
-
-      {temple?.eventPages?.map((page) => {
-        const events = invitation.events.filter(
-          (event) => event.templePageId === page.id,
-        );
-        const title = page.title || events[0]?.title;
-        if (!title) return null;
-        return (
-          <Scene key={page.id} art="garden" title={title}>
-            <EventProgramme
-              events={events}
-              timeZone={timeZone}
-              actions={eventFlowAction?.(page.id)}
-            />
-          </Scene>
-        );
-      })}
-
       {(temple?.story ||
         temple?.partnerOneBio ||
         temple?.partnerTwoBio ||
-        hasStoryNote(invitation)) && (
+        hasStoryNote(invitation) ||
+        portraits.some(Boolean) ||
+        demo) && (
         <Scene art="garden" title="Our story">
-          {temple?.story && (
-            <p className="tv-story tv-prose" data-tv-reveal>
-              {temple.story}
-            </p>
-          )}
-          <FamilyStory invitation={invitation} inlineFamilies />
-          {(hasFamily || temple?.partnerOneBio || temple?.partnerTwoBio) && (
-            <dl
-              className="tv-partners"
-              data-tv-reveal
-              data-family={hasFamily || undefined}
-            >
-              {partners.map(
-                ({ name, family, bio }, index) =>
-                  (hasFamily || bio) && (
-                    <div key={index}>
-                      <dt>{name}</dt>
-                      {family && (
-                        <dd className="tv-family" dir="auto">
-                          {family}
-                        </dd>
-                      )}
-                      {bio && <dd>{bio}</dd>}
-                    </div>
-                  ),
-              )}
-            </dl>
+          <dl className="tv-partners" data-family={hasFamily || undefined}>
+            {partners.map(({ name, family, bio }, i) => {
+              const photo =
+                portraits[i] ?? (demo ? templeSampleAlbum[2] : undefined);
+              return (
+                <div key={i} data-tv-reveal>
+                  <dt>
+                    {photo && (
+                      <span
+                        className="tv-portrait"
+                        data-sample={demo || undefined}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element -- Private portraits. */}
+                        <img
+                          src={photo.src}
+                          alt=""
+                          loading="lazy"
+                          style={
+                            !demo && photo.focalPosition
+                              ? {
+                                  ...photoScale(photo.focalPosition),
+                                  objectPosition:
+                                    photo.focalPosition.x * 100 +
+                                    "% " +
+                                    photo.focalPosition.y * 100 +
+                                    "%",
+                                }
+                              : undefined
+                          }
+                        />
+                      </span>
+                    )}
+                    {name}
+                  </dt>
+                  {family && (
+                    <dd className="tv-family" dir="auto">
+                      {family}
+                    </dd>
+                  )}
+                  {bio && <dd>{bio}</dd>}
+                </div>
+              );
+            })}
+          </dl>
+          {[temple?.story, weddingStory?.text].map(
+            (text, i) =>
+              text && (
+                <p className="tv-story tv-prose" data-tv-reveal key={i}>
+                  {text}
+                </p>
+              ),
           )}
         </Scene>
       )}
-
       {photos.length > 0 && (
         <Scene art="album" title="Our moments">
-          <div className="tv-album">
-            {photos.map(({ src, alt, focalPosition }, index) => (
-              <figure key={`${src}-${index}`} data-tv-reveal>
-                <a
-                  href={src}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`Open photo: ${alt}`}
-                >
-                  {/* Private and local preview images bypass the remote image optimizer. */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={src}
-                    alt={alt}
-                    loading="lazy"
-                    decoding="async"
-                    style={
-                      focalPosition && {
-                        ...photoScale(focalPosition),
-                        objectPosition: `${focalPosition.x * 100}% ${focalPosition.y * 100}%`,
-                      }
-                    }
-                  />
-                </a>
-              </figure>
-            ))}
-          </div>
-          {albumAction}
+          <Moments photos={photos} />
         </Scene>
       )}
-
       <Scene art="shrine" title="Blessings">
         <p className="tv-prose" data-tv-reveal>
           {invitation.closingNote ||

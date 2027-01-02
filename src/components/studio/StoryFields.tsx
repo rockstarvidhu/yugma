@@ -31,6 +31,7 @@ export function StoryFields({
 }) {
   const inline = [
     "all-of-us",
+    "vow-in-velvet",
     "contact-sheet",
     "nayanakavya",
     "temple-vows",
@@ -41,6 +42,8 @@ export function StoryFields({
     "mazha",
   ].includes(template);
   const showAddress = [
+    "vow-in-velvet",
+    "temple-vows",
     "contact-sheet",
     "nayanakavya",
     "kalyani",
