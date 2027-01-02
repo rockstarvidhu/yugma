@@ -29,10 +29,26 @@ import {
   recordTestPayment,
   recordedWebhook,
   reserveTestOrder,
+  reservationSchema,
   type TestOrder,
 } from "./store";
 
-const orderInput = z.strictObject({ draftId: draftIdSchema });
+const orderInput = z.strictObject({
+  draftId: draftIdSchema,
+  promo: z
+    .strictObject({
+      code: z
+        .string()
+        .trim()
+        .toUpperCase()
+        .regex(/^YUGMA50$/),
+      original: z.number().int().min(200).max(2147483647),
+      quoteOnly: z.boolean(),
+    })
+    .optional(),
+});
+const unavailable =
+  "YUGMA50 is unavailable. The offer may have ended, all 15 spots may be taken, or you may already have an order.";
 const orderId = z
   .string()
   .max(80)
@@ -296,84 +312,138 @@ async function withCheckout<T>(
 }
 
 export function createOrder(request: Request) {
-  return withCheckout(request, orderInput, async (session, { draftId }) => {
-    const mode = checkoutMode();
-    if (
-      !mode ||
-      (mode === "live" &&
-        !getCheckoutKey(session.ownerId, session.confirmedEmail))
-    )
-      return failure(
-        503,
-        "Checkout is temporarily unavailable. Your draft is saved.",
-      );
-    const draft = await loadCheckoutDraft(session, draftId);
-    if (!draft) return failure(404, "Draft unavailable for checkout.");
-    let needsPhotos = false;
-    if (mode === "live") {
-      const saved = await loadDraft(session, draftId);
-      if (!saved || !invitationSchema.safeParse(saved.data).success)
-        return failure(
-          422,
-          "Complete your invitation in Studio before paying.",
-        );
-      needsPhotos =
-        photoRequirements(saved.templateKey, saved.data).missingPhotos()
-          .length > 0;
-    }
-    const { orders } = getCheckoutGateway();
-    const db = createServiceClient();
-    let order = await findTestOrder(db, session.ownerId, { draftId });
-    if (!order) {
-      if (needsPhotos)
-        return failure(422, "Add the required photos in Studio before paying.");
-      const reservation = await reserveTestOrder(db, session.ownerId, draftId);
-      if (reservation) {
-        const receipt = `${mode}_${reservation.id.replaceAll("-", "")}`;
-        const previousOrders = reservation.recovering
-          ? await orders.all({ receipt, count: 10 })
-          : null;
-        const recovered = previousOrders?.items.find(
-          (item) => item.receipt === receipt,
-        );
-        const created =
-          recovered ??
-          (await orders.create({
-            amount: reservation.amount_paise,
-            currency: reservation.currency,
-            receipt,
-            partial_payment: false,
-          }));
-        if (
-          Number(created.amount) !== reservation.amount_paise ||
-          created.currency !== reservation.currency ||
-          created.receipt !== receipt
-        )
-          throw new Error("Razorpay returned different order details");
-        order = await attachGatewayTestOrder(
-          db,
-          session.ownerId,
-          reservation,
-          orderId.parse(created.id),
-        );
-      }
-      order ??= await findTestOrder(db, session.ownerId, { draftId });
-      if (!order)
+  return withCheckout(
+    request,
+    orderInput,
+    async (session, { draftId, promo }) => {
+      const mode = checkoutMode();
+      if (
+        !mode ||
+        (mode === "live" &&
+          !getCheckoutKey(session.ownerId, session.confirmedEmail))
+      )
         return failure(
           503,
-          "Checkout is still preparing your order. Try again shortly.",
+          "Checkout is temporarily unavailable. Your draft is saved.",
         );
-    }
-    const state = await checkRetry(db, session.ownerId, order).catch(
-      () => "processing" as const,
-    );
-    if (state !== "pending") return respond({ state }, 409);
-    return respond({
-      order_id: order.gateway_order_id,
-      amount: order.amount_paise,
-      currency: order.currency,
-    } satisfies CheckoutOrder);
-  });
+      const draft = await loadCheckoutDraft(session, draftId);
+      if (!draft) return failure(404, "Draft unavailable for checkout.");
+      let needsPhotos = false;
+      if (mode === "live") {
+        const saved = await loadDraft(session, draftId);
+        if (!saved || !invitationSchema.safeParse(saved.data).success)
+          return failure(
+            422,
+            "Complete your invitation in Studio before paying.",
+          );
+        needsPhotos =
+          photoRequirements(saved.templateKey, saved.data).missingPhotos()
+            .length > 0;
+      }
+      const db = createServiceClient();
+      if (promo && needsPhotos)
+        return failure(
+          422,
+          "Add your required photos in Studio before paying.",
+        );
+      if (promo && promo.original !== draft.amount)
+        return failure(
+          422,
+          "The price changed. Reload checkout to review your total.",
+        );
+      async function checkOffer(input: NonNullable<typeof promo>) {
+        const { data, error } = await db.rpc("january_promo_order", {
+          p_owner_id: session.ownerId,
+          p_invitation_id: draftId,
+          p_mode: mode,
+          p_digest: createHash("sha256").update(input.code).digest("hex"),
+          p_expected: input.original,
+          p_quote: input.quoteOnly,
+        });
+        if (error) throw error;
+        return data;
+      }
+      if (promo?.quoteOnly) {
+        const result = await checkOffer(promo);
+        if (!result) return failure(422, unavailable);
+        return respond(
+          z
+            .object({
+              original: z.literal(draft.amount),
+              amount: z.literal(Math.floor(draft.amount / 2)),
+            })
+            .parse(result),
+        );
+      }
+      const { orders } = getCheckoutGateway();
+      let order = await findTestOrder(db, session.ownerId, { draftId });
+      if (order && promo)
+        return failure(
+          422,
+          "Payment has already started. Reload checkout to see the saved total.",
+        );
+      if (!order) {
+        if (needsPhotos)
+          return failure(
+            422,
+            "Add the required photos in Studio before paying.",
+          );
+        const reservation = promo
+          ? reservationSchema.nullable().parse(await checkOffer(promo))
+          : await reserveTestOrder(db, session.ownerId, draftId);
+        if (
+          promo &&
+          (!reservation ||
+            reservation.amount_paise !== Math.floor(draft.amount / 2))
+        )
+          return failure(422, unavailable);
+        if (reservation) {
+          const receipt = `${mode}_${reservation.id.replaceAll("-", "")}`;
+          const previousOrders = reservation.recovering
+            ? await orders.all({ receipt, count: 10 })
+            : null;
+          const recovered = previousOrders?.items.find(
+            (item) => item.receipt === receipt,
+          );
+          const created =
+            recovered ??
+            (await orders.create({
+              amount: reservation.amount_paise,
+              currency: reservation.currency,
+              receipt,
+              partial_payment: false,
+            }));
+          if (
+            Number(created.amount) !== reservation.amount_paise ||
+            created.currency !== reservation.currency ||
+            created.receipt !== receipt
+          )
+            throw new Error("Razorpay returned different order details");
+          order = await attachGatewayTestOrder(
+            db,
+            session.ownerId,
+            reservation,
+            orderId.parse(created.id),
+          );
+        }
+        order ??= await findTestOrder(db, session.ownerId, { draftId });
+        if (!order)
+          return failure(
+            503,
+            "Checkout is still preparing your order. Try again shortly.",
+          );
+      }
+      const state = await checkRetry(db, session.ownerId, order).catch(
+        () => "processing" as const,
+      );
+      if (state !== "pending") return respond({ state }, 409);
+      return respond({
+        order_id: order.gateway_order_id,
+        amount: order.amount_paise,
+        currency: order.currency,
+      } satisfies CheckoutOrder);
+    },
+  );
 }
 
 export function verifyPayment(request: Request) {

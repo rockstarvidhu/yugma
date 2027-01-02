@@ -1,3 +1,4 @@
+import { PaymentTotal } from "./PaymentTotal";
 import { PaymentSteps, PaymentHeading, PaymentProvider } from "./PaymentStage";
 import type { ReactNode } from "react";
 import Image from "next/image";
@@ -46,6 +47,8 @@ export function CheckoutView({
   email,
   state,
   total,
+  eligiblePrice,
+  original,
   live,
   policies,
   children,
@@ -56,6 +59,8 @@ export function CheckoutView({
   email?: string;
   state: CheckoutState;
   total: string;
+  eligiblePrice?: number;
+  original?: number;
   live: boolean;
   policies: ReactNode;
   children: ReactNode;
@@ -217,7 +222,15 @@ export function CheckoutView({
                 <strong>{template?.name ?? "Existing invitation"}</strong>
                 <p>Digital {baptism ? "baptism" : "wedding"} invitation</p>
               </div>
-              <b>{total}</b>
+              <b>
+                {original
+                  ? new Intl.NumberFormat("en-IN", {
+                      style: "currency",
+                      currency: "INR",
+                      minimumFractionDigits: original % 100 ? 2 : 0,
+                    }).format(original / 100)
+                  : total}
+              </b>
             </div>
             {features.length > 0 && (
               <ul>
@@ -229,18 +242,16 @@ export function CheckoutView({
                 ))}
               </ul>
             )}
-            <div className="yc-row yc-total">
-              <div>
-                <b>Total</b>
-                <p>
-                  {live
-                    ? "One-time payment in INR"
-                    : "Test payment · No money will be charged"}
-                </p>
-              </div>
-              <strong>{total}</strong>
-            </div>
-            <div className="yc-controls">{children}</div>
+            <PaymentTotal
+              key={id + ":" + total + ":" + state}
+              draftId={id}
+              eligiblePrice={eligiblePrice}
+              original={original}
+              total={total}
+              live={live}
+            >
+              {children}
+            </PaymentTotal>
             {live && (
               <>
                 <p className="yc-provider">

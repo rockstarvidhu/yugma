@@ -124,6 +124,20 @@ export default async function CheckoutPage({
       email={accountEmail}
       state={initialState}
       total={priceFormat.format(amount / 100)}
+      original={
+        payment?.order?.promo_original_paise ??
+        payment?.reservation?.promo_original_paise ??
+        undefined
+      }
+      eligiblePrice={
+        payment &&
+        !payment.order &&
+        !payment.reservation &&
+        keyId &&
+        eligible?.promoEligible
+          ? amount
+          : undefined
+      }
       live={mode === "live"}
       policies={
         <>

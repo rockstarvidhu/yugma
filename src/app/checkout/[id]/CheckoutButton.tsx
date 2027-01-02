@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useCheckoutPromo } from "./PaymentTotal";
 import { usePaymentStage } from "./PaymentStage";
 import Script from "next/script";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -65,7 +66,7 @@ const liveStatusCopy: Record<CheckoutState, string> = {
 
 export function CheckoutButton({
   draftId,
-  amount,
+  amount: baseAmount,
   currency,
   initialState,
   keyId,
@@ -85,6 +86,8 @@ export function CheckoutButton({
   templateName?: string;
 }) {
   const router = useRouter();
+  const promo = useCheckoutPromo();
+  const amount = promo?.offer?.amount ?? baseAmount;
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [state, setState] = usePaymentStage(initialState);
@@ -240,10 +243,13 @@ export function CheckoutButton({
   async function openCheckout() {
     const Razorpay = checkoutConstructor();
     if (!Razorpay || !keyId || launching.current) return;
+    if (promo?.checking) return;
     launching.current = true;
+    promo?.setPaying(true);
     setBusy(true);
     setMessage("");
     function release() {
+      promo?.setPaying(false);
       launching.current = false;
       setBusy(false);
     }
@@ -251,7 +257,18 @@ export function CheckoutButton({
     try {
       const { ok, status, data } = await post<
         CheckoutOrder & { state?: CheckoutState }
-      >("/api/create-order", { draftId });
+      >("/api/create-order", {
+        draftId,
+        ...(promo?.offer && state === "ready"
+          ? {
+              promo: {
+                code: promo.offer.code,
+                original: baseAmount,
+                quoteOnly: false,
+              },
+            }
+          : {}),
+      });
       if (!ok) {
         if (status === 401) setSignIn(true);
         else if (status === 409) {
@@ -353,7 +370,7 @@ export function CheckoutButton({
       {canOpen && (
         <Button
           className="yc-pay"
-          disabled={!ready || busy}
+          disabled={!ready || busy || promo?.checking}
           onClick={() => void openCheckout()}
         >
           {busy

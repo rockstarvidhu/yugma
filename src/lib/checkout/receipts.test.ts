@@ -3,13 +3,17 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { sendNextPaymentReceipt } from "./receipts";
 
 const mocks = vi.hoisted(() => ({
+  price: vi.fn(),
   rpc: vi.fn(),
   fetch: vi.fn<typeof fetch>(),
 }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth/service", () => ({
-  createServiceClient: () => ({ rpc: mocks.rpc }),
+  createServiceClient: () => ({
+    rpc: mocks.rpc,
+    from: () => ({ select: () => ({ eq: () => ({ single: mocks.price }) }) }),
+  }),
 }));
 
 const orderId = "00112233-4455-6677-8899-aabbccddeeff";
@@ -28,6 +32,7 @@ beforeEach(() => {
     "fixture-receipt-job-secret-123456789",
   );
   vi.stubGlobal("fetch", mocks.fetch);
+  mocks.price.mockResolvedValue({ data: { promo_original_paise: null } });
   mocks.rpc.mockImplementation((name: string) => {
     if (name === "complete_payment_receipt") return { error: null };
     return {
@@ -81,6 +86,14 @@ it("emails the confirmed buyer a receipt and records the provider confirmation",
   });
 });
 
+it("includes both the saved price and discount in a promo receipt", async () => {
+  mocks.price.mockResolvedValue({ data: { promo_original_paise: 339800 } });
+  mocks.fetch.mockResolvedValue(Response.json({ id: "email-fixture" }));
+  await sendNextPaymentReceipt(orderId);
+  const body = JSON.parse(String(mocks.fetch.mock.calls[0][1]?.body));
+  expect(body.text).toContain("Original price: ₹3,398.00");
+  expect(body.text).toContain("Promo discount (50%): −₹1,699.00");
+});
 it("leaves a failed provider request pending for retry", async () => {
   mocks.fetch.mockResolvedValue(new Response(null, { status: 503 }));
   await expect(sendNextPaymentReceipt()).rejects.toThrow("503");

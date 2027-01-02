@@ -64,9 +64,27 @@ export async function sendNextPaymentReceipt(orderId?: string) {
     getStorefrontCatalogue().find(
       ({ templateId }) => templateId === receipt.template_key,
     )?.name ?? "Digital wedding invitation";
+  const { data: order, error: priceError } = await db
+    .from("orders")
+    .select("promo_original_paise")
+    .eq("id", receipt.order_id)
+    .single();
+  if (priceError || !order) throw new Error("Could not read receipt pricing");
+  const original = z
+    .number()
+    .int()
+    .min(200)
+    .nullish()
+    .parse(order.promo_original_paise);
   const receiptText = [
     "YUGMA payment receipt",
     `Invitation: ${template}`,
+    ...(original
+      ? [
+          `Original price: ${formatAmount.format(original / 100)}`,
+          `Promo discount (50%): −${formatAmount.format((original - receipt.amount_paise) / 100)}`,
+        ]
+      : []),
     `Amount paid: ${formatAmount.format(receipt.amount_paise / 100)} (INR)`,
     `Verified on: ${formatDate.format(receipt.verified_at)} IST`,
     `Razorpay order reference: ${receipt.order_reference}`,

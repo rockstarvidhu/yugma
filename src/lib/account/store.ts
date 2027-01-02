@@ -103,6 +103,7 @@ export async function requireAccountReader(next: string) {
 }
 
 const orderHistory = z.object({
+  promo_original_paise: z.number().int().min(200).nullish(),
   id: draftIdSchema,
   invitation_id: draftIdSchema,
   amount_paise: z.number().int().positive(),
@@ -122,7 +123,7 @@ export async function listOwnedOrders({ client, ownerId }: Reader, page = 1) {
   const history = createServiceClient()
     .from("orders")
     .select(
-      "id,invitation_id,amount_paise,currency,status,test_entitlement,payment_mode,gateway_order_id,created_at,verified_at,template_id",
+      "id,invitation_id,amount_paise,promo_original_paise,currency,status,test_entitlement,payment_mode,gateway_order_id,created_at,verified_at,template_id",
     )
     .eq("owner_id", ownerId)
     .order("created_at", { ascending: false })

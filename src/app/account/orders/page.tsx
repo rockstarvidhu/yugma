@@ -89,6 +89,16 @@ export default async function OrdersPage({
                   </p>
                 </div>
                 <div>
+                  {order.promo_original_paise && (
+                    <small>
+                      Original {formatListingPrice(order.promo_original_paise)}{" "}
+                      · 50% off (−
+                      {formatListingPrice(
+                        order.promo_original_paise - order.amount_paise,
+                      )}
+                      )
+                    </small>
+                  )}
                   <p className="ux-money">
                     {formatListingPrice(order.amount_paise)}
                   </p>
