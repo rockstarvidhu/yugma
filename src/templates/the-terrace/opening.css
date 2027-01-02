@@ -75,18 +75,6 @@
   }
 }
 
-@media (min-aspect-ratio: 1/1) {
-  .terrace-envelope::after,
-  .terrace-envelope-film {
-    inline-size: 100%;
-    mask-image: none;
-  }
-
-  .terrace-envelope::after {
-    background-image: url("/templates/the-terrace/opening-wide-poster.webp");
-  }
-}
-
 .terrace-unseal {
   position: absolute;
   z-index: 2;
@@ -95,6 +83,68 @@
   height: 100%;
   background: transparent;
   cursor: pointer;
+}
+
+/* Keep the portrait opening framed on small landscape screens. */
+@media (width < 960px) and (min-aspect-ratio: 1/1) {
+  .terrace-envelope {
+    --letter-width: min(78vw, 87svh, 44rem, calc(125svh - 8rem));
+    --letter-height: calc(var(--letter-width) / 1.4);
+    --letter-center: 44%;
+    background:
+      linear-gradient(
+        120deg,
+        #dbd2bdab,
+        #fffaf1c9 39%,
+        #f8f0deba 72%,
+        #d4c7aca1
+      ),
+      #f5efdc url("/templates/the-terrace/envelope-paper.webp") center / 18rem;
+    background-blend-mode: normal;
+  }
+  .terrace-envelope::after,
+  .terrace-envelope-film {
+    inset-block: var(--letter-center) auto;
+    inline-size: var(--letter-width);
+    block-size: var(--letter-height);
+    transform: translate(-50%, -50%);
+    mask-image: none;
+    object-position: center 46%;
+    border-radius: 0.35rem;
+  }
+  .terrace-envelope::after {
+    background-position: center 46%;
+    box-shadow:
+      0 1px 1px #21190c91,
+      0 0.52rem 0.8rem -0.26rem #21190c66,
+      0 1.9rem 2rem -0.8rem #21190c47;
+  }
+  .terrace-envelope .terrace-unseal-label {
+    top: min(
+      calc(100% - 3.25rem),
+      calc(
+        var(--letter-center) + var(--letter-height) / 2 +
+          clamp(1rem, 5svh, 2.8rem)
+      )
+    );
+    background: var(--terrace-olive);
+  }
+}
+
+/* Match terraceEnvelope.laptopMedia. The still and film share the same centered crop. */
+@media (min-width: 960px) and (min-aspect-ratio: 1/1) {
+  .terrace-envelope::after,
+  .terrace-envelope-film {
+    inline-size: 100%;
+    mask-image: none;
+  }
+  .terrace-envelope::after {
+    background-image: url("/templates/the-terrace/opening-laptop-poster.webp");
+  }
+  .terrace-envelope .terrace-unseal-label {
+    top: min(79%, calc(100% - 2rem));
+    background: var(--terrace-olive);
+  }
 }
 
 .terrace-unseal[aria-disabled="true"] {

@@ -27,7 +27,8 @@ const catalogueDescriptions: Readonly<Partial<Record<string, string>>> = {
   "after-hours": "A black-tie wedding in photos, from first look to last song.",
   "wedding-gazette":
     "Your love story makes the front page of a wedding newspaper.",
-  "the-terrace": "An ivory and olive save-the-date with a live countdown.",
+  "the-terrace":
+    "A wax-sealed Christian wedding invitation in olive and ivory.",
   "contact-sheet": "Swipe through a roll of 35mm film to reveal your initials.",
 };
 

@@ -7,8 +7,13 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { createTerraceDemo } from "./content";
+import {
+  createTerraceDemo,
+  terraceDemoFamily,
+  terraceDraftDefaults,
+} from "./content";
 import { TerraceInvitation } from "./TerraceInvitation";
+import { WeddingCountdown } from "./WeddingCountdown";
 import { TerraceDemo } from "./TerraceDemo";
 
 beforeEach(() => {
@@ -52,10 +57,13 @@ test("plays the envelope video and starts music from the guest’s click", async
   const play = vi.spyOn(HTMLAudioElement.prototype, "play").mockResolvedValue();
   const now = Date.parse("2027-04-29T05:36:00Z");
   const sample = createTerraceDemo(now);
-  expect(Date.parse(sample.events[0].startsAt) - now).toBe(
-    (21 * 1440 + 5 * 60 + 24) * 60_000,
+  expect(sample.events[0].startsAt).toBe("2027-05-20T10:30:00.000Z");
+  const { container } = render(
+    <TerraceInvitation
+      invitation={{ ...sample, weddingStory: terraceDemoFamily }}
+      demoPhotos
+    />,
   );
-  const { container } = render(<TerraceInvitation invitation={sample} />);
   expect(container.querySelector("audio")).toHaveAttribute(
     "src",
     "/media/soundtracks/the-terrace-red-velvet.mp3",
@@ -64,13 +72,20 @@ test("plays the envelope video and starts music from the guest’s click", async
   expect(play).not.toHaveBeenCalled();
   const envelope = openEnvelope();
   const film = envelope.querySelector("video")!;
-  expect(film.querySelector('source[type="video/mp4"]')).toHaveAttribute(
+  const sources = film.querySelectorAll('source[type="video/mp4"]');
+  expect(sources).toHaveLength(2);
+  expect(sources[0]).toHaveAttribute(
+    "src",
+    "/templates/the-terrace/opening-laptop.mp4",
+  );
+  expect(sources[0]).toHaveAttribute(
+    "media",
+    "(min-width: 960px) and (min-aspect-ratio: 1/1)",
+  );
+  expect(sources[1]).not.toHaveAttribute("media");
+  expect(sources[1]).toHaveAttribute(
     "src",
     "/templates/the-terrace/opening.mp4",
-  );
-  expect(film.querySelector('source[type="video/webm"]')).toHaveAttribute(
-    "media",
-    "(min-aspect-ratio: 1/1)",
   );
   expect(film.muted).toBe(true);
   expect(play).toHaveBeenCalledOnce();
@@ -83,22 +98,33 @@ test("plays the envelope video and starts music from the guest’s click", async
   ).toBeNull();
   const cover = screen.getByRole("region", { name: "Save the Date" });
   expect(cover.parentElement?.firstElementChild).toBe(cover);
-  expect(cover).toHaveTextContent("Anna & Joel");
+  expect(cover).not.toHaveTextContent(
+    /Anna|Joel|Schedule|Directions|Kochi|4:00/,
+  );
   expect(cover).toHaveTextContent("20 May 2027");
   expect(within(cover).getByRole("img")).toHaveAttribute(
     "alt",
-    expect.stringContaining("stone terrace"),
+    expect.stringContaining("marina"),
   );
-  expect(within(cover).getByRole("timer")).toBeInTheDocument();
   expect(
-    within(cover).getByRole("link", { name: "Wedding details" }),
-  ).toHaveAttribute("href", "#terrace-celebration");
+    within(cover).getByRole("timer", { name: "Wedding countdown" }),
+  ).toBeVisible();
+  expect(screen.queryByText(/copy address/i)).toBeNull();
+  expect(within(cover).queryByRole("link")).toBeNull();
+  const partners = container.querySelectorAll(".terrace-partner");
+  expect(partners[0]).toHaveTextContent(
+    "AnnaD/o Mary & Thomas Varghese Rose Cottage, Fort Kochi",
+  );
+  expect(partners[1]).toHaveTextContent(
+    "JoelS/o Teresa & Joseph Mathew Olive House, Ernakulam",
+  );
   expect(
     screen
       .getAllByRole("region")
       .map((section) => section.getAttribute("aria-labelledby")),
   ).toEqual([
     "terrace-title",
+    null,
     "terrace-events-title",
     "terrace-story-title",
     "terrace-album-title",
@@ -119,12 +145,16 @@ test("plays the envelope video and starts music from the guest’s click", async
       "datetime",
       event.startsAt,
     );
-    expect(details.getByRole("time")).toHaveTextContent("IST");
+    expect(details.getByRole("time")).toHaveTextContent(
+      index === 0 ? /4:00 pm/i : /6:30 pm/i,
+    );
+    expect(card.lastElementChild).toBe(details.getByRole("time"));
     expect(details.getByText(event.venue.name)).toBeInTheDocument();
-    expect(details.getByText(event.venue.address)).toBeInTheDocument();
+    expect(card).toHaveTextContent(event.venue.name + ", Kochi");
+    expect(card).not.toHaveTextContent(event.venue.address);
     const map = new URL(
       details
-        .getByRole("link", { name: /location in Google Maps/ })
+        .getByRole("link", { name: /Get directions/ })
         .getAttribute("href")!,
     );
     expect(map.origin).toBe("https://www.google.com");
@@ -171,7 +201,9 @@ test("applies typography, event, and story edits and removes the optional palett
   await screen.findByRole("button", { name: "Open Invitation" });
   await finishOpening(openEnvelope(), fireEvent.error);
   const cover = screen.getByRole("region", { name: "Save the Date" });
-  expect(cover).toHaveTextContent("Rachel & Joel");
+  expect(screen.getByRole("region", { name: "The couple" })).toHaveTextContent(
+    "Rachel",
+  );
   expect(cover).toHaveTextContent("5 June 2027");
   expect(cover.closest("[data-display-font]")).toHaveAttribute(
     "data-display-font",
@@ -241,9 +273,9 @@ test("keeps a custom event’s time and venue when another event is removed", as
     "2027-05-19T11:00:00.000Z",
   );
   expect(mehendi).toHaveTextContent("Lotus Courtyard");
-  expect(mehendi).toHaveTextContent("Fort Kochi, Kerala");
+  expect(mehendi).toHaveTextContent("Lotus Courtyard, Fort Kochi");
   expect(
-    within(mehendi).getByRole("link", { name: /Google Maps/ }),
+    within(mehendi).getByRole("link", { name: /Get directions/ }),
   ).toHaveAttribute("href", map);
   expect(within(ceremony).getByRole("heading")).toHaveTextContent(
     "Wedding Ceremony",
@@ -258,4 +290,66 @@ test("keeps a custom event’s time and venue when another event is removed", as
   const savedEvent = within(screen.getByRole("group", { name: "Mehendi" }));
   expect(savedEvent.getByLabelText("Local time")).toHaveValue("16:30");
   expect(savedEvent.getByLabelText("Maps link (optional)")).toHaveValue(map);
+});
+
+test("keeps demo photos and family names out of customer invitations", () => {
+  const sample = createTerraceDemo();
+  const { container } = render(
+    <TerraceInvitation
+      embedded
+      invitation={{
+        ...sample,
+        weddingStory: { partnerTwo: "D/o Anita & Ravi\nFern Villa, Kochi" },
+      }}
+      publishedCover={{ src: "/i/guest/cover", alt: "Our portrait" }}
+    />,
+  );
+  expect(screen.getByRole("img", { name: "Our portrait" })).toHaveAttribute(
+    "src",
+    new URL("/i/guest/cover", window.location.href).href,
+  );
+  expect(container.querySelector(".terrace-partner p")?.textContent).toBe(
+    "D/o Anita & Ravi\nFern Villa, Kochi",
+  );
+  expect(container.querySelectorAll(".terrace-partner p")).toHaveLength(1);
+  expect(container.querySelectorAll("img")).toHaveLength(1);
+});
+
+test("counts down to the selected ceremony and stops at the wedding", () => {
+  vi.useFakeTimers();
+  try {
+    vi.setSystemTime(new Date("2027-05-20T10:29:58Z"));
+    render(<WeddingCountdown startsAt="2027-05-20T10:30:00Z" />);
+    const timer = screen.getByRole("timer");
+    act(() => vi.advanceTimersByTime(1));
+    expect(timer).toHaveTextContent("Seconds02");
+    act(() => vi.advanceTimersByTime(1000));
+    expect(timer).toHaveTextContent("Seconds01");
+    act(() => vi.advanceTimersByTime(1000));
+    expect(timer).toHaveTextContent("Our wedding day has arrived.");
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("keeps the demo invitation free of footer actions and new drafts free of attire by default", () => {
+  const sample = createTerraceDemo();
+  const { container, unmount } = render(
+    <TerraceDemo sample={sample} startEditing={false} />,
+  );
+  expect(container.querySelector("footer")).toBeNull();
+  expect(screen.queryByText(/All templates|Personalize/)).toBeNull();
+  expect(container.querySelectorAll(".terrace-gallery button")).toHaveLength(3);
+  unmount();
+  expect(terraceDraftDefaults.terrace?.attire?.enabled).toBe(false);
+  const { container: draft } = render(
+    <TerraceInvitation
+      embedded
+      invitation={{ ...sample, terrace: terraceDraftDefaults.terrace }}
+    />,
+  );
+  expect(draft.querySelector(".terrace-attire")).toBeNull();
+  expect(
+    draft.querySelector(".terrace-celebration")?.nextElementSibling,
+  ).toHaveClass("terrace-story");
 });

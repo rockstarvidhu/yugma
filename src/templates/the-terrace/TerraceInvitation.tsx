@@ -1,7 +1,7 @@
-import { FamilyStory, GuestLinks, AddressCopy } from "../GuestDetails";
+import { eventCity } from "../event-locality";
 import { heroDetails } from "../ceremony";
 import { Cormorant_Garamond, Mrs_Saint_Delafield } from "next/font/google";
-import type { ReactNode } from "react";
+import { WeddingCountdown } from "./WeddingCountdown";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
 import { venueDirections } from "@/lib/venue-directions";
 import type { InvitationImage, WeddingEvent } from "@/lib/invitation-schema";
@@ -9,13 +9,13 @@ import type { CoverPhotoSource } from "@/lib/cover-photo";
 import type { InvitationTemplateProps } from "@/templates/types";
 import { TerraceAlbum, TerracePhoto } from "./TerracePhoto";
 import { TerraceOpening } from "./TerraceOpening";
-import { WeddingCountdown } from "./WeddingCountdown";
+
 import {
   TERRACE_GALLERY_SLOTS,
   defaultAttire,
   terraceGallery,
   terraceCover,
-  terraceWideCover,
+  terraceStoryPhoto,
 } from "./content";
 import "./invitation.css";
 import "./opening.css";
@@ -44,6 +44,7 @@ function EventCard({
   time: string;
 }) {
   const { venue } = event;
+  const city = eventCity(venue);
   const reception =
     event.motif === "reception" || /\breception\b/i.test(event.title);
   return (
@@ -71,15 +72,14 @@ function EventCard({
         )}
       </svg>
       <h3 dir="auto">{event.title}</h3>
-      <time dateTime={event.startsAt}>
-        {date} <span aria-hidden="true">·</span> {time}
-      </time>
-      <div>
-        <p className="terrace-venue" dir="auto">
-          {venue.name}
-        </p>
-        <p dir="auto">{venue.address}</p>
-      </div>
+      <p className="terrace-venue" dir="auto">
+        <bdi>{venue.name}</bdi>
+        {city && city.toLowerCase() !== venue.name.toLowerCase() && (
+          <>
+            , <bdi>{city}</bdi>
+          </>
+        )}
+      </p>
       {event.description && <p dir="auto">{event.description}</p>}
       {event.location && <p dir="auto">{event.location}</p>}
       {event.dressCode && <p dir="auto">{event.dressCode}</p>}
@@ -89,11 +89,13 @@ function EventCard({
         href={venueDirections(venue).link}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={`Open ${event.title.toLowerCase()} location in Google Maps`}
+        aria-label={`Get directions to ${event.title}`}
       >
-        Open Google Maps
+        Get directions <span aria-hidden="true">↗</span>
       </a>
-      <AddressCopy venue={venue} />
+      <time dateTime={event.startsAt}>
+        {date} <span>{time}</span>
+      </time>
     </article>
   );
 }
@@ -115,8 +117,10 @@ export function TerraceInvitation({
   publishedCover,
   publishedPhotos,
   embedded,
-  previewActions,
-}: InvitationTemplateProps & { previewActions?: ReactNode }) {
+  demoPhotos = false,
+}: InvitationTemplateProps & {
+  demoPhotos?: boolean;
+}) {
   const {
     couple,
     events,
@@ -133,22 +137,15 @@ export function TerraceInvitation({
   );
   const hero = heroDetails("the-terrace", invitation)!;
   const wedding = hero.event;
-  const startsAt = new Date(wedding.startsAt);
   const dateFormat = new Intl.DateTimeFormat("en-IN", {
     timeZone,
     dateStyle: "full",
   });
-  const coverDate = new Intl.DateTimeFormat("en-IN", {
-    timeZone,
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  }).format(startsAt);
   const timeFormat = new Intl.DateTimeFormat("en-IN", {
     timeZone,
     hour: "numeric",
     minute: "2-digit",
-    timeZoneName: "short",
+    hour12: true,
   });
   const cover =
     publishedCover ?? privatePhoto(invitation.coverImage, privateDraftId);
@@ -160,7 +157,7 @@ export function TerraceInvitation({
     photo:
       publishedPhotos?.[slot] ??
       privatePhoto(scribbled?.photos?.[slot], privateDraftId),
-    fallback: terraceGallery[slot],
+    fallback: demoPhotos ? terraceGallery[slot] : undefined,
   }));
   const attire = terrace?.attire ?? defaultAttire;
   const coupleNames = (
@@ -184,39 +181,57 @@ export function TerraceInvitation({
         <section
           className="terrace-hero"
           id="terrace-cover"
+          data-seaside={(demoPhotos && !cover) || undefined}
           aria-labelledby="terrace-title"
         >
-          <TerracePhoto
-            photo={cover}
-            fallback={terraceCover}
-            landscapeFallback={terraceWideCover}
-            eager
-            sizes="100vw"
-          />
+          <div className="terrace-cover-image">
+            <TerracePhoto
+              photo={cover}
+              fallback={demoPhotos ? terraceCover : undefined}
+              eager
+              sizes="100vw"
+            />
+          </div>
           <header className="terrace-cover-heading">
             <h1 id="terrace-title" tabIndex={-1}>
               Save <em>the</em> Date
             </h1>
             <time className="terrace-cover-date" dateTime={wedding.startsAt}>
-              {coverDate} · {hero.time}
+              {hero.date}
             </time>
-            <p className="terrace-place">{hero.place}</p>
-            <GuestLinks venue={wedding.venue} target="terrace-celebration" />
           </header>
-          <div className="terrace-cover-footer">
-            <p className="terrace-names">{coupleNames}</p>
-            <WeddingCountdown
-              key={wedding.startsAt}
-              startsAt={wedding.startsAt}
-            />
-            <a className="terrace-cover-link" href="#terrace-celebration">
-              Wedding details <span aria-hidden="true">↓</span>
-            </a>
-          </div>
+          <WeddingCountdown
+            key={wedding.startsAt}
+            startsAt={wedding.startsAt}
+          />
         </section>
 
         <div className="terrace-details">
-          <FamilyStory invitation={invitation} />
+          <section
+            className="terrace-couple terrace-panel"
+            aria-label="The couple"
+          >
+            <div data-terrace-reveal>
+              <div className="terrace-blessing" aria-hidden="true" />
+              {welcomeNote && (
+                <p className="terrace-note" dir="auto">
+                  {welcomeNote}
+                </p>
+              )}
+              {(["partnerOne", "partnerTwo"] as const).map((key, index) => {
+                const line = invitation.weddingStory?.[key]?.trim();
+                return (
+                  <div key={key} className="terrace-partner">
+                    {index === 1 && <span aria-hidden="true">&amp;</span>}
+                    <h2>
+                      <bdi>{couple[key]}</bdi>
+                    </h2>
+                    {line && <p dir="auto">{line}</p>}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
           <section
             className="terrace-celebration terrace-panel"
             id="terrace-celebration"
@@ -274,7 +289,7 @@ export function TerraceInvitation({
                 <div className="terrace-story-photo">
                   <TerracePhoto
                     photo={storyPhoto}
-                    fallback={terraceGallery.galleryPortrait}
+                    fallback={demoPhotos ? terraceStoryPhoto : undefined}
                     sizes="(max-width: 690px) 86vw, 440px"
                   />
                 </div>
@@ -286,11 +301,17 @@ export function TerraceInvitation({
                 <h2 id="terrace-story-title">
                   Our <em>Story</em>
                 </h2>
-                {terrace?.story && (
+                {invitation.weddingStory?.text && (
                   <p className="terrace-note" dir="auto">
-                    {terrace.story}
+                    {invitation.weddingStory.text}
                   </p>
                 )}
+                {terrace?.story &&
+                  terrace.story !== invitation.weddingStory?.text && (
+                    <p className="terrace-note" dir="auto">
+                      {terrace.story}
+                    </p>
+                  )}
               </div>
             </div>
           </section>
@@ -316,11 +337,6 @@ export function TerraceInvitation({
               <h2 id="terrace-wishes-title">
                 With Love <em>&amp; Best Wishes</em>
               </h2>
-              {welcomeNote && (
-                <p className="terrace-note" dir="auto">
-                  {welcomeNote}
-                </p>
-              )}
               {closingNote && (
                 <p className="terrace-note terrace-family-note" dir="auto">
                   {closingNote}
@@ -334,9 +350,6 @@ export function TerraceInvitation({
               )}
             </div>
           </section>
-          {previewActions && (
-            <footer className="terrace-preview-footer">{previewActions}</footer>
-          )}
         </div>
       </TerraceOpening>
     </article>

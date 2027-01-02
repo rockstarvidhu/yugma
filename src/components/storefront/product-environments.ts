@@ -87,8 +87,8 @@ const environments: Record<string, Atmosphere> = {
     intensity: 0.34,
   },
   "the-terrace": {
-    src: "/templates/the-terrace/kochi-cover-wide.webp",
-    focus: "55% 54%",
+    src: "/templates/the-terrace/waterfront.jpg",
+    focus: "50% 29%",
     color: "#6c7051",
     kind: "leaves",
     intensity: 0.34,

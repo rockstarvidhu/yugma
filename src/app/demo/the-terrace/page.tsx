@@ -9,7 +9,7 @@ import { TerraceDemo } from "@/templates/the-terrace/TerraceDemo";
 export const metadata: Metadata = {
   title: `${TERRACE_NAME} demo`,
   description:
-    "A photographic wedding invitation with a personal story, wedding countdown, and photo album.",
+    "A Christian wedding invitation with a wax-sealed opening, family introductions, ceremony directions and a photo album.",
   robots: { index: false, follow: false },
 };
 

@@ -35,14 +35,19 @@ export function StoryFields({
     "temple-vows",
     "noor",
     "under-the-same-sky",
+    "the-terrace",
     "kalyani",
     "mazha",
   ].includes(template);
-  const showAddress = ["contact-sheet", "nayanakavya", "kalyani"].includes(
-    template,
-  );
+  const showAddress = [
+    "contact-sheet",
+    "nayanakavya",
+    "kalyani",
+    "the-terrace",
+  ].includes(template);
   const [choices, setChoices] = useState<Record<string, string>>({});
-  const native = existingStory.has(template);
+  const native =
+    existingStory.has(template) || (template === "the-terrace" && !value.text);
   return (
     <details
       className="studio-story-fields"

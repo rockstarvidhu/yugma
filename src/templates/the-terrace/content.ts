@@ -4,9 +4,9 @@ import type { CoverPhotoSource } from "@/lib/cover-photo";
 export const THE_TERRACE_ID = "the-terrace";
 export const TERRACE_NAME = "The Olive Letter";
 export const terraceEnvelope = {
+  laptopSrc: "/templates/the-terrace/opening-laptop.mp4",
+  laptopMedia: "(min-width: 960px) and (min-aspect-ratio: 1/1)",
   src: "/templates/the-terrace/opening.mp4",
-  wideSrc: "/templates/the-terrace/opening-wide.webm",
-  wideMedia: "(min-aspect-ratio: 1/1)",
 } as const;
 export const terraceSoundtrack = {
   src: "/media/soundtracks/the-terrace-red-velvet.mp3",
@@ -30,6 +30,7 @@ export const TERRACE_DRAFT_PHOTO_SLOTS = [
 ] as const;
 
 export const terraceDraftDefaults: InvitationDraft = {
+  terrace: { attire: { enabled: false } },
   events: [
     {
       id: "wedding-ceremony",
@@ -40,15 +41,24 @@ export const terraceDraftDefaults: InvitationDraft = {
   ],
 };
 
+// Demo series: https://wevaphotography.com/gallery/pre-wedding-photoshoot-in-kochi/
 export const terraceCover: CoverPhotoSource = {
-  src: "/templates/the-terrace/kochi-cover.webp",
-  alt: "A couple in an ivory kasavu saree and an espresso suit looking at each other on a stone terrace in Kochi",
+  src: "/templates/the-terrace/waterfront.jpg",
+  alt: "A couple in white beside the water at the marina",
 };
-export const terraceWideCover = "/templates/the-terrace/kochi-cover-wide.webp";
+export const terraceStoryPhoto = {
+  src: "/templates/the-terrace/deck.jpg",
+  alt: "A close portrait of the couple in sunglasses",
+  focalPosition: { x: 0.5, y: 0.06 },
+};
+export const terraceDemoFamily = {
+  partnerOne: "D/o Mary & Thomas Varghese\nRose Cottage, Fort Kochi",
+  partnerTwo: "S/o Teresa & Joseph Mathew\nOlive House, Ernakulam",
+};
 
 export const defaultAttire = {
   enabled: true,
-  note: "Dress for an evening in the garden. If you’d like to dress in our wedding palette, take inspiration from these shades.",
+  note: "Dress for an evening by the water. If you’d like to dress in our wedding palette, take inspiration from these shades.",
   palette: [
     { name: "Champagne", color: "#d5c3a7" },
     { name: "Stone", color: "#a89d91" },
@@ -60,25 +70,30 @@ export const defaultAttire = {
 
 export const terraceGallery = {
   galleryPortrait: {
-    src: "/templates/the-terrace/kochi-laughter.webp",
-    alt: "Anna and Joel laughing together on the stone terrace",
-    focalPosition: { x: 0.5, y: 0.38 },
+    src: "/templates/the-terrace/sail.jpg",
+    alt: "The couple embracing beside the sail",
   },
   gallerySunset: {
-    src: "/templates/the-terrace/kochi-walk.webp",
-    alt: "Anna and Joel walking along the garden terrace in Kochi",
-    focalPosition: { x: 0.5, y: 0.25 },
+    src: "/templates/the-terrace/helm.jpg",
+    alt: "The couple in white sailor caps at the helm",
   },
   galleryHands: {
-    src: "/templates/the-terrace/kochi-portrait.webp",
-    alt: "Anna and Joel smiling with their foreheads touching",
-    focalPosition: { x: 0.5, y: 0.4 },
+    src: "/templates/the-terrace/marina.jpg",
+    alt: "Together at the wheel overlooking the marina",
   },
 } satisfies Record<(typeof TERRACE_GALLERY_SLOTS)[number], CoverPhotoSource>;
 
 export function createTerraceDemo(now = Date.now()): Invitation {
+  // Show a consistent 4 pm ceremony three weeks from today in India.
   const minute = 60_000;
-  const wedding = (Math.floor(now / minute) + 21 * 1440 + 5 * 60 + 24) * minute;
+  const local = new Date(now + 330 * minute);
+  const wedding = Date.UTC(
+    local.getUTCFullYear(),
+    local.getUTCMonth(),
+    local.getUTCDate() + 21,
+    10,
+    30,
+  );
   return {
     couple: { partnerOne: "Anna", partnerTwo: "Joel" },
     timeZone: "Asia/Kolkata",
@@ -93,11 +108,10 @@ export function createTerraceDemo(now = Date.now()): Invitation {
         title: "Wedding Ceremony",
         motif: "wedding-rings",
         startsAt: new Date(wedding).toISOString(),
-        description: "Join us in the garden as we exchange our vows.",
         venue: {
-          name: "The Courtyard",
+          name: "Santa Cruz Basilica",
           city: "Kochi",
-          address: "Bolgatty Palace, Kochi, Kerala",
+          address: "Bastian Street, Fort Kochi, Kerala",
         },
       },
       {
@@ -105,16 +119,15 @@ export function createTerraceDemo(now = Date.now()): Invitation {
         title: "Wedding Reception",
         motif: "reception",
         startsAt: new Date(wedding + 150 * minute).toISOString(),
-        description: "Dinner, toasts, and a night on the dance floor.",
         venue: {
-          name: "The Lakeside Ballroom",
-          address: "Grand Hyatt Kochi Bolgatty, Kochi, Kerala",
+          name: "Grand Hyatt Kochi Bolgatty",
+          city: "Kochi",
+          address: "Bolgatty Island, Kochi, Kerala",
         },
       },
     ],
     welcomeNote:
-      "We’re so happy to share this day with the people we love most.",
-    closingNote:
-      "May you always find a home in one another. With love from both families.",
+      "With grateful hearts, we invite you to witness our vows before God and celebrate our marriage.",
+    closingNote: "Your prayers and your presence would mean the world to us.",
   };
 }

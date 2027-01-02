@@ -31,6 +31,16 @@ export function TerraceOpening({
   const openedByGuest = useRef(false);
 
   useEffect(() => {
+    if (stage !== "sealed") return;
+    // The preview reuses its iframe when switching between Phone and Laptop.
+    // Re-select the video source while the envelope is still closed.
+    const media = window.matchMedia?.(terraceEnvelope.laptopMedia);
+    const reload = () => video.current?.load();
+    media?.addEventListener("change", reload);
+    return () => media?.removeEventListener("change", reload);
+  }, [stage]);
+
+  useEffect(() => {
     const track = audio.current;
     return () => {
       if (track && !track.paused) track.pause();
@@ -156,9 +166,9 @@ export function TerraceOpening({
             onError={finishClip}
           >
             <source
-              src={terraceEnvelope.wideSrc}
-              type="video/webm"
-              media={terraceEnvelope.wideMedia}
+              src={terraceEnvelope.laptopSrc}
+              type="video/mp4"
+              media={terraceEnvelope.laptopMedia}
             />
             <source src={terraceEnvelope.src} type="video/mp4" />
           </video>
