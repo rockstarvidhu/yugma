@@ -8,6 +8,7 @@ it.each([
   "contact-sheet",
   "noor",
   "under-the-same-sky",
+  "the-terrace",
   "kalyani",
   "mazha",
 ])(
@@ -30,6 +31,7 @@ it.each([
     fireEvent.click(
       screen.getByText(
         template === "noor" ||
+          template === "the-terrace" ||
           template === "under-the-same-sky" ||
           template === "mazha"
           ? "Our story and family"
@@ -37,7 +39,11 @@ it.each([
       ),
     );
     expect(screen.getByLabelText("Family of Dev")).toHaveValue("Kiran");
-    if (["contact-sheet", "nayanakavya", "kalyani"].includes(template)) {
+    if (
+      ["contact-sheet", "nayanakavya", "kalyani", "the-terrace"].includes(
+        template,
+      )
+    ) {
       const field = screen.getByLabelText("Family of Dev");
       expect(field.tagName).toBe("TEXTAREA");
       fireEvent.change(field, {

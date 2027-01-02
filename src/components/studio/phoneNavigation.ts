@@ -37,7 +37,7 @@ const scenes: Record<string, Record<string, string>> = {
     photos: ".tv-album",
   },
   "the-terrace": {
-    couple: ".terrace-hero",
+    couple: ".terrace-couple",
     content: ".terrace-story",
     celebrations: ".terrace-celebration",
     venue: ".terrace-venue",

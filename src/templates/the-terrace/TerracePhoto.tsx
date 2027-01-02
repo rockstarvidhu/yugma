@@ -9,31 +9,28 @@ import type { TERRACE_GALLERY_SLOTS } from "./content";
 export type GalleryPhoto = {
   slot: (typeof TERRACE_GALLERY_SLOTS)[number];
   photo?: CoverPhotoSource & { caption?: string };
-  fallback: CoverPhotoSource;
+  fallback?: CoverPhotoSource;
 };
 
 export function TerracePhoto({
   photo,
   fallback,
-  landscapeFallback,
   preview = false,
   eager = false,
-  sizes = "(max-width: 690px) 31vw, 280px",
+  sizes = "(max-width: 840px) 44vw, 365px",
 }: Pick<GalleryPhoto, "photo" | "fallback"> & {
   preview?: boolean;
   eager?: boolean;
-  landscapeFallback?: string;
   sizes?: string;
 }) {
   const [failed, setFailed] = useState<string>();
-  const [wideFailed, setWideFailed] = useState(false);
   const customPhoto = photo && photo.src !== failed ? photo : undefined;
   const image = customPhoto ?? fallback;
+  if (!image) return null;
   const { focalPosition } = image;
   if (image.src === failed) return null;
 
-  const wide = landscapeFallback && !customPhoto && !wideFailed;
-  const picture = (
+  return (
     <Image
       key={image.src}
       src={image.src}
@@ -47,21 +44,10 @@ export function TerracePhoto({
         objectPosition:
           !preview && focalPosition
             ? `${100 * focalPosition.x}% ${100 * focalPosition.y}%`
-            : "center",
+            : undefined,
       }}
-      onError={() => (wide ? setWideFailed(true) : setFailed(image.src))}
+      onError={() => setFailed(image.src)}
     />
-  );
-  return wide ? (
-    <picture>
-      <source
-        media="(min-width: 700px) and (orientation: landscape)"
-        srcSet={landscapeFallback}
-      />
-      {picture}
-    </picture>
-  ) : (
-    picture
   );
 }
 
@@ -72,21 +58,34 @@ export function TerraceAlbum({ photos }: { photos: GalleryPhoto[] }) {
   return (
     <>
       <div className="terrace-gallery">
-        {photos.map((item) => (
-          <button
-            key={item.slot}
-            type="button"
-            className="terrace-gallery-photo"
-            aria-haspopup="dialog"
-            aria-label={`View photo — ${(item.photo ?? item.fallback).alt}`}
-            onClick={() => {
-              setSelected(item);
-              dialog.current?.showModal();
-            }}
-          >
-            <TerracePhoto {...item} />
-          </button>
-        ))}
+        {photos.map((item, index) =>
+          item.photo || item.fallback ? (
+            <button
+              key={item.slot}
+              type="button"
+              className="terrace-gallery-photo"
+              aria-haspopup="dialog"
+              aria-label={`View photo — ${(item.photo ?? item.fallback)?.alt}`}
+              onClick={() => {
+                setSelected(item);
+                dialog.current?.showModal();
+              }}
+            >
+              <TerracePhoto
+                {...item}
+                sizes={
+                  index === 2 ? "(max-width: 840px) 88vw, 736px" : undefined
+                }
+              />
+            </button>
+          ) : (
+            <span
+              key={item.slot}
+              className="terrace-gallery-photo"
+              aria-hidden="true"
+            />
+          ),
+        )}
       </div>
       <dialog
         ref={dialog}

@@ -4,7 +4,6 @@ import { namedPanel } from "@/components/studio/photo-layout";
 import { useLocalPhotos } from "@/components/studio/useLocalPhotos";
 import { WeddingInput } from "@/components/studio/WeddingWindow";
 import { DemoWatermark } from "@/components/preview/DemoWatermark";
-import Link from "next/link";
 import { GuestStudio } from "@/components/studio/GuestStudio";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { previewFields, validatePreview } from "@/lib/preview-invitation";
@@ -16,9 +15,10 @@ import type { Invitation } from "@/types/invitation";
 import {
   TERRACE_GALLERY_SLOTS,
   TERRACE_NAME,
+  terraceDemoFamily,
   TERRACE_PHOTO_LABELS,
 } from "./content";
-import { TerraceFields } from "./TerraceFields";
+import { TerraceFields, TerraceAttire } from "./TerraceFields";
 import { TerraceInvitation } from "./TerraceInvitation";
 
 const photoFields = [
@@ -29,11 +29,9 @@ const photoFields = [
 
 export function TerraceDemo({
   sample,
-  editHref,
   startEditing,
 }: {
   sample: Invitation;
-  editHref?: string;
   startEditing: boolean;
 }) {
   const [invitation, setInvitation] = useState(sample);
@@ -161,27 +159,6 @@ export function TerraceDemo({
   }
 
   const fields = previewFields(invitation);
-  const toggle = (
-    <button
-      type="button"
-      aria-expanded={editing}
-      aria-controls={editing ? "preview-editor" : undefined}
-      disabled={applying}
-      onClick={() => {
-        if (editHref) {
-          window.open(editHref, "_top");
-          return;
-        }
-        setError("");
-        setDetails(invitation.terrace);
-        setEventIds(invitation.events.map(({ id }) => id));
-        restoreFocus.current = true;
-        setEditing(!editing);
-      }}
-    >
-      {editing ? "Back to invitation" : "Personalize"}
-    </button>
-  );
   if (editing) {
     return (
       <GuestStudio
@@ -233,6 +210,7 @@ export function TerraceDemo({
 
           <div data-guest-panel="content">
             <TerraceFields details={details} onChange={setDetails} />
+            <TerraceAttire details={details} onChange={setDetails} />
           </div>
           {eventIds.map((id, index) => {
             const savedIndex = invitation.events.findIndex(
@@ -383,15 +361,14 @@ export function TerraceDemo({
     <main className="terrace-demo">
       <DemoWatermark mode={invitation === sample ? "sample" : "personalized"} />
       <TerraceInvitation
-        invitation={invitation}
+        invitation={
+          invitation === sample && !sample.weddingStory
+            ? { ...sample, weddingStory: terraceDemoFamily }
+            : invitation
+        }
+        demoPhotos={invitation === sample}
         publishedCover={photos.coverImage}
         publishedPhotos={photos}
-        previewActions={
-          <div className="terrace-preview-actions">
-            <Link href="/templates">All templates</Link>
-            {toggle}
-          </div>
-        }
       />
     </main>
   );

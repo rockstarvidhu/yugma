@@ -45,7 +45,10 @@ import {
   entreNousPhotoLabels,
 } from "@/templates/entre-nous/content";
 import { TempleProgrammeEditor } from "@/templates/temple-vows/TempleProgrammeEditor";
-import { TerraceFields } from "@/templates/the-terrace/TerraceFields";
+import {
+  TerraceFields,
+  TerraceAttire,
+} from "@/templates/the-terrace/TerraceFields";
 import { VOW_IN_VELVET_ID } from "@/templates/vow-in-velvet/content";
 import {
   MAX_EVENTS,
@@ -1397,6 +1400,12 @@ export function StudioEditor({
                           : undefined
                       }
                       onChange={(weddingStory) => update({ weddingStory })}
+                    />
+                  )}
+                  {terrace && (
+                    <TerraceAttire
+                      details={draft.terrace}
+                      onChange={(details) => update({ terrace: details })}
                     />
                   )}
                 </div>
