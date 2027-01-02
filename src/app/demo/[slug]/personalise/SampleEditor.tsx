@@ -2,6 +2,7 @@
 import { guestTracks } from "@/templates/guest-tracks";
 import { photoPlan, movePhotos } from "@/components/studio/photo-layout";
 import { useGuestAlbum } from "@/components/studio/GuestAlbum";
+import { StoryFields } from "@/components/studio/StoryFields";
 import { LongWay } from "@/templates/the-long-way/LongWay";
 import { longWaySample } from "@/templates/the-long-way/sample";
 import { WeddingGazette } from "@/templates/wedding-gazette/WeddingGazette";
@@ -13,7 +14,6 @@ import { z } from "zod";
 import { useRouter } from "next/navigation";
 import { useState, useDeferredValue, useEffect } from "react";
 import { GuestStudio } from "@/components/studio/GuestStudio";
-import { StoryFields } from "@/components/studio/StoryFields";
 import { StudioField } from "@/components/studio/StudioField";
 import { StudioEventFields } from "@/components/studio/StudioEventFields";
 import {
@@ -352,6 +352,14 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
             }
           />
         ))}
+        {(slug === "the-long-way" || slug === "wedding-gazette") && (
+          <StoryFields
+            template={slug}
+            couple={draft.couple}
+            value={draft.weddingStory}
+            onChange={(weddingStory) => update({ weddingStory })}
+          />
+        )}
         {slug === "noor" &&
           (["partnerOneArabic", "partnerTwoArabic"] as const).map((key, i) => (
             <StudioField
@@ -383,22 +391,14 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
             }
           />
           {slug === "wedding-gazette" && (
-            <>
-              <StoryFields
-                template={slug}
-                couple={draft.couple}
-                value={draft.weddingStory}
-                onChange={(weddingStory) => update({ weddingStory })}
-              />
-              <StudioField
-                path="closingNote"
-                label="Closing message"
-                multiline
-                issues={errors}
-                value={draft.closingNote}
-                onChange={(v) => update({ closingNote: v || undefined })}
-              />
-            </>
+            <StudioField
+              path="closingNote"
+              label="Closing message"
+              multiline
+              issues={errors}
+              value={draft.closingNote}
+              onChange={(v) => update({ closingNote: v || undefined })}
+            />
           )}
           {(slug === "wedding-gazette" || slug === "after-hours") && (
             <label>
@@ -442,7 +442,11 @@ export function SampleEditor({ slug, title }: { slug: string; title: string }) {
                 </span>
               </summary>
               <StudioEventFields
-                showDressCode={slug !== "contact-sheet" && slug !== "all-of-us"}
+                showDressCode={
+                  slug !== "contact-sheet" &&
+                  slug !== "all-of-us" &&
+                  slug !== "the-long-way"
+                }
                 event={event}
                 index={index}
                 issues={newEvent === event.id ? {} : errors}

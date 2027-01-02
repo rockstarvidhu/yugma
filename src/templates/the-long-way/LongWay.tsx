@@ -1,8 +1,5 @@
-import {
-  venueAddress,
-  venueDirections,
-  supportedMapLink,
-} from "@/lib/venue-directions";
+import { venueDirections, supportedMapLink } from "@/lib/venue-directions";
+import { eventVenueLabel } from "../event-locality";
 import { heroDetails } from "../ceremony";
 import { LongWayFrame } from "./LongWayFrame";
 import { draftMediaPath, privatePhotoId } from "@/lib/media/contract";
@@ -13,21 +10,21 @@ export const longWayListing = {
   templateId: "the-long-way",
   name: "The Long Way",
   description:
-    "A red convertible, a painted Goan sunset and a wedding by the sea.",
+    "An ivory vintage car, floating lanterns and a wedding by the Goan coast.",
   features: [
-    ["The drive", "Scroll along the coast in a vintage convertible."],
+    ["The drive", "Follow the lanterns along a painted coastal road."],
     [
       "Celebrations",
-      "Personalised plates, illustrated ceremonies and a calendar for the weekend.",
+      "Personalised plates, painted ceremonies and directions for each gathering.",
     ],
     ["The destination", "Directions and a postcard reply preview."],
   ],
-  paletteLabel: "Cherry red, parchment and midnight teal",
+  paletteLabel: "Ivory, antique gold and burgundy",
   demoUrl: "/demo/the-long-way",
   personalizeUrl: "/demo/the-long-way?personalize=1#preview-editor",
   preview: {
     src: "/the-long-way/web/nina-jai-card.webp",
-    alt: "Nina & Jai driving a cherry-red convertible along the Goan coast at sunset",
+    alt: "Nina & Jai in an ivory vintage car under lanterns on the Goan coast",
     width: 900,
     height: 990,
   },
@@ -76,13 +73,11 @@ export function LongWay({
           names: [invitation.couple.partnerOne, invitation.couple.partnerTwo],
           zone: invitation.timeZone,
           date: main.startsAt,
-          heroPlace: hero?.place,
           weddingStory: invitation.weddingStory,
           primary: main.id,
           venue: {
             name: main.venue.name,
             address: main.venue.address,
-            copyAddress: venueAddress(main.venue),
             map: venueDirections({
               ...main.venue,
               mapsUrl: supportedMapLink(main.venue.mapsUrl),
@@ -94,7 +89,7 @@ export function LongWay({
             icon: e.title.toLowerCase(),
             start: e.startsAt,
             end: e.endsAt,
-            place: e.venue.name,
+            place: eventVenueLabel(e.venue),
             address: e.venue.address,
             map: venueDirections({
               ...e.venue,
@@ -102,7 +97,6 @@ export function LongWay({
             }).link,
             arrivalNote: e.venue.arrivalNote,
             id: e.id,
-            dress: e.dressCode,
             description: e.description,
           })),
         }

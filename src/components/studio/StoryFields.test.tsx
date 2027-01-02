@@ -4,6 +4,7 @@ import { StoryFields } from "./StoryFields";
 afterEach(cleanup);
 it.each([
   "all-of-us",
+  "the-long-way",
   "nayanakavya",
   "temple-vows",
   "wedding-gazette",
@@ -34,6 +35,7 @@ it.each([
     fireEvent.click(
       screen.getByText(
         template === "all-of-us" ||
+          template === "the-long-way" ||
           template === "vow-in-velvet" ||
           template === "noor" ||
           template === "the-terrace" ||

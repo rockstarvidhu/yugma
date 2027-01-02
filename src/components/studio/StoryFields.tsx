@@ -31,6 +31,7 @@ export function StoryFields({
 }) {
   const inline = [
     "all-of-us",
+    "the-long-way",
     "vow-in-velvet",
     "contact-sheet",
     "nayanakavya",
@@ -78,6 +79,7 @@ export function StoryFields({
         )}
         <p>
           {template === "all-of-us" ||
+          template === "the-long-way" ||
           template === "noor" ||
           template === "under-the-same-sky" ||
           template === "mazha"

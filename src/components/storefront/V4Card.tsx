@@ -15,7 +15,7 @@ const catalogueDescriptions: Readonly<Partial<Record<string, string>>> = {
   "under-the-same-sky":
     "Stars trace your initials above a lake just before dawn.",
   nayanakavya: "A pair of portraits opens your story in warm sepia tones.",
-  "the-long-way": "Ride along the Goan coast in a red convertible at sunset.",
+  "the-long-way": "Ride along the Goan coast in an ivory vintage car at dusk.",
   kalyani: "Velvet curtains part to reveal a painted arch and jasmine.",
   noor: "Arabic lettering glows against waves of gold and glass.",
   "wedding-issue": "The two of you on the cover of your own wedding magazine.",
