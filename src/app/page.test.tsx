@@ -78,7 +78,9 @@ describe("YUGMA brand foundations", () => {
       screen.getByText("Artful, immersive and unmistakably yours."),
     ).toBeInTheDocument();
     expect(metadata.openGraph).toMatchObject({
-      images: [{ url: "/brand/yugma-og-brand.png", width: 1200, height: 630 }],
+      title: "YUGMA | Digital Wedding Invitations",
+      description: expect.stringContaining("collect RSVPs"),
+      images: [{ url: "/brand/yugma-icon.png", width: 1080, height: 1080 }],
     });
   });
   it("gives a linked emblem an accessible navigation name", () => {

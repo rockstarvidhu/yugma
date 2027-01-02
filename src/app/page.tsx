@@ -14,17 +14,18 @@ export const metadata: Metadata = {
   },
   alternates: { canonical: "/" },
   openGraph: {
-    title: "YUGMA",
+    title: "YUGMA | Digital Wedding Invitations",
     description:
-      "Create a digital wedding invitation with your photos, music and event details. Share one link and collect guest RSVPs in YUGMA Studio.",
+      "Personalise your invitation with photos and music. Share wedding details and collect RSVPs through one link.",
     type: "website",
     url: "/",
     images: [
       {
-        url: "/brand/yugma-og-brand.png",
-        width: 1200,
-        height: 630,
-        alt: "YUGMA — thoughtfully crafted digital invitations",
+        url: "/brand/yugma-icon.png",
+        type: "image/png",
+        width: 1080,
+        height: 1080,
+        alt: "YUGMA interlocking rings",
       },
     ],
   },
